@@ -31,13 +31,13 @@ describe('countMode / countStickyPerVisit', () => {
     expect(listPageConfig.resolveCountMode('onDemand')).toBe('onDemand');
   });
 
-  it('sticky is on by default and can be turned off', () => {
+  it('sticky is OFF by default (a total resets when search or filters change) and can be turned on', () => {
     stubStorage(null);
-    expect(listPageConfig.countStickyPerVisit).toBe(true);
-    stubStorage('false');
     expect(listPageConfig.countStickyPerVisit).toBe(false);
-    stubStorage('throws');
+    stubStorage('true');
     expect(listPageConfig.countStickyPerVisit).toBe(true);
+    stubStorage('throws');
+    expect(listPageConfig.countStickyPerVisit).toBe(false);
   });
 });
 

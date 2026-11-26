@@ -255,6 +255,67 @@ describe('OnDemandCount', () => {
     expect(h.oc.current.total).toBeUndefined();
   });
 
+  it('a slow answer for the OLD search arriving AFTER the new answer cannot overwrite it', async () => {
+    const h = harness({ sticky: false });
+    h.load(A);
+    h.oc.request(A);                       // request 0, for the old search
+    const B = { q: 'milk', f: '' };
+    h.load(B);                             // the search changed: request 0 is cancelled and the state is unknown
+    h.oc.request(B);                       // request 1, for the new search
+    h.calls[1].resolve(7);
+    await flush();
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 7 });
+    h.calls[0].resolve(999);               // the old answer finally arrives
+    await flush();
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 7 });
+    expect(h.last()).toMatchObject({ status: 'known', total: 7 });
+  });
+
+  it('a filter change while a count is in flight cancels its HTTP request and discards the answer', async () => {
+    const h = harness({ sticky: false });
+    h.load(A);
+    h.oc.request(A);
+    h.load({ q: '', f: 'status=Paid' });
+    expect(h.calls[0].signal.aborted).toBe(true);
+    h.calls[0].resolve(500);
+    await flush();
+    expect(h.last()).toMatchObject({ status: 'unknown' });
+    expect(h.last().total).toBeUndefined();
+  });
+
+  it('a page-size change while a count is in flight keeps it (the total does not depend on the page size)', async () => {
+    const h = harness({ sticky: false });
+    h.load(A);
+    h.oc.request(A);
+    h.load({ ...A, limit: 50 });
+    expect(h.calls[0].signal.aborted).toBe(false);
+    h.calls[0].resolve(321);
+    await flush();
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 321 });
+  });
+
+  it('adopt(): a total that rode on the list response becomes the known total with no request', async () => {
+    const h = harness({ sticky: false });
+    h.load(A);
+    h.oc.adopt(A, 77);
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 77 });
+    expect(h.calls).toHaveLength(0);
+  });
+
+  it('adopt(): ignored for a signature the list has left, and cancels an in-flight request for the current one', async () => {
+    const h = harness({ sticky: false });
+    h.load(A);
+    h.oc.request(A);
+    h.oc.adopt({ q: 'old', f: '' }, 5);                 // stale: the list is on A
+    expect(h.oc.current.status).toBe('counting');
+    h.oc.adopt(A, 9);                                    // current: nothing left to ask
+    expect(h.calls[0].signal.aborted).toBe(true);
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 9 });
+    h.calls[0].resolve(123);                             // the cancelled request cannot overturn it
+    await flush();
+    expect(h.oc.current).toMatchObject({ status: 'known', total: 9 });
+  });
+
   it('dispose() makes a late answer harmless', async () => {
     const h = harness();
     h.load(A);

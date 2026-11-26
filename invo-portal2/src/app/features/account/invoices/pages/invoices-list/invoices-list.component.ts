@@ -14,6 +14,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ModalService } from '@shared/modal/modal.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { listPageConfig } from '@shared/components/list-page/list-page.config';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -35,14 +36,7 @@ import { DocFetch, DocViewAdapter } from '../../../components/doc-views/doc-view
 import { DocListQuery, makeDocViewFetch } from '../../../components/doc-views/doc-view-fetch';
 import { DOC_EXTRA_VIEW_MODES } from '../../../services/document-list-base';
 
-const ymd = (v: any): string | null => {
-  if (!v) return null;
-  if (typeof v === 'string') return v.slice(0, 10);
-  const d = v as Date;
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
-const arr = (v: any): any[] => (v == null || v === '' ? [] : Array.isArray(v) ? v : [v]);
+import { buildInvoiceCountBody, buildInvoiceListBody, invoiceQueryBody } from '../../services/invoice-list-requests';
 
 /**
  * Invoices → list. Legacy `InvoicesComponent`: same columns, server-side search / sort /
@@ -145,20 +139,7 @@ export class InvoicesListComponent implements OnInit {
   // ── data ───────────────────────────────────────────────────────────
   /** Legacy `getInvoices` filter payload. */
   private buildBody(params: { searchTerm?: string; sortBy?: any; filter?: Record<string, any> }): any {
-    const f = params.filter ?? {};
-    return {
-      searchTerm: params.searchTerm || '',
-      sortBy: params.sortBy ? { sortValue: params.sortBy.sortValue, sortDirection: params.sortBy.sortDirection } : {},
-      filter: {
-        sources: arr(f['sources']),
-        status: arr(f['status']),
-        branches: arr(f['branches']),
-        fromDate: ymd(f['fromDate']),
-        toDate: ymd(f['toDate']),
-        salesEmployeeId: f['salesEmployeeId'] || null,
-        productId: f['productId'] || null,
-      },
-    };
+    return invoiceQueryBody(params);
   }
 
   // ── board / calendar views ─────────────────────────────────────────
@@ -216,10 +197,16 @@ export class InvoicesListComponent implements OnInit {
 
   loadInvoices = async (params: ListQueryParams) => {
     this.query.set({ searchTerm: params.searchTerm, sortBy: params.sortBy, filter: params.filter });
-    const body: any = { page: params.page, limit: params.limit, ...this.buildBody(params) };
-    if (params.columns?.length) body.columns = params.columns;
-    const data = await this.service.getInvoiceList(body);
-    return { list: data?.list ?? [], count: data?.count ?? 0, pageCount: data?.pageCount ?? 0 };
+    // The total is counted on demand: the list asks the API to skip it (and to say whether another page exists).
+    const body = buildInvoiceListBody(params, listPageConfig.useDeferredCount);
+    const data = await this.service.getInvoiceList(body, params.signal);
+    // `count` / `pageCount` stay undefined when the API skipped them (unknown), and are used as they are if it sent them anyway.
+    return { list: data?.list ?? [], count: data?.count, pageCount: data?.pageCount, hasNext: data?.hasNext };
+  };
+
+  /** Total for the same search and filters (`countOnly`); page, limit and sort do not apply. */
+  countInvoices = (params: ListQueryParams, signal?: AbortSignal): Promise<number> => {
+    return this.service.getInvoiceCount(buildInvoiceCountBody(params), signal);
   };
 
   private async paged(endpoint: string, body: any, map: (r: any) => { value: any; label: string }, page: number) {

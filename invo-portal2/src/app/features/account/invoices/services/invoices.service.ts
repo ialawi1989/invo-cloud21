@@ -32,14 +32,28 @@ export class InvoicesService {
     return this.translate.currentLang || this.translate.defaultLang || '';
   }
 
-  /** Paged list: `{ list, count, pageCount, startIndex, lastIndex }`; plain array when called without params. */
-  async getInvoiceList(param: any = null): Promise<any> {
-    const d = await this.data<any>(this.api.post('accounts/getInvoices/', param));
+  /**
+   * Paged list: `{ list, count, pageCount, startIndex, lastIndex, hasNext }`; plain array when called without params.
+   * With `skipCount: true` the API sends no `count` / `pageCount` (they stay undefined: the total is unknown) and a `hasNext`.
+   */
+  async getInvoiceList(param: any = null, signal?: AbortSignal): Promise<any> {
+    const d = (await this.api.request<any>(this.api.post('accounts/getInvoices/', param), signal ? { signal } : undefined))?.data;
     if (!d) return [];
     if (param != null && Object.keys(param).length > 0) {
-      return { list: d.list, count: d.count, pageCount: d.pageCount, startIndex: d.startIndex, lastIndex: d.lastIndex };
+      return {
+        list: d.list, count: d.count, pageCount: d.pageCount, startIndex: d.startIndex, lastIndex: d.lastIndex,
+        hasNext: typeof d.hasNext === 'boolean' ? d.hasNext : undefined,
+      };
     }
     return d.list;
+  }
+
+  /** The total for the same search / filters (`countOnly`): the API ignores page, limit and sort. Throws when no number comes back. */
+  async getInvoiceCount(params: any, signal?: AbortSignal): Promise<number> {
+    const res = await this.api.request<any>(this.api.post('accounts/getInvoices/', { ...params, countOnly: true }), signal ? { signal } : undefined);
+    const n = Number(typeof res?.data === 'number' ? res.data : res?.data?.count);
+    if (!Number.isFinite(n)) throw new Error('countOnly returned no count');
+    return n;
   }
 
   /** Raw invoice record (no model parsing). */

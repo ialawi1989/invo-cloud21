@@ -1934,6 +1934,8 @@ export class ListPageComponent<T = any> implements OnInit, AfterViewInit, OnDest
           this.pruneOpenDetails(response.list);
           const pi = pageInfoFromResponse(response, params.page, params.limit);
           this.responseInfo.set({ total: pi.total, hasNext: pi.hasNext, pageCount: pi.pageCount });
+          // An API that ignored `skipCount` and sent a total anyway: use it as the known total (no request needed).
+          if (this.isOnDemand() && pi.total !== undefined) this.onDemandCount.adopt(params, pi.total);
           if (scopeChanged) this.pruneSelection(response.list);
           this.isLoading.set(false);
           this.announceTick.update(n => n + 1);
@@ -2268,7 +2270,7 @@ export class ListPageComponent<T = any> implements OnInit, AfterViewInit, OnDest
   readonly pageInfo = computed(() => {
     const cs = this.countState();
     const od = this.onDemandState();
-    // On demand, only a count the user asked for counts: a total or page count riding on the list response is ignored.
+    // On demand the total comes from the on-demand state (asked for, or adopted from a response that carried one anyway).
     const resp = this.isOnDemand() ? { hasNext: this.responseInfo().hasNext } : this.responseInfo();
     const total = this.isOnDemand() ? (od.status === 'known' ? { total: od.total } : {}) : (cs.status === 'ready' ? { total: cs.total } : {});
     return resolvePage({ page: this.currentPage(), limit: this.pageSize(), ...resp, ...total }, this.data().length);

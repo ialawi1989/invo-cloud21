@@ -19,13 +19,14 @@ export const DEFAULT_USE_DEFERRED_COUNT = true;
  * Switch a page WITHOUT a code change (overrides every page's `countMode`; remove the key for the page's own value):
  *   localStorage.setItem('invo.countMode', 'auto')        // or 'onDemand'
  *
- * `countStickyPerVisit` (default true): once the user has asked for a count during a page visit, later search /
- * filter / type changes request it automatically (debounced). In memory only; leaving the page or reloading resets it.
+ * `countStickyPerVisit` (default FALSE): when on, once the user has asked for a count during a page visit, later search /
+ * filter / type changes request it automatically (debounced). It is off by default: a total must reset to unknown when
+ * search or filters change, and be requested again on purpose. In memory only; leaving the page or reloading resets it.
  *   localStorage.setItem('invo.countStickyPerVisit', 'false')
  */
 export type CountMode = 'auto' | 'onDemand';
 export const DEFAULT_COUNT_MODE: CountMode = 'auto';
-export const DEFAULT_COUNT_STICKY_PER_VISIT = true;
+export const DEFAULT_COUNT_STICKY_PER_VISIT = false;
 /** Client-side timeout of one count request. */
 export const COUNT_TIMEOUT_MS = 30_000;
 

@@ -31,7 +31,9 @@ class HostComponent {
   columns: TableColumn[] = [{ key: 'name', label: 'Name' } as TableColumn];
   listBodies: any[] = [];
   counts: Deferred[] = [];
-  load = async (p: any) => { this.listBodies.push(p); return { list: Array.from({ length: 15 }, (_, i) => ({ id: i, name: 'n' + i })), hasNext: true }; };
+  /** An API that ignores skipCount and still sends a total. */
+  sendTotal = false;
+  load = async (p: any) => { this.listBodies.push(p); return { list: Array.from({ length: 15 }, (_, i) => ({ id: i, name: 'n' + i })), hasNext: true, ...(this.sendTotal ? { count: 1234, pageCount: 83 } : {}) }; };
   count = (p: any) => new Promise<number>((resolve, reject) => this.counts.push({ resolve, reject, params: p }));
 }
 
@@ -46,7 +48,7 @@ describe('<app-list-page> countMode', () => {
   const footBtn = () => el().querySelector('.lp-foot .pg-link') as HTMLButtonElement | null;
   const live = () => Array.from(el().querySelectorAll('[aria-live]')).map(e => e.textContent!.trim()).filter(Boolean);
 
-  async function mount(mode: 'auto' | 'onDemand', storage: Record<string, string> = {}) {
+  async function mount(mode: 'auto' | 'onDemand', storage: Record<string, string> = {}, opts: { sendTotal?: boolean } = {}) {
     vi.stubGlobal('localStorage', { getItem: (k: string) => storage[k] ?? null, setItem() {}, removeItem() {} });
     TestBed.configureTestingModule({
       imports: [HostComponent, TranslateModule.forRoot()],
@@ -63,10 +65,22 @@ describe('<app-list-page> countMode', () => {
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     host.mode.set(mode);
+    host.sendTotal = !!opts.sendTotal;
     fixture.detectChanges();
     await settle();
   }
   afterEach(() => vi.unstubAllGlobals());
+
+  describe('onDemand, against an API that ignores skipCount and sends a total anyway', () => {
+    it('uses that total as the known total: number in the pill, "of N" in the footer, and no count request at all', async () => {
+      await mount('onDemand', {}, { sendTotal: true });
+      expect(host.listBodies).toHaveLength(1);
+      expect(host.counts).toHaveLength(0);
+      expect(pill()!.textContent!.trim()).toBe('1,234');
+      expect(foot()).toContain('of 1234');
+      expect(footBtn()).toBeNull();   // no "Show total" link: it is already known
+    });
+  });
 
   describe("onDemand", () => {
     beforeEach(async () => { await mount('onDemand'); });

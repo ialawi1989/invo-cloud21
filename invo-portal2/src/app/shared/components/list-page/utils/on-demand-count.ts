@@ -100,6 +100,18 @@ export class OnDemandCount<P> {
     this.start(params, sig, 'click', 0);
   }
 
+  /**
+   * A list response carried a total although none was asked for (an API that ignores `skipCount`): use it as the known total of
+   * this signature, with no request. An answer for a signature the list has already left is ignored.
+   */
+  adopt(params: P, total: number): void {
+    const sig = this.o.signature(params);
+    if (sig !== this.o.currentSignature() || !Number.isFinite(Number(total))) return;
+    if (this.state.status === 'known' && this.state.sig === sig) return;
+    this.cancel();   // nothing left to ask: drop an in-flight request
+    this.set({ status: 'known', total: Number(total), sig });
+  }
+
   dispose(): void { this.cancel(); this.req++; }
 
   private start(params: P, sig: string, trigger: CountTrigger, delay: number): void {
