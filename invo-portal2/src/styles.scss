@@ -718,19 +718,19 @@ input[type="checkbox"]:not(.no-custom):disabled:checked {
 // (SEO's "Edit SEO Settings"), splitting the free space between them and
 // leaving the action stranded mid-header.
 // `!important` is load-bearing: each section component includes the shared
-// `pfCard` mixin locally, so its own `.pf-card__header { padding: 14px 18px }`
+// `pfCard` mixin locally, so its own `.pf-card__header` rules
 // shorthand is an encapsulated rule injected after this file — without it the
 // reserved space is overwritten and the toggle lands on top of a header
 // action (SEO's "Edit SEO Settings").
 .pf-card__header:has(> .pf-card__chev),
 [data-pf-card-header]:has(> .pf-card__chev) {
   position: relative;
-  padding-inline-end: 46px !important;
+  padding-inline-end: 40px !important;
 }
 
 .pf-card__chev {
   position: absolute;
-  inset-inline-end: 12px;
+  inset-inline-end: 0;   /* the card content edge, in line with everything else in the card */
   top: 50%;
   transform: translateY(-50%);
   flex: none;
