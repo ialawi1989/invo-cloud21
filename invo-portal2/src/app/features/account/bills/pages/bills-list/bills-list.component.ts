@@ -42,7 +42,10 @@ export class BillsListComponent extends DocumentListBase implements OnInit {
     dashboardCrumbKey: 'BILLS.DASHBOARD',
   };
 
-  protected fetch = (body: any) => this.service.getBillingList(body);
+  // The bills API supports skipCount / countOnly: the total is counted on demand.
+  override readonly countMode = 'onDemand' as const;
+  protected fetch = (body: any, signal?: AbortSignal) => this.service.getBillingList(body, signal);
+  protected override countFetch = (body: any, signal?: AbortSignal) => this.service.getBillingCount(body, signal);
 
   async ngOnInit(): Promise<void> {
     await this.initBase();

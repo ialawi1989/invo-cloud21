@@ -19,6 +19,8 @@ import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 
 import { SuppliersService } from '../../services/suppliers.service';
 import { SupplierActions } from '../../services/supplier-actions';
+import { buildDocCountBody, buildDocListBody, simpleQuery } from '../../../services/doc-list-requests';
+import { listPageConfig } from '@shared/components/list-page/list-page.config';
 
 /**
  * Suppliers → list. Legacy `SuppliersComponent`: same columns, search, sort,
@@ -75,20 +77,16 @@ export class SuppliersListComponent implements OnInit {
   }
 
   loadSuppliers = async (params: ListQueryParams) => {
-    const body: any = {
-      page: params.page,
-      limit: params.limit,
-      searchTerm: params.searchTerm || '',
-      sortBy: params.sortBy ? { sortValue: params.sortBy.sortValue, sortDirection: params.sortBy.sortDirection } : {},
-    };
-    if (params.columns?.length) body.columns = params.columns;
-    const data = await this.service.getSuppliersList(body);
-    return {
-      list: data?.list ?? [],
-      count: data?.count ?? 0,
-      pageCount: data?.pageCount ?? 0,
-    };
+    // The total is counted on demand: the list asks the API to skip it (and to say whether another page exists).
+    const body = buildDocListBody(simpleQuery(params), params, listPageConfig.useDeferredCount);
+    const data = await this.service.getSuppliersList(body, params.signal);
+    // count / pageCount stay undefined when the API skipped them (unknown); a total it sent anyway is used as it is.
+    return { list: data?.list ?? [], count: data?.count, pageCount: data?.pageCount, hasNext: typeof data?.hasNext === 'boolean' ? data.hasNext : undefined };
   };
+
+  /** Total for the same search (`countOnly`); page, limit and sort do not apply. */
+  countSuppliers = (params: ListQueryParams, signal?: AbortSignal): Promise<number> =>
+    this.service.getSuppliersCount(buildDocCountBody(simpleQuery(params)), signal);
 
   loadCustomFieldsFn = async (columns: TableColumn[]): Promise<TableColumn[]> => {
     const fields = await this.service.getCustomFields();

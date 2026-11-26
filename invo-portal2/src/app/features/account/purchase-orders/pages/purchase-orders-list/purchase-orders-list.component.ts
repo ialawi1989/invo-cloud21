@@ -51,8 +51,11 @@ export class PurchaseOrdersListComponent extends DocumentListBase implements OnI
     'branchName', 'supplierName', 'employeeName', 'billingNumber', 'billingCount', 'isBill', 'status',
   ];
 
-  protected fetch = (body: any) =>
-    this.service.getPurchaseList(body.columns?.length ? body : { ...body, columns: PurchaseOrdersListComponent.VIEW_COLUMNS });
+  // The purchase-orders API supports skipCount / countOnly: the total is counted on demand.
+  override readonly countMode = 'onDemand' as const;
+  protected fetch = (body: any, signal?: AbortSignal) =>
+    this.service.getPurchaseList(body.columns?.length ? body : { ...body, columns: PurchaseOrdersListComponent.VIEW_COLUMNS }, signal);
+  protected override countFetch = (body: any, signal?: AbortSignal) => this.service.getPurchaseCount(body, signal);
 
   private static readonly STATUS_KEYS: Record<string, string> = {
     'Not Converted': 'PURCHASE_ORDERS.LIST.STATUS_NOT_CONVERTED',

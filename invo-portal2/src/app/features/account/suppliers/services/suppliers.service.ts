@@ -6,6 +6,7 @@ import { ApiService } from '@core/http/api.service';
 
 import { Supplier } from '../models/supplier.model';
 import { CustomersService } from '../../customers/services/customers.service';
+import { postDocCount } from '../../services/doc-list-requests';
 
 /**
  * Suppliers API — the endpoints of the legacy `SuppliersService` (`accounts/*`), same paths, verbs and
@@ -18,15 +19,19 @@ export class SuppliersService {
   private http = inject(HttpClient);
   private customers = inject(CustomersService);
 
-  private async post(url: string, body: any): Promise<any> {
-    return (await this.api.request(this.api.post(url, body ?? {})))?.data;
+  private async post(url: string, body: any, signal?: AbortSignal): Promise<any> {
+    return (await this.api.request(this.api.post(url, body ?? {}), signal ? { signal } : undefined))?.data;
   }
   private async get(url: string): Promise<any> {
     return (await this.api.request(this.api.get(url)))?.data;
   }
 
   // ── lists ──────────────────────────────────────────────────────────
-  getSuppliersList = (params: any) => this.post('accounts/getSupplierList', params);
+  /** Paged list. With `skipCount: true` the API sends `hasNext` and no count / pageCount (the total is unknown). */
+  getSuppliersList = (params: any, signal?: AbortSignal) => this.post('accounts/getSupplierList', params, signal);
+
+  /** The total for the same search (`countOnly`): the API ignores page, limit and sort. Throws when no number comes back. */
+  getSuppliersCount = (params: any, signal?: AbortSignal): Promise<number> => postDocCount(this.api, 'accounts/getSupplierList', params, signal);
   getSuppliersMiniList = (params: any = null) => this.post('accounts/getSupplierMiniList', params);
   getMiniSuppliersByIds = (supplierIds: any) => this.post('accounts/getMiniSuppliersByIds', { supplierIds });
 

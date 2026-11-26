@@ -43,7 +43,10 @@ export class EstimatesListComponent extends DocumentListBase implements OnInit {
     dashboardCrumbKey: 'ESTIMATES.DASHBOARD',
   };
 
-  protected fetch = (body: any) => this.service.getEstimateList(body);
+  // The estimates API supports skipCount / countOnly: the total is counted on demand.
+  override readonly countMode = 'onDemand' as const;
+  protected fetch = (body: any, signal?: AbortSignal) => this.service.getEstimateList(body, signal);
+  protected override countFetch = (body: any, signal?: AbortSignal) => this.service.getEstimateCount(body, signal);
 
   async ngOnInit(): Promise<void> {
     await this.initBase();

@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ApiService } from '@core/http/api.service';
 
 import { Bill, BillLine } from '../../models/bill.model';
+import { postDocCount, postDocList } from '../../services/doc-list-requests';
 
 const nullIfBlank = <T>(v: T): T | null => ((v as unknown) === '' ? null : v);
 
@@ -33,10 +34,14 @@ export class BillsService {
   }
 
   /** Paged list: `{ list, count, pageCount, startIndex, lastIndex }`. */
-  async getBillingList(param: any): Promise<any> {
-    const d = await this.data<any>(this.api.post('accounts/getBillingList', param));
-    if (!d) return { list: [], count: 0, pageCount: 0 };
-    return { list: d.list, count: d.count, pageCount: d.pageCount, startIndex: d.startIndex, lastIndex: d.lastIndex };
+  /** Paged list. With `skipCount: true` the API sends `hasNext` and no count / pageCount (they stay undefined: the total is unknown). */
+  async getBillingList(param: any, signal?: AbortSignal): Promise<any> {
+    return postDocList(this.api, 'accounts/getBillingList', param, signal);
+  }
+
+  /** The total for the same search / filters (`countOnly`): the API ignores page, limit and sort. */
+  getBillingCount(params: any, signal?: AbortSignal): Promise<number> {
+    return postDocCount(this.api, 'accounts/getBillingList', params, signal);
   }
 
   getBillRaw = (id: string) => this.data(this.api.get('accounts/getBill/' + id));

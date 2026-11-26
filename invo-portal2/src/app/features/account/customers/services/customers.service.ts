@@ -5,6 +5,7 @@ import { ApiService } from '@core/http/api.service';
 import { environment } from '../../../../../environments/environment';
 
 import { Customer } from '../models/customer.model';
+import { postDocCount } from '../../services/doc-list-requests';
 
 /**
  * Customers API — every endpoint of the legacy `CustomersService`
@@ -18,15 +19,19 @@ export class CustomersService {
   private api = inject(ApiService);
   private http = inject(HttpClient);
 
-  private async post(url: string, body: any): Promise<any> {
-    return (await this.api.request(this.api.post(url, body ?? {})))?.data;
+  private async post(url: string, body: any, signal?: AbortSignal): Promise<any> {
+    return (await this.api.request(this.api.post(url, body ?? {}), signal ? { signal } : undefined))?.data;
   }
   private async get(url: string): Promise<any> {
     return (await this.api.request(this.api.get(url)))?.data;
   }
 
   // ── lists ──────────────────────────────────────────────────────────
-  getCustomerList = (params: any) => this.post('accounts/getCustomerList', params);
+  /** Paged list. With `skipCount: true` the API sends `hasNext` and no count / pageCount (the total is unknown). */
+  getCustomerList = (params: any, signal?: AbortSignal) => this.post('accounts/getCustomerList', params, signal);
+
+  /** The total for the same search (`countOnly`): the API ignores page, limit and sort. Throws when no number comes back. */
+  getCustomerCount = (params: any, signal?: AbortSignal): Promise<number> => postDocCount(this.api, 'accounts/getCustomerList', params, signal);
   miniCustomerList = (params: any = null) => this.post('accounts/miniCustomerList', params);
   getCustomerMiniList = (params: any = null) => this.post('accounts/getCustomerMiniList', params);
   getParentCustomers = (params: any = null) => this.post('accounts/getParentCustomers', params);

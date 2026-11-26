@@ -16,6 +16,8 @@ import { CustomerAddress } from '../customers/models/customer.model';
 import { DocFetch } from '../components/doc-views/doc-views.types';
 import { DocListQuery, makeDocViewFetch } from '../components/doc-views/doc-view-fetch';
 import { TransactionLockService } from './transaction-lock.service';
+import { buildDocCountBody, buildDocListBody } from './doc-list-requests';
+import { listPageConfig } from '@shared/components/list-page/list-page.config';
 
 export const ymdOf = (v: any): string | null => {
   if (!v) return null;
@@ -70,7 +72,17 @@ export abstract class DocumentListBase {
 
   abstract readonly meta: DocListMeta;
   /** The paged list call of the document's API service. */
-  protected abstract fetch(body: any): Promise<any>;
+  protected abstract fetch(body: any, signal?: AbortSignal): Promise<any>;
+
+  /**
+   * Counting the total on demand. A list opts in ONLY when its API supports `skipCount` / `countOnly`: it sets
+   * `countMode = 'onDemand'` and `countFetch`; every other list keeps counting with the list (auto) exactly as before.
+   */
+  readonly countMode: 'auto' | 'onDemand' = 'auto';
+  protected countFetch?: (body: any, signal?: AbortSignal) => Promise<number>;
+  /** Bound to `[countSource]` only while `countMode` is 'onDemand' (binding it in auto mode would start an automatic count). */
+  readonly countSource = (params: ListQueryParams, signal?: AbortSignal): Promise<number> =>
+    this.countFetch!(buildDocCountBody(this.buildBody(params)), signal);
 
   protected lockInfo: any = null;
   exporting = signal(false);
@@ -135,9 +147,13 @@ export abstract class DocumentListBase {
 
   load = async (params: ListQueryParams) => {
     this.query.set({ searchTerm: params.searchTerm, sortBy: params.sortBy, filter: params.filter });
-    const body: any = { page: params.page, limit: params.limit, ...this.buildBody(params) };
-    if (params.columns?.length) body.columns = params.columns;
-    const data = await this.fetch(body);
+    const onDemand = this.countMode === 'onDemand';
+    const body = buildDocListBody(this.buildBody(params), params, onDemand && listPageConfig.useDeferredCount);
+    const data = await this.fetch(body, params.signal);
+    if (onDemand) {
+      // count / pageCount stay undefined when the API skipped them (unknown); a total it sent anyway is used as it is.
+      return { list: data?.list ?? [], count: data?.count, pageCount: data?.pageCount, hasNext: data?.hasNext };
+    }
     return { list: data?.list ?? [], count: data?.count ?? 0, pageCount: data?.pageCount ?? 0 };
   };
 

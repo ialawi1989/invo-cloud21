@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { ApiService } from '@core/http/api.service';
 
 import { PurchaseOrder, PurchaseOrderLine } from '../../models/purchase-order.model';
+import { postDocCount, postDocList } from '../../services/doc-list-requests';
 
 /**
  * Purchase orders API - the endpoints of the legacy `PurchaseOrderService` (same paths, verbs, payloads).
@@ -31,10 +32,14 @@ export class PurchaseOrdersService {
   }
 
   /** Paged list: `{ list, count, pageCount, startIndex, lastIndex }`. */
-  async getPurchaseList(param: any): Promise<any> {
-    const d = await this.data<any>(this.api.post('accounts/getPurchaseList/', param));
-    if (!d) return { list: [], count: 0, pageCount: 0 };
-    return { list: d.list, count: d.count, pageCount: d.pageCount, startIndex: d.startIndex, lastIndex: d.lastIndex };
+  /** Paged list. With `skipCount: true` the API sends `hasNext` and no count / pageCount (they stay undefined: the total is unknown). */
+  async getPurchaseList(param: any, signal?: AbortSignal): Promise<any> {
+    return postDocList(this.api, 'accounts/getPurchaseList/', param, signal);
+  }
+
+  /** The total for the same search / filters (`countOnly`): the API ignores page, limit and sort. */
+  getPurchaseCount(params: any, signal?: AbortSignal): Promise<number> {
+    return postDocCount(this.api, 'accounts/getPurchaseList/', params, signal);
   }
 
   getPurchaseOrderRaw = (id: string) => this.data(this.api.get('accounts/getPurchaseOrderById/' + id));
