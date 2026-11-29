@@ -14,17 +14,33 @@
 // same regardless of format.
 // ────────────────────────────────────────────────────────────────────
 
+import { isMt940, parseMt940 } from './file-reconciliation-mt940';
+
+export { isMt940, parseMt940 };
+
+/** A non-blocking problem found while reading a file (i18n key + interpolation params). */
+export interface ParseWarning {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
 export interface ParsedCsv {
   headers: string[];
   rows: Record<string, string>[];
+  /** Set for MT940 statements: their columns are fixed, so the mapping UI pre-fills and locks. */
+  source?: 'mt940';
+  warnings?: ParseWarning[];
+  /** MT940 `:25:` account identification. */
+  account?: string;
 }
 
 /** Value for the file input's `accept` attribute. */
 export const RECONCILIATION_FILE_ACCEPT =
-  '.csv,.tsv,.txt,.xlsx,.xlsm,.xls,.ods,text/csv,application/vnd.ms-excel,' +
+  '.csv,.tsv,.txt,.sta,.mt940,.940,.xlsx,.xlsm,.xls,.ods,text/csv,application/vnd.ms-excel,' +
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const EXCEL_EXT = /\.(xlsx|xlsm|xls|ods)$/i;
+const MT940_EXT = /\.(sta|mt940|940)$/i;
 
 /** Read any supported file into headers + rows. Excel files go through
  *  SheetJS (lazy-loaded so it stays out of the main bundle); everything
@@ -33,7 +49,10 @@ export async function parseReconciliationFile(file: File): Promise<ParsedCsv> {
   if (EXCEL_EXT.test(file.name)) {
     return gridToParsed(await readExcelGrid(file));
   }
-  return parseGenericCsv(await file.text());
+  const text = await file.text();
+  // MT940 by extension, or by content (a .txt whose first line is `:20:` / `{1:`).
+  if (MT940_EXT.test(file.name) || isMt940(text)) return parseMt940(text);
+  return parseGenericCsv(text);
 }
 
 /** Parse `text` (a full CSV file's contents) into headers + rows. */

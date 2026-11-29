@@ -26,6 +26,13 @@
           <button type="button" class="fr-file-clear" (click)="clearFile()">{{ 'COMMON.CLEAR' | translate }}</button>
         </div>
 
+        @for (w of parseWarnings(); track $index) {
+          <p class="fr-warn">{{ w.key | translate: w.params }}</p>
+        }
+
+        @if (isMt940()) {
+          <p class="fr-file-status">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.MT940_DETECTED' | translate }}</p>
+        } @else {
         <div class="fr-mapping">
           <label class="fr-mapping__field">
             <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.REFERENCE_COLUMN' | translate }}</span>
@@ -76,6 +83,7 @@
               [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
           </label>
         </div>
+        }
       }
     </div>
   </div>

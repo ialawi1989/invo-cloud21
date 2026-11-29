@@ -15,6 +15,7 @@ import { ToastService } from '@shared/components/toast/toast.service';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/file-reconciliation-csv';
+import { MT940_COLUMNS } from '../../pages/file-reconciliation/file-reconciliation-mt940';
 import {
   ColumnMapping,
   CsvRow,
@@ -108,6 +109,10 @@ export class FileReconcileModalComponent {
   amountCol = signal<string | null>(null);
   debitCol  = signal<string | null>(null);
   creditCol = signal<string | null>(null);
+
+  /** An MT940 statement has fixed columns: the mapping is pre-filled and locked. */
+  isMt940 = computed(() => this.file()?.source === 'mt940');
+  parseWarnings = computed(() => this.file()?.warnings ?? []);
 
   amountModeOptions: SegmentedToggleOption<AmountMode>[] = [
     { value: 'single', label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_SINGLE' },
@@ -281,6 +286,19 @@ export class FileReconcileModalComponent {
     this.file.set(parsed);
     this.fileName.set(name);
     this.excluded.set(new Set());
+    if (parsed.source === 'mt940') {
+      this.dateCol.set(MT940_COLUMNS.transactionDate);
+      this.refCol.set(MT940_COLUMNS.reference);
+      this.descCol.set(MT940_COLUMNS.description);
+      this.amountMode.set('split');
+      this.debitCol.set(MT940_COLUMNS.debit);
+      this.creditCol.set(MT940_COLUMNS.credit);
+      this.amountCol.set(null);
+      this.method.set('both');          // reference first, then amount + date (± window)
+      this.resultTab.set('matched');
+      this.setupOpen.set(false);
+      return;
+    }
     const { headers, rows } = parsed;
     const date = guessColumn(headers, rows, DATE_HINTS);
     const ref  = guessColumn(headers, rows, REFERENCE_HINTS, [date]);

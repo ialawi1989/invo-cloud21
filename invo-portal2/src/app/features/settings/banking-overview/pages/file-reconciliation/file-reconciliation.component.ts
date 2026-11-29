@@ -25,6 +25,7 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from './file-reconciliation-csv';
+import { MT940_COLUMNS } from './file-reconciliation-mt940';
 import {
   ColumnMapping,
   CsvRow,
@@ -143,6 +144,10 @@ export class FileReconciliationComponent implements OnInit {
   file1Name = signal<string>('');
   parsing1  = signal<boolean>(false);
   mapping1  = signal<ColumnMapping>({ ...EMPTY_MAPPING });
+
+  /** An MT940 statement has fixed columns: the mapping is pre-filled and locked. */
+  isMt940 = computed(() => this.file1()?.source === 'mt940');
+  parseWarnings = computed(() => this.file1()?.warnings ?? []);
 
   /** One amount column, or separate Debit / Credit columns. */
   amountMode = signal<AmountMode>('single');
@@ -342,6 +347,15 @@ export class FileReconciliationComponent implements OnInit {
       this.file1Name.set(file.name);
       // Best-effort default mapping from header names — the user can
       // still override any of these via the dropdowns.
+      if (parsed.source === 'mt940') {
+        this.amountMode.set('split');
+        this.debitCol.set(MT940_COLUMNS.debit);
+        this.creditCol.set(MT940_COLUMNS.credit);
+        this.mapping1.set({ referenceCol: MT940_COLUMNS.reference, amountCol: null, dateCol: MT940_COLUMNS.transactionDate });
+        this.method.set('both');        // reference first, then amount + date
+        this.result.set(null);
+        return;
+      }
       const dateCol = guessColumn(parsed.headers, parsed.rows, DATE_HINTS);
       const refCol  = guessColumn(parsed.headers, parsed.rows, REFERENCE_HINTS, [dateCol]);
       const amount  = guessColumn(parsed.headers, parsed.rows, AMOUNT_HINTS, [dateCol, refCol]);

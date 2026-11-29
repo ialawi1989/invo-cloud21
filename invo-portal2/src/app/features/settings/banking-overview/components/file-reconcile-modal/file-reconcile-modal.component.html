@@ -28,7 +28,12 @@
         <button type="button" class="frm-link" (click)="clearFile()">{{ 'COMMON.CLEAR' | translate }}</button>
       </div>
 
-      @if (showSetup()) {
+      @if (isMt940()) {
+        <p class="frm-note">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.MT940_DETECTED' | translate }}</p>
+        @if (result()) {
+          <button type="button" class="frm-link frm-link--end" (click)="setupOpen.set(!setupOpen())">{{ 'COMMON.EDIT' | translate }}</button>
+        }
+      } @else if (showSetup()) {
       <div class="frm-grid">
         <label>
           <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.DATE_COLUMN' | translate }}</span>
@@ -105,6 +110,9 @@
     </section>
     }
 
+    @for (w of parseWarnings(); track $index) {
+      <p class="frm-warn">{{ w.key | translate: w.params }}</p>
+    }
     @if (refWarning()) {
       <p class="frm-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}</p>
     }

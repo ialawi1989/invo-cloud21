@@ -127,8 +127,8 @@
       "WARN_REFERENCE_EMPTY": "The reference column is empty in almost every line, so reference matching cannot find anything. Pick another column, or use Amount + Date.",
       "SKIPPED_ROWS": "{{count}} blank or total lines in the file were skipped.",
       "TILE_MATCHED": "Matched",
-      "TILE_NOT_IN_BOOKS": "On statement, not in books",
-      "TILE_OUTSTANDING": "In books, not on statement",
+      "TILE_NOT_IN_BOOKS": "Bank",
+      "TILE_OUTSTANDING": "Invo Books",
       "HINT_NOT_IN_BOOKS": "These statement lines have no entry in the books yet, for example bank charges or interest. Record them, then reconcile again.",
       "HINT_OUTSTANDING": "These entries are in the books but not on the statement. They are usually outstanding items, such as cheques or deposits that have not cleared yet.",
       "COL_STATEMENT": "Statement",
@@ -146,13 +146,18 @@
       "SETUP_DONE": "Done",
       "RESET": "Reset",
       "TAB_MATCHED": "Matched",
-      "TAB_UNMATCHED_1": "Unmatched (Your file)",
-      "TAB_UNMATCHED_2": "Unmatched (Our transactions)",
+      "TAB_UNMATCHED_1": "Bank",
+      "TAB_UNMATCHED_2": "Invo Books",
       "EMPTY_MATCHED": "No matching records found with the current settings.",
       "EMPTY_UNMATCHED": "No unmatched records — everything lined up.",
       "ERROR_EMPTY_FILE": "No columns were found in that file.",
       "ERROR_PARSE_FAILED": "Couldn't read that file. Please check it's a valid CSV or Excel file.",
-      "ERROR_MATCH_FAILED": "Couldn't run the reconciliation. Please try again."
+      "ERROR_MATCH_FAILED": "Couldn't run the reconciliation. Please try again.",
+      "MT940_DETECTED": "MT940 statement detected: the columns are mapped automatically (Transaction Date, Reference, Debit, Credit).",
+      "MT940_BALANCE_MISMATCH": "Statement {{statement}}: opening balance + credits − debits is {{actual}}, but the closing balance in the file is {{expected}}. The file may be incomplete.",
+      "MT940_BALANCE_GAP": "Statement {{statement}} opens at {{opening}}, but the previous statement closed at {{previous}}. A statement may be missing.",
+      "MT940_ACCOUNT_MISMATCH": "The statement is for account {{iban}}, not the selected account ({{expected}}).",
+      "MT940_LINE_SKIPPED": "Line {{line}} of the file could not be read and was skipped."
     }
   }
 }
