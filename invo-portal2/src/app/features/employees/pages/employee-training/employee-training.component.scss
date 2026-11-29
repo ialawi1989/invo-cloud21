@@ -6,7 +6,7 @@
  * and the effective figure emphasised. The server preserves the original on
  * purpose; hiding it in the UI would undo that.
  */
-.employee-performance { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.employee-training { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 
 // ─── Shared HR error banner ──────────────────────────────────────────────
 .hr-error {
@@ -390,15 +390,3 @@
   gap: 0.375rem;
 }
 
-.perf-file {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.875rem;
-  min-width: 0;
-
-  &__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  &__size { color: var(--text-muted, var(--ui-muted)); font-size: 0.75rem; }
-}
-
-.perf-upload { align-self: flex-start; cursor: pointer; }

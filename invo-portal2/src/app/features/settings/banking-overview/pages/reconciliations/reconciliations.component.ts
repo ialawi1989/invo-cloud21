@@ -237,9 +237,9 @@ export class ReconciliationsComponent implements OnInit {
       {
         size: 'sm',
         data: {
-          title:   this.translate.instant('MESSAGE.CONFIRM_WARNING'),
-          message: '',
-          confirm: this.translate.instant('MESSAGE.YES'),
+          title:   this.translate.instant('BANKING_OVERVIEW.FORM.UNDO_CONFIRM_TITLE'),
+          message: this.translate.instant('BANKING_OVERVIEW.FORM.UNDO_CONFIRM_MESSAGE'),
+          confirm: this.translate.instant('COMMON.YES'),
         },
       },
     );
@@ -247,7 +247,7 @@ export class ReconciliationsComponent implements OnInit {
     try {
       const ok = await this.service.undo(row.id);
       if (ok) {
-        this.toast.success('MESSAGE.SUCCESSFULLY_UNDO');
+        this.toast.success('BANKING_OVERVIEW.FORM.UNDO_SUCCESS');
         this.latestPeriod.set(null);
         this.listPage?.refresh();
       } else {

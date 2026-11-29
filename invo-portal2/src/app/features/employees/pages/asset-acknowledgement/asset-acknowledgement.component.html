@@ -1,0 +1,74 @@
+<div class="ack">
+  <header class="ack__head">
+    <button type="button" class="btn btn-link ack__back" (click)="back()">
+      <span class="ui-icon ui-icon-arrow-left" aria-hidden="true"></span>
+      {{ 'EMPLOYEES.ASSETS.ACK.BACK' | translate }}
+    </button>
+    <h1 class="ack__title">{{ 'EMPLOYEES.ASSETS.ACK.TITLE' | translate }}</h1>
+    @if (ack(); as a) {
+      <span class="ack__status" [class.ack__status--signed]="a.status === 'Signed'">
+        {{ (a.status === 'Signed' ? 'EMPLOYEES.ASSETS.ACK.STATUS_SIGNED' : 'EMPLOYEES.ASSETS.ACK.STATUS_PENDING') | translate }}
+      </span>
+    }
+  </header>
+
+  @if (error(); as err) {
+    <div class="hr-error" role="alert">
+      <div class="hr-error__title">{{ err.titleKey | translate }}</div>
+      @if (err.hintKey) { <div class="hr-error__hint">{{ err.hintKey | translate }}</div> }
+      @if (err.detail) { <pre class="hr-error__detail">{{ err.detail }}</pre> }
+      <button type="button" class="hr-error__dismiss" (click)="error.set(null)">
+        {{ 'COMMON.DISMISS' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (loading() && !ack()) {
+    <app-list-skeleton />
+  } @else if (ack(); as a) {
+    @if (isPending()) {
+      <div class="ack__lang">
+        <span class="ack__lang-label">{{ 'EMPLOYEES.ASSETS.ACK.LANGUAGE' | translate }}</span>
+        <app-segmented-toggle [options]="languageOptions" [value]="language()" (valueChange)="onLanguage($event)" />
+      </div>
+    }
+
+    <!-- The exact text that is signed. Read-only, in its own language's direction. -->
+    <section class="ack__paper" [attr.dir]="textDir()" [attr.lang]="a.language" aria-labelledby="ack-text-label">
+      <h2 id="ack-text-label" class="sr-only">{{ 'EMPLOYEES.ASSETS.ACK.TEXT_LABEL' | translate }}</h2>
+      <pre class="ack__text">{{ a.renderedText }}</pre>
+
+      @if (isSigned() && a.signatureImage) {
+        <img class="ack__signature" [src]="a.signatureImage"
+             [alt]="'EMPLOYEES.ASSETS.ACK.SIGNATURE_ALT' | translate" />
+      }
+    </section>
+
+    @if (isSigned()) {
+      <p class="ack__signed-note">
+        {{ 'EMPLOYEES.ASSETS.ACK.SIGNED_ON' | translate: { name: a.signerName || '', date: (a.signedAt | date: 'medium') } }}
+        <span class="ack__role">
+          {{ (a.signedByRole === 'hr' ? 'EMPLOYEES.ASSETS.ACK.SIGNED_BY_HR' : 'EMPLOYEES.ASSETS.ACK.SIGNED_BY_SELF') | translate }}
+        </span>
+      </p>
+      <div class="ack__actions">
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="download()">
+          {{ 'EMPLOYEES.ASSETS.ACK.DOWNLOAD' | translate }}
+        </button>
+      </div>
+    } @else if (a.canSign) {
+      <p class="ack__hint">{{ 'EMPLOYEES.ASSETS.ACK.SIGN_HERE' | translate }}</p>
+      <app-signature-pad
+        [ariaLabel]="'EMPLOYEES.ASSETS.ACK.PAD_LABEL' | translate"
+        (changed)="signature.set($event)"
+        (isEmptyChange)="padEmpty.set($event)" />
+      <div class="ack__actions">
+        <button type="button" class="btn btn-primary" [disabled]="!confirmEnabled()" (click)="confirm()">
+          {{ 'EMPLOYEES.ASSETS.ACK.CONFIRM' | translate }}
+        </button>
+      </div>
+    } @else {
+      <p class="ack__hint">{{ 'EMPLOYEES.ASSETS.ACK.WAITING' | translate }}</p>
+    }
+  }
+</div>

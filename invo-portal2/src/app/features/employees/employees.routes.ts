@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Routes } from '@angular/router';
+import { CanActivateFn, RedirectFunction, Router, Routes } from '@angular/router';
 import { LanguageService } from '@core/i18n/language.service';
 import { privilegeGuard } from '@core/guards/privilege.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { hrPrivilegeGuard } from './hr-privilege';
+import { hrAnyEntries, tabByKey } from './hr-tab-sections';
 import { employeeEarningsGuard } from './employee-earnings.guard';
 
 /**
@@ -24,15 +25,23 @@ import { employeeEarningsGuard } from './employee-earnings.guard';
  *   /employees/payouts/:id     → payout form (0 = new)
  *   /employees/tips            → pool-tip distribution (needs tips switched on)
  *   /employees/my-account      → the signed-in employee's own account
+ *   /employees/acknowledgements/:assignmentId → asset acknowledgement + signature (subject, or `sign`)
  *   /employees/invitation/:id  → invite / edit invited employee (0 = new)
  *   /employees/new              → add-employee form (single page)
  *   /employees/:id             → employee record shell; redirects to the form
- *   /employees/:id/edit        → the form; `?section=` narrows it to one card
- *   /employees/:id/assets      → assets tab
- *   /employees/:id/leave       → leave tab (reachable by the subject with no grant)
- *   /employees/:id/performance → performance reviews and trainings
- *   /employees/:id/disciplinary → disciplinary records (subject may read their own)
- *   /employees/:id/payroll     → pay, bank details and loans
+ *   /employees/:id/edit        → Profile: the form. `?view=basic|employment` picks the pane
+ *                                (assets live in the Employment pane, `focus=assets`);
+ *                                `?section=` narrows it to one card
+ *   /employees/:id/time-pay    → Time & Pay: `?view=leave|payroll|end-of-service`
+ *                                (leave reachable by the subject with no grant)
+ *   /employees/:id/performance → Performance: `?view=evaluations|training|disciplinary`
+ *                                (disciplinary: the subject may read their own)
+ *
+ *   The record is THREE tabs; the old per-module paths are redirects, kept so
+ *   bookmarks and links still land on the right section:
+ *     :id/assets → edit?view=employment&focus=assets      :id/leave → time-pay?view=leave
+ *     :id/payroll → time-pay?view=payroll                 :id/end-of-service → time-pay?view=end-of-service
+ *     :id/disciplinary → performance?view=disciplinary
  *
  * Static segments are declared before `:id` so they win the match.
  */
@@ -48,6 +57,30 @@ const serviceTeamTranslationsLoaded: CanActivateFn = async () => {
   await Promise.all([lang.loadFeature('employees'), lang.loadFeature('appointments')]);
   return true;
 };
+
+/**
+ * Redirect an old record sub-path to its new home, keeping the employee id.
+ *
+ * Built from the URL being navigated (Router.currentNavigation()): the last
+ * segment is swapped (/employees/42/leave -> /employees/42/time-pay) and the
+ * query params are merged over whatever the old link carried. A plain relative
+ * redirect string was tried first and drops the query string, which is where the
+ * section lives. Falls back to that string if no navigation is in flight.
+ * Exported for the route spec, which pins every target.
+ */
+export function redirectTo(path: string, query: Record<string, string>): RedirectFunction {
+  return () => {
+    const router = inject(Router);
+    const tree = router.currentNavigation()?.extractedUrl;
+    const segments = tree?.root.children['primary']?.segments.map(s => s.path);
+    if (!tree || !segments?.length) {
+      return `${path}?${new URLSearchParams(query).toString()}`;
+    }
+    return router.createUrlTree(['/', ...segments.slice(0, -1), path], {
+      queryParams: { ...tree.queryParams, ...query },
+    });
+  };
+}
 
 export const EMPLOYEES_ROUTES: Routes = [
   {
@@ -203,6 +236,18 @@ export const EMPLOYEES_ROUTES: Routes = [
       import('./pages/my-account/my-account.component').then(m => m.MyAccountComponent),
   },
   {
+    // The page for ONE asset's acknowledgement. No HR grant guard on purpose: the
+    // id names an assignment, not an employee, so "is this the subject" cannot be
+    // known here. The server answers who may read and who may sign (`canSign`),
+    // and refuses anyone who is neither the subject nor a viewer.
+    path: 'acknowledgements/:assignmentId',
+    canActivate: [translationsLoaded],
+    data: { pageWidth: 'form' },
+    loadComponent: () =>
+      import('./pages/asset-acknowledgement/asset-acknowledgement.component')
+        .then(m => m.AssetAcknowledgementComponent),
+  },
+  {
     path: 'invitation/:id',
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
@@ -288,104 +333,34 @@ export const EMPLOYEES_ROUTES: Routes = [
        * grant.
        */
       {
-        path: 'assets',
+        // Time & Pay: Leave, Payroll and End of Service as sections. Opens on ANY
+        // of their grants (`hrAny`, derived from the same config the tab strip
+        // uses); the subject also gets in through Leave's self entry. The page
+        // shows only the sections the viewer may see.
+        path: 'time-pay',
         canActivate: [hrPrivilegeGuard],
-        // `view` on `employeeAssetSecurity`. The edit grant is checked inside
-        // the tab, not here: an employee may read what they are said to be
-        // holding without being able to mark their own laptop returned.
-        data: { hrGroup: 'employeeAssetSecurity', hrAction: 'view' },
+        data: { hrAny: hrAnyEntries(tabByKey('time-pay')) },
         loadComponent: () =>
-          import('./pages/employee-assets/employee-assets.component')
-            .then(m => m.EmployeeAssetsComponent),
+          import('./pages/employee-time-pay/employee-time-pay.component')
+            .then(m => m.EmployeeTimePayComponent),
       },
       {
-        path: 'leave',
-        canActivate: [hrPrivilegeGuard],
-        data: {
-          hrGroup: 'employeeLeaveSecurity',
-          hrAction: 'view',
-          /**
-           * The subject reaches their own leave with no grant at all — the
-           * server admits them on `isSelf`, because leave is the module where
-           * the employee is the author. Requiring the view grant here would
-           * lock every employee out of their own leave while the API would
-           * have served them.
-           *
-           * Set on this route ONLY. Reading your own disciplinary record or
-           * your own calibration is a different question, and the server
-           * answers it differently.
-           */
-          hrSelfAllowed: true,
-        },
-        loadComponent: () =>
-          import('./pages/employee-leave/employee-leave.component')
-            .then(m => m.EmployeeLeaveComponent),
-      },
-      {
+        // Performance: Evaluations, Training and Disciplinary. A viewer with no
+        // performance grant (the subject) enters through Disciplinary's self
+        // entry and sees that section only.
         path: 'performance',
         canActivate: [hrPrivilegeGuard],
-        // `view` only. The subject and the named reviewer also reach reviews
-        // server-side, but neither is knowable from the route — the reviewer
-        // is a property of individual ROWS, not of the record — so the guard
-        // asks the one question it can answer and the tab asks the rest per
-        // review. No hrSelfAllowed: reading your own calibration is not the
-        // same question as reading your own leave.
-        data: { hrGroup: 'employeePerformanceSecurity', hrAction: 'view' },
+        data: { hrAny: hrAnyEntries(tabByKey('performance')) },
         loadComponent: () =>
-          import('./pages/employee-performance/employee-performance.component')
-            .then(m => m.EmployeePerformanceComponent),
+          import('./pages/employee-performance-tab/employee-performance-tab.component')
+            .then(m => m.EmployeePerformanceTabComponent),
       },
-      {
-        path: 'disciplinary',
-        canActivate: [hrPrivilegeGuard],
-        data: {
-          hrGroup: 'employeeDisciplinarySecurity',
-          hrAction: 'view',
-          /**
-           * The SECOND route to carry this, and for a different reason from
-           * leave's. There the subject is the author; here they are only a
-           * reader — but `mayRead` in the controller opens with
-           * `if (isSelf(...)) return true`, because a warning nobody is allowed
-           * to show the employee is not a warning.
-           *
-           * The tab enforces the rest: no edit, no acknowledgement, and the
-           * escalation panel is absent for them entirely.
-           */
-          hrSelfAllowed: true,
-        },
-        loadComponent: () =>
-          import('./pages/employee-disciplinary/employee-disciplinary.component')
-            .then(m => m.EmployeeDisciplinaryComponent),
-      },
-      {
-        // End of Service. `complete` is a separate grant, but the guard can
-        // only ask one question, so it asks the broader entry condition — the
-        // tab itself hides the completion button from anyone without it.
-        path: 'end-of-service',
-        canActivate: [hrPrivilegeGuard],
-        data: { hrGroup: 'employeeEosSecurity', hrAction: 'view' },
-        loadComponent: () =>
-          import('./pages/employee-eos/employee-eos.component')
-            .then(m => m.EmployeeEosComponent),
-      },
-      {
-        path: 'payroll',
-        canActivate: [hrPrivilegeGuard],
-        // `viewPay`, NOT `view` — payroll's grants are named differently
-        // because pay and bank details are separate. The guard can only ask one
-        // question, so it asks the broader of the two entry conditions and the
-        // tab gates each panel on its own grant; someone holding `viewBank`
-        // alone reaches the route and sees the bank panel only.
-        //
-        // No hrSelfAllowed: the server admits the subject on `isSelf`, but a
-        // waiver here would open the route to anyone viewing their own record
-        // and the panels below already handle it — `mayViewPay` and
-        // `mayViewBank` both return true for the subject.
-        data: { hrGroup: 'employeePayrollSecurity', hrAction: 'viewPay' },
-        loadComponent: () =>
-          import('./pages/employee-payroll/employee-payroll.component')
-            .then(m => m.EmployeePayrollComponent),
-      },
+      // ── Old per-module paths, redirected to where the section now lives ──────
+      { path: 'assets', pathMatch: 'full', redirectTo: redirectTo('edit', { view: 'employment', focus: 'assets' }) },
+      { path: 'leave', pathMatch: 'full', redirectTo: redirectTo('time-pay', { view: 'leave' }) },
+      { path: 'payroll', pathMatch: 'full', redirectTo: redirectTo('time-pay', { view: 'payroll' }) },
+      { path: 'end-of-service', pathMatch: 'full', redirectTo: redirectTo('time-pay', { view: 'end-of-service' }) },
+      { path: 'disciplinary', pathMatch: 'full', redirectTo: redirectTo('performance', { view: 'disciplinary' }) },
     ],
   },
 ];

@@ -7,7 +7,6 @@ import {
   OnDestroy,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -29,7 +28,8 @@ import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
 import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
+import { HrSectionTab, HrSectionTabsComponent } from '../../components/hr-section-tabs/hr-section-tabs.component';
+import { EmployeeAssetsComponent } from '../employee-assets/employee-assets.component';
 import { FormErrorSummaryComponent } from '@shared/components/form-error-summary/form-error-summary.component';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, FormActionExtraDirective } from '@shared/components/form-actions/form-actions.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
@@ -70,22 +70,15 @@ import {
 } from '../../models/field-manifest.types';
 import { countryOptions, languageOptions } from '../../models/employee-catalogs';
 import {
+  HR_ASSETS,
   HR_PAYROLL,
   hrFieldsEnabled,
-  hrDocumentsEnabled,
   hrModuleEnabled,
 } from '../../employee-feature-flags';
 import { EmployeePayrollService, PayrollRow } from '../../services/employee-payroll.service';
 import { hrGrantFor } from '../../hr-privilege';
 import { AuthService } from '@core/auth/auth.service';
-import {
-  AttachmentAccess,
-  HrFileAttachmentsComponent,
-  attachmentAccess,
-} from '../../components/hr-file-attachments/hr-file-attachments.component';
-import { EmployeeDocumentsComponent } from '../employee-documents/employee-documents.component';
-import { EmployeeDocument, EmployeeDocumentService } from '../../services/employee-document.service';
-import { EmployeeFileService, FILE_ENTITY } from '../../services/employee-file.service';
+import { AttachmentSlotGroup } from '../../components/employee-slot-attachments/slot-attachment-access';
 import { GuidedTourService } from '@shared/services/guided-tour.service';
 import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from './employee-form.tour';
 import { FieldRendererComponent } from './components/field-renderer/field-renderer.component';
@@ -97,7 +90,12 @@ import { BranchSettingsService } from '../../../settings/services/branch-setting
 import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Tabs of the full employee form. */
-export type EmployeeFormTab = 'basic' | 'personal' | 'employment' | 'payment';
+/**
+ * The form's panes. Personal details moved INTO the Employment pane (its first
+ * section), so there are two. `'payment'` stays only as a `showsSection()` key
+ * for the create-only payment card, which also lives in the Employment pane.
+ */
+export type EmployeeFormTab = 'basic' | 'employment';
 
 /** Minimal option shape used by both the privilege and branch dropdowns. */
 interface Option {
@@ -120,13 +118,11 @@ interface Option {
  * so unknown fields round-trip untouched. The heavy `privileges` blob is
  * dropped from the payload (mirrors the legacy `delete this.employeeData.privileges`).
  */
-type DocSlot = { types: string[]; heading: string };
-const NO_SLOTS: Record<string, DocSlot> = {};
 
 @Component({
   selector: 'app-employee-form',
   standalone: true,
-  imports: [PageHeaderComponent, EmployeeDocumentsComponent, TooltipDirective, FormSkeletonComponent, 
+  imports: [PageHeaderComponent, TooltipDirective, FormSkeletonComponent, 
     CommonModule,
     RouterModule,
     ReactiveFormsModule,
@@ -137,12 +133,12 @@ const NO_SLOTS: Record<string, DocSlot> = {};
     FormActionSecondaryDirective,
     FormActionExtraDirective,
     FormErrorSummaryComponent,
-    SegmentedToggleComponent,
+    HrSectionTabsComponent,
+    EmployeeAssetsComponent,
     ToggleComponent,
     SearchDropdownComponent,
     DatePickerComponent,
     FieldRendererComponent,
-    HrFileAttachmentsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-form.component.html',
@@ -151,8 +147,6 @@ const NO_SLOTS: Record<string, DocSlot> = {};
 export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveComponent {
   private fb          = inject(FormBuilder);
   private service     = inject(EmployeeService);
-  private documentService = inject(EmployeeDocumentService);
-  private fileService = inject(EmployeeFileService);
   private auth        = inject(AuthService);
   private manifestSvc = inject(EmployeeFieldManifestService);
   private branchSvc   = inject(BranchSettingsService);
@@ -374,72 +368,52 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
    */
   hrFields = hrFieldsEnabled();
 
-  // ── Document attachments ───────────────────────────────────────────────
+  // ── Per-section attachments ────────────────────────────────────────────
   /**
-   * The employee's documents and their files, surfaced on the form itself so
-   * an attachment does not require finding the Documents tab first.
+   * Files attached under the Personal Details and Employment fields. The upload
+   * path is `<app-hr-file-attachments>` (via `<app-employee-slot-attachments>`)
+   * and `EmployeeFileService`; nothing here posts a file itself.
    *
-   * The upload path is `HrFileAttachmentsComponent` and
-   * `EmployeeFileService` — the same ones the Documents tab uses. Nothing here
-   * posts a file itself: a second upload path would be a second place for the
-   * signed-URL and content-type rules to drift.
+   * Gate (see `slotAttachmentAccess`): saved employee + the `hr.profile` flag;
+   * view and upload both need `employeeProfileSecurity.viewSensitive` (the
+   * subject may view their own, never upload). The server enforces the same.
    */
-  private documentsFlag = hrDocumentsEnabled();
-  readonly documents = signal<EmployeeDocument[]>([]);
-  private fileCatalogOk = signal<boolean>(false);
+  readonly attachmentsEmployeeId = computed<string | null>(() =>
+    !this.isCreate() && this.hrFields() ? this.employeeId() : null);
 
-  /**
-   * Whether the section renders, and whether its control is usable.
-   *
-   * Three gates, exactly the ones the tab strip applies: the company has the
-   * module, the viewer holds the grant, and there is a record to attach to.
-   * A new employee sees the section disabled with a reason rather than a
-   * control that would fail on submit.
-   */
-  readonly attachAccess = computed<AttachmentAccess>(() => attachmentAccess({
-    isNew: this.isCreate(),
-    featureEnabled: this.documentsFlag(),
-    canView: hrGrantFor(this.privilegeSvc, this.auth, 'employeeDocumentSecurity', 'view'),
-    canEdit: hrGrantFor(this.privilegeSvc, this.auth, 'employeeDocumentSecurity', 'edit'),
-    storageConfigured: this.fileCatalogOk(),
-  }));
+  readonly canEditAttachments = computed<boolean>(() =>
+    hrGrantFor(this.privilegeSvc, this.auth, 'employeeProfileSecurity', 'viewSensitive'));
+  readonly canViewAttachments = computed<boolean>(() =>
+    this.canEditAttachments()
+    || (!!this.employeeId() && String((this.auth.currentEmployee as any)?.id ?? '') === String(this.employeeId())));
 
-  /** Reload the document list after an upload or a removal. */
-  async reloadDocuments(): Promise<void> {
-    const id = this.employeeId();
-    if (!id || this.isCreate()) { this.documents.set([]); return; }
-    try {
-      this.documents.set(await this.documentService.list(id));
-    } catch {
-      // A failed document list must not take the whole form down — the rest of
-      // the record is still editable and still saveable.
-      this.documents.set([]);
-    }
-  }
+  /** Personal Details: identity + visa under nationality, one slot each elsewhere. */
+  readonly profileAttachmentSlots: Record<string, AttachmentSlotGroup> = {
+    nationality: {
+      entity: 'employeePersonal',
+      slots: [
+        { slot: 'identity', labelKey: 'EMPLOYEES.FILES.SLOT_IDENTITY' },
+        // Always offered, optional: NOT conditional on nationality.
+        { slot: 'visa', labelKey: 'EMPLOYEES.FILES.SLOT_VISA' },
+      ],
+    },
+    education: {
+      entity: 'employeePersonal',
+      slots: [{ slot: 'qualification', labelKey: 'EMPLOYEES.FILES.SLOT_QUALIFICATION' }],
+    },
+    dependents: {
+      entity: 'employeePersonal',
+      slots: [{ slot: 'other', labelKey: 'EMPLOYEES.FILES.SLOT_OTHER' }],
+    },
+  };
 
-  trackDocument = (_: number, d: EmployeeDocument) => d.id;
-
-  /** Entity key for the attachments component — documents, on this form. */
-  readonly documentEntity = FILE_ENTITY.document;
-
-  /** Documents attach to a saved employee only, and only with the grant. */
-  readonly docsEmployeeId = computed<string | null>(() =>
-    !this.isCreate() && this.attachAccess().visible ? this.employeeId() : null);
-
-  private slot(types: string[], key: string) {
-    return { types, heading: this.translate.instant(key) };
-  }
-  /** Each section shows the documents that belong to it, directly beneath it. */
-  readonly profileDocSlots = computed<Record<string, { types: string[]; heading: string }>>(() => {
-    if (!this.docsEmployeeId()) return NO_SLOTS;
-    return {
-      nationality: this.slot(['nationalId', 'passport', 'visa', 'workPermit'], 'EMPLOYEES.FILES.SECTION_IDENTITY'),
-      education: this.slot(['qualification'], 'EMPLOYEES.FILES.SECTION_QUALIFICATION'),
-      dependents: this.slot(['drivingLicence', 'healthCard', 'other'], 'EMPLOYEES.FILES.SECTION_OTHER'),
-    };
-  });
-  readonly employmentDocSlots = computed<Record<string, { types: string[]; heading: string }>>(() =>
-    this.docsEmployeeId() ? <Record<string, DocSlot>>{ contractEndDate: this.slot(['contract'], 'EMPLOYEES.FILES.SECTION_CONTRACT') } : NO_SLOTS);
+  /** Employment: the contract, under the contract end date. */
+  readonly employmentAttachmentSlots: Record<string, AttachmentSlotGroup> = {
+    contractEndDate: {
+      entity: 'employeeEmployment',
+      slots: [{ slot: null, labelKey: 'EMPLOYEES.FILES.SECTION_CONTRACT' }],
+    },
+  };
 
   /**
    * Disclosure state for the two HR cards.
@@ -456,28 +430,44 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
   // `?section=` edit ignores tabs entirely.
   readonly activeTab = signal<EmployeeFormTab>('basic');
 
-  /** Tabs on offer. Personal and Payment only exist where their cards do. */
+  /** Element id to scroll to once the form has rendered (deep links). */
+  private pendingScroll: string | null = null;
+
+  /** Panes on offer: Basic and Employment (Personal details, dates, payment and assets live in the latter). */
   readonly tabs = computed<{ key: EmployeeFormTab; labelKey: string; errors: number }[]>(() => {
     this.manifest(); // the manifest groups join the form late
     this.formStatusTick();
-    const out: { key: EmployeeFormTab; labelKey: string; errors: number }[] = [
+    return [
       { key: 'basic', labelKey: 'EMPLOYEES.WIZARD.BASIC', errors: this.tabErrors('basic') },
+      { key: 'employment', labelKey: 'EMPLOYEES.WIZARD.EMPLOYMENT', errors: this.tabErrors('employment') },
     ];
-    if (this.profileGroup() || this.attachAccess().visible) {
-      out.push({ key: 'personal', labelKey: 'EMPLOYEES.WIZARD.PERSONAL', errors: this.tabErrors('personal') });
-    }
-    out.push({ key: 'employment', labelKey: 'EMPLOYEES.WIZARD.EMPLOYMENT', errors: this.tabErrors('employment') });
-    // Payment details live inside the Employment (payroll) tab — no tab of their own.
-    return out;
   });
 
-  /** Segmented-toggle options; a red-count badge marks tabs with errors. */
-  readonly tabOptions = computed<SegmentedToggleOption<EmployeeFormTab>[]>(() =>
+  /** Sub-tab bar sections; a count badge marks panes with errors. */
+  readonly tabSections = computed<HrSectionTab[]>(() =>
     this.tabs().map((t) => ({
-      value: t.key,
+      key: t.key,
       label: t.labelKey,
       count: t.errors > 0 ? t.errors : null,
     })));
+
+  /** The bar resolved `?view=` (unknown values fall back to Basic); follow it. */
+  onViewChange(view: string | null): void {
+    if (view === 'basic' || view === 'employment') this.activeTab.set(view);
+  }
+
+  /**
+   * Employee id for the Assets section, only once the record exists and the
+   * viewer may see assets (flag + `employeeAssetSecurity.view`). Assets save on
+   * their own, so a new employee cannot have any yet.
+   */
+  private assetsFlag = hrModuleEnabled(HR_ASSETS);
+  readonly assetsEmployeeId = computed<string | null>(() => {
+    const id = this.employeeId();
+    if (this.isCreate() || !id) return null;
+    if (!this.assetsFlag()) return null;
+    return hrGrantFor(this.privilegeSvc, this.auth, 'employeeAssetSecurity', 'view') ? id : null;
+  });
 
   /** Bumped on every form status change so `tabs()` can re-flag invalid tabs. */
   private formStatusTick = signal(0);
@@ -513,14 +503,14 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
     this.writeTabToUrl(key);
   }
 
-  /** Keep the current form tab in `?formTab=` so a refresh or shared link
+  /** Keep the current form tab in `?view=` so a refresh or shared link
    *  reopens on the same tab. Replaces the history entry — switching tabs is
    *  not navigation worth a Back press. */
   private writeTabToUrl(key: EmployeeFormTab): void {
     if (this.editSection()) return;
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { formTab: key === 'basic' ? null : key },
+      queryParams: { view: key, formTab: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -539,10 +529,10 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
     switch (key) {
       case 'basic':
         return named(['name', 'email', 'password', 'passcode', 'msr', 'privilegeId', 'branchIds']);
-      case 'personal':
-        return leaves(this.profileGroup());
       case 'employment':
-        return named(['hireDate', 'terminationDate']) + leaves(this.employmentGroup());
+        // Personal details are the first section of this pane.
+        return leaves(this.profileGroup())
+          + named(['hireDate', 'terminationDate']) + leaves(this.employmentGroup());
       default:
         return 0;
     }
@@ -553,7 +543,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
     const dirty = (key: EmployeeFormTab, names: string[], group?: FormGroup | null) =>
       names.some((n) => this.form.get(n)?.invalid) || group?.invalid === true;
     if (dirty('basic', ['name', 'email', 'password', 'passcode', 'msr', 'privilegeId', 'branchIds'])) return 'basic';
-    if (this.profileGroup()?.invalid) return 'personal';
+    if (this.profileGroup()?.invalid) return 'employment';
     if (dirty('employment', ['hireDate', 'terminationDate'], this.employmentGroup())) return 'employment';
     return null;
   }
@@ -567,7 +557,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
    */
   private revealInvalidSections(): void {
     const tab = this.firstInvalidTab();
-    if (tab) this.activeTab.set(tab);
+    if (tab) this.selectTab(tab);
 
     // After the pane has shown, put the first offending control on screen.
     setTimeout(() => {
@@ -854,13 +844,6 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
   constructor() {
     withTranslations('employees');
 
-    // A restored tab that this form doesn't offer (e.g. no personal section)
-    // would hide every pane — fall back to Basic once the manifest has settled.
-    effect(() => {
-      if (this.loading() || !this.manifest()) return;
-      if (!this.tabs().some((t) => t.key === this.activeTab())) this.activeTab.set('basic');
-    });
-
     this.translate.onTranslationChange
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.i18nTick.update((n) => n + 1));
@@ -907,17 +890,36 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
     // details now live on the Payroll tab, so send people there rather than to an
     // empty page.
     if (!this.isCreate() && section === 'payment' && id) {
-      void this.router.navigate(['/employees', id, 'payroll'], { replaceUrl: true });
+      void this.router.navigate(['/employees', id, 'time-pay'], { queryParams: { view: 'payroll' }, replaceUrl: true });
       return;
     }
 
-    // `?formTab=personal` — reopen on the tab the user was on. Validated
-    // against the tabs actually on offer once the manifest has loaded (below).
-    const wanted = this.route.snapshot.queryParamMap?.get('formTab')
-      ?? this.route.parent?.snapshot.queryParamMap?.get('formTab');
-    if (!this.editSection() && (wanted === 'personal' || wanted === 'employment')) {
-      this.activeTab.set(wanted);
+    // Deep links. Canonical: `?view=basic|employment` (the sub-tab bar reads it
+    // too). Legacy `?formTab=personal|employment` still works: Personal details
+    // are now the first section of the Employment pane, so `personal` opens that
+    // pane and scrolls to them, and the URL is rewritten to the canonical form.
+    // `?focus=assets` opens Employment and scrolls to the Assets section.
+    const qp = (k: string) => this.route.snapshot.queryParamMap?.get(k)
+      ?? this.route.parent?.snapshot.queryParamMap?.get(k) ?? null;
+    const view = qp('view');
+    const legacy = qp('formTab');
+    const focus = qp('focus');
+    let scrollTarget: string | null = null;
+    if (!this.editSection()) {
+      if (view === 'employment' || view === 'basic') this.activeTab.set(view);
+      if (legacy === 'personal' || legacy === 'employment') {
+        this.activeTab.set('employment');
+        if (legacy === 'personal') scrollTarget = 'emp-personal';
+        if (!this.isCreate()) {
+          void this.router.navigate([], {
+            relativeTo: this.route, queryParams: { view: 'employment', formTab: null },
+            queryParamsHandling: 'merge', replaceUrl: true,
+          });
+        }
+      }
+      if (focus === 'assets') { this.activeTab.set('employment'); scrollTarget = 'emp-assets'; }
     }
+    this.pendingScroll = scrollTarget;
 
     // Keeps the per-tab "has an error" dots in step with the form.
     this.form.statusChanges
@@ -930,23 +932,14 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
       // With the HR fields flagged off there's nothing to fetch and nothing to
       // build: the form is exactly the pre-phase-1 form plus the access flag.
       const hr = this.hrFields();
-      // Documents and the file catalogue ride along with the rest rather than
-      // waiting for the record: neither blocks the form, and both resolve
-      // before the section can be interacted with. A failure in either leaves
-      // the section empty and the form fully usable.
-      const docsWanted = !this.isCreate() && this.documentsFlag();
-      const [, , data, manifest, lookups, docs, catalog] = await Promise.all([
+      const [, , data, manifest, lookups] = await Promise.all([
         this.loadPrivileges(),
         this.loadBranches(),
         this.isCreate() ? Promise.resolve(null) : this.service.getOne(id!),
         hr ? this.manifestSvc.getManifest() : Promise.resolve(null),
         hr ? this.service.getEmploymentLookups() : Promise.resolve({ departments: [], positions: [] }),
-        docsWanted ? this.documentService.list(id!).catch(() => []) : Promise.resolve([]),
-        this.documentsFlag() ? this.fileService.catalog().catch(() => null) : Promise.resolve(null),
       ]);
 
-      this.documents.set(docs);
-      this.fileCatalogOk.set(catalog?.storageConfigured === true);
       // The payment step's method rides on the pay revision, so the revision
       // has to be in hand before the step can seed or save it.
       void this.loadCurrentPay();
@@ -983,7 +976,16 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
     } finally {
       this.loading.set(false);
       this.loaded = true;
+      this.scrollToPending();
     }
+  }
+
+  /** Deep-link scroll (, legacy ), once the panes exist. */
+  private scrollToPending(): void {
+    const id = this.pendingScroll;
+    if (!id) return;
+    this.pendingScroll = null;
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
   // ── Manifest groups ────────────────────────────────────────────────────
@@ -1547,7 +1549,6 @@ export class EmployeeFormComponent implements OnInit, OnDestroy, CanLeaveCompone
       if (this.isCreate() && newId) {
         this.employeeId.set(String(newId));
         this.original.set({ ...(this.original() ?? {}), id: String(newId) } as EmployeeDetails);
-        await this.reloadDocuments();
         // `loadCurrentPay` bailed during ngOnInit because the record did not
         // exist yet. Now it does, so ask again — otherwise the payment
         // section would always believe there is no revision to hang the

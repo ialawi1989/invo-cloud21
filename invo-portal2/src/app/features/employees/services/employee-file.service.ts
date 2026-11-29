@@ -10,7 +10,7 @@ import { environment } from '../../../../environments/environment';
  *
  * ── ONE LAYER, MANY PARENTS ──────────────────────────────────────────────────
  * The server registers the entity types in `employeeFileTypes.ts` —
- * `employeeDocument`, `employeeAsset`, `employeeDisciplinary`,
+ * `employeeAsset`, `employeeDisciplinary`,
  * `employeePerformance` — and serves them all through the same three
  * endpoints, keyed on `entityType`. So this is one service the tabs pass their
  * entity to, not a copy per tab: the upload transport, the signed-URL rule and
@@ -27,6 +27,8 @@ export interface HrFile {
   sizeBytes: number | null;
   uploadedAt: string | null;
   uploadedBy: string | null;
+  /** Only set for entities that group their files (`employeePersonal`). */
+  slot?: string | null;
 }
 
 export interface FileCatalog {
@@ -37,14 +39,25 @@ export interface FileCatalog {
 
 /** Entity keys, spelled as the server's FILE_ENTITIES registry spells them. */
 export const FILE_ENTITY = {
-  document: 'employeeDocument',
   asset: 'employeeAsset',
   disciplinary: 'employeeDisciplinary',
   performance: 'employeePerformance',
   training: 'employeeTraining',
   /** Sick-leave evidence. Medical information, so downloads are audited. */
   leave: 'employeeLeave',
+  /** End-of-service paperwork. Confidential; the subject cannot view it. */
+  eos: 'employeeEos',
+  /** Personal Details attachments. Parent is the employee; `slot` says which. */
+  personal: 'employeePersonal',
+  /** Employment attachments (contract). Parent is the employee. */
+  employment: 'employeeEmployment',
+  /** Payroll attachments. Parent is the employee, not a pay revision. */
+  payroll: 'employeePayroll',
 } as const;
+
+/** The slots the server accepts on `employeePersonal` uploads. */
+export const PERSONAL_SLOTS = ['identity', 'visa', 'qualification', 'other'] as const;
+export type PersonalSlot = (typeof PERSONAL_SLOTS)[number];
 
 export type FileEntity = (typeof FILE_ENTITY)[keyof typeof FILE_ENTITY];
 
@@ -62,6 +75,7 @@ export function mapHrFile(f: any): HrFile {
     sizeBytes: typeof f?.sizeBytes === 'number' ? f.sizeBytes : null,
     uploadedAt: f?.uploadedAt ?? null,
     uploadedBy: f?.uploadedBy ?? null,
+    slot: f?.slot ?? null,
   };
 }
 
@@ -102,11 +116,12 @@ export class EmployeeFileService {
    * content type, and a multipart request must let the browser set its own
    * boundary.
    */
-  async upload(entity: FileEntity, parentId: string, file: File): Promise<void> {
+  async upload(entity: FileEntity, parentId: string, file: File, slot?: string | null): Promise<void> {
     const form = new FormData();
     form.append('file', file, file.name);
     form.append('entityType', entity);
     form.append('parentId', parentId);
+    if (slot) form.append('slot', slot);
 
     const res: any = await firstValueFrom(
       this.http.post<any>(`${this.baseUrl}employee/uploadFile`, form),
@@ -132,6 +147,16 @@ export class EmployeeFileService {
       throw new Error(res?.msg || 'Could not get a download link');
     }
     return { url: res.data.url, fileName: res.data.fileName ?? 'file' };
+  }
+
+  /**
+   * Files on a record whose row carries no `files[]` aggregate of its own — the
+   * employee itself, for `employeePersonal`, `employeeEmployment` and
+   * `employeePayroll`.
+   */
+  async list(entity: FileEntity, parentId: string): Promise<HrFile[]> {
+    const res = await this.api.request<any>(this.api.get(`employee/getFiles/${entity}/${parentId}`));
+    return mapHrFiles(res?.data);
   }
 
   async remove(entity: FileEntity, fileId: string): Promise<void> {

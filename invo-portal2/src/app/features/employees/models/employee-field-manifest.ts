@@ -328,7 +328,6 @@ export const EMPLOYEE_FIELD_MANIFEST: FieldManifest = {
           type: 'date',
           afterField: 'contractStartDate',
           labelKey: 'EMPLOYEES.FIELDS.EMPLOYMENT.CONTRACT_END',
-          hintKey: 'EMPLOYEES.FIELDS.EMPLOYMENT.CONTRACT_DOCUMENT_HINT',
           visibleWhen: "employment.employmentType == 'Contract'",
           requiredWhen: "employment.employmentType == 'Contract'",
           access: 'internal',

@@ -562,14 +562,6 @@ export class EmployeeLeaveService {
     return this.files.catalog();
   }
 
-  upload(requestId: string, file: File): Promise<void> {
-    return this.files.upload(LEAVE_ENTITY, requestId, file);
-  }
-
-  downloadUrl(fileId: string): Promise<{ url: string; fileName: string }> {
-    return this.files.downloadUrl(LEAVE_ENTITY, fileId);
-  }
-
   removeFile(fileId: string): Promise<void> {
     return this.files.remove(LEAVE_ENTITY, fileId);
   }

@@ -1,0 +1,50 @@
+:host { display: block; }
+
+.ack {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: var(--space-4, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+
+  &__head { display: flex; align-items: center; gap: var(--space-3, 12px); flex-wrap: wrap; }
+  &__back { display: inline-flex; align-items: center; gap: 4px; }
+  &__title { margin: 0; font-size: 1.125rem; font-weight: 600; flex: 1 1 auto; min-width: 0; }
+
+  &__status {
+    padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--ui-surface-2); color: var(--ui-text-4);
+    &--signed { background: var(--ui-surface-2); color: var(--color-brand-600); }
+  }
+
+  &__lang { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
+  &__lang-label { font-size: 13px; color: var(--ui-muted); }
+
+  &__paper {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
+    border-radius: 12px;
+    padding: var(--space-5, 20px);
+  }
+  &__text {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ui-text);
+  }
+  &__signature {
+    display: block;
+    max-width: 280px;
+    max-height: 120px;
+    margin-block-start: var(--space-3, 12px);
+  }
+
+  &__hint { margin: 0; font-size: 13px; color: var(--ui-text-4); }
+  &__signed-note { margin: 0; font-size: 13px; color: var(--ui-text-4); }
+  &__role { margin-inline-start: 6px; color: var(--ui-muted); }
+  &__actions { display: flex; justify-content: flex-end; gap: var(--space-2, 8px); }
+}

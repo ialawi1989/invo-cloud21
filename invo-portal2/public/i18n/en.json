@@ -272,6 +272,7 @@
     "SHOW": "Show",
     "APPLY": "Apply",
     "CLEAR": "Clear",
+    "UNDO": "Undo",
     "CLEAR_ALL": "Clear all",
     "PICKER": {
       "TITLE": "Select"

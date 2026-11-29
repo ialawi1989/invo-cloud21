@@ -42,9 +42,6 @@
               @if (d.hintKey) {
                 <p class="field-hint">{{ d.hintKey | translate }}</p>
               }
-              @if (extraHintKey(d); as extraHint) {
-                <p class="field-hint">{{ extraHint | translate }}</p>
-              }
 
               @for (row of rows(g, d.key); track $index) {
                 <div class="fr-row" [class.fr-row--collapsed]="isCollapsed(row)">
@@ -239,12 +236,14 @@
         }
 
         <!-- Attachments that belong to this section, right under it. -->
-        @if (!inRow && docSlots()[d.key]; as slot) {
-          <div class="fr-docs">
-            <app-employee-documents
+        @if (!inRow && attachmentSlots()[d.key]; as att) {
+          <div class="fr-attach">
+            <app-employee-slot-attachments
+              [entity]="att.entity"
               [employeeId]="employeeId()"
-              [typeKeys]="slot.types"
-              [heading]="slot.heading" />
+              [slots]="att.slots"
+              [canView]="canViewAttachments()"
+              [canEdit]="canEditAttachments()" />
           </div>
         }
       }

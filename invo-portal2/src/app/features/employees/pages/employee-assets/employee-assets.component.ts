@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 
 import { AuthService } from '@core/auth/auth.service';
+import { saveBlob } from '../asset-acknowledgement/save-blob';
 import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
@@ -15,7 +16,8 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { HrError, describeError } from '../../hr-error';
 import { portalKey } from '../../hr-labels';
 import { hrGrantFor } from '../../hr-privilege';
-import { FileCatalog, HrFile } from '../../services/employee-file.service';
+import { FILE_ENTITY, FileCatalog } from '../../services/employee-file.service';
+import { HrFileAttachmentsComponent } from '../../components/hr-file-attachments/hr-file-attachments.component';
 import {
   AssetAssignment,
   AssetCatalog,
@@ -53,7 +55,7 @@ import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton
   standalone: true,
   imports: [ListSkeletonComponent, 
     CommonModule, ReactiveFormsModule, TranslateModule,
-    SearchDropdownComponent, MycurrencyPipe, EmptyStateComponent, DateFieldComponent
+    SearchDropdownComponent, MycurrencyPipe, EmptyStateComponent, DateFieldComponent, HrFileAttachmentsComponent, RouterLink
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-assets.component.html',
@@ -67,11 +69,32 @@ export class EmployeeAssetsComponent {
   private readonly fb = inject(FormBuilder);
   private readonly translate = inject(TranslateService);
 
-  /** `:id` lives on the parent route — this component is a tab child. */
-  readonly employeeId =
+  /**
+   * Employee id when embedded (the profile form's Employment pane); otherwise
+   * `:id` from the parent route, so the component still works as a routed page.
+   */
+  readonly employeeIdInput = input<string | null>(null, { alias: 'employeeId' });
+  private readonly routeId =
     this.route.parent?.snapshot.paramMap.get('id')
     ?? this.route.snapshot.paramMap.get('id')
     ?? '0';
+  readonly employeeId = computed(() => this.employeeIdInput() ?? this.routeId);
+
+  /** The entity key the attachment component uploads under (paper handover fallback). */
+  readonly assetEntity = FILE_ENTITY.asset;
+
+  /** Which card is awaiting a delete confirmation. */
+  readonly confirmingDelete = signal<string | null>(null);
+
+  /**
+   * Editing an asset whose acknowledgement is already signed. Changing the
+   * category, description, serial number or issue date supersedes that form and
+   * opens a new one to sign, so the editor says so before the save.
+   */
+  readonly editingSigned = computed(() => {
+    const id = this.editing();
+    return !!id && id !== 'new' && this.assignments().some(a => a.id === id && a.ackStatus === 'Signed');
+  });
 
   readonly loading = signal(true);
   readonly busy = signal<string | null>(null);
@@ -140,7 +163,8 @@ export class EmployeeAssetsComponent {
   readonly tagError = signal<string | null>(null);
 
   constructor() {
-    void this.load();
+    // Reload whenever the employee changes (the id may arrive after construction).
+    effect(() => { this.employeeId(); untracked(() => void this.load()); });
 
     // Keep the status signal in step with the control, and apply the rule the
     // catalogue states whenever either side changes.
@@ -155,7 +179,7 @@ export class EmployeeAssetsComponent {
     this.error.set(null);
     try {
       const [assignments, catalog, fileCatalog] = await Promise.all([
-        this.service.list(this.employeeId),
+        this.service.list(this.employeeId()),
         this.service.catalog().catch(() => ({ categories: [], statuses: [], conditions: [] })),
         this.service.fileCatalog().catch(() => null),
       ]);
@@ -249,7 +273,7 @@ export class EmployeeAssetsComponent {
     try {
       await this.service.save({
         ...(editing === 'new' ? {} : { id: editing }),
-        employeeId: this.employeeId,
+        employeeId: this.employeeId(),
         ...this.form.getRawValue(),
       });
       this.editing.set(null);
@@ -269,6 +293,7 @@ export class EmployeeAssetsComponent {
   }
 
   async remove(a: AssetAssignment): Promise<void> {
+    this.confirmingDelete.set(null);
     this.busy.set(a.id);
     this.error.set(null);
     try {
@@ -281,39 +306,25 @@ export class EmployeeAssetsComponent {
     }
   }
 
-  // ─── Attachments ───────────────────────────────────────────────────────
+  // ─── Digital acknowledgement ───────────────────────────────────────────
 
-  async onFilePicked(a: AssetAssignment, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
+  /** i18n key for the status chip on a card. */
+  ackKey(a: AssetAssignment): string {
+    return a.ackStatus === 'Signed' ? 'EMPLOYEES.ASSETS.ACK.STATUS_SIGNED' : 'EMPLOYEES.ASSETS.ACK.STATUS_PENDING';
+  }
 
-    const catalog = this.fileCatalog();
-    if (catalog) {
-      if (catalog.accepted.length && !catalog.accepted.includes(file.type)) {
-        this.error.set({
-          titleKey: 'EMPLOYEES.HR.ERR.TYPE_REJECTED',
-          detail: file.type || file.name,
-          hintKey: null,
-        });
-        return;
-      }
-      if (file.size > catalog.maxBytes) {
-        this.error.set({
-          titleKey: 'EMPLOYEES.HR.ERR.TOO_LARGE',
-          detail: `${Math.round(file.size / 1024 / 1024)}MB`,
-          hintKey: null,
-        });
-        return;
-      }
-    }
-
+  /**
+   * Download the signed copy. The row carries no acknowledgement id, so the
+   * current form is fetched first (a Signed form is returned untouched), then
+   * its PDF.
+   */
+  async downloadSigned(a: AssetAssignment): Promise<void> {
     this.busy.set(a.id);
     this.error.set(null);
     try {
-      await this.service.upload(a.id, file);
-      await this.load();
+      const ack = await this.service.acknowledgement(a.id);
+      const { blob, fileName } = await this.service.downloadAcknowledgementPdf(ack.id);
+      saveBlob(blob, fileName);
     } catch (e) {
       this.error.set(describeError(e));
     } finally {
@@ -321,32 +332,17 @@ export class EmployeeAssetsComponent {
     }
   }
 
-  /** A fresh signed URL every time, opened as issued. Never cached or rewritten. */
-  async download(file: HrFile): Promise<void> {
-    this.busy.set(file.id);
-    this.error.set(null);
-    try {
-      const { url } = await this.service.downloadUrl(file.id);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
+  // ─── Attachments ───────────────────────────────────────────────────────
+  // Upload, download and delete are `HrFileAttachmentsComponent`'s job; the
+  // card only reloads when it reports a change.
+
+  async onFilesChanged(): Promise<void> {
+    await this.load();
   }
 
-  async removeFile(file: HrFile): Promise<void> {
-    this.busy.set(file.id);
-    this.error.set(null);
-    try {
-      await this.service.removeFile(file.id);
-      await this.load();
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
-  }
+  /** First click asks, second click deletes. No dialog, no navigation away. */
+  askDelete(a: AssetAssignment): void { this.confirmingDelete.set(a.id); }
+  cancelDelete(): void { this.confirmingDelete.set(null); }
 
   // ─── Display helpers ───────────────────────────────────────────────────
 
@@ -394,14 +390,6 @@ export class EmployeeAssetsComponent {
     o?.labelKey ? this.translate.instant(portalKey(o.labelKey)) : String(o ?? '');
   optionMatches = (a: any, b: any) => (a?.key ?? a) === (b?.key ?? b);
 
-  fileSize(file: HrFile): string {
-    if (file.sizeBytes === null) return '';
-    if (file.sizeBytes < 1024) return `${file.sizeBytes} B`;
-    if (file.sizeBytes < 1024 * 1024) return `${Math.round(file.sizeBytes / 1024)} KB`;
-    return `${(file.sizeBytes / 1024 / 1024).toFixed(1)} MB`;
-  }
-
   /** Ids, so a reload after an upload does not rebuild every card. */
   trackAssignment = (_: number, a: AssetAssignment) => a.id;
-  trackFile = (_: number, f: HrFile) => f.id;
 }

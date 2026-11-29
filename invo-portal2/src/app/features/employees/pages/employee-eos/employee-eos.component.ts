@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
@@ -37,6 +39,8 @@ import {
   settlementTotal,
 } from '../../services/employee-eos.types';
 import { describeError, HrError } from '../../hr-error';
+import { EmployeeFileService, FILE_ENTITY, HrFile } from '../../services/employee-file.service';
+import { HrFileAttachmentsComponent, attachmentAccess } from '../../components/hr-file-attachments/hr-file-attachments.component';
 
 /**
  * End of Service — spec §4.11.
@@ -60,13 +64,14 @@ import { describeError, HrError } from '../../hr-error';
 @Component({
   selector: 'app-employee-eos',
   standalone: true,
-  imports: [PageHeaderComponent, FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, TranslateModule, LoadingOverlayComponent, MycurrencyPipe, AlertComponent, SearchDropdownComponent, DateFieldComponent],
+  imports: [PageHeaderComponent, FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, TranslateModule, LoadingOverlayComponent, MycurrencyPipe, AlertComponent, SearchDropdownComponent, DateFieldComponent, HrFileAttachmentsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-eos.component.html',
   styleUrl: './employee-eos.component.scss',
 })
 export class EmployeeEosComponent implements OnInit {
   private service = inject(EmployeeEosService);
+  private fileService = inject(EmployeeFileService);
   private employees = inject(EmployeeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -75,6 +80,19 @@ export class EmployeeEosComponent implements OnInit {
   private toast = inject(ToastService);
   private privileges = inject(PrivilegeService);
   private auth = inject(AuthService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /**
+   * Employee id when hosted as a section of Time & Pay; otherwise `:id` from
+   * the parent route, so the routed use still works.
+   */
+  readonly employeeIdInput = input<string | null>(null, { alias: 'employeeId' });
+
+  /**
+   * Hosted inside the Time & Pay tab: the page header is dropped (the tab owns
+   * the title) and the actions render as a plain section action bar.
+   */
+  readonly embedded = input(false);
 
   loading = signal(false);
   saving = signal(false);
@@ -117,6 +135,33 @@ export class EmployeeEosComponent implements OnInit {
   readonly canComplete = computed(() =>
     hrGrantFor(this.privileges, this.auth, 'employeeEosSecurity', 'complete'));
 
+  // ── Attachments ──────────────────────────────────────────────────────────
+  /**
+   * End-of-service paperwork hangs off the EOS RECORD id, which only exists once
+   * the draft is saved. Shown to the edit grant only: the server gives the
+   * subject no access to these files at all.
+   */
+  readonly eosFileEntity = FILE_ENTITY.eos;
+  readonly eosFiles = signal<HrFile[]>([]);
+  private eosStorage = signal(false);
+  readonly eosFileAccess = computed(() => {
+    const saved = !!this.record()?.id;
+    const access = attachmentAccess({
+      isNew: !saved,
+      featureEnabled: true,
+      canView: this.canEdit(),
+      canEdit: this.canEdit(),
+      storageConfigured: this.eosStorage(),
+    });
+    return saved ? access : { ...access, reasonKey: access.visible ? 'EMPLOYEES.FILES.SAVE_EOS_FIRST' : null };
+  });
+
+  async loadEosFiles(): Promise<void> {
+    const id = this.record()?.id;
+    if (!id || !this.canEdit()) { this.eosFiles.set([]); return; }
+    this.eosFiles.set(await this.fileService.list(FILE_ENTITY.eos, id).catch(() => [] as HrFile[]));
+  }
+
   readonly isCompleted = computed(() => !!this.record()?.completedAt);
 
   readonly noticeServed = computed(() => {
@@ -148,10 +193,14 @@ export class EmployeeEosComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    const id = this.route.parent?.snapshot.paramMap.get('id')
+    const id = this.employeeIdInput()
+      ?? this.route.parent?.snapshot.paramMap.get('id')
       ?? this.route.snapshot.paramMap.get('id') ?? '';
     this.employeeId.set(id);
     this.loadEmployee();
+    this.fileService.catalog()
+      .then(c => this.eosStorage.set(c.storageConfigured === true))
+      .catch(() => this.eosStorage.set(false));
     await this.load();
   }
 
@@ -183,6 +232,7 @@ export class EmployeeEosComponent implements OnInit {
       this.statutoryAvailable.set(caps.statutoryCalculationsAvailable);
       this.openAssetCount.set(this.service.lastOpenAssetCount());
       this.serverBlockers.set([]);
+      await this.loadEosFiles();
     } catch (e) {
       // The service degrades reads itself, so this should be unreachable — but
       // "should be" is how a tab ends up rendering a blank white screen. A
@@ -296,7 +346,7 @@ export class EmployeeEosComponent implements OnInit {
   jumpToError(): void {
     this.showErrors.set(true);
     setTimeout(() => {
-      document.querySelector<HTMLElement>('.eos .is-invalid, .eos .field-error')
+      this.host.nativeElement.querySelector<HTMLElement>('.eos .is-invalid, .eos .field-error')
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
@@ -412,7 +462,18 @@ export class EmployeeEosComponent implements OnInit {
     await this.save();
   }
 
+  /**
+   * Cancel. Routed (own page): back to the employee record. Embedded in Time &
+   * Pay there is no page to leave, so it DISCARDS unsaved edits by reloading the
+   * saved record and hiding the inline validation messages.
+   */
   cancel(): void {
+    if (this.embedded()) {
+      this.showErrors.set(false);
+      this.error.set(null);
+      void this.load();
+      return;
+    }
     void this.router.navigate(['/employees', this.employeeId()]);
   }
 

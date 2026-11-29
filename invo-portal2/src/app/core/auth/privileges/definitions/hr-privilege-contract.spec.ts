@@ -3,7 +3,6 @@ import { employeeAssetSecurity } from './employeeAssetSecurity';
 import { employeeEosSecurity } from './employeeEosSecurity';
 import { employeeGosiSecurity } from './employeeGosiSecurity';
 import { employeeDisciplinarySecurity } from './employeeDisciplinarySecurity';
-import { employeeDocumentSecurity } from './employeeDocumentSecurity';
 import { employeeLeaveSecurity } from './employeeLeaveSecurity';
 import { employeePayrollSecurity } from './employeePayrollSecurity';
 import { employeePerformanceSecurity } from './employeePerformanceSecurity';
@@ -39,8 +38,7 @@ import { hasHrGrant } from '../../../../features/employees/hr-privilege';
 /** Exactly what the API checks. Copied from the server's access helpers. */
 const CONTRACT: Record<string, string[]> = {
   employeeProfileSecurity: ['viewSensitive'],
-  employeeDocumentSecurity: ['view', 'edit', 'verify'],
-  employeeAssetSecurity: ['view', 'edit'],
+  employeeAssetSecurity: ['view', 'edit', 'sign'],
   employeeEosSecurity: ['view', 'edit', 'complete'],
   employeeDisciplinarySecurity: ['view', 'edit', 'decideAppeal'],
   employeePerformanceSecurity: ['view', 'edit', 'calibrate'],
@@ -51,7 +49,6 @@ const CONTRACT: Record<string, string[]> = {
 
 const DEFINITIONS: Record<string, () => any> = {
   employeeProfileSecurity,
-  employeeDocumentSecurity,
   employeeAssetSecurity,
   employeeDisciplinarySecurity,
   employeePerformanceSecurity,
@@ -101,21 +98,21 @@ describe('hasHrGrant — explicit grant only', () => {
   // see features/employees/hr-privilege.ts for the full reasoning.
 
   it('grants only when access is exactly true', () => {
-    const privileges = { employeeDocumentSecurity: { actions: { view: { access: true } } } };
-    expect(hasHrGrant(privileges, 'employeeDocumentSecurity', 'view')).toBe(true);
+    const privileges = { employeeAssetSecurity: { actions: { view: { access: true } } } };
+    expect(hasHrGrant(privileges, 'employeeAssetSecurity', 'view')).toBe(true);
   });
 
   it('denies an unset action — the difference from check()', () => {
     // check() would return true here, show the tab, and every request inside
     // it would be refused by the API.
-    expect(hasHrGrant({}, 'employeeDocumentSecurity', 'view')).toBe(false);
-    expect(hasHrGrant({ employeeDocumentSecurity: {} }, 'employeeDocumentSecurity', 'view')).toBe(false);
-    expect(hasHrGrant({ employeeDocumentSecurity: { actions: {} } }, 'employeeDocumentSecurity', 'view')).toBe(false);
+    expect(hasHrGrant({}, 'employeeAssetSecurity', 'view')).toBe(false);
+    expect(hasHrGrant({ employeeAssetSecurity: {} }, 'employeeAssetSecurity', 'view')).toBe(false);
+    expect(hasHrGrant({ employeeAssetSecurity: { actions: {} } }, 'employeeAssetSecurity', 'view')).toBe(false);
   });
 
   it('denies an explicit false', () => {
-    const privileges = { employeeDocumentSecurity: { actions: { view: { access: false } } } };
-    expect(hasHrGrant(privileges, 'employeeDocumentSecurity', 'view')).toBe(false);
+    const privileges = { employeeAssetSecurity: { actions: { view: { access: false } } } };
+    expect(hasHrGrant(privileges, 'employeeAssetSecurity', 'view')).toBe(false);
   });
 
   it('denies a truthy-but-not-true value', () => {
@@ -126,7 +123,7 @@ describe('hasHrGrant — explicit grant only', () => {
   });
 
   it('denies when there are no privileges at all', () => {
-    expect(hasHrGrant(null, 'employeeDocumentSecurity', 'view')).toBe(false);
-    expect(hasHrGrant(undefined, 'employeeDocumentSecurity', 'view')).toBe(false);
+    expect(hasHrGrant(null, 'employeeAssetSecurity', 'view')).toBe(false);
+    expect(hasHrGrant(undefined, 'employeeAssetSecurity', 'view')).toBe(false);
   });
 });

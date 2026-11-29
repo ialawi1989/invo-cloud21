@@ -12,14 +12,13 @@ import commonEn from '../../../../../public/i18n/en.json';
 
 import { EmployeeAssetsComponent } from './employee-assets/employee-assets.component';
 import { EmployeeDisciplinaryComponent } from './employee-disciplinary/employee-disciplinary.component';
-import { EmployeeDocumentsComponent } from './employee-documents/employee-documents.component';
 import { EmployeeLeaveComponent } from './employee-leave/employee-leave.component';
 import { EmployeePayrollComponent } from './employee-payroll/employee-payroll.component';
-import { EmployeePerformanceComponent } from './employee-performance/employee-performance.component';
+import { EmployeeEvaluationsComponent } from './employee-evaluations/employee-evaluations.component';
+import { EmployeeTrainingComponent } from './employee-training/employee-training.component';
 
 import { EmployeeAssetService } from '../services/employee-asset.service';
 import { EmployeeDisciplinaryService } from '../services/employee-disciplinary.service';
-import { EmployeeDocumentService } from '../services/employee-document.service';
 import { EmployeeLeaveService } from '../services/employee-leave.service';
 import { EmployeePayrollService } from '../services/employee-payroll.service';
 import { EmployeePerformanceService } from '../services/employee-performance.service';
@@ -73,29 +72,6 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  {
-    name: 'documents',
-    marker: 'X1',
-    component: EmployeeDocumentsComponent,
-    token: EmployeeDocumentService,
-    empty: { list: [], types: [], fileCatalog: null, save: { id: '', warnings: [] } },
-    populated: {
-      types: [{ key: 'Passport', labelKey: 'employees.documents.type.passport', expiryRequired: true }],
-      fileCatalog: FILE_CATALOG,
-      save: { id: 'd1', warnings: ['needs evidence'] },
-      list: [{
-        id: 'd1', employeeId: 'e1', type: 'Passport', number: 'X1',
-        issueDate: '2020-01-01', expiryDate: '2027-01-01', issuingCountry: 'BH',
-        reminderDays: [90, 30], visaType: null, workPermitNumber: null,
-        workPermitExpiry: null, sponsor: null, licenceCategories: [],
-        gosiNumber: null, cprNumber: null, isVerified: true, verifiedBy: 'e2',
-        verifiedByName: 'Sara', verifiedAt: '2026-01-01', notes: 'n',
-        // The server could not compute these — must render as unknown.
-        status: null, daysRemaining: null,
-        files: [FILE],
-      }],
-    },
-  },
   {
     name: 'assets',
     marker: 'LT-1',
@@ -169,9 +145,46 @@ const CASES: Case[] = [
     },
   },
   {
-    name: 'performance',
+    name: 'evaluations',
     marker: 'Layla',
-    component: EmployeePerformanceComponent,
+    component: EmployeeEvaluationsComponent,
+    token: EmployeePerformanceService,
+    empty: {
+      reviews: [], trainings: [], fileCatalog: null,
+      catalog: { cycles: [], statuses: [], ratingScale: [] },
+    },
+    populated: {
+      fileCatalog: FILE_CATALOG,
+      catalog: {
+        cycles: [{ key: 'Annual', labelKey: 'employees.performance.cycle.annual', months: 12 }],
+        statuses: [{ key: 'ManagerReview', labelKey: 'employees.performance.status.managerReview', employeeMayWrite: false, locked: false }],
+        ratingScale: [{ value: 3, labelKey: 'employees.performance.rating.meetsExpectations' }],
+      },
+      trainings: [{
+        id: 't1', employeeId: 'e1', reviewId: null, name: 'Safety',
+        provider: 'X', completionDate: '2026-01-01', expiryDate: '2027-01-01',
+        cost: 100, reminderDays: [30], notes: null, files: [FILE],
+      }],
+      reviews: [{
+        id: 'rv1', employeeId: 'e1', reviewCycle: 'Annual', status: 'ManagerReview',
+        periodStart: '2026-01-01', periodEnd: '2026-12-31', nextReviewDate: null,
+        reviewerId: 'e2', reviewerName: 'Layla',
+        goals: [{ title: 'G', metric: 'm', target: 10, weight: 100, achieved: null }],
+        competencies: [{ competency: 'Teamwork', rating: null, comment: null }],
+        selfAssessment: null, managerFeedback: 'ok', pip: null,
+        // A calibrated review, with the computed figure preserved beside it.
+        goalScore: null, competencyScore: null, finalScore: 72,
+        calibratedScore: 80, calibrationReason: 'moderation', calibratedBy: 'e3',
+        calibratedAt: '2026-06-01', effectiveScore: 80,
+        acknowledgedAt: null, acknowledgementComment: null, isFinal: null,
+        files: [FILE],
+      }],
+    },
+  },
+  {
+    name: 'training',
+    marker: 'Safety',
+    component: EmployeeTrainingComponent,
     token: EmployeePerformanceService,
     empty: {
       reviews: [], trainings: [], fileCatalog: null,
@@ -461,6 +474,33 @@ describe('HR tab components — do they render at all', () => {
         expectNoUnresolvedKeys(fixture, `${c.name} (no catalogue)`);
         expect(String(fixture.nativeElement.textContent).trim().length).toBeGreaterThan(0);
       });
+    });
+  }
+});
+
+/**
+ * Attachments are the shared component's job, not each tab's: wherever a file
+ * can be attached these tabs render <app-hr-file-attachments> and no longer own
+ * inline pick/upload/download handlers. Each populated fixture carries a file.
+ */
+describe('HR tab components - attachments go through the shared component', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  // leave and payroll are left out: their smoke harness already fails at baseline (mock gaps
+  // unrelated to attachments), so an assertion here could not go green for the right reason.
+  const WITH_ATTACHMENTS = ['evaluations', 'training', 'disciplinary'];
+
+  for (const c of CASES.filter(x => WITH_ATTACHMENTS.includes(x.name))) {
+    it(`${c.name}: renders <app-hr-file-attachments> and has no inline upload handler`, async () => {
+      const { fixture, errors } = await render(c, c.populated);
+      expectNoTemplateErrors(errors);
+
+      expect(fixture.nativeElement.querySelector('app-hr-file-attachments'), String(fixture.nativeElement.textContent).slice(0, 300)).toBeTruthy();
+
+      const instance = fixture.componentInstance as unknown as Record<string, unknown>;
+      for (const dead of ['onFilePicked', 'onReviewFilePicked', 'onTrainingFilePicked', 'download', 'downloadReviewFile', 'downloadTrainingFile', 'fileSize', 'trackFile']) {
+        expect(instance[dead], `${c.name}.${dead} should be gone`).toBeUndefined();
+      }
     });
   }
 });

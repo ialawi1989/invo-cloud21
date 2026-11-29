@@ -58,13 +58,13 @@
             </label>
           } @else {
             <label>
-              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.MONEY_IN_COLUMN' | translate }}</span>
-              <app-search-dropdown [items]="file()!.headers" [value]="inCol()" (valueChange)="setIn($event)" [clearable]="true"
+              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.DEBIT_COLUMN' | translate }}</span>
+              <app-search-dropdown [items]="file()!.headers" [value]="debitCol()" (valueChange)="setDebit($event)" [clearable]="true"
                 [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
             </label>
             <label>
-              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.MONEY_OUT_COLUMN' | translate }}</span>
-              <app-search-dropdown [items]="file()!.headers" [value]="outCol()" (valueChange)="setOut($event)" [clearable]="true"
+              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.CREDIT_COLUMN' | translate }}</span>
+              <app-search-dropdown [items]="file()!.headers" [value]="creditCol()" (valueChange)="setCredit($event)" [clearable]="true"
                 [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
             </label>
           }

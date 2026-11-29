@@ -21,7 +21,7 @@
             <button type="button" class="hr-files__remove"
                     [disabled]="busy() === file.id"
                     [attr.aria-label]="'COMMON.DELETE' | translate"
-                    (click)="remove(file)">×</button>
+                    (click)="remove(file)"><span class="ui-icon ui-icon-x" aria-hidden="true"></span></button>
           }
         </li>
       }

@@ -69,11 +69,7 @@
              [attr.aria-current]="isActiveTab(tab) ? 'page' : null"
              [attr.tabindex]="isActiveTab(tab) ? 0 : -1">
             {{ tab.labelKey | translate }}
-            @if (badgeFor(tab.path); as n) {
-              <span class="record-tabs__count" aria-hidden="true">{{ n }}</span>
-              <span class="sr-only">{{ n }}</span>
-            }
-            @if (needsSetup(tab.path)) {
+            @if (needsSetup(tab)) {
               <span class="record-tabs__dot" role="img"
                     [attr.aria-label]="'EMPLOYEES.TABS.SETUP_NEEDED' | translate"></span>
             }

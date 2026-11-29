@@ -114,6 +114,8 @@ export class HrFileAttachmentsComponent {
   canUpload = input<boolean>(false);
   /** i18n key shown instead of the control when it is not usable. */
   disabledReasonKey = input<string | null>(null);
+  /** Optional group the new file belongs to (`employeePersonal` slots). Sent with the upload. */
+  slot = input<string | null>(null);
 
   /** Fires after an upload or a removal, so the parent reloads its record. */
   changed = output<void>();
@@ -160,7 +162,7 @@ export class HrFileAttachmentsComponent {
     this.busy.set(parent);
     this.error.set(null);
     try {
-      await this.files.upload(this.entity(), parent, file);
+      await this.files.upload(this.entity(), parent, file, this.slot());
       this.changed.emit();
     } catch (e) {
       this.error.set(describeError(e));

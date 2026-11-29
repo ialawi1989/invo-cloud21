@@ -1,4 +1,4 @@
-<div class="employee-performance">
+<div class="employee-evaluations">
 
   @if (error(); as err) {
     <div class="hr-error" role="alert">
@@ -340,25 +340,12 @@
           <!-- Attachments — the PIP document. Confidential; downloads audited. -->
           @if (r.files.length || (canUpload() && mayEdit(r))) {
             <div class="perf-files">
-              @for (file of r.files; track trackFile($index, file)) {
-                <div class="perf-file">
-                  <span class="perf-file__name">{{ file.fileName }}</span>
-                  <span class="perf-file__size">{{ fileSize(file) }}</span>
-                  <button type="button" class="btn btn-link"
-                          [disabled]="busy() === file.id" (click)="downloadReviewFile(file)">
-                    {{ 'EMPLOYEES.PERFORMANCE.DOWNLOAD' | translate }}
-                  </button>
-                </div>
-              }
-              @if (canUpload() && mayEdit(r)) {
-                <label class="perf-upload">
-                  <input type="file" hidden [disabled]="busy() === r.id"
-                         (change)="onReviewFilePicked(r, $event)" />
-                  <span class="btn btn-secondary btn-sm">
-                    {{ 'EMPLOYEES.PERFORMANCE.ATTACH' | translate }}
-                  </span>
-                </label>
-              }
+              <app-hr-file-attachments
+                [entity]="fileEntity"
+                [parentId]="r.id"
+                [attachments]="r.files"
+                [canUpload]="canUpload() && mayEdit(r)"
+                (changed)="load()" />
             </div>
           }
 
@@ -411,142 +398,4 @@
   }
   </section>
 
-  <!-- ═══ TRAININGS ═════════════════════════════════════════════════════ -->
-  <section class="hr-card">
-  <div class="perf-header perf-header--section">
-    <h2 class="perf-header__title">{{ 'EMPLOYEES.PERFORMANCE.TRAININGS' | translate }}</h2>
-    @if (canEditAnything() && !editingTraining()) {
-      <button type="button" class="btn btn-secondary" (click)="startAddTraining()">
-        {{ 'EMPLOYEES.PERFORMANCE.ADD_TRAINING' | translate }}
-      </button>
-    }
-  </div>
-
-  @if (editingTraining()) {
-    <form class="perf-form" [formGroup]="trainingForm" (ngSubmit)="submitTraining()">
-      <div class="perf-form__grid">
-        <label class="perf-field">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.NAME' | translate }} <em>*</em></span>
-          <input class="form-control" type="text" formControlName="name" />
-        </label>
-        <label class="perf-field">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.PROVIDER' | translate }}</span>
-          <input class="form-control" type="text" formControlName="provider" />
-        </label>
-        <label class="perf-field">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.COMPLETED' | translate }}</span>
-          <app-date-field formControlName="completionDate"/>
-        </label>
-        <label class="perf-field">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.EXPIRY' | translate }}</span>
-          <app-date-field formControlName="expiryDate"/>
-          <span class="perf-field__hint">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.EXPIRY_HINT' | translate }}</span>
-        </label>
-        <label class="perf-field">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.COST' | translate }}</span>
-          <input class="form-control" type="number" min="0" step="0.01" formControlName="cost" />
-        </label>
-        <label class="perf-field perf-field--wide">
-          <span class="perf-field__label">{{ 'EMPLOYEES.PERFORMANCE.TRAINING.NOTES' | translate }}</span>
-          <textarea class="form-control" rows="2" formControlName="notes"></textarea>
-        </label>
-      </div>
-      <div class="perf-form__actions">
-        <button type="button" class="btn btn-secondary" (click)="cancelTraining()">
-          {{ 'COMMON.CANCEL' | translate }}
-        </button>
-        <button type="submit" class="btn btn-primary" [disabled]="busy() !== null">
-          {{ 'COMMON.SAVE' | translate }}
-        </button>
-      </div>
-    </form>
-  }
-
-  @if (!loading() && !trainings().length) {
-    <app-empty-state icon="book"
-      [title]="'EMPLOYEES.PERFORMANCE.EMPTY_TRAININGS_TITLE' | translate"
-      [body]="'EMPLOYEES.PERFORMANCE.EMPTY_TRAININGS_BODY' | translate">
-    </app-empty-state>
-  } @else {
-    <div class="perf-list">
-      @for (t of trainings(); track trackTraining($index, t)) {
-        <article class="perf-card perf-card--training">
-          <header class="perf-card__head">
-            <div class="perf-card__ident">
-              <span class="perf-card__cycle">{{ t.name }}</span>
-              @if (t.provider) { <span class="perf-chip">{{ t.provider }}</span> }
-            </div>
-            <!--
-              NO EXPIRY BADGE, deliberately.
-
-              `getTrainings` returns the rows undecorated — no `status`, no
-              `daysRemaining`, unlike a document. The date still drives the
-              reminder engine server-side, but nothing computes a state for it,
-              and inventing one here would be the portal deciding a rule the
-              server has not stated.
-            -->
-            @if (t.expiryDate) {
-              <span class="perf-expiry">
-                {{ 'EMPLOYEES.PERFORMANCE.TRAINING.EXPIRES' | translate }} {{ t.expiryDate }}
-              </span>
-            }
-          </header>
-
-          <dl class="perf-facts">
-            @if (t.completionDate) {
-              <div><dt>{{ 'EMPLOYEES.PERFORMANCE.TRAINING.COMPLETED' | translate }}</dt><dd>{{ t.completionDate }}</dd></div>
-            }
-            @if (t.cost !== null) {
-              <div><dt>{{ 'EMPLOYEES.PERFORMANCE.TRAINING.COST' | translate }}</dt><dd>{{ t.cost | mycurrency }}</dd></div>
-            }
-            @if (t.reminderDays.length) {
-              <div>
-                <dt>{{ 'EMPLOYEES.PERFORMANCE.TRAINING.REMINDERS' | translate }}</dt>
-                <dd>{{ t.reminderDays.join(', ') }} {{ 'EMPLOYEES.PERFORMANCE.TRAINING.DAYS_BEFORE' | translate }}</dd>
-              </div>
-            }
-          </dl>
-
-          @if (t.notes) { <p class="perf-text">{{ t.notes }}</p> }
-
-          @if (t.files.length || (canUpload() && canEditAnything())) {
-            <div class="perf-files">
-              @for (file of t.files; track trackFile($index, file)) {
-                <div class="perf-file">
-                  <span class="perf-file__name">{{ file.fileName }}</span>
-                  <span class="perf-file__size">{{ fileSize(file) }}</span>
-                  <button type="button" class="btn btn-link"
-                          [disabled]="busy() === file.id" (click)="downloadTrainingFile(file)">
-                    {{ 'EMPLOYEES.PERFORMANCE.DOWNLOAD' | translate }}
-                  </button>
-                </div>
-              }
-              @if (canUpload() && canEditAnything()) {
-                <label class="perf-upload">
-                  <input type="file" hidden [disabled]="busy() === t.id"
-                         (change)="onTrainingFilePicked(t, $event)" />
-                  <span class="btn btn-secondary btn-sm">
-                    {{ 'EMPLOYEES.PERFORMANCE.ATTACH_CERTIFICATE' | translate }}
-                  </span>
-                </label>
-              }
-            </div>
-          }
-
-          @if (canEditAnything()) {
-            <footer class="perf-card__actions">
-              <button type="button" class="btn btn-link" (click)="startEditTraining(t)">
-                {{ 'COMMON.EDIT' | translate }}
-              </button>
-              <button type="button" class="btn btn-link btn-link--danger"
-                      [disabled]="busy() === t.id" (click)="removeTraining(t)">
-                {{ 'COMMON.DELETE' | translate }}
-              </button>
-            </footer>
-          }
-        </article>
-      }
-    </div>
-  }
-  </section>
 </div>

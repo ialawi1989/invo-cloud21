@@ -64,7 +64,7 @@ const FILE: HrFile = {
   standalone: true,
   imports: [HrFileAttachmentsComponent],
   template: `<app-hr-file-attachments
-    [entity]="'employeeDocument'"
+    [entity]="'employeeLeave'"
     [parentId]="'doc-1'"
     [attachments]="files()"
     [canUpload]="canUpload()"

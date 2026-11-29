@@ -232,14 +232,6 @@ export class EmployeeDisciplinaryService {
     return this.files.catalog();
   }
 
-  upload(recordId: string, file: File): Promise<void> {
-    return this.files.upload(DISCIPLINARY_ENTITY, recordId, file);
-  }
-
-  downloadUrl(fileId: string): Promise<{ url: string; fileName: string }> {
-    return this.files.downloadUrl(DISCIPLINARY_ENTITY, fileId);
-  }
-
   // ─── Mapping ───────────────────────────────────────────────────────────
 
   private mapRecord(r: any): DisciplinaryRecord {

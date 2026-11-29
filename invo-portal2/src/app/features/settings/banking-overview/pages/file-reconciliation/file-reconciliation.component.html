@@ -35,14 +35,38 @@
               (valueChange)="setReferenceCol($event)"
               [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
           </label>
-          <label class="fr-mapping__field">
-            <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_COLUMN' | translate }}</span>
-            <app-search-dropdown
-              [items]="f.headers"
-              [value]="mapping1().amountCol"
-              (valueChange)="setAmountCol($event)"
-              [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
-          </label>
+          <div class="fr-mapping__field fr-mapping__field--toggle">
+            <app-segmented-toggle [options]="amountModeOptions" [value]="amountMode()" (valueChange)="amountMode.set($event)"/>
+          </div>
+          @if (amountMode() === 'single') {
+            <label class="fr-mapping__field">
+              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_COLUMN' | translate }}</span>
+              <app-search-dropdown
+                [items]="f.headers"
+                [value]="mapping1().amountCol"
+                (valueChange)="setAmountCol($event)"
+                [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
+            </label>
+          } @else {
+            <label class="fr-mapping__field">
+              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.DEBIT_COLUMN' | translate }}</span>
+              <app-search-dropdown
+                [items]="f.headers"
+                [value]="debitCol()"
+                (valueChange)="setDebitCol($event)"
+                [clearable]="true"
+                [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
+            </label>
+            <label class="fr-mapping__field">
+              <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.CREDIT_COLUMN' | translate }}</span>
+              <app-search-dropdown
+                [items]="f.headers"
+                [value]="creditCol()"
+                (valueChange)="setCreditCol($event)"
+                [clearable]="true"
+                [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
+            </label>
+          }
           <label class="fr-mapping__field">
             <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.DATE_COLUMN' | translate }}</span>
             <app-search-dropdown
@@ -102,12 +126,21 @@
 
       @if (usesAmountDate()) {
         <label class="fr-tolerance">
+          <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.DATE_WINDOW' | translate }}</span>
+          <input type="number" min="0" max="30" step="1"
+                 [ngModel]="dateWindow()" (ngModelChange)="onDateWindowChange($event)"/>
+        </label>
+        <label class="fr-tolerance">
           <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.TOLERANCE' | translate }}</span>
           <input type="number" min="0" step="0.01"
                  [ngModel]="tolerance()" (ngModelChange)="onToleranceChange($event)"/>
         </label>
       }
     </div>
+
+    @if (refWarning()) {
+      <p class="fr-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}</p>
+    }
 
     <div class="fr-actions">
       <button type="button" class="btn btn-ghost" (click)="resetAll()">

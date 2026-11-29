@@ -13,7 +13,7 @@ const tx = (id: string, ref: string, debit: number, credit: number, date: string
   Debit: debit, Credit: credit, reconcile: false, reconciliationId: null,
 } as ReconciliationTransaction);
 
-/** Mirrors the two sample statements: one matched by reference, one by amount + date with split money in/out columns. */
+/** Mirrors the two sample statements: one matched by reference, one by amount + date with split Debit / Credit columns. */
 describe('FileReconcileModalComponent', () => {
   const make = (rows: ReconciliationTransaction[], csv: string) => {
     const close = vi.fn();
@@ -31,23 +31,23 @@ describe('FileReconcileModalComponent', () => {
   };
 
   it('pre-fills the columns from the header names and picks the two-column layout', () => {
-    const { c } = make([], 'Posting date,Narration,Ref,Deposit,Withdrawal\n2025-02-11,Deposit test,,4.700,\n');
+    const { c } = make([], 'Posting date,Narration,Ref,Withdrawal,Deposit\n2025-02-11,Deposit test,,,4.700\n');
     expect(c.dateCol()).toBe('Posting date');
     expect(c.descCol()).toBe('Narration');
     expect(c.refCol()).toBeNull();                   // empty column is never a default
     expect(c.amountMode()).toBe('split');
-    expect(c.inCol()).toBe('Deposit');
-    expect(c.outCol()).toBe('Withdrawal');
+    expect(c.debitCol()).toBe('Withdrawal');
+    expect(c.creditCol()).toBe('Deposit');
   });
 
   it('matches by reference, flags an amount difference, and skips total/blank lines', () => {
     const { c, close } = make(
       [tx('a', 'R-1', 9.25, 0, '2025-10-20'), tx('b', 'R-2', 9.25, 0, '2025-10-20'), tx('c', 'R-3', 9.25, 0, '2025-10-20')],
       [
-        'Date,Description,Reference,Money In,Money Out',
-        '2025-10-20,Card,R-1,9.250,',
-        '2025-10-20,Card,R-2,9.750,',            // same reference, different amount
-        '2025-10-21,Bank charges,,,1.500',        // not in the books
+        'Date,Description,Reference,Debit,Credit',
+        '2025-10-20,Card,R-1,,9.250',
+        '2025-10-20,Card,R-2,,9.750',            // same reference, different amount
+        '2025-10-21,Bank charges,,1.500,',        // not in the books
         ',Total,,,',                              // junk
       ].join('\n'),
     );
@@ -65,10 +65,10 @@ describe('FileReconcileModalComponent', () => {
     const { c } = make(
       [tx('a', '', 5.3, 0, '2025-02-10'), tx('b', '', 4.7, 0, '2025-02-10'), tx('c', '', 3.8, 0, '2025-02-10')],
       [
-        'Posting date,Narration,Ref,Deposit,Withdrawal',
-        '2025-02-11,Deposit,,5.300,',             // 1 day late: inside the window
-        '2025-02-16,Deposit,,4.700,',             // 6 days late: outside the window
-        '2025-02-10,Fee,,,3.800',                 // withdrawal of a deposit's size: must NOT match
+        'Posting date,Narration,Ref,Withdrawal,Deposit',
+        '2025-02-11,Deposit,,,5.300',             // 1 day late: inside the window
+        '2025-02-16,Deposit,,,4.700',             // 6 days late: outside the window
+        '2025-02-10,Fee,,3.800,',                 // withdrawal of a deposit's size: must NOT match
       ].join('\n'),
     );
     const r = c.result()!;

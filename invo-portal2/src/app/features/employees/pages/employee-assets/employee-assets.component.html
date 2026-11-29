@@ -156,6 +156,10 @@
           </label>
         }
 
+        @if (editingSigned()) {
+          <p class="asset-note asset-field--wide">{{ 'EMPLOYEES.ASSETS.ACK.EDIT_SIGNED_WARNING' | translate }}</p>
+        }
+
         <label class="asset-field asset-field--wide">
           <span class="asset-field__label">{{ 'EMPLOYEES.ASSETS.FIELD.NOTES' | translate }}</span>
           <textarea class="form-control" rows="2" formControlName="notes"></textarea>
@@ -249,36 +253,37 @@
             <p class="asset-notes">{{ a.notes }}</p>
           }
 
-          <!-- The signed handover acknowledgement, if one was attached. -->
-          <div class="asset-files">
-            @for (file of a.files; track trackFile($index, file)) {
-              <div class="asset-file">
-                <span class="asset-file__name">{{ file.fileName }}</span>
-                <span class="asset-file__size">{{ fileSize(file) }}</span>
-                <button type="button" class="btn btn-link"
-                        [disabled]="busy() === file.id" (click)="download(file)">
-                  {{ 'EMPLOYEES.ASSETS.DOWNLOAD' | translate }}
-                </button>
-                @if (canEdit()) {
-                  <button type="button" class="btn btn-link btn-link--danger"
-                          [disabled]="busy() === file.id" (click)="removeFile(file)">
-                    {{ 'COMMON.DELETE' | translate }}
-                  </button>
-                }
-              </div>
+          <!-- Digital acknowledgement: status and the two actions. -->
+          <div class="asset-ack">
+            <span class="asset-chip" [class.asset-chip--status]="a.ackStatus === 'Signed'">
+              {{ ackKey(a) | translate }}
+            </span>
+            @if (a.ackStatus === 'Signed') {
+              <span class="asset-ack__meta">
+                {{ 'EMPLOYEES.ASSETS.ACK.SIGNED_ON' | translate: { name: a.signerName || '', date: (a.signedAt | date: 'medium') } }}
+              </span>
             }
+            <a class="btn btn-link" [routerLink]="['/employees', 'acknowledgements', a.id]">
+              {{ 'EMPLOYEES.ASSETS.ACK.OPEN' | translate }}
+            </a>
+            @if (a.ackStatus === 'Signed') {
+              <button type="button" class="btn btn-link" [disabled]="busy() === a.id" (click)="downloadSigned(a)">
+                {{ 'EMPLOYEES.ASSETS.ACK.DOWNLOAD' | translate }}
+              </button>
+            }
+          </div>
 
-            @if (canUpload()) {
-              <label class="asset-upload">
-                <input type="file" hidden [disabled]="busy() === a.id"
-                       (change)="onFilePicked(a, $event)" />
-                <span class="btn btn-secondary btn-sm">
-                  {{ (busy() === a.id
-                      ? 'EMPLOYEES.ASSETS.UPLOADING'
-                      : 'EMPLOYEES.ASSETS.UPLOAD_HANDOVER') | translate }}
-                </span>
-              </label>
-            }
+          <!-- Paper-signed copy: the fallback for a handover form signed on paper
+               and scanned. The digital acknowledgement is separate. -->
+          <div class="asset-files">
+            <p class="asset-files__label">{{ 'EMPLOYEES.ASSETS.PAPER_HANDOVER' | translate }}</p>
+            <app-hr-file-attachments
+              [entity]="assetEntity"
+              [parentId]="a.id"
+              [attachments]="a.files"
+              [canUpload]="canUpload()"
+              [disabledReasonKey]="canEdit() ? 'EMPLOYEES.FILES.STORAGE_UNCONFIGURED' : null"
+              (changed)="onFilesChanged()" />
           </div>
 
           @if (canEdit()) {
@@ -286,10 +291,23 @@
               <button type="button" class="btn btn-link" (click)="startEdit(a)">
                 {{ 'COMMON.EDIT' | translate }}
               </button>
-              <button type="button" class="btn btn-link btn-link--danger"
-                      [disabled]="busy() === a.id" (click)="remove(a)">
-                {{ 'COMMON.DELETE' | translate }}
-              </button>
+              @if (confirmingDelete() === a.id) {
+                <span class="asset-confirm" role="alertdialog" [attr.aria-label]="'EMPLOYEES.ASSETS.DELETE_CONFIRM' | translate">
+                  {{ 'EMPLOYEES.ASSETS.DELETE_CONFIRM' | translate }}
+                  <button type="button" class="btn btn-link btn-link--danger"
+                          [disabled]="busy() === a.id" (click)="remove(a)">
+                    {{ 'COMMON.DELETE' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-link" (click)="cancelDelete()">
+                    {{ 'COMMON.CANCEL' | translate }}
+                  </button>
+                </span>
+              } @else {
+                <button type="button" class="btn btn-link btn-link--danger"
+                        [disabled]="busy() === a.id" (click)="askDelete(a)">
+                  {{ 'COMMON.DELETE' | translate }}
+                </button>
+              }
             </footer>
           }
         </article>

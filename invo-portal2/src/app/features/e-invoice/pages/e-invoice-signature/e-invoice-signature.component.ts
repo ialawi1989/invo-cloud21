@@ -13,7 +13,7 @@ import { Invoice } from '../../../account/models/invoice.model';
 import { EInvoiceCompany } from '../../models/e-invoice.model';
 import { EInvoiceService } from '../../services/e-invoice.service';
 import { EInvoicePaperComponent } from '../../components/e-invoice-paper/e-invoice-paper.component';
-import { SignaturePadComponent } from '../../components/signature-pad/signature-pad.component';
+import { SignaturePadComponent } from '@shared/components/signature-pad/signature-pad.component';
 
 /**
  * Public invoice signing page (`/invoiceSign/:token`) - the legacy `EInvoiceForSignatureComponent`. The link's

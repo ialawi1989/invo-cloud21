@@ -58,7 +58,7 @@ describe('time-off form — apply or save', () => {
     // A company can own the HR module without the leave feature. Matching on
     // the prefix would put a supervisor in front of an approval queue that
     // does not exist.
-    const c = setup(['hr', 'hr.documents', 'hr.assets']);
+    const c = setup(['hr', 'hr.assets']);
     expect(c.needsApproval()).toBe(false);
   });
 

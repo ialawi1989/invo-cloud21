@@ -298,11 +298,6 @@
     &:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: -2px; border-radius: 4px; }
   }
 
-  &__count {
-    min-width: 20px; padding: 0 6px; border-radius: 999px;
-    background: var(--ui-surface-2); color: var(--ui-muted);
-    font-size: 11px; font-weight: 600; line-height: 18px; text-align: center;
-  }
   &__dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
 }
 
@@ -312,8 +307,9 @@
 // which pushed their cards narrower than, and off the edge of, the header.
 // ─────────────────────────────────────────────────────────────────────────────
 .employee-record__body ::ng-deep {
-  .employee-leave, .employee-documents, .employee-assets, .employee-performance,
-  .employee-disciplinary, .employee-payroll, .eos {
+  .employee-leave, .employee-assets, .employee-evaluations, .employee-training,
+  .employee-disciplinary, .employee-payroll, .eos,
+  .employee-time-pay, .employee-performance-tab {
     padding: 0;
     width: 100%;
     max-width: none;

@@ -60,7 +60,6 @@ import { employeeAttendenceSecurity } from './employeeAttendenceSecurity';
 import { employeePayoutSecurity } from './employeePayoutSecurity';
 import { tipsSecurity } from './tipsSecurity';
 import { employeeDisciplinarySecurity } from './employeeDisciplinarySecurity';
-import { employeeDocumentSecurity } from './employeeDocumentSecurity';
 import { employeeInvitationSecurity } from './employeeInvitationSecurity';
 import { employeeLeaveSecurity } from './employeeLeaveSecurity';
 import { employeePayrollSecurity } from './employeePayrollSecurity';
@@ -225,10 +224,9 @@ export const SECURITY_DEFINITIONS = {
   employeeSecurity,
   employeeProfileSecurity,
   // HR phases 2–5. All default-deny server-side: until an administrator ticks
-  // these, nobody but a company admin can reach documents, assets, leave,
+  // these, nobody but a company admin can reach assets, leave,
   // reviews, disciplinary records or pay. That is deliberate, but it means the
   // feature does nothing at all until these are configured.
-  employeeDocumentSecurity,
   employeeAssetSecurity,
   employeeLeaveSecurity,
   employeePerformanceSecurity,

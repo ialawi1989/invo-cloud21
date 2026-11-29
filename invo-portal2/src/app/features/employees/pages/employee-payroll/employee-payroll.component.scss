@@ -72,6 +72,16 @@
   &__title { margin: 0; font-size: 1rem; font-weight: 600; }
 }
 
+.pay-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-block-start: 1px solid var(--border-color, var(--ui-line));
+  padding-block-start: 0.875rem;
+
+  &__title { margin: 0; font-size: 0.875rem; font-weight: 600; }
+}
+
 .pay-loading,
 .pay-empty {
   padding: 1.5rem 0;
@@ -363,7 +373,22 @@
 .pay-field__hint { font-size: 11px; color: var(--ui-faint); line-height: 1.4; }
 
 // ─── Sections and overview cards ─────────────────────────────────────────
+/**
+ * Third level of navigation (record tab > section sub-tab > this). A visibly
+ * secondary variant of the toggle: small, no track, a soft tint instead of the
+ * solid teal pill, so it never competes with the section bar above it.
+ */
 .pay-tabs { align-self: flex-start; max-width: 100%; overflow-x: auto; }
+.pay-tabs ::ng-deep {
+  .st { background: transparent; border-color: transparent; padding: 0; gap: 2px; }
+  .st__btn { font-size: 12px; padding: 3px 10px; font-weight: 500; color: var(--ui-text-4); }
+  .st__btn.is-on {
+    background: var(--color-brand-50, var(--ui-brand-soft));
+    color: var(--color-brand-700, var(--ui-brand-t700));
+    box-shadow: none;
+    font-weight: 600;
+  }
+}
 
 /** The three figures someone scans for, tinted like the reference dashboards: purple, red, amber. */
 .pay-kpis {

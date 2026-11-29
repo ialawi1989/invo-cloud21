@@ -1,6 +1,26 @@
 @if (record(); as rec) {
   <div class="eos">
     <!-- Title and tabs are the record shell's; this row holds the page's actions (Cancel, Save draft, Finalize). -->
+    @if (embedded()) {
+      <!-- Embedded in Time & Pay: no page header, just the section's action bar. -->
+      <div class="eos__actionbar">
+        @if (canEdit() && !isCompleted()) {
+          <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="saveDraft()">
+            {{ 'EMPLOYEES.EOS.SAVE_DRAFT' | translate }}
+          </button>
+        }
+        <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="cancel()">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        @if (canComplete() && !isCompleted()) {
+          <button type="button" class="btn btn-primary eos-finalize"
+                  [disabled]="saving() || !finalizeReady()"
+                  (click)="finalize()">
+            {{ 'EMPLOYEES.EOS.FINALIZE' | translate }}
+          </button>
+        }
+      </div>
+    } @else {
     <app-page-header [title]="'EMPLOYEES.TABS.EOS' | translate" [bare]="true">
       <app-form-actions pageActions>
         <ng-container ngProjectAs="[formActionSecondary]">
@@ -24,6 +44,7 @@
         </ng-container>
       </app-form-actions>
     </app-page-header>
+    }
 
     @if (errorCount() > 0) {
       <button type="button" class="eos-errors" (click)="jumpToError()">
@@ -284,6 +305,19 @@
         </button>
       }
     </section>
+
+    @if (eosFileAccess().visible) {
+      <section class="eos__card">
+        <h2 class="eos__title">{{ 'EMPLOYEES.FILES.SECTION_EOS' | translate }}</h2>
+        <app-hr-file-attachments
+          [entity]="eosFileEntity"
+          [parentId]="rec.id ?? ''"
+          [attachments]="eosFiles()"
+          [canUpload]="eosFileAccess().canUpload"
+          [disabledReasonKey]="eosFileAccess().reasonKey"
+          (changed)="loadEosFiles()" />
+      </section>
+    }
 
     @if (blockers().length || serverBlockers().length) {
       <section class="eos__card eos__card--blockers">

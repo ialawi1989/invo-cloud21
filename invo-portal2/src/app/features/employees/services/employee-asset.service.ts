@@ -1,6 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiService } from '@core/http/api.service';
+import { environment } from '../../../../environments/environment';
 import {
   FILE_ENTITY,
   FileCatalog,
@@ -30,6 +33,41 @@ import {
 
 export type AssetFile = HrFile;
 
+/** Row-level acknowledgement state (Superseded is never reported on a row). */
+export type AckStatus = 'Pending' | 'Signed' | 'none';
+
+export type AckLanguage = 'en' | 'ar';
+
+/** One acknowledgement form, as served by `employee/getAssetAcknowledgement`. */
+export interface AssetAcknowledgement {
+  id: string;
+  assignmentId: string;
+  employeeId: string;
+  status: 'Pending' | 'Signed' | 'Superseded';
+  formVersion: number;
+  language: AckLanguage;
+  /** The exact text shown and signed. Ends with the "Signature:" line. */
+  renderedText: string;
+  assetSnapshot: {
+    employeeName: string;
+    category: string;
+    description: string;
+    serialNumber: string | null;
+    assignedDate: string | null;
+    assetTag: string;
+    companyName: string | null;
+  };
+  signedAt: string | null;
+  signerEmployeeId: string | null;
+  signerName: string | null;
+  signedByRole: 'self' | 'hr' | null;
+  /** `data:image/png;base64,…`, present once signed. */
+  signatureImage: string | null;
+  /** Server verdict: the caller is the employee or holds `sign`, and the form is Pending. */
+  canSign: boolean;
+  createdAt: string | null;
+}
+
 export interface AssetAssignment {
   id: string;
   employeeId: string;
@@ -50,6 +88,10 @@ export interface AssetAssignment {
    *
    * Null means the server did not say — rendered as unknown, never as "fine".
    */
+  /** Digital acknowledgement state on this row. `none` = never opened. */
+  ackStatus: AckStatus;
+  signedAt: string | null;
+  signerName: string | null;
   isOverdue: boolean | null;
   /** Whole days until the expected return, negative once past. Null if unsent. */
   daysUntilReturn: number | null;
@@ -95,6 +137,7 @@ export const ASSET_ENTITY = FILE_ENTITY.asset;
 export class EmployeeAssetService {
   private api = inject(ApiService);
   private files = inject(EmployeeFileService);
+  private http = inject(HttpClient);
 
   // ─── Assignments ───────────────────────────────────────────────────────
 
@@ -159,9 +202,72 @@ export class EmployeeAssetService {
     };
   }
 
+  // ─── Digital acknowledgement ───────────────────────────────────────────
+
+  /**
+   * The current form for an assignment. The server creates a Pending one on
+   * first read and re-renders it if the asset changed or another language is
+   * asked for; a Signed form comes back untouched.
+   */
+  async acknowledgement(assignmentId: string, language?: AckLanguage): Promise<AssetAcknowledgement> {
+    const q = language ? `?language=${language}` : '';
+    const res = await this.api.request<any>(
+      this.api.get(`employee/getAssetAcknowledgement/${assignmentId}${q}`),
+    );
+    if (res?.success === false || !res?.data) {
+      throw new Error(res?.msg || 'Could not load the acknowledgement');
+    }
+    return this.mapAck(res.data);
+  }
+
+  /**
+   * Sign a Pending form. `renderedText` echoes what the signer saw; the server
+   * refuses if the form changed in the meantime, so a signature never lands on
+   * text the signer did not read.
+   */
+  async sign(args: {
+    assignmentId: string;
+    signature: string;
+    language: AckLanguage;
+    renderedText: string;
+  }): Promise<{ id: string; signedAt: string | null; signedByRole: 'self' | 'hr' | null }> {
+    const res = await this.api.request<any>(this.api.post('employee/signAssetAcknowledgement', args));
+    if (res?.success === false) throw new Error(res?.msg || 'Could not save the signature');
+    return {
+      id: res?.data?.id ?? '',
+      signedAt: res?.data?.signedAt ?? null,
+      signedByRole: res?.data?.signedByRole ?? null,
+    };
+  }
+
+  /**
+   * The signed copy as a PDF blob. The response body IS the PDF, but a refusal
+   * comes back as JSON with HTTP 200, so the content type is checked before the
+   * body is treated as a file.
+   */
+  async downloadAcknowledgementPdf(acknowledgementId: string): Promise<{ blob: Blob; fileName: string }> {
+    const res = await firstValueFrom(
+      this.http.get(`${environment.backendUrl}employee/downloadAssetAcknowledgement/${acknowledgementId}`, {
+        responseType: 'blob',
+        observe: 'response',
+      }),
+    );
+    const blob = res.body as Blob;
+    const type = res.headers.get('Content-Type') ?? blob.type ?? '';
+    if (!type.includes('application/pdf')) {
+      let msg = 'Could not download the signed copy';
+      try { msg = JSON.parse(await blob.text())?.msg || msg; } catch { /* keep the default */ }
+      throw new Error(msg);
+    }
+    const disposition = res.headers.get('Content-Disposition') ?? '';
+    const name = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? 'asset-acknowledgement.pdf';
+    return { blob, fileName: name };
+  }
+
   // ─── Attachments ───────────────────────────────────────────────────────
   //
-  // The signed handover acknowledgement. Registered server-side as a
+  // The PAPER handover fallback (a scanned, hand-signed form). The digital
+  // acknowledgement above is the primary path. Registered server-side as a
   // NON-confidential entity — company property, not identity — so downloads are
   // not audited the way a passport's are.
 
@@ -183,6 +289,36 @@ export class EmployeeAssetService {
 
   // ─── Mapping ───────────────────────────────────────────────────────────
 
+  private mapAck(d: any): AssetAcknowledgement {
+    const snap = d?.assetSnapshot ?? {};
+    return {
+      id: d?.id ?? '',
+      assignmentId: d?.assignmentId ?? '',
+      employeeId: d?.employeeId ?? '',
+      status: d?.status ?? 'Pending',
+      formVersion: typeof d?.formVersion === 'number' ? d.formVersion : 1,
+      language: d?.language === 'ar' ? 'ar' : 'en',
+      renderedText: d?.renderedText ?? '',
+      assetSnapshot: {
+        employeeName: snap.employeeName ?? '',
+        category: snap.category ?? '',
+        description: snap.description ?? '',
+        serialNumber: snap.serialNumber ?? null,
+        assignedDate: snap.assignedDate ?? null,
+        assetTag: snap.assetTag ?? '',
+        companyName: snap.companyName ?? null,
+      },
+      signedAt: d?.signedAt ?? null,
+      signerEmployeeId: d?.signerEmployeeId ?? null,
+      signerName: d?.signerName ?? null,
+      signedByRole: d?.signedByRole ?? null,
+      signatureImage: d?.signatureImage ?? null,
+      // Absent means the server did not say yes.
+      canSign: d?.canSign === true,
+      createdAt: d?.createdAt ?? null,
+    };
+  }
+
   private mapAssignment(r: any): AssetAssignment {
     return {
       id: r?.id ?? '',
@@ -203,6 +339,9 @@ export class EmployeeAssetService {
       notes: r?.notes ?? null,
       // Taken as sent, and NOT coerced. `=== true` would turn an absent flag
       // into a confident "not overdue" — see the header note.
+      ackStatus: r?.ackStatus === 'Pending' || r?.ackStatus === 'Signed' ? r.ackStatus : 'none',
+      signedAt: r?.signedAt ?? null,
+      signerName: r?.signerName ?? null,
       isOverdue: typeof r?.isOverdue === 'boolean' ? r.isOverdue : null,
       daysUntilReturn: typeof r?.daysUntilReturn === 'number' ? r.daysUntilReturn : null,
       files: mapHrFiles(r?.files),

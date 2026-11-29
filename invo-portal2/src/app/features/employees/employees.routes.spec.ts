@@ -1,26 +1,31 @@
-import { Route } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Route, Router, provideRouter } from '@angular/router';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEES_ROUTES } from './employees.routes';
 import { hrPrivilegeGuard } from './hr-privilege';
 
 /**
- * The HR tab routes and their gates.
+ * The record's routes and their gates.
  *
  * ── WHY THIS IS ASSERTED ON THE ROUTE TABLE ──────────────────────────────────
  * The tab strip is the primary control, and `visibleTabs` is already tested. The
  * route guard is the backstop for a typed or bookmarked URL, and it fails in a
- * way nobody notices: `privilegeGuard` — the portal's default guard, already
- * imported into this very file for the non-HR routes — is default-ALLOW, so
- * swapping it in admits everyone and the failure only shows as API refusals
- * inside a screen that loaded fine. Asserting the exact guard catches that at
- * build time.
+ * way nobody notices: `privilegeGuard` — the portal's default guard — is
+ * default-ALLOW, so swapping it in admits everyone and the failure only shows as
+ * API refusals inside a screen that loaded fine. Asserting the exact guard
+ * catches that at build time.
  *
  * The group and action strings are pinned as literals on purpose. They are
  * spelled exactly as the server's access helpers check them; a route asking for
  * `read` instead of `view`, or for `assetSecurity` instead of
  * `employeeAssetSecurity`, would deny everyone who holds the grant, and there
  * is no error message anywhere that would say why.
+ *
+ * The record is THREE tabs (Profile, Time & Pay, Performance). The first has no
+ * HR route of its own; the other two open on ANY of their sections' grants
+ * (`hrAny`). The old per-module paths are redirects.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -29,60 +34,52 @@ const recordRoute = () => EMPLOYEES_ROUTES.find(r => r.path === ':id')!;
 const childRoute = (path: string): Route | undefined =>
   recordRoute().children?.find(c => c.path === path);
 
-/** Every HR tab route, and the grant the server checks for it. */
+/** The combined HR tab routes and the grants that open them. */
 const HR_TABS = [
-  { path: 'assets', hrGroup: 'employeeAssetSecurity', hrAction: 'view' },
-  { path: 'leave', hrGroup: 'employeeLeaveSecurity', hrAction: 'view', hrSelfAllowed: true },
-  { path: 'performance', hrGroup: 'employeePerformanceSecurity', hrAction: 'view' },
-  { path: 'disciplinary', hrGroup: 'employeeDisciplinarySecurity', hrAction: 'view', hrSelfAllowed: true },
-  // viewPay, not view. Payroll's grants are named differently because pay and
-  // bank details are separate; asking for `view` would deny everyone who holds
-  // the grant, with no error anywhere saying why.
-  { path: 'payroll', hrGroup: 'employeePayrollSecurity', hrAction: 'viewPay' },
+  {
+    path: 'time-pay',
+    hrAny: [
+      { group: 'employeeLeaveSecurity', action: 'view', self: true },
+      // viewPay, not view — pay and bank details are separate grants.
+      { group: 'employeePayrollSecurity', action: 'viewPay' },
+      { group: 'employeeEosSecurity', action: 'view' },
+    ],
+  },
+  {
+    path: 'performance',
+    hrAny: [
+      { group: 'employeePerformanceSecurity', action: 'view' },
+      { group: 'employeeDisciplinarySecurity', action: 'view', self: true },
+    ],
+  },
 ];
 
 /**
- * Routes where the SUBJECT reaches their own record without any grant.
- *
- * Written out as a literal, not derived from HR_TABS, so adding one is a
- * deliberate edit here rather than a side effect of editing the table above.
- * Each entry needs its own justification from the server:
- *
- *   leave         the subject is the AUTHOR — the controller falls back to
- *                 `isSelf` on create and edit. Gating on the grant would hide
- *                 leave from every employee it is for.
- *   disciplinary  the subject is only a READER, but `mayRead` opens with
- *                 `if (isSelf(...)) return true`: a warning nobody may show the
- *                 employee is not a warning. Everything else on that tab —
- *                 editing, acknowledging, and the escalation figure — is still
- *                 withheld from them.
- *
- * It is NOT true of documents, assets or performance. Reading your own
- * passport scan, your own asset list or your own calibration are three
- * different questions and the server answers all three with the grant.
+ * Old path -> where it lands. Written out as literals so a change is a
+ * deliberate edit here.
  */
-const SELF_ALLOWED_PATHS = ['leave', 'disciplinary'];
+const REDIRECTS: { from: string; to: string }[] = [
+  { from: 'assets', to: '/e1/edit?view=employment&focus=assets' },
+  { from: 'leave', to: '/e1/time-pay?view=leave' },
+  { from: 'payroll', to: '/e1/time-pay?view=payroll' },
+  { from: 'end-of-service', to: '/e1/time-pay?view=end-of-service' },
+  { from: 'disciplinary', to: '/e1/performance?view=disciplinary' },
+];
 
-describe('the HR tab routes', () => {
+describe('the record routes', () => {
   it('answers the record URL with a default child', () => {
-    // `/employees/:id` must still resolve. Adding siblings must not displace
-    // it — every existing link and bookmark points there. What it renders
-    // changed (the read-only overview, not the form); that it resolves has not.
+    // `/employees/:id` must still resolve. Every existing link and bookmark
+    // points there.
     expect(childRoute('')).toBeDefined();
   });
 
   it('registers the form at `edit`, so a pencil has somewhere to go', () => {
-    // The overview's per-section pencils navigate to `edit?section=…`. Without
-    // this route every one of them is a dead link, and the overview becomes a
-    // page you cannot correct anything from.
     expect(childRoute('edit')).toBeDefined();
   });
 
   it('keeps the unsaved-changes guard on the form child only', () => {
-    // The guard belongs where there is something to lose. The overview is
-    // read-only, so prompting on the way out of it is a prompt about nothing;
-    // on the parent it would fire when switching tabs, which is not leaving
-    // the record.
+    // The guard belongs where there is something to lose; on the parent it
+    // would fire when switching tabs, which is not leaving the record.
     expect(childRoute('edit')!.canDeactivate).toBeDefined();
     expect(childRoute('')!.canDeactivate).toBeUndefined();
     expect(recordRoute().canDeactivate).toBeUndefined();
@@ -92,11 +89,8 @@ describe('the HR tab routes', () => {
   });
 
   it('routes creation outside the record shell', () => {
-    // `/employees/0` is the wizard, and it is declared BEFORE `:id` so the
-    // literal wins the match. If `:id` caught it, a brand-new employee would
-    // render the record shell — a tab strip over tabs that cannot load, and an
-    // overview of a record that does not exist.
-    const create = EMPLOYEES_ROUTES.findIndex(r => r.path === '0');
+    // `new` is declared BEFORE `:id` so the literal wins the match.
+    const create = EMPLOYEES_ROUTES.findIndex(r => r.path === 'new');
     const record = EMPLOYEES_ROUTES.findIndex(r => r.path === ':id');
     expect(create).toBeGreaterThanOrEqual(0);
     expect(create).toBeLessThan(record);
@@ -106,7 +100,6 @@ describe('the HR tab routes', () => {
   for (const tab of HR_TABS) {
     describe(`/${tab.path}`, () => {
       it('is registered under the record shell', () => {
-        // Its tab is `ready: true`, and a ready tab with no route is a dead link.
         expect(childRoute(tab.path)).toBeDefined();
       });
 
@@ -114,28 +107,73 @@ describe('the HR tab routes', () => {
         expect(childRoute(tab.path)!.canActivate).toEqual([hrPrivilegeGuard]);
       });
 
-      it('asks for exactly the group and action the server checks', () => {
-        expect(childRoute(tab.path)!.data).toEqual({
-          hrGroup: tab.hrGroup,
-          hrAction: tab.hrAction,
-          ...(tab.hrSelfAllowed ? { hrSelfAllowed: true } : {}),
-        });
+      it('opens on any of its sections’ grants, spelled as the server checks them', () => {
+        expect(childRoute(tab.path)!.data).toEqual({ hrAny: tab.hrAny });
       });
     });
   }
 
   /**
    * The self escape hatch, asserted as an exception rather than a feature.
-   *
-   * `hrSelfAllowed` waives the GRANT for the subject of the record — never the
-   * feature flag, and never anything beyond reading. Two routes carry it and
-   * both are justified against the server above; the flag is exactly the kind
-   * that spreads by copy-paste, so any third route trips this.
+   * Leave (the subject is the author) and disciplinary (the subject may read
+   * their own warnings) are the only two entries that waive the grant; it is
+   * exactly the kind of flag that spreads by copy-paste.
    */
-  it('waives the grant for the subject on only the routes that justify it', () => {
-    const waived = recordRoute().children!
-      .filter(c => c.data?.['hrSelfAllowed'] === true)
-      .map(c => c.path);
-    expect(waived).toEqual(SELF_ALLOWED_PATHS);
+  it('waives the grant for the subject on only leave and disciplinary', () => {
+    const selfEntries = HR_TABS
+      .flatMap(t => (childRoute(t.path)!.data!['hrAny'] as any[]))
+      .filter(e => e.self === true)
+      .map(e => e.group);
+    expect(selfEntries).toEqual(['employeeLeaveSecurity', 'employeeDisciplinarySecurity']);
+  });
+
+  it('no longer routes the per-module paths to components', () => {
+    for (const r of REDIRECTS) {
+      const route = childRoute(r.from)!;
+      expect(route.redirectTo).toBeDefined();
+      expect(route.loadComponent).toBeUndefined();
+      expect(route.canActivate).toBeUndefined();
+    }
+  });
+});
+
+@Component({ standalone: true, template: '' })
+class Stub {}
+
+/**
+ * Redirect targets, exercised through the REAL router with the real redirect
+ * entries and stub components — so the query string and the employee id are
+ * proven to survive, not just the strings in the table.
+ */
+describe('the old record paths redirect', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  async function navigate(url: string): Promise<string> {
+    const redirects = recordRoute().children!.filter(c => c.redirectTo);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{
+        path: ':id',
+        component: Stub,
+        children: [
+          { path: 'edit', component: Stub },
+          { path: 'time-pay', component: Stub },
+          { path: 'performance', component: Stub },
+          ...redirects,
+        ],
+      }])],
+    });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(url);
+    return router.url;
+  }
+
+  for (const r of REDIRECTS) {
+    it(`/e1/${r.from} -> ${r.to}`, async () => {
+      expect(await navigate(`/e1/${r.from}`)).toBe(r.to);
+    });
+  }
+
+  it('keeps the employee id it was given', async () => {
+    expect(await navigate('/abc-123/leave')).toBe('/abc-123/time-pay?view=leave');
   });
 });

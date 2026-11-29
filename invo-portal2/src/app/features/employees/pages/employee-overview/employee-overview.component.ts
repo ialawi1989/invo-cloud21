@@ -242,9 +242,10 @@ export class EmployeeOverviewComponent implements OnInit {
       void this.router.navigate(['/employees', this.employeeId(), 'payroll']);
       return;
     }
-    this.router.navigate(['/employees', this.employeeId(), 'edit'], {
-      queryParams: { section },
-    });
+    // Personal Details is the first card of the Employment pane now — there is
+    // no separate Personal view, so its pencil opens that pane.
+    const queryParams = section === 'personal' ? { view: 'employment' } : { section };
+    this.router.navigate(['/employees', this.employeeId(), 'edit'], { queryParams });
   }
 
   toggleMenu(): void { this.menuOpen.set(!this.menuOpen()); }

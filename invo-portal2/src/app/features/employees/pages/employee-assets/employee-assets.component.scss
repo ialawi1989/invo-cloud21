@@ -236,3 +236,8 @@
 }
 
 .asset-upload { align-self: flex-start; cursor: pointer; }
+
+.asset-files__label { margin: 0 0 4px; font-size: 12px; color: var(--ui-muted); }
+.asset-confirm { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ui-text-4); }
+.asset-ack { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.asset-ack__meta { font-size: 12px; color: var(--ui-muted); }

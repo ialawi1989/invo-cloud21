@@ -1,0 +1,12 @@
+.esa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: 1 / -1;
+
+  &__label {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}

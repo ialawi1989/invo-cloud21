@@ -26,6 +26,8 @@
   &__blocker { color: var(--danger-color, var(--ui-red-text)); font-size: 13px; margin: 0 0 8px; }
   &__total { margin: 8px 0; font-size: 14px; }
   &__actions { display: flex; gap: 8px; }
+  /* Embedded in Time & Pay: the actions that the page header would have held. */
+  &__actionbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 }
 
 .eos-field {

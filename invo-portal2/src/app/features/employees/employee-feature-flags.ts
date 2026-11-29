@@ -68,7 +68,6 @@ import { environment } from '../../../environments/environment';
  * ─────────────────────────────────────────────────────────────────────────────
  */
 export const HR_PROFILE = 'hr.profile';
-export const HR_DOCUMENTS = 'hr.documents';
 export const HR_ASSETS = 'hr.assets';
 export const HR_LEAVE = 'hr.leave';
 export const HR_PERFORMANCE = 'hr.performance';
@@ -88,7 +87,7 @@ export const HR_EOS = 'hr.eos';
 
 /** Every HR key, for the tab strip and for tests that assert coverage. */
 export const HR_FEATURE_KEYS = [
-  HR_PROFILE, HR_DOCUMENTS, HR_ASSETS, HR_LEAVE,
+  HR_PROFILE, HR_ASSETS, HR_LEAVE,
   HR_PERFORMANCE, HR_DISCIPLINARY, HR_PAYROLL, HR_BENEFITS, HR_EOS,
 ] as const;
 
@@ -142,9 +141,4 @@ export function hrModuleEnabled(key: string): Signal<boolean> {
   const features = inject(FeatureService);
   const enabled = features.isEnabled$(key);
   return computed(() => enabled() || devOverride(key));
-}
-
-/** Whether the documents tab may be rendered. */
-export function hrDocumentsEnabled(): Signal<boolean> {
-  return hrModuleEnabled(HR_DOCUMENTS);
 }

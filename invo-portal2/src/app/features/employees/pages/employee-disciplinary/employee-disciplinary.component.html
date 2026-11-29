@@ -349,25 +349,12 @@
           <!-- Evidence. Confidential; downloads audited. -->
           @if (r.files.length || canUpload()) {
             <div class="disc-files">
-              @for (file of r.files; track trackFile($index, file)) {
-                <div class="disc-file">
-                  <span class="disc-file__name">{{ file.fileName }}</span>
-                  <span class="disc-file__size">{{ fileSize(file) }}</span>
-                  <button type="button" class="btn btn-link"
-                          [disabled]="busy() === file.id" (click)="download(file)">
-                    {{ 'EMPLOYEES.DISCIPLINARY.DOWNLOAD' | translate }}
-                  </button>
-                </div>
-              }
-              @if (canUpload()) {
-                <label class="disc-upload">
-                  <input type="file" hidden [disabled]="busy() === r.id"
-                         (change)="onFilePicked(r, $event)" />
-                  <span class="btn btn-secondary btn-sm">
-                    {{ 'EMPLOYEES.DISCIPLINARY.ATTACH_EVIDENCE' | translate }}
-                  </span>
-                </label>
-              }
+              <app-hr-file-attachments
+                [entity]="fileEntity"
+                [parentId]="r.id"
+                [attachments]="r.files"
+                [canUpload]="canUpload()"
+                (changed)="load()" />
             </div>
           }
 

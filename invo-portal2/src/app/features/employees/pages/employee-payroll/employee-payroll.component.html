@@ -28,7 +28,7 @@
        and neither answer implies the other. -->
   <!-- One section at a time: the page used to stack pay, history, loans and bank details in a single scroll. -->
   @if (tabs().length > 1) {
-    <app-segmented-toggle class="pay-tabs" [options]="tabs()" [value]="activeView()" (valueChange)="view.set($event)"/>
+    <app-segmented-toggle class="pay-tabs" size="sm" [options]="tabs()" [value]="activeView()" (valueChange)="view.set($event)"/>
   }
 
   @if (canViewPay() && (activeView() === 'pay' || activeView() === 'history')) {
@@ -379,6 +379,20 @@
             </div>
           </form>
         }
+      }
+
+      <!-- ── PAY ATTACHMENTS ── (payslips, contracts of pay; viewPay or own) -->
+      @if (activeView() === 'pay' && !loading() && payFileAccess().visible) {
+        <section class="pay-files">
+          <h3 class="pay-files__title">{{ 'EMPLOYEES.FILES.SECTION_PAYROLL' | translate }}</h3>
+          <app-hr-file-attachments
+            [entity]="payFileEntity"
+            [parentId]="employeeId"
+            [attachments]="payFiles()"
+            [canUpload]="payFileAccess().canUpload"
+            [disabledReasonKey]="payFileAccess().reasonKey"
+            (changed)="loadPayFiles()" />
+        </section>
       }
 
       <!-- ── HISTORY ── -->

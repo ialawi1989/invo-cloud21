@@ -11,7 +11,8 @@ import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { EmployeeDocumentsComponent } from '../../../employee-documents/employee-documents.component';
+import { EmployeeSlotAttachmentsComponent } from '../../../../components/employee-slot-attachments/employee-slot-attachments.component';
+import { AttachmentSlotGroup } from '../../../../components/employee-slot-attachments/slot-attachment-access';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { DropdownLoadFn } from '@shared/components/dropdown/search-dropdown.types';
@@ -62,7 +63,7 @@ import {
     ToggleComponent,
     SearchDropdownComponent,
     DatePickerComponent,
-    EmployeeDocumentsComponent,
+    EmployeeSlotAttachmentsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './field-renderer.component.html',
@@ -91,10 +92,14 @@ export class FieldRendererComponent {
   suggestionSources = input<Record<string, string[]>>({});
   /** Read-only display values for `computed` fields, keyed by full path. */
   computedValues = input<Record<string, string>>({});
-  /** Saved employee id; documents can only attach once the employee exists. */
+  /** Saved employee id; attachments can only attach once the employee exists. */
   employeeId = input<string | null>(null);
-  /** Document attachments shown under a top-level field, keyed by field key. */
-  docSlots = input<Record<string, { types: string[]; heading: string }>>({});
+  /** Attachment areas shown under a top-level field, keyed by field key. */
+  attachmentSlots = input<Record<string, AttachmentSlotGroup>>({});
+  /** May the viewer see attachments? (viewSensitive, or their own record.) */
+  canViewAttachments = input<boolean>(false);
+  /** May the viewer upload/delete? (viewSensitive.) */
+  canEditAttachments = input<boolean>(false);
   /** How hard `required` bites — see {@link RequiredMode}. */
   requiredMode = input<RequiredMode>('strict');
 
@@ -229,33 +234,6 @@ export class FieldRendererComponent {
   }
 
   /** Row heading: "Contact 1", "Dependant 2", … */
-  /**
-   * A client-side hint for a group the manifest has no `hintKey` for.
-   *
-   * ── WHY EDUCATION POINTS AT DOCUMENTS ────────────────────────────────────
-   * The spec lists a certificate attachment against Education. It does not get
-   * one, deliberately: education is jsonb INSIDE the employee record, and the
-   * file layer attaches to rows in registered entities — so an attachment here
-   * would mean a seventh file entity plus a table to hang it off.
-   *
-   * Documents is the better home regardless of that cost. A qualification
-   * certificate filed there gains expiry tracking and the verify/edit split,
-   * neither of which a jsonb blob can offer. So the hint points people at the
-   * `Qualification` document type rather than apologising for a missing
-   * control.
-   *
-   * Keyed on the field key rather than driven by the manifest because the
-   * manifest is served by the backend, and this is a portal-side navigational
-   * hint about a portal-side screen — nothing the server should have to know.
-   * ─────────────────────────────────────────────────────────────────────────
-   */
-  extraHintKey(d: FieldDescriptor): string | null {
-    // Only when the manifest has not supplied its own hint, so a server-side
-    // one always wins rather than rendering two paragraphs.
-    if (d.hintKey) return null;
-    return d.key === 'education' ? 'EMPLOYEES.FORM.EDUCATION_CERTIFICATE_HINT' : null;
-  }
-
   rowLabel(d: FieldDescriptor, index: number): string {
     this.i18nTick();
     const key = d.rowLabelKey ?? d.labelKey;

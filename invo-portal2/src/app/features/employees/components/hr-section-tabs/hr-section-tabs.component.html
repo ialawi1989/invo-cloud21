@@ -1,0 +1,5 @@
+@if (sections().length > 1) {
+  <div class="hr-section-tabs">
+    <app-segmented-toggle [options]="options()" [value]="active()" (valueChange)="select($event)"/>
+  </div>
+}

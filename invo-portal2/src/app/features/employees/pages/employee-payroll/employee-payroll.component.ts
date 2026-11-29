@@ -1,7 +1,7 @@
 import { WizardStepsComponent, WizardStepItem } from '@shared/components/wizard-steps/wizard-steps.component';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { GosiExemptionsComponent } from '../../components/gosi-exemptions/gosi-exemptions.component';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -15,6 +15,8 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 
 import { HrError, describeError } from '../../hr-error';
+import { EmployeeFileService, FILE_ENTITY, HrFile } from '../../services/employee-file.service';
+import { HrFileAttachmentsComponent, attachmentAccess } from '../../components/hr-file-attachments/hr-file-attachments.component';
 import { portalKey } from '../../hr-labels';
 import { hrGrantFor } from '../../hr-privilege';
 import {
@@ -65,7 +67,7 @@ type PayView = 'pay' | 'history' | 'loans' | 'bank';
 @Component({
   selector: 'app-employee-payroll',
   standalone: true,
-  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, TranslateModule, SearchDropdownComponent, AlertComponent, SegmentedToggleComponent, WizardStepsComponent, DateFieldComponent, GosiExemptionsComponent],
+  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, TranslateModule, SearchDropdownComponent, AlertComponent, SegmentedToggleComponent, WizardStepsComponent, DateFieldComponent, GosiExemptionsComponent, HrFileAttachmentsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-payroll.component.html',
   styleUrls: ['./employee-payroll.component.scss'],
@@ -73,16 +75,23 @@ type PayView = 'pay' | 'history' | 'loans' | 'bank';
 export class EmployeePayrollComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(EmployeePayrollService);
+  private readonly fileService = inject(EmployeeFileService);
   private readonly privileges = inject(PrivilegeService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(ToastService);
 
-  readonly employeeId =
+  /**
+   * Employee id when hosted as a section of a record tab (Time & Pay /
+   * Performance); otherwise the id comes from the parent route, so direct use still works.
+   */
+  readonly employeeIdInput = input<string | null>(null, { alias: 'employeeId' });
+  private readonly routeId =
     this.route.parent?.snapshot.paramMap.get('id')
     ?? this.route.snapshot.paramMap.get('id')
     ?? '0';
+  get employeeId(): string { return this.employeeIdInput() ?? this.routeId; }
 
   readonly loading = signal(true);
   readonly busy = signal<string | null>(null);
@@ -119,6 +128,24 @@ export class EmployeePayrollComponent {
   readonly canEditBank = computed(() => mayEditBank(this.actor()));
   readonly canEditLoans = computed(() => mayEditLoans(this.actor()));
 
+  // ── Payroll attachments (Current Pay overview) ─────────────────────────
+  /** Files hang off the EMPLOYEE, not a pay revision. The subject may view their own; only editPay uploads. */
+  readonly payFiles = signal<HrFile[]>([]);
+  readonly payFileEntity = FILE_ENTITY.payroll;
+  private readonly storageConfigured = signal(false);
+  private storageChecked = false;
+  readonly payFileAccess = computed(() => attachmentAccess({
+    isNew: false,
+    featureEnabled: true,
+    canView: this.canViewPay(),
+    canEdit: this.canEditPay(),
+    storageConfigured: this.storageConfigured(),
+  }));
+
+  async loadPayFiles(): Promise<void> {
+    this.payFiles.set(await this.fileService.list(FILE_ENTITY.payroll, this.employeeId).catch(() => [] as HrFile[]));
+  }
+
   /**
    * Does the current row carry statutory deductions?
    *
@@ -130,7 +157,11 @@ export class EmployeePayrollComponent {
     && this.catalog().statutoryCalculationsAvailable);
 
   constructor() {
-    void this.load();
+    // Loads once the id is known, and again if the host hands it a different one.
+    effect(() => {
+      this.employeeId;
+      untracked(() => void this.load());
+    });
   }
 
   async load(): Promise<void> {
@@ -145,11 +176,19 @@ export class EmployeePayrollComponent {
       // refused pay read must not blank the bank panel. That is the same split
       // the server enforces, expressed as separate requests.
       if (this.canViewPay()) {
-        const [current, history, loans] = await Promise.all([
+        if (!this.storageChecked) {
+          this.storageChecked = true;
+          this.fileService.catalog()
+            .then(c => this.storageConfigured.set(c.storageConfigured === true))
+            .catch(() => this.storageConfigured.set(false));
+        }
+        const [current, history, loans, payFiles] = await Promise.all([
           this.service.current(this.employeeId).catch(() => null),
           this.service.history(this.employeeId).catch(() => [] as PayrollRow[]),
           this.service.loans(this.employeeId).catch(() => [] as EmployeeLoan[]),
+          this.fileService.list(FILE_ENTITY.payroll, this.employeeId).catch(() => [] as HrFile[]),
         ]);
+        this.payFiles.set(payFiles);
         this.current.set(current);
         this.history.set(history);
         this.loans.set(loans);

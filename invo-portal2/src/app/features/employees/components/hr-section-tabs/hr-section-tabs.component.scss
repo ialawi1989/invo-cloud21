@@ -1,0 +1,9 @@
+:host { display: block; min-width: 0; }
+
+.hr-section-tabs {
+  margin-bottom: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

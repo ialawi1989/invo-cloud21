@@ -15,9 +15,6 @@ import { BreadcrumbsComponent } from '@shared/components/breadcrumbs/breadcrumbs
 import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
 import { EmployeeService } from '../../services/employee.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { EmployeeDocumentService } from '../../services/employee-document.service';
-import { EmployeeAssetService } from '../../services/employee-asset.service';
-import { EmployeeDisciplinaryService } from '../../services/employee-disciplinary.service';
 import { EmployeeLeaveService } from '../../services/employee-leave.service';
 import { EmployeePayrollService } from '../../services/employee-payroll.service';
 import { EmployeeEosService } from '../../services/employee-eos.service';
@@ -27,21 +24,20 @@ import { GuidedTourService } from '@shared/services/guided-tour.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from '../employee-form/employee-form.tour';
 import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 
+import { injectHrVisibility } from '../../hr-visibility';
 import {
-  HR_ASSETS,
-  HR_BENEFITS,
-  HR_EOS,
-  HR_DISCIPLINARY,
-  HR_LEAVE,
-  HR_PAYROLL,
-  HR_PERFORMANCE,
-  hrDocumentsEnabled,
-  hrFieldsEnabled,
-  hrModuleEnabled,
-} from '../../employee-feature-flags';
-import { hrGrantFor } from '../../hr-privilege';
+  HR_TAB_SECTIONS,
+  HrTab,
+  timePayNeedsSetup,
+  visibleSections,
+  visibleTabs,
+} from '../../hr-tab-sections';
+
+// The gating is pure data + functions in hr-tab-sections.ts; re-exported here
+// because the shell is where it is consumed (and where its specs have always looked).
+export { HR_TAB_SECTIONS, visibleSections, visibleTabs } from '../../hr-tab-sections';
+export type RecordTab = HrTab;
 
 /**
  * The employee record shell — the tab strip and the outlet its tabs render into.
@@ -74,84 +70,15 @@ import { hrGrantFor } from '../../hr-privilege';
  * this must sign in as a non-admin holding a known grant.
  * ─────────────────────────────────────────────────────────────────────────────
  *
+ * THREE TABS, SECTIONS INSIDE: Profile, Time & Pay, Performance. The HR modules
+ * are sub-tabs (sections) of the last two; each section keeps its own flag and
+ * grant, and a tab shows only while it has at least one visible section — see
+ * hr-tab-sections.ts.
+ *
  * New employees (`:id === 'new'`) get no tabs. There is no record to hang a
  * document or a leave request on until the profile has been saved once, and
  * offering the tabs would produce a set of screens that all fail the same way.
  */
-export interface RecordTab {
-  /** Route segment under `/employees/:id`. Empty string is the default child. */
-  path: string;
-  labelKey: string;
-  /** Privilege group, or null for the profile tab which needs no HR grant. */
-  group: string | null;
-  action: string | null;
-  /** Whether the module's feature flag is on. */
-  enabled: () => boolean;
-  /**
-   * Does this tab's route and component exist yet?
-   *
-   * The HR modules land one commit at a time. A tab is listed here from the
-   * start so the gating is written once and reviewable as a whole, but it is
-   * not rendered until its route exists — linking to a route that is not
-   * registered produces a dead tab, which is worse than no tab.
-   *
-   * Each subsequent commit flips one of these to `true` and registers the
-   * matching child route.
-   */
-  ready: boolean;
-  /**
-   * May the subject open this tab on their OWN record without a grant?
-   *
-   * True for leave only, and it matters: leave is the module where the employee
-   * is the normal author, and the server admits them on `isSelf` with no
-   * privilege at all. Gating the tab on `employeeLeaveSecurity.view` would hide
-   * leave from every employee it is for, while the API would have served them.
-   *
-   * Deliberately opt-in per tab. It is NOT true of the others — reading your own
-   * disciplinary record or your own calibration is a different question, and the
-   * server answers it differently.
-   */
-  selfAllowed?: boolean;
-}
-
-/**
- * Which tabs are visible, as a pure function.
- *
- * Extracted from the component so the gating can be tested directly. It is the
- * only place the three conditions combine, and testing it through the rendered
- * component alone proved to be a trap: every HR tab is `ready: false` until its
- * commit lands, so a test asserting "hidden without a grant" passed without the
- * grant check running at all.
- *
- * @param hasGrant supplied by the caller so this stays free of injection.
- * @param isOwnRecord whether the viewer is the subject of this record.
- */
-export function visibleTabs(
-  all: RecordTab[],
-  opts: {
-    isNew: boolean;
-    hasGrant: (group: string, action: string) => boolean;
-    isOwnRecord?: boolean;
-  },
-): RecordTab[] {
-  if (opts.isNew) return [];
-  return all.filter(tab => {
-    // Route not registered yet — a tab here would be a dead link.
-    if (!tab.ready) return false;
-    // Is the module sold to this company at all?
-    if (!tab.enabled()) return false;
-    // The profile tab is the record itself and needs no HR grant.
-    if (!tab.group || !tab.action) return true;
-    // Leave, on one's own record. The feature flag above still applies — this
-    // waives the GRANT, not the question of whether the company bought the
-    // module.
-    if (tab.selfAllowed && opts.isOwnRecord) return true;
-    // Explicit grant only. NOT PrivilegeService.check(), which is
-    // default-allow — see hr-privilege.ts.
-    return opts.hasGrant(tab.group, tab.action);
-  });
-}
-
 @Component({
   selector: 'app-employee-record',
   standalone: true,
@@ -163,14 +90,10 @@ export function visibleTabs(
 export class EmployeeRecordComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly privileges = inject(PrivilegeService);
   private readonly auth = inject(AuthService);
   private readonly employees = inject(EmployeeService);
   private readonly translate = inject(TranslateService);
 
-  private readonly documents = inject(EmployeeDocumentService);
-  private readonly assets = inject(EmployeeAssetService);
-  private readonly disciplinary = inject(EmployeeDisciplinaryService);
   private readonly leave = inject(EmployeeLeaveService);
   private readonly payroll = inject(EmployeePayrollService);
   private readonly eosSvc = inject(EmployeeEosService);
@@ -182,15 +105,12 @@ export class EmployeeRecordComponent {
   readonly recordName = computed(() => this.employee()?.name ?? '');
 
   /**
-   * Per-tab indicators. `null` = still loading (the badge is hidden, never
-   * shown as 0 while it might be wrong).
+   * Raw setup state behind the Time & Pay dot. `undefined` = the section is not
+   * offered so nothing was loaded; `null` = loaded and empty / not set up.
+   * No count badges on the strip: counts live on the section sub-tabs.
    */
-  readonly docCount = signal<number | null>(null);
-  readonly assetCount = signal<number | null>(null);
-  readonly disciplinaryCount = signal<number | null>(null);
-  /** True when the tab's module has nothing set up yet. */
-  readonly leaveNeedsSetup = signal<boolean>(false);
-  readonly payrollNeedsSetup = signal<boolean>(false);
+  private readonly leaveState = signal<{ annualEntitlementDays?: number | null } | null | undefined>(undefined);
+  private readonly payrollState = signal<unknown | null | undefined>(undefined);
   private readonly eos = signal<EosRecord | null>(null);
 
   /**
@@ -248,10 +168,10 @@ export class EmployeeRecordComponent {
   /** Items behind the "more actions" button. Offboarding only if the tab exists. */
   readonly moreActions = computed<DropdownMenuBtnItem[]>(() => {
     const id = this.employeeId();
-    if (!this.tabs().some((t) => t.path === 'end-of-service')) return [];
+    if (!this.sectionKeys('time-pay').includes('end-of-service')) return [];
     return [{
       label: this.translate.instant('EMPLOYEES.START_OFFBOARDING'),
-      click: () => void this.router.navigate(['/employees', id, 'end-of-service']),
+      click: () => void this.router.navigate(['/employees', id, 'time-pay'], { queryParams: { view: 'end-of-service' } }),
     }];
   });
 
@@ -280,19 +200,18 @@ export class EmployeeRecordComponent {
     return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
   });
 
-  /** Tab indicator for a path, or null when it has none. */
-  badgeFor(path: string): number | null {
-    switch (path) {
-      case 'documents': return this.docCount();
-      case 'assets': return this.assetCount();
-      case 'disciplinary': return this.disciplinaryCount();
-      default: return null;
-    }
+  /** Dot on the Time & Pay tab: leave OR payroll not set up (only visible sections count). */
+  readonly timePayDot = computed(() =>
+    timePayNeedsSetup(this.sectionKeys('time-pay'), { leave: this.leaveState(), payroll: this.payrollState() }));
+
+  needsSetup(tab: RecordTab): boolean {
+    return tab.key === 'time-pay' && this.timePayDot();
   }
 
-  needsSetup(path: string): boolean {
-    return (path === 'leave' && this.leaveNeedsSetup())
-        || (path === 'payroll' && this.payrollNeedsSetup());
+  /** Keys of the sections of a tab the viewer may see. */
+  private sectionKeys(tab: RecordTab['key']): string[] {
+    const def = HR_TAB_SECTIONS.find(t => t.key === tab);
+    return def ? visibleSections(def, this.visibility()).map(s => s.key) : [];
   }
 
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => [
@@ -313,41 +232,21 @@ export class EmployeeRecordComponent {
   }
 
   private async loadMeta(id: string): Promise<void> {
-    const has = (path: string) => this.tabs().some((t) => t.path === path);
+    const keys = this.sectionKeys('time-pay');
+    const has = (k: string) => keys.includes(k);
     const ok = <T>(p: Promise<T>) => p.catch(() => null as T | null);
-    const [emp, docs, assets, disc, leave, pay, eos] = await Promise.all([
+    const [emp, leave, pay, eos] = await Promise.all([
       ok(this.employees.getOne(id)),
-      has('documents') ? ok(this.documents.list(id)) : Promise.resolve(null),
-      has('assets') ? ok(this.assets.list(id)) : Promise.resolve(null),
-      has('disciplinary') ? ok(this.disciplinary.records(id)) : Promise.resolve(null),
       has('leave') ? ok(this.leave.profile(id)) : Promise.resolve(undefined),
       has('payroll') ? ok(this.payroll.current(id)) : Promise.resolve(undefined),
       has('end-of-service') ? ok(this.eosSvc.get(id)) : Promise.resolve(null),
     ]);
     if (id !== this.employeeId()) return; // the user already moved on
     this.employee.set(emp ?? null);
-    this.docCount.set(docs ? docs.length : null);
-    this.assetCount.set(assets ? assets.length : null);
-    this.disciplinaryCount.set(disc ? disc.length : null);
-    // `undefined` = tab not offered; `null` = loaded and empty / not set up.
-    this.leaveNeedsSetup.set(leave !== undefined && (leave === null || leave.annualEntitlementDays == null));
-    this.payrollNeedsSetup.set(pay !== undefined && pay === null);
+    this.leaveState.set(leave as any);
+    this.payrollState.set(pay);
     this.eos.set(eos);
   }
-
-  /**
-   * One flag per module. Every tab gates on its OWN key.
-   * `profileFlag` gates the profile cards on the employee form.
-   */
-  private readonly profileFlag = hrFieldsEnabled();
-  private readonly documentsFlag = hrDocumentsEnabled();
-  private readonly assetsFlag = hrModuleEnabled(HR_ASSETS);
-  private readonly leaveFlag = hrModuleEnabled(HR_LEAVE);
-  private readonly performanceFlag = hrModuleEnabled(HR_PERFORMANCE);
-  private readonly disciplinaryFlag = hrModuleEnabled(HR_DISCIPLINARY);
-  private readonly payrollFlag = hrModuleEnabled(HR_PAYROLL);
-  private readonly benefitsFlag = hrModuleEnabled(HR_BENEFITS);
-  private readonly eosFlag = hrModuleEnabled(HR_EOS);
 
   /** The record being viewed. `'0'` means a new employee. */
   readonly employeeId = toSignal(
@@ -363,87 +262,11 @@ export class EmployeeRecordComponent {
     return !!me && String(me) === String(this.employeeId());
   });
 
-  /**
-   * Every tab this record could have, before gating.
-   *
-   * Declared in the order they appear. Profile is first and always present —
-   * it is the record itself, not an HR module, and it is reachable without any
-   * HR grant because it is the screen that already existed.
-   */
-  private readonly ALL_TABS: RecordTab[] = [
-    {
-      path: '', labelKey: 'EMPLOYEES.TABS.PROFILE',
-      group: null, action: null, enabled: () => true, ready: true,
-    },
-    {
-      path: 'assets', labelKey: 'EMPLOYEES.TABS.ASSETS',
-      group: 'employeeAssetSecurity', action: 'view',
-      enabled: () => this.assetsFlag(), ready: true,
-    },
-    {
-      path: 'leave', labelKey: 'EMPLOYEES.TABS.LEAVE',
-      group: 'employeeLeaveSecurity', action: 'view',
-      // The only tab an employee reaches on their own record without a grant.
-      selfAllowed: true,
-      enabled: () => this.leaveFlag(), ready: true,
-    },
-    {
-      path: 'performance', labelKey: 'EMPLOYEES.TABS.PERFORMANCE',
-      group: 'employeePerformanceSecurity', action: 'view',
-      enabled: () => this.performanceFlag(), ready: true,
-    },
-    {
-      path: 'disciplinary', labelKey: 'EMPLOYEES.TABS.DISCIPLINARY',
-      group: 'employeeDisciplinarySecurity', action: 'view',
-      // The subject may READ their own warnings — the server's `mayRead` opens
-      // with `isSelf`. Unlike leave they may not author anything here beyond
-      // their own statement and appeal grounds; the tab enforces that.
-      selfAllowed: true,
-      enabled: () => this.disciplinaryFlag(), ready: true,
-    },
-    {
-      path: 'payroll', labelKey: 'EMPLOYEES.TABS.PAYROLL',
-      // viewPay, not view — payroll's grants are named differently because pay
-      // and bank details are separate. Getting this wrong would hide the tab
-      // from someone who holds the grant, or show it to someone who does not.
-      group: 'employeePayrollSecurity', action: 'viewPay',
-      enabled: () => this.payrollFlag(), ready: true,
-    },
-    {
-      path: 'benefits', labelKey: 'EMPLOYEES.TABS.BENEFITS',
-      group: 'employeeBenefitSecurity', action: 'view',
-      // STAGED, NOT LIVE. `ready: false` hides the tab entirely (see the guard
-      // in visibleTabs): the route is not registered, and a tab pointing at an
-      // unregistered route is a dead link. Flip to true in the same change that
-      // adds the child route, the endpoints, the privilege group and the
-      // feature key — none of which land alone.
-      enabled: () => this.benefitsFlag(), ready: false,
-    },
-    {
-      path: 'end-of-service', labelKey: 'EMPLOYEES.TABS.EOS',
-      group: 'employeeEosSecurity', action: 'view',
-      // LIVE as of this change. The route is registered, the endpoints exist
-      // (InvoCloudBack 8bebfe1fe, proven end to end by hr-eos-probe.ts), the
-      // employeeEosSecurity group is pinned on both sides and `hr.eos` is in
-      // the admin portal's FEATURE_GROUPS. All four landed together, which is
-      // the condition the staging comment set.
-      enabled: () => this.eosFlag(), ready: true,
-    },
-  ];
+  /** The inputs to every visibility decision (flags + explicit grants + own-record). */
+  readonly visibility = injectHrVisibility(this.employeeId);
 
-  /**
-   * The tabs this user actually sees.
-   *
-   * A signal so it re-evaluates when the company payload hydrates the feature
-   * flags — the tabs appear without a reload, the same way the HR cards do.
-   */
-  readonly tabs = computed<RecordTab[]>(() =>
-    visibleTabs(this.ALL_TABS, {
-      isNew: this.isNew(),
-      hasGrant: (group, action) => hrGrantFor(this.privileges, this.auth, group, action),
-      isOwnRecord: this.isOwnRecord(),
-    }),
-  );
+  /** The tabs this user actually sees: Profile always, the rest while they keep a section. */
+  readonly tabs = computed<RecordTab[]>(() => visibleTabs(HR_TAB_SECTIONS, this.visibility()));
 
   /**
    * Whether to show the strip at all.

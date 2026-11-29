@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -42,7 +42,8 @@ export function branchForSuggestion(form: { branchId: string | null }): string |
 import { HrError, describeError } from '../../hr-error';
 import { portalKey } from '../../hr-labels';
 import { hrGrantFor } from '../../hr-privilege';
-import { FileCatalog, HrFile } from '../../services/employee-file.service';
+import { FILE_ENTITY, FileCatalog } from '../../services/employee-file.service';
+import { HrFileAttachmentsComponent } from '../../components/hr-file-attachments/hr-file-attachments.component';
 import {
   EmployeeLeaveService,
   LeaveBalance,
@@ -92,7 +93,7 @@ import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton
 @Component({
   selector: 'app-employee-leave',
   standalone: true,
-  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, SearchDropdownComponent, AlertComponent, EmptyStateComponent, DateFieldComponent],
+  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, SearchDropdownComponent, AlertComponent, EmptyStateComponent, DateFieldComponent, HrFileAttachmentsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-leave.component.html',
   styleUrls: ['./employee-leave.component.scss'],
@@ -107,10 +108,16 @@ export class EmployeeLeaveComponent {
   private readonly translate = inject(TranslateService);
   private readonly modal = inject(ModalService);
 
-  readonly employeeId =
+  /**
+   * Employee id when hosted as a section of a record tab (Time & Pay /
+   * Performance); otherwise the id comes from the parent route, so direct use still works.
+   */
+  readonly employeeIdInput = input<string | null>(null, { alias: 'employeeId' });
+  private readonly routeId =
     this.route.parent?.snapshot.paramMap.get('id')
     ?? this.route.snapshot.paramMap.get('id')
     ?? '0';
+  get employeeId(): string { return this.employeeIdInput() ?? this.routeId; }
 
   readonly loading = signal(true);
   readonly busy = signal<string | null>(null);
@@ -152,6 +159,8 @@ export class EmployeeLeaveComponent {
    * their own entitlement.
    */
   readonly canEditProfile = computed(() => this.actor().canEdit);
+  /** Entity for `<app-hr-file-attachments>`: sick-leave evidence. */
+  readonly leaveEntity = FILE_ENTITY.leave;
   readonly canUpload = computed(() => this.fileCatalog()?.storageConfigured === true);
 
   /** Per-request, not per-screen — the rules differ by status and by author. */
@@ -172,7 +181,11 @@ export class EmployeeLeaveComponent {
     && r.employeeId === this.actor().actorEmployeeId;
 
   constructor() {
-    void this.load();
+    // Loads once the id is known, and again if the host hands it a different one.
+    effect(() => {
+      this.employeeId;
+      untracked(() => void this.load());
+    });
   }
 
   async load(): Promise<void> {
@@ -679,52 +692,6 @@ export class EmployeeLeaveComponent {
     }
   }
 
-  // ─── Attachments ───────────────────────────────────────────────────────
-
-  async onFilePicked(r: LeaveRequest, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    const catalog = this.fileCatalog();
-    if (catalog) {
-      if (catalog.accepted.length && !catalog.accepted.includes(file.type)) {
-        this.error.set({ titleKey: 'EMPLOYEES.HR.ERR.TYPE_REJECTED', detail: file.type || file.name, hintKey: null });
-        return;
-      }
-      if (file.size > catalog.maxBytes) {
-        this.error.set({ titleKey: 'EMPLOYEES.HR.ERR.TOO_LARGE', detail: `${Math.round(file.size / 1024 / 1024)}MB`, hintKey: null });
-        return;
-      }
-    }
-
-    this.busy.set(r.id);
-    this.error.set(null);
-    try {
-      await this.service.upload(r.id, file);
-      await this.load();
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
-  }
-
-  /** A fresh signed URL every time. Sick-leave evidence is medical, so audited. */
-  async download(file: HrFile): Promise<void> {
-    this.busy.set(file.id);
-    this.error.set(null);
-    try {
-      const { url } = await this.service.downloadUrl(file.id);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
-  }
-
   // ─── Display helpers ───────────────────────────────────────────────────
 
   typeLabel(r: LeaveRequest): string {
@@ -845,13 +812,5 @@ export class EmployeeLeaveComponent {
       : ((o as LeaveTypeDescriptor)?.label ?? String(o ?? ''));
   optionMatches = (a: any, b: any) => (a?.key ?? a) === (b?.key ?? b);
 
-  fileSize(file: HrFile): string {
-    if (file.sizeBytes === null) return '';
-    if (file.sizeBytes < 1024) return `${file.sizeBytes} B`;
-    if (file.sizeBytes < 1024 * 1024) return `${Math.round(file.sizeBytes / 1024)} KB`;
-    return `${(file.sizeBytes / 1024 / 1024).toFixed(1)} MB`;
-  }
-
   trackRequest = (_: number, r: LeaveRequest) => r.id;
-  trackFile = (_: number, f: HrFile) => f.id;
 }

@@ -349,7 +349,7 @@ describe('the employee record overview', () => {
 
     expect(ctx.router.navigate).toHaveBeenCalledWith(
       ['/employees', 'emp-77', 'edit'],
-      { queryParams: { section: 'personal' } },
+      { queryParams: { view: 'employment' } },
     );
   });
 

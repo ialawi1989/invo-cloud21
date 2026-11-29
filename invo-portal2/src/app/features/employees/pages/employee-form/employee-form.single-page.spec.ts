@@ -336,12 +336,12 @@ describe('the employee form is one page', () => {
    * are still written on CREATE, in the same save (covered above).
    */
   describe('an old ?section=payment link on an existing employee', () => {
-    it('redirects to the Payroll tab, replacing the history entry', async () => {
+    it('redirects to the Payroll section of Time & Pay, replacing the history entry', async () => {
       const ctx = setup({ parentId: 'emp-77', section: 'payment', features: ['hr.payroll'] });
       await load(ctx.fixture);
 
       expect(ctx.router.navigate).toHaveBeenCalledWith(
-        ['/employees', 'emp-77', 'payroll'], { replaceUrl: true },
+        ['/employees', 'emp-77', 'time-pay'], { queryParams: { view: 'payroll' }, replaceUrl: true },
       );
     });
 

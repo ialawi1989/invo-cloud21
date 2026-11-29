@@ -1,0 +1,9 @@
+<div class="employee-time-pay">
+  <app-hr-section-tabs [sections]="sectionTabs()" [(view)]="view"/>
+
+  @switch (view()) {
+    @case ('leave') { <app-employee-leave [employeeId]="employeeId()"/> }
+    @case ('payroll') { <app-employee-payroll [employeeId]="employeeId()"/> }
+    @case ('end-of-service') { <app-employee-eos [employeeId]="employeeId()" [embedded]="true"/> }
+  }
+</div>

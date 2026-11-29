@@ -596,29 +596,14 @@
           }
 
           <!-- Sick-leave evidence. -->
-          @if (r.files.length || canUpload()) {
+          @if (r.files.length || (canUpload() && mayEdit(r))) {
             <div class="leave-files">
-              @for (file of r.files; track trackFile($index, file)) {
-                <div class="leave-file">
-                  <span class="leave-file__name">{{ file.fileName }}</span>
-                  <span class="leave-file__size">{{ fileSize(file) }}</span>
-                  <button type="button" class="btn btn-link"
-                          [disabled]="busy() === file.id" (click)="download(file)">
-                    {{ 'EMPLOYEES.LEAVE.DOWNLOAD' | translate }}
-                  </button>
-                </div>
-              }
-              @if (canUpload() && mayEdit(r)) {
-                <label class="leave-upload">
-                  <input type="file" hidden [disabled]="busy() === r.id"
-                         (change)="onFilePicked(r, $event)" />
-                  <span class="btn btn-secondary btn-sm">
-                    {{ (busy() === r.id
-                        ? 'EMPLOYEES.LEAVE.UPLOADING'
-                        : 'EMPLOYEES.LEAVE.ATTACH_EVIDENCE') | translate }}
-                  </span>
-                </label>
-              }
+              <app-hr-file-attachments
+                [entity]="leaveEntity"
+                [parentId]="r.id"
+                [attachments]="r.files"
+                [canUpload]="canUpload() && mayEdit(r)"
+                (changed)="load()" />
             </div>
           }
 

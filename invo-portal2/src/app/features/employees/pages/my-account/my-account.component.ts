@@ -1,3 +1,4 @@
+import { PendingAcknowledgementsComponent } from '../../components/pending-acknowledgements/pending-acknowledgements.component';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import {
@@ -67,7 +68,7 @@ type MyAccountTab = 'profile' | 'security' | 'preferences' | 'notifications' | '
 @Component({
   selector: 'app-my-account',
   standalone: true,
-  imports: [FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, PageHeaderComponent, FormSkeletonComponent, 
+  imports: [PendingAcknowledgementsComponent, FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, PageHeaderComponent, FormSkeletonComponent, 
     CommonModule,
     ReactiveFormsModule,
     TranslateModule,

@@ -26,7 +26,7 @@ import { GuidedTourStep } from '@shared/services/guided-tour.service';
 // v4: the record got a header card with attached tabs, the form split into
 // section tabs (the tour now describes the section on screen), and branches
 // became a list with "Add branch".
-export const EMPLOYEE_TOUR_KEY = 'employee_form_v4';
+export const EMPLOYEE_TOUR_KEY = 'employee_form_v5';
 
 /** Anchor names, exported so the template and its test agree on the spelling. */
 export const EMPLOYEE_TOUR_ANCHORS = {

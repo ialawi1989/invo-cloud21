@@ -6,7 +6,8 @@ import { PrivilegeSetting } from "../models/privilege-setting.model";
  * Laptops, phones, ID cards, keys and vehicles, with handover condition and
  * expected return. An employee can always read their own assignments
  * without a grant — they are entitled to know what they are said to hold —
- * but never edit them: marking your own laptop returned would clear the
+ * but never edit them (and may sign only their own acknowledgement; `sign` lets
+ * HR record a signature made in person on the same device): marking your own laptop returned would clear the
  * end-of-service gate without anyone seeing the item.
  *
  * **Default-DENY on the server.** Every action here must be granted explicitly;
@@ -31,6 +32,10 @@ export function employeeAssetSecurity() {
       }),
       "edit": new PrivilegeSetting({
         name: "Issue/Return Employee Assets",
+        securityType: "cloud",
+      }),
+      "sign": new PrivilegeSetting({
+        name: "Sign Asset Acknowledgements In Person",
         securityType: "cloud",
       }),
     }

@@ -240,22 +240,6 @@ export class EmployeePerformanceService {
     return this.files.catalog();
   }
 
-  uploadReviewFile(reviewId: string, file: File): Promise<void> {
-    return this.files.upload(REVIEW_ENTITY, reviewId, file);
-  }
-
-  uploadTrainingFile(trainingId: string, file: File): Promise<void> {
-    return this.files.upload(TRAINING_ENTITY, trainingId, file);
-  }
-
-  reviewFileUrl(fileId: string): Promise<{ url: string; fileName: string }> {
-    return this.files.downloadUrl(REVIEW_ENTITY, fileId);
-  }
-
-  trainingFileUrl(fileId: string): Promise<{ url: string; fileName: string }> {
-    return this.files.downloadUrl(TRAINING_ENTITY, fileId);
-  }
-
   // ─── Mapping ───────────────────────────────────────────────────────────
 
   private mapReview(r: any): PerformanceReview {

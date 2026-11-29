@@ -37,10 +37,10 @@
   } @else {
     @if (!editSection()) {
       <div class="form-tabs" data-tour="emp-tabs">
-        <app-segmented-toggle
-          [options]="tabOptions()"
-          [value]="activeTab()"
-          (valueChange)="selectTab($event)"/>
+        <app-hr-section-tabs
+          [sections]="tabSections()"
+          [view]="activeTab()"
+          (viewChange)="onViewChange($event)"/>
         <!-- The strip above this form (Documents, Payroll…) opens other pages,
              unlike these tabs, which are sections of THIS form. -->
         @if (hasUnsavedChanges()) {
@@ -349,7 +349,7 @@
         <!-- ── Personal details (manifest-driven) ──
              Only exists when the EMPLOYEE_HR_FIELDS flag is on. -->
         @if (showsSection('personal') && profileGroup(); as group) {
-          <section class="form-card" data-tour="emp-hr-profile" [class.tab-hidden]="tabHidden('personal')" data-pane="personal">
+          <section class="form-card" id="emp-personal" data-tour="emp-hr-profile" [class.tab-hidden]="tabHidden('employment')" data-pane="employment">
             <header class="form-card__head">
               <h2 class="form-card__title">{{ 'EMPLOYEES.FORM.PERSONAL_DETAILS' | translate }}</h2>
             </header>
@@ -358,8 +358,10 @@
                 [descriptors]="profileFields()"
                 [group]="group"
                 path="profile"
-                [employeeId]="docsEmployeeId()"
-                [docSlots]="profileDocSlots()"
+                [employeeId]="attachmentsEmployeeId()"
+                [attachmentSlots]="profileAttachmentSlots"
+                [canViewAttachments]="canViewAttachments()"
+                [canEditAttachments]="canEditAttachments()"
                 [values]="formValues()"
                 [optionSources]="optionSources()"
                 [requiredMode]="requiredMode()"/>
@@ -400,8 +402,10 @@
                 [descriptors]="employmentFields()"
                 [group]="group"
                 path="employment"
-                [employeeId]="docsEmployeeId()"
-                [docSlots]="employmentDocSlots()"
+                [employeeId]="attachmentsEmployeeId()"
+                [attachmentSlots]="employmentAttachmentSlots"
+                [canViewAttachments]="canViewAttachments()"
+                [canEditAttachments]="canEditAttachments()"
                 [values]="formValues()"
                 [optionSources]="optionSources()"
                 [optionLoaders]="optionLoaders()"
@@ -509,6 +513,22 @@
             }
           </div>
         </section>
+        }
+
+        <!-- ── Assets ──
+             Saved employees only, and only with the assets flag + view grant.
+             Assets save on their own (each card has its own Save), not with this
+             form's Save, so the hint says so.  scrolls here. -->
+        @if (!editSection() && assetsEmployeeId(); as assetsId) {
+          <section class="form-card" id="emp-assets" [class.tab-hidden]="tabHidden('employment')" data-pane="employment">
+            <header class="form-card__head">
+              <h2 class="form-card__title">{{ 'EMPLOYEES.TABS.ASSETS' | translate }}</h2>
+            </header>
+            <div class="form-card__body">
+              <p class="field-hint">{{ 'EMPLOYEES.FORM.ASSETS_SAVE_NOTE' | translate }}</p>
+              <app-employee-assets [employeeId]="assetsId"/>
+            </div>
+          </section>
         }
       </div>
 

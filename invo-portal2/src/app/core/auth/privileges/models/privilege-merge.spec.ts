@@ -11,7 +11,7 @@ import { hasHrGrant } from '../../../../features/employees/hr-privilege';
  *
  * ── WHAT THIS PINS ───────────────────────────────────────────────────────────
  * A saved record is stored as-is, so a set written before the HR groups shipped
- * contains no `employeeDocumentSecurity` key at all. Every read path rebuilds
+ * contains no `employeeAssetSecurity` key at all. Every read path rebuilds
  * the tree with `new Privilege()` — which seeds every group from
  * SECURITY_DEFINITIONS — and then overlays the saved JSON. **The registry is
  * the skeleton and the saved JSON is the overlay**, so a group added since the
@@ -69,13 +69,12 @@ function legacySavedJson(): any {
       access: false,
       securityType: 'cloud',
     },
-    // NOTE: no employeeDocumentSecurity / employeeAssetSecurity / … at all.
+    // NOTE: no employeeAssetSecurity / employeeLeaveSecurity / … at all.
     // That absence is the whole point of the fixture.
   };
 }
 
 const HR_GROUPS = [
-  'employeeDocumentSecurity',
   'employeeAssetSecurity',
   'employeeLeaveSecurity',
   'employeePerformanceSecurity',
@@ -116,9 +115,9 @@ describe('privilege merge — a set saved before a group existed', () => {
     // Case 1's inverse in spirit: the group appearing but empty would satisfy
     // "ungranted" while leaving nothing for an administrator to grant.
     const merged = load(legacySavedJson());
-    const docs = merged['employeeDocumentSecurity'] as PrivilegeSetting;
+    const assets = merged['employeeAssetSecurity'] as PrivilegeSetting;
 
-    expect(Object.keys(docs.actions ?? {})).toEqual(['view', 'edit', 'verify']);
+    expect(Object.keys(assets.actions ?? {})).toEqual(['view', 'edit', 'sign']);
   });
 
   // ── Case 2 ────────────────────────────────────────────────────────────────
@@ -169,26 +168,25 @@ describe('privilege merge — a set saved before a group existed', () => {
     // the old grant does not survive under the new name, which would be worse —
     // an administrator would see a tick nobody set.
     const json = legacySavedJson();
-    json['employeeDocumentSecurity'] = {
-      name: 'Employee Document Security',
+    json['employeeAssetSecurity'] = {
+      name: 'Employee Asset Security',
       access: true,
       securityType: 'cloud',
       actions: {
         // `view` is real; `inspect` is a stand-in for an action since renamed.
-        view: { name: 'View Employee Documents', access: true },
-        inspect: { name: 'Inspect Employee Documents', access: true },
+        view: { name: 'View Employee Assets', access: true },
+        inspect: { name: 'Inspect Employee Assets', access: true },
       },
     };
 
     const merged = load(json);
-    const docs = merged['employeeDocumentSecurity'] as PrivilegeSetting;
+    const docs = merged['employeeAssetSecurity'] as PrivilegeSetting;
 
     expect(docs.actions!['inspect']).toBeUndefined();
     expect(docs.actions!['view'].access).toBe(true);
     // The actions that exist now but were never in the record arrive unticked,
     // visible to whoever opens the form rather than silently pre-granted.
     expect(docs.actions!['edit'].access).not.toBe(true);
-    expect(docs.actions!['verify'].access).not.toBe(true);
   });
 
   // ── Case 4 — non-HR semantics: absence means ALLOWED ───────────────────────
@@ -231,11 +229,11 @@ describe('privilege merge — a set saved before a group existed', () => {
     // satisfy the test above. This also pins that the merged shape is grantable
     // at all — the entire point of making the groups visible in the form.
     const merged = load(legacySavedJson());
-    (merged['employeeDocumentSecurity'] as PrivilegeSetting).actions!['view'].access = true;
+    (merged['employeeAssetSecurity'] as PrivilegeSetting).actions!['view'].access = true;
     const tree = merged.ToJson();
 
-    expect(hasHrGrant(tree, 'employeeDocumentSecurity', 'view')).toBe(true);
-    expect(hasHrGrant(tree, 'employeeDocumentSecurity', 'edit')).toBe(false);
+    expect(hasHrGrant(tree, 'employeeAssetSecurity', 'view')).toBe(true);
+    expect(hasHrGrant(tree, 'employeeAssetSecurity', 'edit')).toBe(false);
   });
 
   // ── Open-and-save must not change anyone's access ─────────────────────────

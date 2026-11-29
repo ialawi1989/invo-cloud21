@@ -1,0 +1,11 @@
+<div class="employee-performance-tab">
+  <app-hr-section-tabs [sections]="sectionTabs()" [(view)]="view"/>
+
+  @switch (view()) {
+    @case ('evaluations') { <app-employee-evaluations [employeeId]="employeeId()"/> }
+    @case ('training') { <app-employee-training [employeeId]="employeeId()"/> }
+    @case ('disciplinary') {
+      <app-employee-disciplinary [employeeId]="employeeId()" (countChange)="disciplinaryCount.set($event)"/>
+    }
+  }
+</div>

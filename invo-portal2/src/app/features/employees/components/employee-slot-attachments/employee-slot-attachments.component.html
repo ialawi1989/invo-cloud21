@@ -1,0 +1,17 @@
+@if (access().visible) {
+  <div class="esa">
+    @for (g of groups(); track trackSlot($index, g)) {
+      <section class="esa__slot">
+        <h4 class="esa__label">{{ g.labelKey | translate }}</h4>
+        <app-hr-file-attachments
+          [entity]="entity()"
+          [parentId]="employeeId() ?? ''"
+          [slot]="g.slot"
+          [attachments]="g.files"
+          [canUpload]="access().canUpload"
+          [disabledReasonKey]="access().reasonKey"
+          (changed)="reload()" />
+      </section>
+    }
+  </div>
+}

@@ -77,6 +77,9 @@
       "START_RECONCILIATION": "Start Reconciliation",
       "SAVE_DRAFT": "Save and Reconcile Later",
       "UNDO_RECONCILIATION": "Undo Reconciliation",
+      "UNDO_CONFIRM_TITLE": "Undo this reconciliation?",
+      "UNDO_CONFIRM_MESSAGE": "The transactions will become unreconciled again.",
+      "UNDO_SUCCESS": "Reconciliation undone",
       "RECONCILE_COUNT": "Reconcile ({{count}})",
       "ATTACHMENTS": "Attachment",
       "ATTACH_FILE": "Attach file",
@@ -116,10 +119,10 @@
       "DESCRIPTION_COLUMN": "Description column",
       "OPTIONAL": "Optional",
       "AMOUNT_SINGLE": "One amount column",
-      "AMOUNT_SPLIT": "Money in / Money out",
-      "MONEY_IN_COLUMN": "Money in column",
-      "MONEY_OUT_COLUMN": "Money out column",
-      "NOTE_DIRECTION": "Money in is matched only with money in, and money out with money out.",
+      "AMOUNT_SPLIT": "Debit / Credit",
+      "DEBIT_COLUMN": "Debit column",
+      "CREDIT_COLUMN": "Credit column",
+      "NOTE_DIRECTION": "Debits are matched only with debits, and credits with credits.",
       "DATE_WINDOW": "Date window (± days)",
       "WARN_REFERENCE_EMPTY": "The reference column is empty in almost every line, so reference matching cannot find anything. Pick another column, or use Amount + Date.",
       "SKIPPED_ROWS": "{{count}} blank or total lines in the file were skipped.",
@@ -148,7 +151,8 @@
       "EMPTY_MATCHED": "No matching records found with the current settings.",
       "EMPTY_UNMATCHED": "No unmatched records — everything lined up.",
       "ERROR_EMPTY_FILE": "No columns were found in that file.",
-      "ERROR_PARSE_FAILED": "Couldn't read that file. Please check it's a valid CSV or Excel file."
+      "ERROR_PARSE_FAILED": "Couldn't read that file. Please check it's a valid CSV or Excel file.",
+      "ERROR_MATCH_FAILED": "Couldn't run the reconciliation. Please try again."
     }
   }
 }

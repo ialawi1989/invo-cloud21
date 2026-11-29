@@ -42,7 +42,7 @@ import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Registry keys of every HR permission group (see core/auth/privileges/definitions/registry.ts). */
 const HR_GROUP_KEYS = [
-  'employeeSecurity', 'employeeProfileSecurity', 'employeeDocumentSecurity',
+  'employeeSecurity', 'employeeProfileSecurity',
   'employeeAssetSecurity', 'employeeLeaveSecurity', 'employeePerformanceSecurity',
   'employeeDisciplinarySecurity', 'employeePayrollSecurity', 'employeeEosSecurity',
   'employeeGosiSecurity', 'employeeScheduleSecurity', 'employeeAttendenceSecurity',

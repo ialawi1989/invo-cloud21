@@ -54,7 +54,7 @@ import { PrivilegeService } from '@core/auth/privileges/privilege.service';
  * Mirrors the server's `hasExplicitPrivilege`: the action's `access` must be
  * exactly `true`. Absent, null or `false` all mean no.
  *
- * @param group  e.g. `employeeDocumentSecurity`
+ * @param group  e.g. `employeeAssetSecurity`
  * @param action e.g. `view` — spelled exactly as the API checks it. The strings
  *               are pinned on both sides; see hr-privilege-contract.spec.ts.
  */
@@ -119,31 +119,62 @@ export function isOwnRecord(route: { paramMap: any; parent?: any }, auth: AuthSe
   return !!id && !!me && String(id) === String(me);
 }
 
+/** One acceptable way into an HR area: a grant, optionally waived for the subject. */
+export interface HrAnyEntry {
+  group: string;
+  action: string;
+  /** The subject of the record may enter without the grant. */
+  self?: boolean;
+}
+
+/** What `anyGrant` needs to decide; kept free of injection so it is testable. */
+export interface HrAnyContext {
+  hasGrant: (group: string, action: string) => boolean;
+  isOwnRecord: boolean;
+}
+
+/**
+ * Is ANY of the entries satisfied?
+ *
+ * An entry passes when the grant is held, or when it is marked `self` and the
+ * viewer is the subject of the record. An empty list passes nothing: default
+ * deny, like the rest of this file.
+ */
+export function anyGrant(entries: readonly HrAnyEntry[] | null | undefined, ctx: HrAnyContext): boolean {
+  if (!entries?.length) return false;
+  return entries.some(e =>
+    !!e && !!e.group && !!e.action
+    && ((e.self === true && ctx.isOwnRecord) || ctx.hasGrant(e.group, e.action)));
+}
+
 /**
  * Route guard for HR areas.
  *
- * Route data:
- *   hrGroup       — e.g. `employeeDocumentSecurity`
- *   hrAction      — e.g. `view`
- *   hrSelfAllowed — optional; the subject reaches their own record without any
- *                   grant. See below.
+ * Route data (either form):
+ *   hrGroup / hrAction — a single grant, e.g. `employeeAssetSecurity` + `view`
+ *   hrSelfAllowed      — optional with the single form; the subject reaches
+ *                        their own record without any grant. See below.
+ *   hrAny              — a list of `{ group, action, self? }`; the route opens
+ *                        when ANY entry passes. Used by the combined tabs
+ *                        (Time & Pay, Performance), which host several
+ *                        sections that each have their own grant.
  *
  * Deliberately NOT `privilegeGuard`, which would admit everyone. On denial the
  * user is returned to the employee record rather than sent to `/403`: they got
  * here from a tab, and a tab they may not open should not exist for them — the
  * guard is the backstop for a typed URL, not the primary control.
  *
- * ── WHY hrSelfAllowed EXISTS ─────────────────────────────────────────────────
+ * ── WHY hrSelfAllowed / `self` EXISTS ────────────────────────────────────────
  * Leave is the one module where the subject is the normal author: the server
  * admits them on `isSelf(callerId, employeeId)` with no privilege at all. A
  * guard requiring `employeeLeaveSecurity.view` would lock every employee out of
  * their own leave — the exact people the module is for — while the API would
  * have served them perfectly happily.
  *
- * It is opt-in per route rather than blanket, because it is emphatically NOT
+ * It is opt-in per entry rather than blanket, because it is emphatically NOT
  * true of the other modules. Someone reading their own disciplinary record
- * before the meeting, or their own performance calibration, is a different
- * question with a different answer, and the server does not grant it.
+ * before the meeting is a different question with a different answer, and the
+ * server answers it per module.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 export const hrPrivilegeGuard: CanActivateFn = (route) => {
@@ -151,13 +182,19 @@ export const hrPrivilegeGuard: CanActivateFn = (route) => {
   const privileges = inject(PrivilegeService);
   const auth = inject(AuthService);
 
-  const group: string | undefined = route.data['hrGroup'];
-  const action: string | undefined = route.data['hrAction'];
-  if (!group || !action) return false;
+  const hasGrant = (g: string, a: string) => hrGrantFor(privileges, auth, g, a);
+  const own = isOwnRecord(route, auth);
 
-  if (route.data['hrSelfAllowed'] === true && isOwnRecord(route, auth)) return true;
-
-  if (hrGrantFor(privileges, auth, group, action)) return true;
+  const any: HrAnyEntry[] | undefined = route.data['hrAny'];
+  if (Array.isArray(any)) {
+    if (anyGrant(any, { hasGrant, isOwnRecord: own })) return true;
+  } else {
+    const group: string | undefined = route.data['hrGroup'];
+    const action: string | undefined = route.data['hrAction'];
+    if (!group || !action) return false;
+    if (route.data['hrSelfAllowed'] === true && own) return true;
+    if (hasGrant(group, action)) return true;
+  }
 
   const employeeId = route.parent?.paramMap.get('id') ?? route.paramMap.get('id');
   router.navigate(employeeId ? ['/employees', employeeId] : ['/employees']);

@@ -42,8 +42,8 @@ const REFERENCE_HINTS = ['reference', 'ref', 'rrn', 'retrieval', 'receipt', 'inv
 const AMOUNT_HINTS = ['amount', 'amt', 'total', 'value', 'sum'];
 const DATE_HINTS = ['date', 'datetime', 'timestamp', 'time'];
 const DESCRIPTION_HINTS = ['description', 'details', 'narration', 'narrative', 'memo', 'particulars', 'remarks', 'payee', 'name'];
-const IN_HINTS = ['deposit', 'money in', 'paid in', 'received', 'credit'];
-const OUT_HINTS = ['withdrawal', 'money out', 'paid out', 'payment', 'debit'];
+const DEBIT_HINTS = ['debit', 'withdrawal', 'paid out', 'payment'];
+const CREDIT_HINTS = ['credit', 'deposit', 'paid in', 'received'];
 
 function headerWords(header: string): string[] {
   return header.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -106,8 +106,8 @@ export class FileReconcileModalComponent {
   descCol   = signal<string | null>(null);
   amountMode = signal<AmountMode>('single');
   amountCol = signal<string | null>(null);
-  inCol     = signal<string | null>(null);
-  outCol    = signal<string | null>(null);
+  debitCol  = signal<string | null>(null);
+  creditCol = signal<string | null>(null);
 
   amountModeOptions: SegmentedToggleOption<AmountMode>[] = [
     { value: 'single', label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_SINGLE' },
@@ -129,7 +129,7 @@ export class FileReconcileModalComponent {
 
   // ─── Statement → comparable lines ─────────────────────────────────────
   private hasAmount = computed(() =>
-    this.amountMode() === 'single' ? !!this.amountCol() : !!(this.inCol() || this.outCol()));
+    this.amountMode() === 'single' ? !!this.amountCol() : !!(this.debitCol() || this.creditCol()));
 
   /** Whether the amount mapping is usable for the chosen method (reference matching needs no amount). */
   canMatch = computed(() => {
@@ -141,7 +141,7 @@ export class FileReconcileModalComponent {
   });
 
   /**
-   * Statement lines in the common shape. `signed`: money in is +, money out is − (two-column statements, or a single
+   * Statement lines in the common shape. `signed`: a statement credit is +, a statement debit is − (two-column statements, or a single
    * column that carries negatives) so a deposit can never match a withdrawal of the same size; otherwise amounts are
    * compared without direction. Rows with no amount and no reference (headings, totals) are skipped.
    */
@@ -152,9 +152,9 @@ export class FileReconcileModalComponent {
     const raw = f.rows.map(r => {
       let amount = 0;
       if (split) {
-        const inn = this.inCol() ? Math.abs(normalizeAmount(r[this.inCol()!])) : 0;
-        const out = this.outCol() ? Math.abs(normalizeAmount(r[this.outCol()!])) : 0;
-        amount = inn - out;
+        const debit = this.debitCol() ? Math.abs(normalizeAmount(r[this.debitCol()!])) : 0;
+        const credit = this.creditCol() ? Math.abs(normalizeAmount(r[this.creditCol()!])) : 0;
+        amount = credit - debit; // statement credit = money in, statement debit = money out
       } else if (this.amountCol()) {
         amount = normalizeAmount(r[this.amountCol()!]);
       }
@@ -171,7 +171,7 @@ export class FileReconcileModalComponent {
     return { lines, skipped: raw.length - kept.length, signed };
   });
 
-  /** The sheet's rows in the same shape (Debit = money in, Credit = money out). */
+  /** The sheet's rows in the same shape (books Debit = money in, books Credit = money out). */
   private books = computed<CsvRow[]>(() => {
     const signed = this.prepared().signed;
     return this.data.transactions.map(t => {
@@ -213,7 +213,7 @@ export class FileReconcileModalComponent {
   amountSummary = computed(() =>
     this.amountMode() === 'single'
       ? (this.amountCol() || '—')
-      : [this.inCol(), this.outCol()].filter(Boolean).join(' / ') || '—');
+      : [this.debitCol(), this.creditCol()].filter(Boolean).join(' / ') || '—');
 
   private sum = (rows: CsvRow[]) => rows.reduce((s, r) => s + Math.abs(Number(r['Amount']) || 0), 0);
   tiles = computed(() => {
@@ -285,16 +285,16 @@ export class FileReconcileModalComponent {
     const date = guessColumn(headers, rows, DATE_HINTS);
     const ref  = guessColumn(headers, rows, REFERENCE_HINTS, [date]);
     const amt  = guessColumn(headers, rows, AMOUNT_HINTS, [date, ref]);
-    const inn  = guessColumn(headers, rows, IN_HINTS, [date, ref], false);
-    const out  = guessColumn(headers, rows, OUT_HINTS, [date, ref, inn], false);
+    const debit  = guessColumn(headers, rows, DEBIT_HINTS, [date, ref], false);
+    const credit  = guessColumn(headers, rows, CREDIT_HINTS, [date, ref, debit], false);
     this.dateCol.set(date);
     this.refCol.set(ref);
     this.descCol.set(guessColumn(headers, rows, DESCRIPTION_HINTS, [date, ref]));
     // Separate money-in / money-out columns beat a single "amount" guess.
-    if (inn && out && !amt) {
-      this.amountMode.set('split'); this.inCol.set(inn); this.outCol.set(out); this.amountCol.set(null);
+    if (debit && credit && !amt) {
+      this.amountMode.set('split'); this.debitCol.set(debit); this.creditCol.set(credit); this.amountCol.set(null);
     } else {
-      this.amountMode.set('single'); this.amountCol.set(amt ?? inn ?? out); this.inCol.set(inn); this.outCol.set(out);
+      this.amountMode.set('single'); this.amountCol.set(amt ?? debit ?? credit); this.debitCol.set(debit); this.creditCol.set(credit);
     }
     this.resultTab.set('matched');
     this.setupOpen.set(false);
@@ -303,7 +303,7 @@ export class FileReconcileModalComponent {
   clearFile(): void {
     this.file.set(null); this.fileName.set('');
     this.dateCol.set(null); this.refCol.set(null); this.descCol.set(null);
-    this.amountCol.set(null); this.inCol.set(null); this.outCol.set(null);
+    this.amountCol.set(null); this.debitCol.set(null); this.creditCol.set(null);
     this.excluded.set(new Set());
   }
 
@@ -312,8 +312,8 @@ export class FileReconcileModalComponent {
   setRef(v: string | string[] | null): void    { this.refCol.set(this.single(v)); }
   setDesc(v: string | string[] | null): void   { this.descCol.set(this.single(v)); }
   setAmount(v: string | string[] | null): void { this.amountCol.set(this.single(v)); }
-  setIn(v: string | string[] | null): void     { this.inCol.set(this.single(v)); }
-  setOut(v: string | string[] | null): void    { this.outCol.set(this.single(v)); }
+  setDebit(v: string | string[] | null): void  { this.debitCol.set(this.single(v)); }
+  setCredit(v: string | string[] | null): void { this.creditCol.set(this.single(v)); }
 
   private nonNegative(v: string): number { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : 0; }
   onAmountTol(v: string): void  { this.amountTol.set(this.nonNegative(v)); }

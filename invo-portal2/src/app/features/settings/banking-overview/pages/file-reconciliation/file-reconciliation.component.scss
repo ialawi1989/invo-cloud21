@@ -198,3 +198,12 @@
   color: var(--ui-faint);
   margin: 0;
 }
+
+.fr-warn {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ui-amber-soft);
+  color: var(--ui-amber-text);
+  font-size: 12px;
+}

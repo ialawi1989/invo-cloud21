@@ -28,6 +28,7 @@ import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '
 import {
   ColumnMapping,
   CsvRow,
+  normalizeAmount,
   MatchMethod,
   ReconciliationResult,
   reconcile,
@@ -49,16 +50,22 @@ const OUR_DATA_MAPPING: ColumnMapping = { referenceCol: 'Reference', amountCol: 
  *  pickers start pre-filled when the header names are recognizable —
  *  the user can always override via the dropdowns. */
 const REFERENCE_HINTS = ['reference', 'ref', 'rrn', 'retrieval', 'receipt', 'invoice', 'transaction id', 'txn id', 'trx id', 'auth code', 'approval code'];
-const AMOUNT_HINTS = ['amount', 'amt', 'total', 'value', 'debit', 'credit', 'sum'];
+const AMOUNT_HINTS = ['amount', 'amt', 'total', 'value', 'sum'];
+const DEBIT_HINTS = ['debit', 'withdrawal', 'paid out', 'payment'];
+const CREDIT_HINTS = ['credit', 'deposit', 'paid in', 'received'];
+
+type AmountMode = 'single' | 'split';
+/** Synthetic column holding |debit − credit| when the file has separate Debit / Credit columns. */
+const SPLIT_AMOUNT_COL = '__amount';
 const DATE_HINTS = ['date', 'datetime', 'timestamp', 'time'];
 
 /** Hints are matched on whole words of the header (split on spaces,
  *  `_`, `-`, punctuation and camelCase), so `ref` hits "Ref No" but
  *  not "Referral Partner". Columns with no values at all are skipped —
  *  a correctly-named but empty column is never the right default. */
-function guessColumn(headers: string[], rows: CsvRow[], hints: string[]): string | null {
+function guessColumn(headers: string[], rows: CsvRow[], hints: string[], exclude: (string | null)[] = []): string | null {
   const candidates = headers
-    .filter(h => rows.some(r => (r[h] ?? '').trim()))
+    .filter(h => !exclude.includes(h) && rows.some(r => (r[h] ?? '').trim()))
     .map(h => ({ header: h, words: ` ${headerWords(h).join(' ')} ` }));
 
   for (const hint of hints) {
@@ -137,6 +144,15 @@ export class FileReconciliationComponent implements OnInit {
   parsing1  = signal<boolean>(false);
   mapping1  = signal<ColumnMapping>({ ...EMPTY_MAPPING });
 
+  /** One amount column, or separate Debit / Credit columns. */
+  amountMode = signal<AmountMode>('single');
+  debitCol   = signal<string | null>(null);
+  creditCol  = signal<string | null>(null);
+  amountModeOptions: SegmentedToggleOption<AmountMode>[] = [
+    { value: 'single', label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_SINGLE' },
+    { value: 'split',  label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.AMOUNT_SPLIT' },
+  ];
+
   // ─── Our transactions (fetched, not uploaded) ─────────────────────
   /** Generic-row view of the account's transactions — feeds `reconcile()`
    *  exactly like `file1` does, just built from an API response instead
@@ -159,6 +175,8 @@ export class FileReconciliationComponent implements OnInit {
   // ─── Match configuration ───────────────────────────────────────────
   method    = signal<MatchMethod>('reference');
   tolerance = signal<number>(0);
+  /** Banks usually post a day or two after the books — same default as the reconcile modal. */
+  dateWindow = signal<number>(2);
 
   methodOptions: SegmentedToggleOption<MatchMethod>[] = [
     { value: 'reference',   label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.METHOD_REFERENCE' },
@@ -167,6 +185,13 @@ export class FileReconciliationComponent implements OnInit {
   ];
 
   usesAmountDate = computed(() => this.method() === 'amount-date' || this.method() === 'both');
+
+  /** Share of the file's lines with an empty reference — when nearly all are, reference matching can't find anything. */
+  refWarning = computed<boolean>(() => {
+    const f = this.file1(); const col = this.mapping1().referenceCol;
+    if (!f?.rows.length || !col || this.method() === 'amount-date') return false;
+    return f.rows.filter(r => !(r[col] ?? '').trim()).length / f.rows.length >= 0.9;
+  });
 
   // ─── Results ────────────────────────────────────────────────────────
   result    = signal<ReconciliationResult | null>(null);
@@ -197,7 +222,8 @@ export class FileReconciliationComponent implements OnInit {
     // Reference matching looks the file's numbers up on the server, so it
     // doesn't need anything loaded for the date range; amount+date does.
     const referenceOk = !!m1.referenceCol;
-    const amountDateOk = !!m1.amountCol && !!m1.dateCol && !!f2?.rows.length;
+    const hasAmount = this.amountMode() === 'single' ? !!m1.amountCol : !!(this.debitCol() || this.creditCol());
+    const amountDateOk = hasAmount && !!m1.dateCol && !!f2?.rows.length;
 
     if (method === 'reference')   return referenceOk;
     if (method === 'amount-date') return amountDateOk;
@@ -316,10 +342,20 @@ export class FileReconciliationComponent implements OnInit {
       this.file1Name.set(file.name);
       // Best-effort default mapping from header names — the user can
       // still override any of these via the dropdowns.
+      const dateCol = guessColumn(parsed.headers, parsed.rows, DATE_HINTS);
+      const refCol  = guessColumn(parsed.headers, parsed.rows, REFERENCE_HINTS, [dateCol]);
+      const amount  = guessColumn(parsed.headers, parsed.rows, AMOUNT_HINTS, [dateCol, refCol]);
+      const debit   = guessColumn(parsed.headers, parsed.rows, DEBIT_HINTS, [dateCol, refCol]);
+      const credit  = guessColumn(parsed.headers, parsed.rows, CREDIT_HINTS, [dateCol, refCol, debit]);
+      // Separate Debit / Credit columns beat a single "amount" guess.
+      const split = !!(debit && credit && !amount);
+      this.amountMode.set(split ? 'split' : 'single');
+      this.debitCol.set(debit);
+      this.creditCol.set(credit);
       this.mapping1.set({
-        referenceCol: guessColumn(parsed.headers, parsed.rows, REFERENCE_HINTS),
-        amountCol:    guessColumn(parsed.headers, parsed.rows, AMOUNT_HINTS),
-        dateCol:      guessColumn(parsed.headers, parsed.rows, DATE_HINTS),
+        referenceCol: refCol,
+        amountCol:    split ? null : (amount ?? debit ?? credit),
+        dateCol,
       });
       // A new file invalidates any previous results.
       this.result.set(null);
@@ -334,6 +370,7 @@ export class FileReconciliationComponent implements OnInit {
 
   clearFile(): void {
     this.file1.set(null); this.file1Name.set(''); this.mapping1.set({ ...EMPTY_MAPPING });
+    this.debitCol.set(null); this.creditCol.set(null); this.amountMode.set('single');
     this.result.set(null);
   }
 
@@ -345,6 +382,8 @@ export class FileReconciliationComponent implements OnInit {
   // back down to the single-column-name shape `ColumnMapping` wants.
   setReferenceCol(col: string | string[] | null): void { this.updateMapping({ referenceCol: this.toSingle(col) }); }
   setAmountCol(col: string | string[] | null): void { this.updateMapping({ amountCol: this.toSingle(col) }); }
+  setDebitCol(col: string | string[] | null): void { this.debitCol.set(this.toSingle(col)); }
+  setCreditCol(col: string | string[] | null): void { this.creditCol.set(this.toSingle(col)); }
   setDateCol(col: string | string[] | null): void { this.updateMapping({ dateCol: this.toSingle(col) }); }
 
   private toSingle(v: string | string[] | null): string | null {
@@ -358,6 +397,11 @@ export class FileReconciliationComponent implements OnInit {
   onMethodChange(method: MatchMethod): void {
     this.method.set(method);
     this.result.set(null);
+  }
+
+  onDateWindowChange(value: string): void {
+    const n = parseFloat(value);
+    this.dateWindow.set(Number.isFinite(n) && n >= 0 ? Math.min(30, Math.floor(n)) : 0);
   }
 
   onToleranceChange(value: string): void {
@@ -375,8 +419,18 @@ export class FileReconciliationComponent implements OnInit {
     const f1 = this.file1();
     if (!f1 || !this.canReconcile()) return;
 
-    const m1 = this.mapping1();
+    let m1 = this.mapping1();
     const method = this.method();
+    let rows1 = f1.rows;
+    // Separate Debit / Credit columns collapse into one unsigned amount (our side is unsigned too).
+    if (this.amountMode() === 'split') {
+      const d = this.debitCol(); const c = this.creditCol();
+      rows1 = rows1.map(r => {
+        const net = (d ? normalizeAmount(r[d]) : 0) - (c ? normalizeAmount(r[c]) : 0);
+        return { ...r, [SPLIT_AMOUNT_COL]: String(Math.abs(net)) };
+      });
+      m1 = { ...m1, amountCol: SPLIT_AMOUNT_COL };
+    }
     let transactions = this.ourTransactions();
 
     this.matching.set(true);
@@ -396,15 +450,15 @@ export class FileReconciliationComponent implements OnInit {
       const f2 = this.toOurDataRows(transactions);
 
       const res = reconcile(
-        f1.rows, f2.rows,
+        rows1, f2.rows,
         m1, this.mapping2(),
-        method, this.tolerance(),
+        method, this.tolerance(), this.dateWindow(),
       );
       this.result.set(res);
       this.resultTab.set('matched');
     } catch (e) {
-      console.error('[file-reconciliation] getReconcilationByTransactionNumber failed', e);
-      this.toast.error('BANKING_OVERVIEW.FILE_RECONCILIATION.ERROR_LOAD_TRANSACTIONS');
+      console.error('[file-reconciliation] reconciliation run failed', e);
+      this.toast.error('BANKING_OVERVIEW.FILE_RECONCILIATION.ERROR_MATCH_FAILED');
     } finally {
       this.matching.set(false);
     }
@@ -414,8 +468,10 @@ export class FileReconciliationComponent implements OnInit {
     this.file1.set(null);
     this.file1Name.set('');
     this.mapping1.set({ ...EMPTY_MAPPING });
+    this.debitCol.set(null); this.creditCol.set(null); this.amountMode.set('single');
     this.method.set('reference');
     this.tolerance.set(0);
+    this.dateWindow.set(2);
     this.result.set(null);
   }
 

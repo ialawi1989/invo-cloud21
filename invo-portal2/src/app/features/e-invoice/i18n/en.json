@@ -10,7 +10,6 @@
     "GATEWAY_UNAVAILABLE": "The payment page could not be loaded. Please try again.",
     "INVALID_LINK_TITLE": "This link is not valid",
     "INVALID_LINK_TEXT": "The link is incorrect or has expired. Ask the sender for a new one.",
-    "CLEAR": "Clear",
     "SEND": "Send",
     "SIGNED": "Signature saved"
   },

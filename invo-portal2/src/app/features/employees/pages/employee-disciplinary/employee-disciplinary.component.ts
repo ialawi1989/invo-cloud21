@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -13,7 +13,8 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { HrError, describeError } from '../../hr-error';
 import { portalKey } from '../../hr-labels';
 import { hrGrantFor } from '../../hr-privilege';
-import { FileCatalog, HrFile } from '../../services/employee-file.service';
+import { FILE_ENTITY, FileCatalog } from '../../services/employee-file.service';
+import { HrFileAttachmentsComponent } from '../../components/hr-file-attachments/hr-file-attachments.component';
 import {
   DisciplinaryCatalog,
   DisciplinaryEscalation,
@@ -61,7 +62,7 @@ import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton
 @Component({
   selector: 'app-employee-disciplinary',
   standalone: true,
-  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, TranslateModule, SearchDropdownComponent, EmptyStateComponent, DateFieldComponent],
+  imports: [ListSkeletonComponent, CommonModule, ReactiveFormsModule, TranslateModule, SearchDropdownComponent, EmptyStateComponent, DateFieldComponent, HrFileAttachmentsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './employee-disciplinary.component.html',
   styleUrls: ['./employee-disciplinary.component.scss'],
@@ -74,10 +75,19 @@ export class EmployeeDisciplinaryComponent {
   private readonly fb = inject(FormBuilder);
   private readonly translate = inject(TranslateService);
 
-  readonly employeeId =
+  /**
+   * Employee id when hosted as a section of a record tab (Time & Pay /
+   * Performance); otherwise the id comes from the parent route, so direct use still works.
+   */
+  readonly employeeIdInput = input<string | null>(null, { alias: 'employeeId' });
+  private readonly routeId =
     this.route.parent?.snapshot.paramMap.get('id')
     ?? this.route.snapshot.paramMap.get('id')
     ?? '0';
+  get employeeId(): string { return this.employeeIdInput() ?? this.routeId; }
+
+  /** Number of records, so the host (Performance tab) can show it on the sub-tab. */
+  readonly countChange = output<number>();
 
   readonly loading = signal(true);
   readonly busy = signal<string | null>(null);
@@ -102,6 +112,8 @@ export class EmployeeDisciplinaryComponent {
   readonly isOwnRecordPage = computed(() => isSubject(this.actor()));
   readonly canEdit = computed(() => mayEditRecord(this.actor()));
   readonly canSeeEscalation = computed(() => mayViewEscalation(this.actor()));
+  /** Entity key for `<app-hr-file-attachments>`. */
+  readonly fileEntity = FILE_ENTITY.disciplinary;
   readonly canUpload = computed(() =>
     this.canEdit() && this.fileCatalog()?.storageConfigured === true);
 
@@ -128,7 +140,11 @@ export class EmployeeDisciplinaryComponent {
     && r.issuedBy === this.actor().actorEmployeeId;
 
   constructor() {
-    void this.load();
+    // Loads once the id is known, and again if the host hands it a different one.
+    effect(() => {
+      this.employeeId;
+      untracked(() => void this.load());
+    });
   }
 
   async load(): Promise<void> {
@@ -141,6 +157,7 @@ export class EmployeeDisciplinaryComponent {
         this.service.fileCatalog().catch(() => null),
       ]);
       this.records.set(records);
+      this.countChange.emit(records.length);
       this.catalog.set(catalog);
       this.fileCatalog.set(fileCatalog);
 
@@ -371,52 +388,6 @@ export class EmployeeDisciplinaryComponent {
     }
   }
 
-  // ─── Attachments ───────────────────────────────────────────────────────
-
-  async onFilePicked(r: DisciplinaryRecord, event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    const catalog = this.fileCatalog();
-    if (catalog) {
-      if (catalog.accepted.length && !catalog.accepted.includes(file.type)) {
-        this.error.set({ titleKey: 'EMPLOYEES.HR.ERR.TYPE_REJECTED', detail: file.type || file.name, hintKey: null });
-        return;
-      }
-      if (file.size > catalog.maxBytes) {
-        this.error.set({ titleKey: 'EMPLOYEES.HR.ERR.TOO_LARGE', detail: `${Math.round(file.size / 1024 / 1024)}MB`, hintKey: null });
-        return;
-      }
-    }
-
-    this.busy.set(r.id);
-    this.error.set(null);
-    try {
-      await this.service.upload(r.id, file);
-      await this.load();
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
-  }
-
-  /** Evidence on a warning is confidential; every URL issued is audited. */
-  async download(file: HrFile): Promise<void> {
-    this.busy.set(file.id);
-    this.error.set(null);
-    try {
-      const { url } = await this.service.downloadUrl(file.id);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      this.error.set(describeError(e));
-    } finally {
-      this.busy.set(null);
-    }
-  }
-
   // ─── Display helpers ───────────────────────────────────────────────────
 
   typeLabel(r: DisciplinaryRecord): string {
@@ -502,13 +473,5 @@ export class EmployeeDisciplinaryComponent {
     o?.labelKey ? this.translate.instant(portalKey(o.labelKey)) : String(o?.key ?? '');
   optionMatches = (a: any, b: any) => (a?.key ?? a) === (b?.key ?? b);
 
-  fileSize(file: HrFile): string {
-    if (file.sizeBytes === null) return '';
-    if (file.sizeBytes < 1024) return `${file.sizeBytes} B`;
-    if (file.sizeBytes < 1024 * 1024) return `${Math.round(file.sizeBytes / 1024)} KB`;
-    return `${(file.sizeBytes / 1024 / 1024).toFixed(1)} MB`;
-  }
-
   trackRecord = (_: number, r: DisciplinaryRecord) => r.id;
-  trackFile = (_: number, f: HrFile) => f.id;
 }
