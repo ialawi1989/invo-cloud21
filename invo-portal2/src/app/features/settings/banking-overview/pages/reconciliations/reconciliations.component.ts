@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
@@ -37,6 +38,7 @@ import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationListRow } from '../../services/banking-overview.types';
 import { AccountHeaderComponent } from '../../components/account-header/account-header.component';
+import { entryRoute, reconcileByFileEntry } from '../../reconcile-entry/reconcile-by-file-entry';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 type StatusFilter = '' | 'in-progress' | 'reconciled';
@@ -112,6 +114,14 @@ export class ReconciliationsComponent implements OnInit {
     const to   = p.to   ? new Date(p.to).getTime()   : NaN;
     if (!Number.isNaN(from) && !Number.isNaN(to) && now >= from && now <= to) return true;
     return false;
+  });
+
+  private privilege = inject(PrivilegeService);
+  /** Where "Reconcile by file" goes for this account: a new period, the open draft, or nowhere (reconcile-by-file-entry.ts). */
+  fileEntry = computed(() => reconcileByFileEntry(this.privilege.check('reconciliationSecurity.actions.view.access'), this.latestPeriod(), Date.now()));
+  fileRoute = computed(() => {
+    const e = this.fileEntry();
+    return e === 'hidden' ? [] : entryRoute(e, this.accountId(), this.latestPeriod());
   });
 
   columns: TableColumn<ReconciliationListRow>[] = [];

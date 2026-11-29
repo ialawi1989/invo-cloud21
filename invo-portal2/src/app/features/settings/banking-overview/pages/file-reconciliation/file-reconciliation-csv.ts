@@ -32,6 +32,8 @@ export interface ParsedCsv {
   warnings?: ParseWarning[];
   /** MT940 `:25:` account identification. */
   account?: string;
+  /** MT940: the closing balance (`:62F:`) of the last statement, in major units (credit positive). */
+  closingBalance?: number;
 }
 
 /** Value for the file input's `accept` attribute. */

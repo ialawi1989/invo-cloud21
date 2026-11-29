@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
+import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
@@ -37,7 +38,7 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 @Component({
   selector: 'app-manual-adjustment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, DatePickerComponent, SegmentedToggleComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, DatePickerComponent, SegmentedToggleComponent, MynumberPipe],
   templateUrl: './manual-adjustment-form.component.html',
   styleUrl: './manual-adjustment-form.component.scss',
 })

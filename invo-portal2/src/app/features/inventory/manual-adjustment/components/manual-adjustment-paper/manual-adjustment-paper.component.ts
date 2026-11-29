@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { CompanyService } from '@core/auth/company.service';
+import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 
 import { ManualAdjustment, isUnitCost } from '../../models/manual-adjustment.model';
 
@@ -10,7 +11,7 @@ import { ManualAdjustment, isUnitCost } from '../../models/manual-adjustment.mod
 @Component({
   selector: 'app-manual-adjustment-paper',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, MynumberPipe],
   template: `
     @let d = adjustment();
     <article class="mp">
@@ -50,8 +51,8 @@ import { ManualAdjustment, isUnitCost } from '../../models/manual-adjustment.mod
                   @if (l.barcode) { <div class="mp__muted">{{ l.barcode }}</div> }
                 </td>
                 @if (isCost()) {
-                  <td class="end">{{ l.currentCost | number: '1.3-3' }}</td>
-                  <td class="end">{{ l.cost | number: '1.3-3' }}</td>
+                  <td class="end">{{ l.currentCost | mynumber}}</td>
+                  <td class="end">{{ l.cost | mynumber}}</td>
                 } @else {
                   <td class="end">{{ l.currentOnHand }}</td>
                   <td class="end">{{ l.newQty }}</td>

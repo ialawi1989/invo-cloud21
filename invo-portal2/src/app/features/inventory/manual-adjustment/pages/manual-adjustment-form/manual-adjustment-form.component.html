@@ -73,7 +73,7 @@
                   <td>{{ l.barcode }}</td>
                   <td><strong>{{ l.productName }}</strong>@if (l.UOM) { <span class="ma-chip">{{ l.UOM }}</span> }</td>
                   @if (isCost) {
-                    <td class="end">{{ l.currentCost | number: '1.3-3' }}</td>
+                    <td class="end">{{ l.currentCost | mynumber}}</td>
                     <td class="end"><input class="ma-num" type="number" min="0" [ngModel]="l.cost" (ngModelChange)="setCost(l, $event)" [disabled]="locked"/></td>
                   } @else {
                     <td class="end">{{ l.currentOnHand }}</td>

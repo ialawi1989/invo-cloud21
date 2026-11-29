@@ -10,10 +10,11 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
@@ -21,7 +22,21 @@ import { SearchDropdownComponent } from '@shared/components/dropdown/search-drop
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import type { DateRange } from '@shared/components/datepicker/date-picker.types';
 import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/modal.service';
 
+import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
+import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
+import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
+import { entryPrivileges } from '../../create-entry/create-entry-privileges';
+import { lineFromPageRow, outsideRange, toIsoDate as isoDate } from '../../create-entry/create-entry-rules';
+import { detectDateOrder, parseStatementDate, serverDateToIso } from '../../create-entry/statement-date';
+import { LatestPeriod, ReconcileByFileEntry, entryRoute, reconcileByFileEntry } from '../../reconcile-entry/reconcile-by-file-entry';
+import { loadLatestPeriod } from '../../reconcile-entry/latest-periods';
+import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
+import { lookupValues } from './reference-extraction-plan';
+import { lastStatementDate, matchedLedgerRows } from '../../reconcile-entry/save-period';
+import type { SavePeriodDialogData, SavePeriodResult } from '../../reconcile-entry/save-dialog/save-period-dialog.component';
+import { CreateEntryService } from '../../create-entry/create-entry.service';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from './file-reconciliation-csv';
@@ -34,6 +49,7 @@ import {
   ReconciliationResult,
   reconcile,
 } from './file-reconciliation-engine';
+import { hasNegativeAmounts, withAbsoluteAmount } from './page-match-amount';
 
 type ResultTab = 'matched' | 'unmatchedFile1' | 'unmatchedFile2';
 
@@ -110,6 +126,9 @@ function headerWords(header: string): string[] {
     SegmentedToggleComponent,
     SearchDropdownComponent,
     DatePickerComponent,
+    CreateEntryBarComponent,
+    CreateEntryCellComponent,
+    ExtractReferencePanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconciliation.component.html',
@@ -235,6 +254,123 @@ export class FileReconciliationComponent implements OnInit {
     return referenceOk && amountDateOk; // 'both'
   });
 
+  // ─── Create entry (from the "Not in books" tab) ─────────────────────
+  private privilege = inject(PrivilegeService);
+  private modalService = inject(ModalService);
+  private createEntryService = inject(CreateEntryService);
+  private createPrivileges = entryPrivileges(this.privilege);
+  /** "Create entry" is offered only when the user may create at least one entry type. */
+  readonly canCreateEntries = this.createPrivileges.expense || this.createPrivileges.journal;
+
+  /** The ledger range loaded on this page, as dates. A date outside it cannot show up after the re-run. */
+  private loadedRange = computed(() => {
+    const r = this.dateRange();
+    return r?.start && r?.end ? { from: isoDate(r.start), to: isoDate(r.end) } : null;
+  });
+  /** A single amount column that carries negatives gives the direction; otherwise the dialog asks. */
+  private signedAmounts = computed(() => {
+    const f = this.file1(); const col = this.mapping1().amountCol;
+    return this.amountMode() === 'single' && !!f && !!col && f.rows.some(r => normalizeAmount(r[col]) < 0);
+  });
+
+  // ─── Extract reference from description ─────────────────────────────
+  extractOpen = signal<boolean>(false);
+  onExtracted(e: ExtractionApplied): void { this.file1.set(e.file); this.mapping1.update(m => ({ ...m, referenceCol: e.referenceCol })); this.result.set(null); }
+  onExtractionRestored(e: ExtractionRestored): void { this.file1.set(e.file); this.mapping1.update(m => ({ ...m, referenceCol: e.referenceCol })); this.result.set(null); }
+
+  // ─── Save as in-progress reconciliation ─────────────────────────────
+  private router = inject(Router);
+  /** The ledger rows the last Run compared against (the date range plus the rows found by reference). */
+  private booksUsed = signal<ReconciliationTransaction[]>([]);
+  private matchedRows = computed(() => matchedLedgerRows(this.result()?.matched ?? [], this.booksUsed()));
+  /** Matched pairs that can become ticked rows of a new period. */
+  matchedCount = computed(() => this.matchedRows().rows.length);
+  savingPeriod = signal<boolean>(false);
+
+  /** Opens the save dialog with the matched ledger rows. The dialog does the saving; this only navigates afterwards. */
+  async savePeriod(): Promise<void> {
+    if (this.savingPeriod() || !this.matchedCount()) return;
+    this.savingPeriod.set(true);
+    try {
+      const { SavePeriodDialogComponent } = await import('../../reconcile-entry/save-dialog/save-period-dialog.component');
+      const file = this.file1();
+      const col = this.mapping1().dateCol;
+      const dates = file && col ? file.rows.map(r => parseStatementDate(r[col], this.dateOrder())?.iso ?? '') : [];
+      const data: SavePeriodDialogData = {
+        accountId: this.accountId(), accountName: this.accountName(),
+        rows: this.matchedRows().rows, unresolved: this.matchedRows().unresolved,
+        loadedRange: this.loadedRange(), defaultTo: lastStatementDate(dates), closingBalance: file?.closingBalance ?? null,
+      };
+      const ref = this.modalService.open<any, SavePeriodDialogData, SavePeriodResult | null>(SavePeriodDialogComponent, {
+        size: 'lg', data, closeable: false, closeOnBackdrop: false,
+      });
+      const result = await ref.afterClosed();
+      if (result?.kind !== 'saved') return;
+      const account = this.accountId();
+      if (result.id) {
+        this.toast.success(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED'));
+        await this.router.navigate(['/account/banking-overview/reconciliations', account, 'form', result.id]);
+      } else {
+        // The server confirmed but the new period could not be found to open it: the list shows it.
+        this.toast.warning(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED_NO_ID'));
+        await this.router.navigate(['/account/banking-overview/reconciliations', account]);
+      }
+    } finally {
+      this.savingPeriod.set(false);
+    }
+  }
+
+  /** Day/month order of the statement's date column, decided from the WHOLE column (never from one cell). */
+  private dateOrder = computed(() => {
+    const f = this.file1(); const col = this.mapping1().dateCol;
+    return f && col ? detectDateOrder(f.rows.map(r => r[col])).order : null;
+  });
+
+  readonly flow = new CreateEntryFlow<CsvRow>({
+    rows: () => this.result()?.unmatchedFile1 ?? [],
+    toLine: row => {
+      const m = this.mapping1();
+      return lineFromPageRow(
+        row,
+        { date: m.dateCol, reference: m.referenceCol, amount: m.amountCol, debit: this.debitCol(), credit: this.creditCol() },
+        this.amountMode() === 'split', this.signedAmounts(), [SPLIT_AMOUNT_COL], this.dateOrder(),
+      );
+    },
+    base: () => ({
+      accountId: this.accountId(),
+      accountName: this.accountName(),
+      privileges: this.createPrivileges,
+      loadedRange: this.loadedRange(),
+      knownIds: new Set(this.ourTransactions().map(t => t.id)),
+    }),
+    onCreated: row => {
+      if (outsideRange(serverDateToIso(row.date), this.loadedRange())) {
+        this.toast.warning(this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.TOAST.OUT_OF_RANGE'));
+      }
+    },
+    afterCreated: () => this.refreshAfterCreate(),
+  }, { modal: this.modalService, service: this.createEntryService, toast: this.toast, translate: this.translate });
+
+  /**
+   * After an entry was created: reload the ledger range and match again, so the line can move to Matched. `fetchOurData()`
+   * clears the result, so what the user set up (tab, mapping, method, tolerance, window) is put back afterwards.
+   */
+  private async refreshAfterCreate(): Promise<void> {
+    const keep = {
+      tab: this.resultTab(), mapping: this.mapping1(), mode: this.amountMode(), debit: this.debitCol(), credit: this.creditCol(),
+      method: this.method(), tolerance: this.tolerance(), window: this.dateWindow(),
+    };
+    const range = this.dateRange();
+    if (range?.start && range?.end) {
+      await this.fetchOurData();
+      if (this.ourDataError()) return;
+    }
+    await this.runReconciliation();
+    this.mapping1.set(keep.mapping); this.amountMode.set(keep.mode); this.debitCol.set(keep.debit); this.creditCol.set(keep.credit);
+    this.method.set(keep.method); this.tolerance.set(keep.tolerance); this.dateWindow.set(keep.window);
+    this.resultTab.set(keep.tab);
+  }
+
   constructor() {
     withTranslations('settings/banking-overview');
     this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef))
@@ -243,8 +379,27 @@ export class FileReconciliationComponent implements OnInit {
       .subscribe(() => this.i18nTick.update(n => n + 1));
   }
 
+  /**
+   * The page guards itself (a direct URL included): it works only when a new period could be started. Otherwise it says why and
+   * offers the open draft, with no Run / Save actions. `null` = still checking, 'error' = the latest period could not be read.
+   */
+  entry = signal<ReconcileByFileEntry | 'error' | null>(null);
+  draftRoute = signal<string[] | null>(null);
+
+  private async checkEntry(): Promise<void> {
+    try {
+      const latest: LatestPeriod | null = await loadLatestPeriod(this.service, this.accountId());
+      const entry = reconcileByFileEntry(this.privilege.check('reconciliationSecurity.actions.view.access'), latest, Date.now());
+      this.draftRoute.set(entry === 'open-draft-form' ? entryRoute(entry, this.accountId(), latest) : null);
+      this.entry.set(entry);
+    } catch {
+      this.entry.set('error');
+    }
+  }
+
   async ngOnInit(): Promise<void> {
     this.accountId.set(this.route.snapshot.paramMap.get('accountId') || '');
+    void this.checkEntry();
 
     // Default to the last 90 days rather than leaving the range empty —
     // gives the tool something useful to fetch on first load.
@@ -317,6 +472,7 @@ export class FileReconciliationComponent implements OnInit {
       // whatever lands here, and this format round-trips through
       // `new Date(...)` cleanly regardless of the viewer's locale.
       Date: t.date ? this.toIsoDate(new Date(t.date)) : '',
+      __id: t.id,   // not a column: lets a match be traced back to its ledger row (see save-period.ts)
     }));
     return { headers: [...OUR_DATA_HEADERS], rows };
   }
@@ -444,6 +600,10 @@ export class FileReconciliationComponent implements OnInit {
         return { ...r, [SPLIT_AMOUNT_COL]: String(Math.abs(net)) };
       });
       m1 = { ...m1, amountCol: SPLIT_AMOUNT_COL };
+    } else if (m1.amountCol && hasNegativeAmounts(rows1, m1.amountCol)) {
+      // One signed column: our books side is unsigned, so match on the size of the amount (the side is not compared, as with split columns).
+      rows1 = withAbsoluteAmount(rows1, m1.amountCol, SPLIT_AMOUNT_COL);
+      m1 = { ...m1, amountCol: SPLIT_AMOUNT_COL };
     }
     let transactions = this.ourTransactions();
 
@@ -451,7 +611,7 @@ export class FileReconciliationComponent implements OnInit {
     try {
       if (method !== 'amount-date' && m1.referenceCol) {
         const col = m1.referenceCol;
-        const numbers = f1.rows.map(r => (r[col] ?? '').trim()).filter(Boolean);
+        const numbers = lookupValues(f1.rows, col);   // non-empty, de-duplicated, capped; only the chosen value per line
         const found = await this.service.getTransactionsByTransactionNumber(this.accountId(), numbers);
 
         const byId = new Map<string, ReconciliationTransaction>();
@@ -461,6 +621,7 @@ export class FileReconciliationComponent implements OnInit {
 
       // Local only — the date-range rows (`file2`) stay as loaded, so a
       // later run with a different file doesn't inherit these lookups.
+      this.booksUsed.set(transactions);
       const f2 = this.toOurDataRows(transactions);
 
       const res = reconcile(

@@ -1,6 +1,17 @@
 <div class="fr-page">
   <app-page-header [title]="'BANKING_OVERVIEW.FILE_RECONCILIATION.TITLE' | translate" [description]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SUBTITLE' | translate" [trail]="breadcrumbs()"/>
 
+  @if (entry() === null) {
+    <p class="fr-empty">{{ 'COMMON.LOADING' | translate }}…</p>
+  } @else if (entry() !== 'open-file-page') {
+    <div class="fr-card" role="alert">
+      <p class="fr-warn">{{ ('BANKING_OVERVIEW.FILE_RECONCILIATION.ENTRY.' + (entry() === 'open-draft-form' ? 'DRAFT' : entry() === 'error' ? 'ERROR' : 'BLOCKED')) | translate }}</p>
+      @if (draftRoute(); as route) {
+        <a [routerLink]="route" class="btn btn-primary">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.ENTRY.OPEN_DRAFT' | translate }}</a>
+      }
+    </div>
+  } @else {
+
   <!-- ─── Step 1 — upload + map columns ──────────────────────────────── -->
   <div class="fr-card">
     <h2 class="fr-card__title">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.STEP_UPLOAD' | translate }}</h2>
@@ -147,8 +158,11 @@
     </div>
 
     @if (refWarning()) {
-      <p class="fr-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}</p>
+      <p class="fr-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}
+        <button type="button" class="fr-file-clear" (click)="extractOpen.set(true)">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.ACTION' | translate }}</button></p>
     }
+    <app-extract-reference-panel [file]="file1()" [referenceCol]="mapping1().referenceCol" [open]="extractOpen()"
+                                 (extracted)="onExtracted($event)" (restored)="onExtractionRestored($event)"/>
 
     <div class="fr-actions">
       <button type="button" class="btn btn-ghost" (click)="resetAll()">
@@ -178,6 +192,13 @@
           <strong>{{ r.unmatchedFile2.length }}</strong>
           <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.TAB_UNMATCHED_2' | translate }}</span>
         </div>
+      </div>
+
+      <div class="fr-save">
+        <button type="button" class="btn btn-primary" [disabled]="!matchedCount() || savingPeriod()" (click)="savePeriod()">
+          {{ 'BANKING_OVERVIEW.SAVE_PERIOD.BUTTON' | translate }}
+        </button>
+        <span class="fr-hint">{{ (matchedCount() ? 'BANKING_OVERVIEW.SAVE_PERIOD.BUTTON_HINT' : 'BANKING_OVERVIEW.SAVE_PERIOD.NO_MATCHES_HINT') | translate: { count: matchedCount() } }}</span>
       </div>
 
       <app-segmented-toggle
@@ -220,16 +241,32 @@
           }
           @case ('unmatchedFile1') {
             @if (r.unmatchedFile1.length) {
+              @if (canCreateEntries) {
+                <app-create-entry-bar [created]="flow.createdCount()" [unknown]="flow.unknownCount()" [selected]="flow.selectedRows().length"
+                                      [busy]="flow.busy()" (createSelected)="flow.createSelected()"/>
+              }
               <table class="fr-table">
                 <thead>
                   <tr>
+                    @if (canCreateEntries) {
+                      <th><input type="checkbox" [checked]="flow.allSelected()" [disabled]="!flow.creatable().length" (change)="flow.toggleAll($any($event.target).checked)"/></th>
+                    }
                     @for (h of file1()!.headers; track trackHeader($index, h)) { <th>{{ h }}</th> }
+                    @if (canCreateEntries) { <th></th> }
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of r.unmatchedFile1; track $index) {
+                    @let entry = flow.view()[$index];
                     <tr>
+                      @if (canCreateEntries) {
+                        <td><input type="checkbox" [checked]="flow.selected().has(entry.id)" [disabled]="!entry.canCreate" (change)="flow.toggle(entry.id)"/></td>
+                      }
                       @for (v of cellsFor(row, file1()!.headers); track $index) { <td>{{ v || '—' }}</td> }
+                      @if (canCreateEntries) {
+                        <td><app-create-entry-cell [state]="entry.state" [canCreate]="entry.canCreate" [busy]="flow.busy()"
+                                                   (create)="flow.createOne(entry)" (check)="flow.check(entry)"/></td>
+                      }
                     </tr>
                   }
                 </tbody>
@@ -261,5 +298,6 @@
         }
       </div>
     </div>
+  }
   }
 </div>

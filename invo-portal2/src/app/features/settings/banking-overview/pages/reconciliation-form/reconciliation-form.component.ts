@@ -35,6 +35,8 @@ import {
   SaveReconciliationPayload,
 } from '../../services/banking-overview.types';
 import { AccountHeaderComponent } from '../../components/account-header/account-header.component';
+import { withCreatedRow } from '../../create-entry/create-entry-rules';
+import type { FileReconcileModalData } from '../../components/file-reconcile-modal/file-reconcile-modal.component';
 import type { MediaPickerModalComponent as MediaPickerType } from '../../../media/components/media-picker/media-picker-modal.component';
 
 type GridFilter = 'all' | 'reconciled' | 'unreconciled' | 'debit' | 'credit';
@@ -333,10 +335,17 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
   async openFileReconcile(): Promise<void> {
     if (this.status() !== 'in-progress' || !this.transactions().length) return;
     const { FileReconcileModalComponent } = await import('../../components/file-reconcile-modal/file-reconcile-modal.component');
-    const ref = this.modal.open<any, { transactions: ReconciliationTransaction[] }, string[]>(
+    const ref = this.modal.open<any, FileReconcileModalData, string[]>(
       FileReconcileModalComponent,
       // `lg` (not `xl`): xl modals have a fixed 780px height, which left a big empty area before any results.
-      { size: 'lg', data: { transactions: this.transactions() }, closeOnBackdrop: false },
+      {
+        size: 'lg', closeOnBackdrop: false,
+        data: {
+          transactions: this.transactions(),
+          accountId: this.accountId(), from: this.fromDate(), to: this.toDate(),
+          onEntryCreated: row => this.appendCreatedRow(row),
+        },
+      },
     );
     const ids = await ref.afterClosed();
     if (!ids?.length) return;
@@ -352,6 +361,18 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
     this.toast.success(this.translate.instant(
       ticked > 0 ? 'BANKING_OVERVIEW.FILE_RECONCILIATION.APPLIED' : 'BANKING_OVERVIEW.FILE_RECONCILIATION.APPLIED_ALREADY',
       { count: ticked > 0 ? ticked : ids.length }));
+  }
+
+  /**
+   * An entry created from the file modal's "Not in books" tab: the REAL ledger row is added to the sheet and ticked,
+   * the same way Apply ticks a matched row. A row that is already in the sheet (same id) is ignored.
+   */
+  private appendCreatedRow(row: ReconciliationTransaction): void {
+    const current = this.transactions();
+    const next = withCreatedRow(current, row);
+    if (next === current) return;
+    this.transactions.set([...next]);
+    this.dirty.set(true);
   }
 
   toggleSelectAll(checked: boolean): void {

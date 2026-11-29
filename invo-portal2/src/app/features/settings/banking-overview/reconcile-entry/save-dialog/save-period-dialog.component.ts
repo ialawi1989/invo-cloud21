@@ -1,0 +1,184 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+
+import { withTranslations } from '@core/i18n/with-translations';
+import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
+import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { ModalRef } from '@shared/modal/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+
+import { parseIsoDate, toIsoDate } from '../../create-entry/create-entry-rules';
+import { serverDateToIso } from '../../create-entry/statement-date';
+import { ReconciliationTransaction } from '../../services/banking-overview.types';
+import { LatestPeriod } from '../reconcile-by-file-entry';
+import { SavePeriodService } from '../save-period.service';
+import {
+  SaveError, buildSavePayload, rangeMissesPeriod, rowsToSend, splitRows, tickedTotal, validateSave,
+} from '../save-period';
+
+export interface SavePeriodDialogData {
+  accountId: string;
+  accountName?: string;
+  /** The ledger rows behind the matched pairs (each once). */
+  rows: ReconciliationTransaction[];
+  /** Matched pairs whose ledger row could not be found (should be 0). */
+  unresolved: number;
+  /** The ledger range loaded on the page: matches near the edges of a longer period may be missing from it. */
+  loadedRange: { from: string; to: string } | null;
+  /** The last date of the statement, when known (`yyyy-MM-dd`). */
+  defaultTo: string;
+  /** The statement's closing balance (MT940 `:62F:`), when the file has one. */
+  closingBalance: number | null;
+}
+
+export type SavePeriodResult = { kind: 'saved'; id: string | null };
+
+/**
+ * Saves the page's matches as a NEW in-progress reconciliation. The start date is the server's own suggestion and is read-only.
+ * Nothing is sent before the user presses Save. One save per press: while it runs the button is off, and when the server gives
+ * no answer the period may exist, so a second save is not offered until "Check reconciliations list" was used.
+ */
+@Component({
+  selector: 'app-save-period-dialog',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, DatePickerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './save-period-dialog.component.html',
+  styleUrl: './save-period-dialog.component.scss',
+})
+export class SavePeriodDialogComponent {
+  data = inject<SavePeriodDialogData>(MODAL_DATA);
+  ref = inject<ModalRef<SavePeriodResult | null>>(MODAL_REF);
+  private service = inject(SavePeriodService);
+
+  // ─── Form ─────────────────────────────────────────────────────────────
+  from = signal<string>('');
+  to = signal<string>(this.data.defaultTo);
+  closing = signal<number | null>(this.data.closingBalance && this.data.closingBalance > 0 ? this.data.closingBalance : null);
+  leaveOutside = signal<boolean>(false);
+
+  // ─── Loaded ───────────────────────────────────────────────────────────
+  loading = signal<boolean>(true);
+  loadError = signal<boolean>(false);
+  openingBalance = signal<number | null>(null);
+  latest = signal<LatestPeriod | null>(null);
+
+  // ─── State of the save ────────────────────────────────────────────────
+  busy = signal<boolean>(false);
+  /** The server's own message after a refused save. */
+  serverError = signal<string>('');
+  /** `unknown`: no answer, the period may exist. `none-found`: the list was checked and shows nothing, so saving again is allowed. */
+  phase = signal<'idle' | 'unknown' | 'none-found'>('idle');
+  checkFailed = signal<boolean>(false);
+
+  // ─── Derived ──────────────────────────────────────────────────────────
+  readonly split = computed(() => splitRows(this.data.rows, this.from(), this.to() || '9999-12-31'));
+  readonly sendRows = computed(() => rowsToSend(this.split(), this.leaveOutside()));
+  readonly total = computed(() => tickedTotal(this.sendRows()));
+  readonly errors = computed<SaveError[]>(() => validateSave({
+    accountId: this.data.accountId, from: this.from(), to: this.to(), closingBalance: this.closing(), rows: this.sendRows(),
+  }));
+  /** Not blocking: what the server will say itself, shown early. */
+  readonly inProgressExists = computed(() => this.latest()?.status === 'in-progress');
+  readonly fromInsideLatest = computed(() => {
+    const l = this.latest();
+    if (!l || l.status === 'in-progress') return false;
+    const [a, b] = [serverDateToIso(l.from), serverDateToIso(l.to)];
+    return !!this.from() && !!a && !!b && this.from() >= a && this.from() <= b;
+  });
+  readonly coverageMissing = computed(() => rangeMissesPeriod(this.data.loadedRange, this.from(), this.to()));
+  readonly canSave = computed(() =>
+    !this.loading() && !this.busy() && !this.loadError() && this.errors().length === 0 && this.phase() !== 'unknown');
+  /** Errors worth showing now: "no end date yet" is just an empty field. */
+  readonly visibleErrors = computed(() => this.errors().filter(e => e !== 'NO_TO' && e !== 'NO_FROM'));
+
+  readonly toValue = computed(() => parseIsoDate(this.to()));
+  readonly toMin = computed(() => parseIsoDate(this.from()));
+
+  constructor() {
+    withTranslations('settings/banking-overview');
+    void this.init();
+  }
+
+  private async init(): Promise<void> {
+    try {
+      const from = await this.service.suggestFrom(this.data.accountId);
+      this.from.set(from);
+      const [opening, latest] = await Promise.all([
+        this.service.openingBalance(this.data.accountId, from).catch(() => null),
+        this.service.latest(this.data.accountId).catch(() => null),
+      ]);
+      this.openingBalance.set(opening);
+      this.latest.set(latest);
+    } catch {
+      this.loadError.set(true);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  onTo(d: unknown): void { this.to.set(d instanceof Date ? toIsoDate(d) : ''); }
+
+  onClosing(v: unknown): void {
+    const n = v === '' || v == null ? null : Number(v);
+    this.closing.set(n === null || Number.isNaN(n) ? null : n);
+  }
+
+  // ─── Save ─────────────────────────────────────────────────────────────
+  async save(): Promise<void> {
+    // The in-flight lock: a second click while a save runs is ignored.
+    if (this.busy() || !this.canSave()) return;
+    this.busy.set(true);
+    this.serverError.set('');
+    try {
+      const outcome = await this.service.save(buildSavePayload({
+        accountId: this.data.accountId, from: this.from(), to: this.to(), closingBalance: this.closing(), rows: this.sendRows(),
+      }));
+      if (outcome.kind === 'failed') {
+        // The server answered with an error: nothing was written, the user may correct and save again. Its message wins.
+        this.serverError.set(outcome.message);
+        return;
+      }
+      if (outcome.kind === 'unknown') {
+        this.phase.set('unknown');
+        return;
+      }
+      const result: SavePeriodResult = { kind: 'saved', id: outcome.id };
+      this.ref.setResult(result);
+      this.ref.close(result);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** After "no answer": look at the reconciliations list before anything can be saved again. Never saves by itself. */
+  async checkList(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.checkFailed.set(false);
+    try {
+      const id = await this.service.findCreated(this.data.accountId, this.from());
+      if (id) {
+        const result: SavePeriodResult = { kind: 'saved', id };
+        this.ref.setResult(result);
+        this.ref.close(result);
+        return;
+      }
+      this.phase.set('none-found');
+    } catch {
+      this.checkFailed.set(true);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  cancel(): void {
+    if (this.busy()) return;
+    // An unknown save may exist: closing returns it so the page can say so.
+    this.ref.close(null);
+  }
+}

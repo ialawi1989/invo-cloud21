@@ -114,8 +114,11 @@
       <p class="frm-warn">{{ w.key | translate: w.params }}</p>
     }
     @if (refWarning()) {
-      <p class="frm-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}</p>
+      <p class="frm-warn">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.WARN_REFERENCE_EMPTY' | translate }}
+        <button type="button" class="frm-link" (click)="extractOpen.set(true)">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.ACTION' | translate }}</button></p>
     }
+    <app-extract-reference-panel [file]="file()" [referenceCol]="refCol()" [open]="extractOpen()"
+                                 (extracted)="onExtracted($event)" (restored)="onExtractionRestored($event)"/>
     @if (prepared().skipped) {
       <p class="frm-muted">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.SKIPPED_ROWS' | translate: { count: prepared().skipped } }}</p>
     }
@@ -192,18 +195,34 @@
           @case ('notInBooks') {
             @if (r.unmatchedFile1.length) {
               <p class="frm-hint">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.HINT_NOT_IN_BOOKS' | translate }}</p>
+              @if (flow) {
+                <app-create-entry-bar [created]="flow.createdCount()" [unknown]="flow.unknownCount()" [selected]="flow.selectedRows().length"
+                                      [busy]="flow.busy()" (createSelected)="flow.createSelected()"/>
+              }
               <table class="frm-table">
                 <thead><tr>
+                  @if (flow) {
+                    <th class="frm-check"><input type="checkbox" [checked]="flow.allSelected()" [disabled]="!flow.creatable().length" (change)="flow.toggleAll($any($event.target).checked)"/></th>
+                  }
                   <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_DATE' | translate }}</th>
                   <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_REFERENCE' | translate }}</th>
                   <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_DESCRIPTION' | translate }}</th>
                   <th class="frm-num-col">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_AMOUNT' | translate }}</th>
+                  @if (flow) { <th></th> }
                 </tr></thead>
                 <tbody>
                   @for (row of r.unmatchedFile1; track $index) {
+                    @let entry = flow?.view()?.[$index];
                     <tr>
+                      @if (flow && entry) {
+                        <td class="frm-check"><input type="checkbox" [checked]="flow.selected().has(entry.id)" [disabled]="!entry.canCreate" (change)="flow.toggle(entry.id)"/></td>
+                      }
                       <td>{{ row['Date'] || '—' }}</td><td>{{ row['Reference'] || '—' }}</td><td>{{ row['Description'] || '—' }}</td>
                       <td class="frm-num-col">{{ num(row) | mycurrency }}</td>
+                      @if (flow && entry) {
+                        <td><app-create-entry-cell [state]="entry.state" [canCreate]="entry.canCreate" [busy]="flow.busy()"
+                                                   (create)="flow.createOne(entry)" (check)="flow.check(entry)"/></td>
+                      }
                     </tr>
                   }
                 </tbody>

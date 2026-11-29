@@ -1,0 +1,110 @@
+@if (file(); as f) {
+  <section class="xr">
+    <button type="button" class="xr-toggle" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+      {{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.TOGGLE' | translate }}
+      @if (applied()) { <span class="xr-badge">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.APPLIED_BADGE' | translate }}</span> }
+    </button>
+
+    @if (expanded()) {
+      <div class="xr-body">
+        <p class="xr-hint">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.HINT' | translate }}</p>
+
+        <div class="xr-grid">
+          <label class="xr-field">
+            <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.SOURCE' | translate }}</span>
+            <app-search-dropdown [items]="sourceItems()" [value]="sourceValue()" [displayWith]="sourceLabel" [compareWith]="sameOption"
+              [clearable]="false" [placeholder]="'BANKING_OVERVIEW.EXTRACT_REFERENCE.SOURCE_ALL' | translate" (valueChange)="onSource($any($event))"/>
+            @if (source() === null) { <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.SOURCE_ALL' | translate }}</span> }
+          </label>
+
+          <div class="xr-field">
+            <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.MODE' | translate }}</span>
+            <app-segmented-toggle [options]="modeOptions" [value]="mode()" (valueChange)="mode.set($any($event))"/>
+          </div>
+        </div>
+
+        @switch (mode()) {
+          @case ('preset') {
+            <label class="xr-field">
+              <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PRESET' | translate }}</span>
+              <app-search-dropdown [items]="presetItems" [value]="presetValue()" [displayWith]="sourceLabel" [compareWith]="sameOption"
+                [clearable]="false" [placeholder]="'BANKING_OVERVIEW.EXTRACT_REFERENCE.PRESET_ALL' | translate" (valueChange)="onPreset($any($event))"/>
+              @if (!presetId()) { <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PRESET_ALL' | translate }}</span> }
+            </label>
+          }
+          @case ('keyword') {
+            <label class="xr-field">
+              <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.KEYWORD' | translate }}</span>
+              <input class="xr-input" type="text" maxlength="200" [ngModel]="keyword()" (ngModelChange)="keyword.set($event)"/>
+              <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.KEYWORD_HINT' | translate }}</span>
+            </label>
+          }
+          @case ('regex') {
+            <label class="xr-field">
+              <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PATTERN' | translate }}</span>
+              <input class="xr-input" type="text" maxlength="260" dir="ltr" [ngModel]="pattern()" (ngModelChange)="pattern.set($event)"/>
+              <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PATTERN_HINT' | translate }}</span>
+              @if (plan()?.patternError; as err) {
+                <span class="xr-error" role="alert">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PATTERN_ERR.' + err | translate }}</span>
+              }
+            </label>
+          }
+          @case ('heuristic') {
+            <p class="xr-warn">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.HEURISTIC_HINT' | translate }}</p>
+          }
+        }
+
+        <div class="xr-grid">
+          <div class="xr-field">
+            <span class="xr-label">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.PICK' | translate }}</span>
+            <app-segmented-toggle [options]="pickOptions" [value]="pick()" (valueChange)="pick.set($any($event))"/>
+          </div>
+          <label class="xr-check">
+            <input type="checkbox" [ngModel]="override()" (ngModelChange)="override.set($event)"/>
+            <span>{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.OVERRIDE' | translate }}</span>
+          </label>
+        </div>
+
+        @if (plan(); as p) {
+          <p class="xr-stats" role="status">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.HIT_RATE' | translate: { filled: p.filled, total: p.total } }}</p>
+          @if (p.kept > 0) { <p class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.KEPT' | translate: { count: p.kept } }}</p> }
+          @if (p.multi > 0) { <p class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.MULTI' | translate: { count: p.multi } }}</p> }
+
+          <div class="xr-table-wrap">
+            <table class="xr-table">
+              <thead><tr>
+                <th>{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.COL_TEXT' | translate }}</th>
+                <th>{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.COL_EXISTING' | translate }}</th>
+                <th>{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.COL_RESULT' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                @for (r of preview(); track $index) {
+                  <tr>
+                    <td class="xr-text">{{ r.text || '—' }}</td>
+                    <td>{{ r.existing || '—' }}</td>
+                    <td>
+                      <strong>{{ r.final || '—' }}</strong>
+                      @if (r.outcome === 'extracted') { <span class="xr-tag">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.TAG_NEW' | translate }}</span> }
+                      @if (r.candidates.length > 1) { <span class="xr-sub">{{ r.candidates.join(' · ') }}</span> }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <div class="xr-actions">
+          <button type="button" class="xr-btn xr-btn--primary" [disabled]="!canApply()" (click)="apply()">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.APPLY' | translate }}</button>
+          @if (applied()) {
+            <button type="button" class="xr-btn" (click)="restore()">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.RESTORE' | translate }}</button>
+            <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.APPLIED' | translate }}</span>
+          }
+          @if (!canApply() && plan() && !plan()!.patternError) {
+            <span class="xr-sub">{{ 'BANKING_OVERVIEW.EXTRACT_REFERENCE.NOTHING_FOUND' | translate }}</span>
+          }
+        </div>
+      </div>
+    }
+  </section>
+}

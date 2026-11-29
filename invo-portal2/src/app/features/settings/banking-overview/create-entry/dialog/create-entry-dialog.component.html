@@ -1,0 +1,143 @@
+<app-modal-header [title]="'BANKING_OVERVIEW.CREATE_ENTRY.TITLE' | translate"
+                  [subtitle]="'BANKING_OVERVIEW.CREATE_ENTRY.SUBTITLE' | translate"/>
+
+<div class="ce">
+  <!-- The statement line being booked -->
+  <section class="ce-line">
+    <div class="ce-line__main">
+      <strong class="ce-line__amount">{{ line.amount | mycurrency }}</strong>
+      @if (direction(); as dir) {
+        <span class="ce-badge" [class.ce-badge--in]="dir === 'in'">
+          {{ (dir === 'in' ? 'BANKING_OVERVIEW.CREATE_ENTRY.DIRECTION_IN' : 'BANKING_OVERVIEW.CREATE_ENTRY.DIRECTION_OUT') | translate }}
+        </span>
+      }
+    </div>
+    <div class="ce-line__meta">
+      <span>{{ line.date || '—' }}</span>
+      <span>{{ line.reference || '—' }}</span>
+    </div>
+    @if (line.description) { <div class="ce-line__desc">{{ line.description }}</div> }
+  </section>
+
+  <!-- A date such as 05/11/2026 is 5 Nov or 11 May: the user decides, nothing is guessed -->
+  @if (dateChoices.length && !date()) {
+    <section class="ce-alert ce-alert--warn">
+      <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_AMBIGUOUS' | translate }}</p>
+      <div class="ce-choices">
+        <button type="button" class="ce-btn" (click)="pickDate(dateChoices[0])">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_DAY_FIRST' | translate: { date: dateChoices[0] } }}</button>
+        <button type="button" class="ce-btn" (click)="pickDate(dateChoices[1])">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_MONTH_FIRST' | translate: { date: dateChoices[1] } }}</button>
+      </div>
+    </section>
+  }
+
+  @if (loadError()) {
+    <p class="ce-alert ce-alert--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LOAD_FAILED' | translate }}</p>
+  }
+
+  <!-- Unsigned statement: which way did the money go? -->
+  @if (line.direction === null) {
+    <div class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DIRECTION' | translate }}</span>
+      <app-segmented-toggle [options]="directionOptions" [value]="direction() ?? ''"
+                            (valueChange)="direction.set($any($event))"/>
+      @if (!direction()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DIRECTION_HINT' | translate }}</span> }
+    </div>
+  }
+
+  @if (typeOptions().length > 1) {
+    <div class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TYPE' | translate }}</span>
+      <app-segmented-toggle [options]="typeOptions()" [value]="type()" (valueChange)="onType($event)"/>
+    </div>
+  }
+
+  <div class="ce-grid">
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE' | translate }}</span>
+      <app-date-picker [value]="dateValue()" [min]="pickerMin()" [max]="pickerMax()" [clearable]="false" (valueChange)="onDate($event)"/>
+    </label>
+
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BRANCH' | translate }}</span>
+      <app-search-dropdown [items]="branches()" [value]="branch()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="false"
+        [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.SELECT_BRANCH' | translate" (valueChange)="onBranch($any($event))"/>
+    </label>
+
+    <label class="ce-field ce-field--wide">
+      <span class="ce-label">{{ (type() === 'expense' ? 'BANKING_OVERVIEW.CREATE_ENTRY.OFFSET_EXPENSE' : 'BANKING_OVERVIEW.CREATE_ENTRY.OFFSET_JOURNAL') | translate }}</span>
+      <app-search-dropdown [items]="accounts()" [value]="offset()" [displayWith]="accountLabel" [compareWith]="byId" [clearable]="false"
+        [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.SELECT_ACCOUNT' | translate" (valueChange)="offset.set($any($event))"/>
+    </label>
+
+    @if (type() === 'expense') {
+      <label class="ce-field ce-field--wide">
+        <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.PAYMENT_METHOD' | translate }}</span>
+        <app-search-dropdown [items]="methods()" [value]="method()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="false"
+          [disabled]="!branch() || methodsLoading()"
+          [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.SELECT_METHOD' | translate" (valueChange)="method.set($any($event))"/>
+        @if (noMethodForAccount()) {
+          <span class="ce-hint ce-hint--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.NO_METHOD_FOR_ACCOUNT' | translate }}</span>
+        }
+      </label>
+
+      <label class="ce-field">
+        <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.SUPPLIER' | translate }}</span>
+        <app-search-dropdown [loadFn]="loadSuppliers" [value]="supplier()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="true"
+          [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.OPTIONAL' | translate" (valueChange)="supplier.set($any($event))"/>
+      </label>
+
+      <label class="ce-field">
+        <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TAX' | translate }}</span>
+        <app-search-dropdown [items]="taxes()" [value]="tax()" [displayWith]="taxLabel" [compareWith]="byId" [clearable]="true"
+          [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.NO_TAX' | translate" (valueChange)="tax.set($any($event))"/>
+        @if (tax()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TAX_INCLUSIVE_HINT' | translate }}</span> }
+      </label>
+    }
+
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE' | translate }}</span>
+      <input class="ce-input" type="text" maxlength="100" [ngModel]="reference()" (ngModelChange)="reference.set($event)"/>
+      @if (referenceExtracted && reference()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE_EXTRACTED' | translate }}</span> }
+      @if (!reference().trim()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE_REQUIRED' | translate }}</span> }
+    </label>
+
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.NOTE' | translate }}</span>
+      <input class="ce-input" type="text" maxlength="500" [ngModel]="note()" (ngModelChange)="note.set($event)"/>
+    </label>
+  </div>
+
+  <!-- Offset is another bank / cash account: this may be one leg of a transfer -->
+  @if (offsetKind() === 'bank-like') {
+    <section class="ce-alert ce-alert--warn">
+      <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.WARNING' | translate: { account: offset()?.name } }}</p>
+      @if (lookalike(); as m) {
+        <p><strong>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.LOOKALIKE' | translate: { reference: m.referenceNumber || '—', date: m.date, amount: ((m.Debit || m.Credit || 0) | mycurrency) } }}</strong></p>
+      }
+      @if (lookupFailed()) { <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.LOOKUP_FAILED' | translate }}</p> }
+      <label class="ce-check">
+        <input type="checkbox" [ngModel]="ackTransfer()" (ngModelChange)="ackTransfer.set($event)"/>
+        <span>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.ACK' | translate }}</span>
+      </label>
+    </section>
+  }
+
+  @for (w of warnings(); track w) {
+    <p class="ce-alert ce-alert--warn">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.WARN.' + w | translate }}</p>
+  }
+  @for (e of visibleErrors(); track e) {
+    <p class="ce-alert ce-alert--bad">{{ errorText(e) }}</p>
+  }
+  @if (serverError()) {
+    <p class="ce-alert ce-alert--bad" role="alert">{{ serverError() }}</p>
+  }
+
+  <p class="ce-note">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LEDGER_NOTE' | translate }}</p>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="ce-btn" [disabled]="busy()" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="ce-btn ce-btn--primary" [disabled]="!canSubmit()" (click)="submit()">
+    {{ (busy() ? 'BANKING_OVERVIEW.CREATE_ENTRY.CREATING' : 'BANKING_OVERVIEW.CREATE_ENTRY.CREATE') | translate }}
+  </button>
+</app-modal-footer>

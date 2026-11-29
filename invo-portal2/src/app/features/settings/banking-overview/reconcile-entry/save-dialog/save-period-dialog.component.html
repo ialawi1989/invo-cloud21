@@ -1,0 +1,93 @@
+<app-modal-header [title]="'BANKING_OVERVIEW.SAVE_PERIOD.TITLE' | translate"
+                  [subtitle]="data.accountName || ('BANKING_OVERVIEW.SAVE_PERIOD.SUBTITLE' | translate)"/>
+
+<div class="sp">
+  @if (loadError()) {
+    <p class="sp-alert sp-alert--bad">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.LOAD_FAILED' | translate }}</p>
+  }
+
+  <!-- What will be saved -->
+  <p class="sp-summary" role="status">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.SUMMARY' | translate: { count: sendRows().length } }}</p>
+
+  <div class="sp-grid">
+    <div class="sp-field">
+      <span class="sp-label">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.FROM' | translate }}</span>
+      <span class="sp-readonly">{{ from() || '…' }}</span>
+      <span class="sp-hint">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.FROM_HINT' | translate }}</span>
+    </div>
+
+    <label class="sp-field">
+      <span class="sp-label">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.TO' | translate }}</span>
+      <app-date-picker [value]="toValue()" [min]="toMin()" [clearable]="false" (valueChange)="onTo($event)"/>
+    </label>
+
+    <label class="sp-field">
+      <span class="sp-label">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.CLOSING' | translate }}</span>
+      <input class="sp-input" type="number" min="0" step="0.001" [ngModel]="closing()" (ngModelChange)="onClosing($event)"/>
+      @if (data.closingBalance) { <span class="sp-hint">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.CLOSING_FROM_FILE' | translate }}</span> }
+    </label>
+
+    <div class="sp-field">
+      <span class="sp-label">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.OPENING' | translate }}</span>
+      <strong class="sp-amount">{{ (openingBalance() ?? 0) | mycurrency }}</strong>
+      <span class="sp-hint">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.OPENING_HINT' | translate }}</span>
+    </div>
+
+    <div class="sp-field">
+      <span class="sp-label">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.TICKED_TOTAL' | translate }}</span>
+      <strong class="sp-amount">{{ total() | mycurrency }}</strong>
+    </div>
+  </div>
+
+  <!-- The backend's own rules, shown early as warnings: its answer still wins -->
+  @if (inProgressExists()) {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.IN_PROGRESS' | translate }}</p>
+  }
+  @if (fromInsideLatest()) {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.FROM_USED' | translate }}</p>
+  }
+  @if (split().reconciled.length) {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.RECONCILED' | translate: { count: split().reconciled.length } }}</p>
+  }
+  @if (split().outside.length) {
+    <div class="sp-alert sp-alert--warn">
+      <p>{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.OUTSIDE' | translate: { count: split().outside.length } }}</p>
+      <label class="sp-check">
+        <input type="checkbox" [ngModel]="leaveOutside()" (ngModelChange)="leaveOutside.set($event)"/>
+        <span>{{ 'BANKING_OVERVIEW.SAVE_PERIOD.LEAVE_OUTSIDE' | translate }}</span>
+      </label>
+    </div>
+  }
+  @if (coverageMissing()) {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.COVERAGE' | translate: { from: data.loadedRange?.from, to: data.loadedRange?.to } }}</p>
+  }
+  @if (data.unresolved > 0) {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.UNRESOLVED' | translate: { count: data.unresolved } }}</p>
+  }
+
+  @for (e of visibleErrors(); track e) {
+    <p class="sp-alert sp-alert--bad">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.ERR.' + e | translate }}</p>
+  }
+
+  <!-- The result of a save that did not succeed -->
+  @if (serverError()) {
+    <p class="sp-alert sp-alert--bad" role="alert">{{ serverError() }}</p>
+  }
+  @if (phase() === 'unknown') {
+    <div class="sp-alert sp-alert--warn" role="alert">
+      <p>{{ 'BANKING_OVERVIEW.SAVE_PERIOD.UNKNOWN_MSG' | translate }}</p>
+      <button type="button" class="sp-btn" [disabled]="busy()" (click)="checkList()">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.CHECK_LIST' | translate }}</button>
+      @if (checkFailed()) { <p>{{ 'BANKING_OVERVIEW.SAVE_PERIOD.CHECK_FAILED' | translate }}</p> }
+    </div>
+  }
+  @if (phase() === 'none-found') {
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.CHECK_NONE' | translate }}</p>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="sp-btn" [disabled]="busy()" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="sp-btn sp-btn--primary" [disabled]="!canSave()" (click)="save()">
+    {{ (busy() ? 'BANKING_OVERVIEW.SAVE_PERIOD.SAVING' : 'BANKING_OVERVIEW.SAVE_PERIOD.SAVE') | translate }}
+  </button>
+</app-modal-footer>

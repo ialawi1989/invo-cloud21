@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
+import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { QtyInputComponent } from '@shared/components/qty-input/qty-input.component';
@@ -44,7 +45,7 @@ const TO_BRANCH = 'To Another Branch';
 @Component({
   selector: 'app-transfer-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, QtyInputComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, QtyInputComponent, MynumberPipe],
   templateUrl: './transfer-form.component.html',
   styleUrl: './transfer-form.component.scss',
 })

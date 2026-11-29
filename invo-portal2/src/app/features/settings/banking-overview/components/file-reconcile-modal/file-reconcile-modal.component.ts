@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
+import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ModalRef } from '@shared/modal/modal.service';
+import { ModalRef, ModalService } from '@shared/modal/modal.service';
 import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
 import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
 import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
@@ -14,6 +15,14 @@ import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/compone
 import { ToastService } from '@shared/components/toast/toast.service';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
+import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
+import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
+import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
+import { entryPrivileges } from '../../create-entry/create-entry-privileges';
+import { lineFromModalRow } from '../../create-entry/create-entry-rules';
+import { detectDateOrder } from '../../create-entry/statement-date';
+import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
+import { CreateEntryService } from '../../create-entry/create-entry.service';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/file-reconciliation-csv';
 import { MT940_COLUMNS } from '../../pages/file-reconciliation/file-reconciliation-mt940';
 import {
@@ -30,6 +39,13 @@ import {
 export interface FileReconcileModalData {
   /** The sheet's own rows (the reconciliation form's grid) — the statement is compared against these. */
   transactions: ReconciliationTransaction[];
+  /** "Create entry" is offered only when the form says which account it is reconciling. */
+  accountId?: string;
+  /** The form's period (`yyyy-MM-dd`): a created entry must be dated inside it. */
+  from?: string;
+  to?: string;
+  /** Called with the REAL ledger row as soon as an entry is created (the form appends and ticks it). */
+  onEntryCreated?: (row: ReconciliationTransaction) => void;
 }
 
 type ResultTab = 'matched' | 'notInBooks' | 'outstanding';
@@ -85,6 +101,7 @@ function cleanReference(v: string | undefined): string {
   imports: [
     CommonModule, FormsModule, TranslateModule, MycurrencyPipe,
     ModalHeaderComponent, ModalFooterComponent, SearchDropdownComponent, SegmentedToggleComponent,
+    CreateEntryBarComponent, CreateEntryCellComponent, ExtractReferencePanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconcile-modal.component.html',
@@ -94,6 +111,39 @@ export class FileReconcileModalComponent {
   data  = inject<FileReconcileModalData>(MODAL_DATA);
   ref   = inject<ModalRef<string[]>>(MODAL_REF);
   private toast = inject(ToastService);
+  private injector = inject(Injector);
+
+  /**
+   * "Create entry" for the Not in books tab. Built only when the form passed an account, and from the injector (not
+   * as constructor injections), so a host that does not use it needs none of its services.
+   */
+  readonly flow: CreateEntryFlow<CsvRow> | null = this.createFlow();
+
+  /** Ledger ids on screen: a "Check ledger" look-up never counts them as the new entry. */
+  private knownIds = new Set<string>(this.data.transactions.map(t => t.id));
+
+  /** Day/month order of the statement's date column, decided from the whole column (never from one cell). */
+  private dateOrder = computed(() => {
+    const f = this.file(); const col = this.dateCol();
+    return f && col ? detectDateOrder(f.rows.map(r => r[col])).order : null;
+  });
+
+  private createFlow(): CreateEntryFlow<CsvRow> | null {
+    const accountId = this.data.accountId;
+    if (!accountId) return null;
+    const privileges = entryPrivileges(this.injector.get(PrivilegeService));
+    if (!privileges.expense && !privileges.journal) return null;
+    const period = this.data.from && this.data.to ? { from: this.data.from, to: this.data.to } : null;
+    return new CreateEntryFlow<CsvRow>({
+      rows: () => this.result()?.unmatchedFile1 ?? [],
+      toLine: row => lineFromModalRow(row, this.prepared().signed, this.dateOrder()),
+      base: () => ({ accountId, privileges, period, knownIds: this.knownIds }),
+      onCreated: row => { this.knownIds.add(row.id); this.data.onEntryCreated?.(row); },
+    }, {
+      modal: this.injector.get(ModalService), service: this.injector.get(CreateEntryService),
+      toast: this.toast, translate: this.injector.get(TranslateService),
+    });
+  }
 
   readonly fileAccept = RECONCILIATION_FILE_ACCEPT;
 
@@ -171,6 +221,7 @@ export class FileReconcileModalComponent {
       Reference:   x.ref,
       Amount:      String(signed ? x.amount : Math.abs(x.amount)),
       Date:        this.dateCol() ? normalizeDate(x.r[this.dateCol()!]) : '',
+      RawDate:     this.dateCol() ? (x.r[this.dateCol()!] ?? '') : '',   // the date as written, for "Create entry" (matching uses Date)
       Description: this.descCol() ? (x.r[this.descCol()!] ?? '') : '',
     }));
     return { lines, skipped: raw.length - kept.length, signed };
@@ -328,6 +379,11 @@ export class FileReconcileModalComponent {
   private single(v: string | string[] | null): string | null { return Array.isArray(v) ? (v[0] ?? null) : v; }
   setDate(v: string | string[] | null): void   { this.dateCol.set(this.single(v)); }
   setRef(v: string | string[] | null): void    { this.refCol.set(this.single(v)); }
+
+  /** "Extract reference from description": the reference mapping follows the column the panel added (or the original one on Restore). */
+  extractOpen = signal<boolean>(false);
+  onExtracted(e: ExtractionApplied): void { this.file.set(e.file); this.setRef(e.referenceCol); }
+  onExtractionRestored(e: ExtractionRestored): void { this.file.set(e.file); this.setRef(e.referenceCol); }
   setDesc(v: string | string[] | null): void   { this.descCol.set(this.single(v)); }
   setAmount(v: string | string[] | null): void { this.amountCol.set(this.single(v)); }
   setDebit(v: string | string[] | null): void  { this.debitCol.set(this.single(v)); }

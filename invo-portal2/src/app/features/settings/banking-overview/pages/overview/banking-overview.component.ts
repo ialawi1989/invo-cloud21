@@ -10,6 +10,7 @@ import { Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
@@ -30,6 +31,7 @@ import type {
 
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { BankAccountOverviewRow } from '../../services/banking-overview.types';
+import { LatestPeriods } from '../../reconcile-entry/latest-periods';
 
 /**
  * Banking Overview — landing page.
@@ -63,6 +65,10 @@ export class BankingOverviewComponent {
 
   private i18nTick = signal(0);
   private cache: BankAccountOverviewRow[] | null = null;
+  private privilege = inject(PrivilegeService);
+  /** Latest reconciliation period per account, fetched only where the row cannot decide "Reconcile by file" by itself. */
+  private latest = new LatestPeriods(this.service);
+  private get canViewReconciliation(): boolean { return this.privilege.check('reconciliationSecurity.actions.view.access'); }
 
   columns: TableColumn<BankAccountOverviewRow>[] = [];
   /** Filter button + chips of the list page: account type and reconciliation status. */
@@ -130,6 +136,7 @@ export class BankingOverviewComponent {
       }
     }
 
+    void this.latest.ensure(this.cache, this.canViewReconciliation, Date.now());
     let rows = [...this.cache];
     const term = (params.searchTerm || '').trim().toLowerCase();
     if (term) {
@@ -172,13 +179,17 @@ export class BankingOverviewComponent {
 
   rowMenuItems(row: BankAccountOverviewRow): DropdownMenuBtnItem[] {
     const t = (key: string) => this.translate.instant(key);
-    return [
+    const items: DropdownMenuBtnItem[] = [
       { label: t('BANKING_OVERVIEW.LIST.VIEW_TRANSACTIONS'), click: () => this.openTransactions(row) },
       { label: t('BANKING_OVERVIEW.LIST.RECONCILIATIONS'),
         click: () => void this.router.navigate(['/account/banking-overview/reconciliations', row.id]) },
-      { label: t('BANKING_OVERVIEW.RECONCILIATIONS.RECONCILE_BY_FILE'),
-        click: () => void this.router.navigate(['/account/banking-overview/file-reconciliation', row.id]) },
     ];
+    // "Reconcile by file" follows the latest period: a new period, the open draft, or nothing (reconcile-by-file-entry.ts).
+    const entry = this.latest.entry(row, this.canViewReconciliation, Date.now());
+    if (entry !== 'hidden' && entry !== 'pending') {
+      items.push({ label: t('BANKING_OVERVIEW.RECONCILIATIONS.RECONCILE_BY_FILE'), click: () => void this.router.navigate(this.latest.route(entry, row)) });
+    }
+    return items;
   }
 
   openTransactions(row: BankAccountOverviewRow): void {

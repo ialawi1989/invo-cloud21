@@ -286,5 +286,6 @@ export function parseMt940(text: string, options: Mt940Options = {}): ParsedCsv 
     [C.bankAccount]:      l.account,
   }));
 
-  return { headers: [...HEADERS], rows, source: 'mt940', warnings, account };
+  const lastClosing = [...statements].reverse().find(s => s.closing)?.closing;
+  return { headers: [...HEADERS], rows, source: 'mt940', warnings, account, ...(lastClosing ? { closingBalance: lastClosing.fils / 1000 } : {}) };
 }

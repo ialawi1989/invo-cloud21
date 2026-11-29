@@ -136,7 +136,7 @@
                       <input class="tf-cost" type="number" min="0" [ngModel]="unitCostOf(l)" (ngModelChange)="setCost(l, $event)"
                         [disabled]="costLocked || isUnitLine(l)"/>
                     </td>
-                    <td class="end">{{ totalOf(l) | number: '1.3-3' }}</td>
+                    <td class="end">{{ totalOf(l) | mynumber}}</td>
                   }
                   <td class="end">
                     @if (!locked) { <button type="button" class="tf-del" (click)="removeLine(l)">{{ 'COMMON.DELETE' | translate }}</button> }
