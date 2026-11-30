@@ -36,6 +36,9 @@ import {
 } from '../../services/banking-overview.types';
 import { AccountHeaderComponent } from '../../components/account-header/account-header.component';
 import { withCreatedRow } from '../../create-entry/create-entry-rules';
+import { FileUploads } from '../../reconciliation-files/file-uploads';
+import { ReconciliationFilesPanelComponent } from '../../reconciliation-files/reconciliation-files-panel.component';
+import { ReconciliationFilesService } from '../../reconciliation-files/reconciliation-files.service';
 import type { FileReconcileModalData } from '../../components/file-reconcile-modal/file-reconcile-modal.component';
 import type { MediaPickerModalComponent as MediaPickerType } from '../../../media/components/media-picker/media-picker-modal.component';
 
@@ -67,6 +70,7 @@ const PAGE_SIZE = 15;
     SegmentedToggleComponent,
     AccountHeaderComponent,
     DatePickerComponent,
+    ReconciliationFilesPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reconciliation-form.component.html',
@@ -88,6 +92,9 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
   loading = signal<boolean>(false);
   saving  = signal<boolean>(false);
   dirty   = signal<boolean>(false);
+  /** Files chosen on this form are stored AFTER the save (see doSave). While one is not stored the page stays and the buttons stay off. */
+  readonly uploads = new FileUploads(inject(ReconciliationFilesService));
+  private heldForFiles = false;
 
   accountId       = signal<string>('');
   accountName     = signal<string>('');
@@ -231,7 +238,7 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
     await this.load();
   }
 
-  hasUnsavedChanges(): boolean { return this.dirty() && !this.saving(); }
+  hasUnsavedChanges(): boolean { return (this.dirty() && !this.saving()) || this.uploads.hasUnfinished(); }
 
   private async load(): Promise<void> {
     this.loading.set(true);
@@ -486,6 +493,7 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
    *  `doSave(status)`. */
   private async doSave(status: 'in-progress' | 'reconciled'): Promise<void> {
     this.saving.set(true);
+    this.heldForFiles = false;
     try {
       const payload: SaveReconciliationPayload = {
         id:             this.isNew() ? '' : this.reconciliationId(),
@@ -501,6 +509,10 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
       if (ok) {
         this.toast.success('COMMON.SAVED_OK');
         this.dirty.set(false);
+        // The reconciliation is saved; now its files. If one does not make it, stay (buttons off) and offer the file-only retry.
+        const target = this.isNew() ? { accountId: this.accountId(), from: this.fromDate() } : { reconciliationId: this.reconciliationId() };
+        this.heldForFiles = !(await this.uploads.flush(target));
+        if (this.heldForFiles) { this.toast.warning(this.translate.instant('BANKING_OVERVIEW.FILES.FORM_UPLOAD_FAILED')); return; }
         void this.router.navigate(['/account/banking-overview/reconciliations', this.accountId()]);
       } else {
         this.toast.error('COMMON.SAVE_FAILED');
@@ -509,8 +521,15 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
       console.error('[banking-overview] save failed', e);
       this.toast.error('COMMON.SAVE_FAILED', e?.message);
     } finally {
-      this.saving.set(false);
+      this.saving.set(this.heldForFiles);
     }
+  }
+
+  /** Every file is stored after a retry: the save had already succeeded, so the page can leave now. */
+  onFilesSettled(): void {
+    this.heldForFiles = false;
+    this.saving.set(false);
+    void this.router.navigate(['/account/banking-overview/reconciliations', this.accountId()]);
   }
 
   cancel(): void {

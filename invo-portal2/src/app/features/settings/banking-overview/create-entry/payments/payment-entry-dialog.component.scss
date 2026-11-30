@@ -1,0 +1,25 @@
+.pay-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  &__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  &__auto { padding: 4px 12px; font-size: 12px; }
+}
+.pay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  th, td { padding: 6px 8px; text-align: start; border-bottom: 1px solid var(--ui-surface-2); vertical-align: middle; }
+  th { color: var(--ui-muted); font-weight: 600; }
+}
+.pay-num { text-align: end; font-variant-numeric: tabular-nums; }
+.pay-input { width: 120px; padding: 5px 8px; text-align: end; font-variant-numeric: tabular-nums; }
+.pay-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12px;
+  color: var(--ui-muted);
+  strong { color: var(--ui-text); font-variant-numeric: tabular-nums; }
+}
+.pay-bad strong { color: var(--ui-red-text); }

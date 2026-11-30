@@ -16,6 +16,7 @@ import { serverDateToIso } from '../../create-entry/statement-date';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { LatestPeriod } from '../reconcile-by-file-entry';
 import { SavePeriodService } from '../save-period.service';
+import { keepFileState } from '../../reconciliation-files/reconciliation-files.rules';
 import {
   SaveError, buildSavePayload, rangeMissesPeriod, rowsToSend, splitRows, tickedTotal, validateSave,
 } from '../save-period';
@@ -33,9 +34,12 @@ export interface SavePeriodDialogData {
   defaultTo: string;
   /** The statement's closing balance (MT940 `:62F:`), when the file has one. */
   closingBalance: number | null;
+  /** The uploaded statement (name + size): offers "Keep the statement file". Null/absent: nothing to keep. */
+  statementFile?: { name: string; size: number } | null;
 }
 
-export type SavePeriodResult = { kind: 'saved'; id: string | null };
+/** `keepFile`: the user wants the statement stored and it can be (the page sends it after the save). `from`: the new period's start. */
+export type SavePeriodResult = { kind: 'saved'; id: string | null; keepFile?: boolean; from?: string };
 
 /**
  * Saves the page's matches as a NEW in-progress reconciliation. The start date is the server's own suggestion and is read-only.
@@ -60,6 +64,8 @@ export class SavePeriodDialogComponent {
   to = signal<string>(this.data.defaultTo);
   closing = signal<number | null>(this.data.closingBalance && this.data.closingBalance > 0 ? this.data.closingBalance : null);
   leaveOutside = signal<boolean>(false);
+  keepFile = signal<boolean>(true);
+  readonly keep = computed(() => keepFileState(this.data.statementFile ?? null, this.keepFile()));
 
   // ─── Loaded ───────────────────────────────────────────────────────────
   loading = signal<boolean>(true);
@@ -147,7 +153,7 @@ export class SavePeriodDialogComponent {
         this.phase.set('unknown');
         return;
       }
-      const result: SavePeriodResult = { kind: 'saved', id: outcome.id };
+      const result: SavePeriodResult = { kind: 'saved', id: outcome.id, keepFile: this.keep().willKeep, from: this.from() };
       this.ref.setResult(result);
       this.ref.close(result);
     } finally {
@@ -163,7 +169,7 @@ export class SavePeriodDialogComponent {
     try {
       const id = await this.service.findCreated(this.data.accountId, this.from());
       if (id) {
-        const result: SavePeriodResult = { kind: 'saved', id };
+        const result: SavePeriodResult = { kind: 'saved', id, keepFile: this.keep().willKeep, from: this.from() };
         this.ref.setResult(result);
         this.ref.close(result);
         return;

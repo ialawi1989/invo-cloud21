@@ -101,11 +101,6 @@
   <div class="rf-card">
     <div class="rf-attachments-head">
       <h3>{{ 'BANKING_OVERVIEW.FORM.ATTACHMENTS' | translate }}</h3>
-      @if (status() !== 'reconciled') {
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addAttachment()">
-          {{ 'BANKING_OVERVIEW.FORM.ATTACH_FILE' | translate }}
-        </button>
-      }
     </div>
     @if (attachments().length) {
       <ul class="rf-attachments">
@@ -121,6 +116,10 @@
     } @else {
       <p class="rf-attachments-empty">{{ 'BANKING_OVERVIEW.FORM.ATTACHMENTS_EMPTY' | translate }}</p>
     }
+  </div>
+
+  <div class="rf-card">
+    <app-reconciliation-files-panel [queue]="uploads.queue" [target]="uploads.target()" [reconciliationId]="isNew() ? null : reconciliationId()" [readonly]="status() === 'reconciled'" (settled)="onFilesSettled()"/>
   </div>
 
   @if (status() !== '') {

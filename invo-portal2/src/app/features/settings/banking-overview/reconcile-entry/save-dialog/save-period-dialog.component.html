@@ -65,6 +65,15 @@
     <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.UNRESOLVED' | translate: { count: data.unresolved } }}</p>
   }
 
+  <!-- The uploaded statement can be stored with the reconciliation (only a type the server accepts) -->
+  <div class="sp-field">
+    <label class="sp-check">
+      <input type="checkbox" [disabled]="!keep().enabled" [ngModel]="keep().willKeep" (ngModelChange)="keepFile.set($event)"/>
+      <span>{{ 'BANKING_OVERVIEW.FILES.KEEP_FILE' | translate }}</span>
+    </label>
+    <span class="sp-hint">{{ (keep().enabled ? 'BANKING_OVERVIEW.FILES.KEEP_FILE_HINT' : 'BANKING_OVERVIEW.FILES.KEEP_DISABLED.' + keep().reason) | translate }}</span>
+  </div>
+
   @for (e of visibleErrors(); track e) {
     <p class="sp-alert sp-alert--bad">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.ERR.' + e | translate }}</p>
   }

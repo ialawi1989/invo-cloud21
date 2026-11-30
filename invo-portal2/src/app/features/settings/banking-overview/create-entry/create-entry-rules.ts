@@ -362,7 +362,8 @@ export function buildJournalPayload(d: EntryDraft, afterDecimal: number): Record
 
 // ─── Ledger look-ups ─────────────────────────────────────────────────
 
-const ledgerLabel = (type: EntryType) => (type === 'expense' ? 'Expense' : 'Journal');
+const ledgerLabel = (type: CheckContext['type']) =>
+  type === 'expense' ? 'Expense' : type === 'customer-payment' ? 'Invoice Payment' : type === 'supplier-payment' ? 'Billing Payment' : 'Journal';
 
 /**
  * The real ledger row of an entry we just created, found by the id the server returned. An expense row's id is the

@@ -93,6 +93,7 @@
               (valueChange)="setDateCol($event)"
               [placeholder]="'BANKING_OVERVIEW.FILE_RECONCILIATION.SELECT_COLUMN' | translate"/>
           </label>
+          <app-date-order-control [model]="dateModel" (changed)="result.set(null)"/>
         </div>
         }
       }
@@ -192,7 +193,16 @@
           <strong>{{ r.unmatchedFile2.length }}</strong>
           <span>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.TAB_UNMATCHED_2' | translate }}</span>
         </div>
+        @let ov = overlay.info(r);
+        @if (ov && !ov.idle) {
+          <div class="fr-summary__item">
+            <strong>{{ ov.groups.length | mynumber }}</strong>
+            <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.GROUPS' | translate }}@if (ov.manualGroups) { ({{ ov.manualGroups | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_SHORT' | translate }}) }</span>
+          </div>
+        }
       </div>
+
+      <app-match-overlay-bar [overlay]="overlay" [result]="r"/>
 
       <div class="fr-save">
         <button type="button" class="btn btn-primary" [disabled]="!matchedCount() || savingPeriod()" (click)="savePeriod()">
@@ -200,6 +210,10 @@
         </button>
         <span class="fr-hint">{{ (matchedCount() ? 'BANKING_OVERVIEW.SAVE_PERIOD.BUTTON_HINT' : 'BANKING_OVERVIEW.SAVE_PERIOD.NO_MATCHES_HINT') | translate: { count: matchedCount() } }}</span>
       </div>
+
+      @if (uploads.queue.items().length) {
+        <app-reconciliation-files-panel [queue]="uploads.queue" [target]="uploads.target()" [reconciliationId]="savedId()" [readonly]="true" (settled)="goSaved(savedId())"/>
+      }
 
       <app-segmented-toggle
         class="fr-result-tabs"
@@ -220,6 +234,7 @@
                     @for (h of file2()!.headers; track trackHeader($index, h)) {
                       <th class="fr-table__group fr-table__group--f2" [class.fr-table__divider]="$first">{{ h }}</th>
                     }
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,6 +246,7 @@
                       @for (v of cellsFor(pair.file2, file2()!.headers); track $index) {
                         <td class="fr-table__group--f2" [class.fr-table__divider]="$first">{{ v || '—' }}</td>
                       }
+                      <td><app-match-row-action [overlay]="overlay" [result]="r" [row]="pair.file1" [pair]="pair" mode="matched"/></td>
                     </tr>
                   }
                 </tbody>
@@ -253,6 +269,7 @@
                     }
                     @for (h of file1()!.headers; track trackHeader($index, h)) { <th>{{ h }}</th> }
                     @if (canCreateEntries) { <th></th> }
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -265,8 +282,10 @@
                       @for (v of cellsFor(row, file1()!.headers); track $index) { <td>{{ v || '—' }}</td> }
                       @if (canCreateEntries) {
                         <td><app-create-entry-cell [state]="entry.state" [canCreate]="entry.canCreate" [busy]="flow.busy()"
-                                                   (create)="flow.createOne(entry)" (check)="flow.check(entry)"/></td>
+                                                   (create)="flow.createOne(entry)" (check)="flow.check(entry)"/>
+                                                   <app-payment-entry-cell [canPay]="entry.canPay" [busy]="flow.busy()" (pay)="flow.createPayment(entry)"/></td>
                       }
+                      <td><app-match-row-action [overlay]="overlay" [result]="r" [row]="row" mode="statement"/></td>
                     </tr>
                   }
                 </tbody>
@@ -281,12 +300,14 @@
                 <thead>
                   <tr>
                     @for (h of file2()!.headers; track trackHeader($index, h)) { <th>{{ h }}</th> }
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of r.unmatchedFile2; track $index) {
                     <tr>
                       @for (v of cellsFor(row, file2()!.headers); track $index) { <td>{{ v || '—' }}</td> }
+                      <td><app-match-row-action [overlay]="overlay" [result]="r" [row]="row" mode="ledger"/></td>
                     </tr>
                   }
                 </tbody>

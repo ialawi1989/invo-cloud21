@@ -86,12 +86,19 @@ describe('FileReconciliationComponent: Create entry from the Not in books tab', 
     expect(lines.every(l => !l.dateChoices)).toBe(true);
   });
 
-  it('a column with no proof is ambiguous: no date is guessed, both readings are offered', async () => {
-    const c = await make(['Date,Debit,Credit', '05/11/2026,1.500,'].join('\n'));
+  it('a column with no proof is ambiguous: no date is guessed until the user picks the Date order', async () => {
+    const csv = ['Date,Debit,Credit', '05/11/2026,1.500,'].join('\n');
+    const c = await make(csv);
+    // Phase D: amount + date matching waits for the choice, so there is no result and nothing to create yet...
+    expect(c.dateModel.blocked()).toBe(true);
+    expect(c.flow.view()).toEqual([]);
+    // ...and once chosen the line carries that single reading instead of "no date, both readings offered".
+    c.dateModel.setChoice('dmy');
+    await c.runReconciliation();
     const line = c.flow.view()[0].line;
-    expect(line.date).toBe('');
-    expect(line.dateChoices).toEqual(['2026-11-05', '2026-05-11']);
-    expect(c.flow.view()[0].canCreate).toBe(true);                // it can still be created: the dialog asks for the date
+    expect(line.date).toBe('2026-11-05');
+    expect(line.dateChoices).toBeUndefined();
+    expect(c.flow.view()[0].canCreate).toBe(true);
   });
 
   describe('a single amount column with negatives (money out written as -1.500)', () => {

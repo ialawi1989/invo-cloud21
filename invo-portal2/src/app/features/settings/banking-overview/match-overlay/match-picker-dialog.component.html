@@ -1,0 +1,83 @@
+<app-modal-header [title]="(data.pick === 'ledger' ? 'BANKING_OVERVIEW.MATCH_OVERLAY.TITLE_LEDGER' : 'BANKING_OVERVIEW.MATCH_OVERLAY.TITLE_STATEMENT') | translate"
+                  [subtitle]="'BANKING_OVERVIEW.MATCH_OVERLAY.SUBTITLE' | translate"/>
+
+<div class="mp">
+  <!-- The row the user started from -->
+  @if (anchorLine(); as a) {
+    <section class="mp-anchor">
+      <span class="mp-label">{{ (anchorOwner === 'statement' ? 'BANKING_OVERVIEW.MATCH_OVERLAY.ANCHOR_STATEMENT' : 'BANKING_OVERVIEW.MATCH_OVERLAY.ANCHOR_LEDGER') | translate }}</span>
+      <strong class="mp-amount">{{ money(a.minor) | mycurrency }}</strong>
+      <span class="mp-side">{{ sideKey(anchorOwner, a.side) | translate }}</span>
+      <span class="mp-meta">{{ a.dateIso || '—' }} · {{ a.reference || '—' }}</span>
+      @if (a.description) { <span class="mp-desc" dir="auto">{{ a.description }}</span> }
+    </section>
+  }
+
+  <label class="mp-search">
+    <span class="mp-label">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SEARCH' | translate }}</span>
+    <input type="search" class="mp-input" [ngModel]="search()" (ngModelChange)="onSearch($event)"
+           [placeholder]="'BANKING_OVERVIEW.MATCH_OVERLAY.SEARCH_HINT' | translate"/>
+  </label>
+
+  <!-- The rows it can be paired with: nearest date first -->
+  @if (candidates().length) {
+    <ul class="mp-list" role="listbox" aria-multiselectable="true">
+      @for (c of candidates(); track c.key) {
+        <li class="mp-item" [class.is-on]="selected().has(c.key)">
+          <label class="mp-row">
+            <input type="checkbox" [checked]="selected().has(c.key)" (change)="toggle(c.key)"/>
+            <span class="mp-main">
+              <span class="mp-meta">{{ c.dateIso || '—' }} · {{ c.reference || '—' }}</span>
+              @if (c.description) { <span class="mp-desc" dir="auto">{{ c.description }}</span> }
+              <span class="mp-side">{{ sideKey(pickOwner, c.side) | translate }}</span>
+              @if (c.days !== null) {
+                <span class="mp-flag">{{ (c.days === 0 ? 'BANKING_OVERVIEW.MATCH_OVERLAY.SAME_DAY' : 'BANKING_OVERVIEW.MATCH_OVERLAY.DAYS_APART') | translate }}@if (c.days) { {{ c.days | mynumber }} }</span>
+              }
+              @if (c.taggedElsewhere) { <span class="mp-flag mp-flag--warn">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TAGGED' | translate }}</span> }
+            </span>
+            <strong class="mp-amount">{{ money(c.minor) | mycurrency }}</strong>
+          </label>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="mp-empty">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.NONE_FOUND' | translate }}</p>
+  }
+
+  <!-- Totals of the choice -->
+  @if (chosen().length) {
+    <div class="mp-totals" role="status">
+      <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TOTAL_STATEMENT' | translate }}
+        <strong>{{ money(data.pick === 'ledger' ? anchorMinor() : chosenMinor()) | mycurrency }}</strong></span>
+      <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TOTAL_LEDGER' | translate }}
+        <strong>{{ money(data.pick === 'ledger' ? chosenMinor() : anchorMinor()) | mycurrency }}</strong></span>
+      <span [class.mp-bad]="difference() !== 0">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.DIFFERENCE' | translate }}
+        <strong>{{ money(difference()) | mycurrency }}</strong></span>
+    </div>
+    @if (difference() !== 0) {
+      <p class="mp-warn">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TOTALS_DIFFER' | translate }}</p>
+    }
+  }
+
+  @if (hint(); as h) { <p class="mp-warn" role="alert">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.REFUSAL.' + h | translate }}</p> }
+  @if (refusal(); as r) { <p class="mp-warn" role="alert">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.REFUSAL.' + r | translate }}</p> }
+
+  <!-- The two explicit confirmations -->
+  @if (needsTagged()) {
+    <label class="mp-check">
+      <input type="checkbox" [checked]="confirmTagged()" (change)="confirmTagged.set($any($event.target).checked)"/>
+      <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CONFIRM_TAGGED' | translate }}</span>
+    </label>
+  }
+  @if (needsUnsigned()) {
+    <label class="mp-check">
+      <input type="checkbox" [checked]="confirmUnsigned()" (change)="confirmUnsigned.set($any($event.target).checked)"/>
+      <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CONFIRM_UNSIGNED' | translate }}</span>
+    </label>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="mp-btn" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="mp-btn mp-btn--primary" [disabled]="!canConfirm()" (click)="confirm()">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CONFIRM' | translate }}</button>
+</app-modal-footer>

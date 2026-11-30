@@ -1,0 +1,159 @@
+<app-modal-header [title]="'BANKING_OVERVIEW.PAYMENT_ENTRY.TITLE' | translate"
+                  [subtitle]="'BANKING_OVERVIEW.PAYMENT_ENTRY.SUBTITLE' | translate"/>
+
+<div class="ce">
+  <!-- The statement line being booked -->
+  <section class="ce-line">
+    <div class="ce-line__main">
+      <strong class="ce-line__amount">{{ line.amount | mycurrency }}</strong>
+      <span class="ce-badge" [class.ce-badge--in]="kind() === 'customer'">
+        {{ (kind() === 'customer' ? 'BANKING_OVERVIEW.PAYMENT_ENTRY.SIDE_CUSTOMER' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.SIDE_SUPPLIER') | translate }}
+      </span>
+    </div>
+    <div class="ce-line__meta">
+      <span>{{ line.date || '—' }}</span>
+      <span>{{ line.reference || '—' }}</span>
+    </div>
+    @if (line.description) { <div class="ce-line__desc">{{ line.description }}</div> }
+  </section>
+
+  <!-- A date such as 05/11/2026 is 5 Nov or 11 May: the user decides, nothing is guessed -->
+  @if (dateChoices.length && !date()) {
+    <section class="ce-alert ce-alert--warn">
+      <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_AMBIGUOUS' | translate }}</p>
+      <div class="ce-choices">
+        <button type="button" class="ce-btn" (click)="pickDate(dateChoices[0])">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_DAY_FIRST' | translate: { date: dateChoices[0] } }}</button>
+        <button type="button" class="ce-btn" (click)="pickDate(dateChoices[1])">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE_MONTH_FIRST' | translate: { date: dateChoices[1] } }}</button>
+      </div>
+    </section>
+  }
+
+  @if (loadError()) {
+    <p class="ce-alert ce-alert--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LOAD_FAILED' | translate }}</p>
+  }
+
+  @if (kindOptions().length > 1) {
+    <div class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.KIND' | translate }}</span>
+      <app-segmented-toggle [options]="kindOptions()" [value]="kind()" (valueChange)="onKind($any($event))"/>
+    </div>
+  }
+
+  <div class="ce-grid">
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.DATE' | translate }}</span>
+      <app-date-picker [value]="dateValue()" [min]="pickerMin()" [max]="pickerMax()" [clearable]="false" (valueChange)="onDate($event)"/>
+    </label>
+
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BRANCH' | translate }}</span>
+      <app-search-dropdown [items]="branches()" [value]="branch()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="false"
+        [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.SELECT_BRANCH' | translate" (valueChange)="onBranch($any($event))"/>
+    </label>
+
+    <label class="ce-field ce-field--wide">
+      <span class="ce-label">{{ (kind() === 'customer' ? 'BANKING_OVERVIEW.PAYMENT_ENTRY.CUSTOMER' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.SUPPLIER') | translate }}</span>
+      <app-search-dropdown [loadFn]="loadParties" [value]="party()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="false"
+        [placeholder]="(kind() === 'customer' ? 'BANKING_OVERVIEW.PAYMENT_ENTRY.SELECT_CUSTOMER' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.SELECT_SUPPLIER') | translate"
+        (valueChange)="party.set($any($event))"/>
+    </label>
+
+    <label class="ce-field ce-field--wide">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.PAYMENT_METHOD' | translate }}</span>
+      <app-search-dropdown [items]="methods()" [value]="method()" [displayWith]="nameOf" [compareWith]="byId" [clearable]="false"
+        [disabled]="!branch() || methodsLoading()"
+        [placeholder]="'BANKING_OVERVIEW.CREATE_ENTRY.SELECT_METHOD' | translate" (valueChange)="onMethod($any($event))"/>
+      @if (noMethodForAccount()) {
+        <span class="ce-hint ce-hint--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.NO_METHOD_FOR_ACCOUNT' | translate }}</span>
+      }
+      @if (onlyForeignMethods()) {
+        <span class="ce-hint ce-hint--bad">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.ONLY_FOREIGN_METHODS' | translate }}</span>
+      }
+    </label>
+
+    @if (chargeAllowed()) {
+      <label class="ce-field">
+        <span class="ce-label">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.BANK_CHARGE' | translate }}</span>
+        <input class="ce-input" type="number" min="0" step="any" [ngModel]="bankCharge()" (ngModelChange)="onBankCharge($event)"/>
+        <span class="ce-hint">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.BANK_CHARGE_HINT' | translate }}</span>
+      </label>
+    }
+
+    <label class="ce-field">
+      <span class="ce-label">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE' | translate }}</span>
+      <input class="ce-input" type="text" maxlength="100" [ngModel]="reference()" (ngModelChange)="reference.set($event)"/>
+      @if (referenceExtracted && reference()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE_EXTRACTED' | translate }}</span> }
+      @if (!reference().trim()) { <span class="ce-hint">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.REFERENCE_REQUIRED' | translate }}</span> }
+    </label>
+  </div>
+
+  <!-- How the money is split across the open documents -->
+  @if (party() && branch()) {
+    <section class="pay-docs">
+      <div class="pay-docs__head">
+        <span class="ce-label">{{ (kind() === 'customer' ? 'BANKING_OVERVIEW.PAYMENT_ENTRY.OPEN_INVOICES' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.OPEN_BILLS') | translate }}</span>
+        <button type="button" class="ce-btn pay-docs__auto" [disabled]="busy() || !documents().length" (click)="autoFill()">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.AUTO_FILL' | translate }}</button>
+      </div>
+
+      @if (documentsLoading()) {
+        <p class="ce-hint">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.LOADING_DOCS' | translate }}</p>
+      } @else if (documentsFailed()) {
+        <p class="ce-alert ce-alert--bad">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.DOCS_FAILED' | translate }}</p>
+      } @else if (!documents().length) {
+        <p class="ce-alert ce-alert--warn">{{ (kind() === 'customer' ? 'BANKING_OVERVIEW.PAYMENT_ENTRY.NO_INVOICES' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.NO_BILLS') | translate }}</p>
+      } @else {
+        <table class="pay-table">
+          <thead>
+            <tr>
+              <th>{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.COL_NUMBER' | translate }}</th>
+              <th>{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.COL_DATE' | translate }}</th>
+              <th class="pay-num">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.COL_OUTSTANDING' | translate }}</th>
+              <th class="pay-num">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.COL_PAY' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of documents(); track d.id) {
+              <tr>
+                <td>{{ d.number || '—' }}</td>
+                <td>{{ d.date || '—' }}</td>
+                <td class="pay-num">{{ d.outstanding | mycurrency }}</td>
+                <td class="pay-num">
+                  <input class="ce-input pay-input" type="number" min="0" step="any" [max]="d.outstanding"
+                         [ngModel]="alloc()[d.id] ?? 0" (ngModelChange)="setAllocation(d.id, $event)"/>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <div class="pay-totals">
+        <span>{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.TOTAL_TO_PAY' | translate }}: <strong>{{ gross() | mycurrency }}</strong></span>
+        <span>{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.ALLOCATED' | translate }}: <strong>{{ allocated() | mycurrency }}</strong></span>
+        <span [class.pay-bad]="remaining() !== 0">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.REMAINING' | translate }}: <strong>{{ remaining() | mycurrency }}</strong></span>
+      </div>
+      @if (chargeAllowed() && bankCharge() > 0) {
+        <p class="ce-hint">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.NET_NOTE' | translate: { gross: (gross() | mynumber), charge: (bankCharge() | mynumber), net: (line.amount | mynumber) } }}</p>
+      }
+    </section>
+  }
+
+  @for (w of warnings(); track w) {
+    <p class="ce-alert ce-alert--warn">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.WARN.' + w | translate }}</p>
+  }
+  @for (e of visibleErrors(); track e) {
+    <p class="ce-alert ce-alert--bad">{{ errorText(e) }}</p>
+  }
+  @if (serverError()) {
+    <p class="ce-alert ce-alert--bad" role="alert">{{ serverError() }}</p>
+  }
+
+  <p class="ce-note">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.SIDE_EFFECTS' | translate }}</p>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="ce-btn" [disabled]="busy()" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="ce-btn ce-btn--primary" [disabled]="!canSubmit()" (click)="submit()">
+    {{ (busy() ? 'BANKING_OVERVIEW.CREATE_ENTRY.CREATING' : 'BANKING_OVERVIEW.PAYMENT_ENTRY.CREATE') | translate }}
+  </button>
+</app-modal-footer>

@@ -9,6 +9,7 @@ import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ModalService } from '@shared/modal/modal.service';
 import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { listPageConfig } from '@shared/components/list-page/list-page.config';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -20,6 +21,7 @@ import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/compone
 import { ParamDef, QueryParamsService } from '@shared/services/query-params.service';
 
 import { PaymentsService } from '../../services/payments.service';
+import { buildPaymentCountBody, buildPaymentListBody } from '../../services/payment-list-requests';
 import { PaymentActions } from '../../services/payment-actions';
 import { GatewayCheckModalComponent, GatewayCheckData } from '../../components/gateway-check-modal/gateway-check-modal.component';
 
@@ -31,15 +33,6 @@ const TAB_PARAM: ParamDef<PaymentsTab> = {
   key: 'tab',
   codec: { encode: v => (v === 'failed' ? 'failed' : null), decode: r => (r === 'failed' ? 'failed' : 'success') },
 };
-
-const ymd = (v: any): string | null => {
-  if (!v) return null;
-  if (typeof v === 'string') return v.slice(0, 10);
-  const d = v as Date;
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
-const arr = (v: any): any[] => (v == null || v === '' ? [] : Array.isArray(v) ? v : [v]);
 
 /**
  * Payments → list (`/account/payments`). Legacy `PaymentsComponent`: same columns, server-side
@@ -141,17 +134,22 @@ export class PaymentsListComponent implements OnInit {
   }
 
   loadPayments = async (params: ListQueryParams) => {
-    const f = params.filter ?? {};
-    const body: any = {
-      page: params.page,
-      limit: params.limit,
-      searchTerm: params.searchTerm || '',
-      sortBy: params.sortBy ? { sortValue: params.sortBy.sortValue, sortDirection: params.sortBy.sortDirection } : {},
-      filter: { sources: arr(f['sources']), branches: arr(f['branches']), fromDate: ymd(f['fromDate']), toDate: ymd(f['toDate']) },
-    };
-    const data = this.tab() === 'failed' ? await this.service.getFailedInvoicePaymentsList(body) : await this.service.getInvoicePaymentsList(body);
-    return { list: data.list, count: data.count ?? 0, pageCount: data.pageCount ?? 0 };
+    // The total is counted on demand: the list asks the API to skip it (and to say whether another page exists).
+    const deferred = listPageConfig.useDeferredCount;
+    const body = buildPaymentListBody(params, deferred);
+    const data = this.tab() === 'failed'
+      ? await this.service.getFailedInvoicePaymentsList(body, params.signal)
+      : await this.service.getInvoicePaymentsList(body, params.signal);
+    // `count` / `pageCount` stay undefined when the API skipped them (unknown), and are used as they are if it sent them anyway.
+    // With the deferred mode switched off the old fallback to 0 applies.
+    return deferred
+      ? { list: data.list, count: data.count, pageCount: data.pageCount, hasNext: data.hasNext }
+      : { list: data.list, count: data.count ?? 0, pageCount: data.pageCount ?? 0 };
   };
+
+  /** Total for the same search and filters on the tab that is showing (`countOnly`); page, limit and sort do not apply. */
+  countPayments = (params: ListQueryParams, signal?: AbortSignal): Promise<number> =>
+    this.service.getInvoicePaymentCount(buildPaymentCountBody(params), this.tab() === 'failed', signal);
 
   private loadBranches = async (p: { page: number; pageSize: number; search: string }) => {
     const res = await this.api.request<any>(this.api.post('branch/getBranches/', { page: p.page, limit: p.pageSize, searchTerm: p.search, sortBy: {} }));

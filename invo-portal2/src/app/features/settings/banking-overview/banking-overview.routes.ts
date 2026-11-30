@@ -46,6 +46,7 @@ export const BANKING_OVERVIEW_ROUTES: Routes = [
     // it and this is a read/compare-only tool with no persistence.
     path: 'file-reconciliation/:accountId',
     canActivate: [privilegeGuard],
+    canDeactivate: [unsavedChangesGuard],
     data: { ...PERMISSION, pageWidth: 'form' },
     loadComponent: () =>
       import('./pages/file-reconciliation/file-reconciliation.component')

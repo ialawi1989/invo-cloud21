@@ -63,11 +63,17 @@ describe('FileReconcileModalComponent: statement dates reaching "Create entry"',
     expect(await dialogLine(c, 1)).toMatchObject({ date: '2026-11-05' });
   });
 
-  it('a column with no proof is ambiguous: the dialog gets both readings and no date', async () => {
+  it('a column with no proof is ambiguous: no date is guessed until the user picks the Date order', async () => {
     const c = make(['05/11/2026,Bank charges,,1.500,']);
+    // Phase D: Auto cannot tell, so nothing is offered to create yet (the Date order control asks first)...
+    expect(c.dateModel.blocked()).toBe(true);
+    expect(c.flow!.view()).toEqual([]);
+    // ...and once chosen, the line reaches the dialog with that one reading instead of "both readings and no date".
+    c.dateModel.setChoice('dmy');
+    c.method.set('amount-date');
     const line = await dialogLine(c, 0);
-    expect(line.date).toBe('');
-    expect(line.dateChoices).toEqual(['2026-11-05', '2026-05-11']);
+    expect(line.date).toBe('2026-11-05');
+    expect(line.dateChoices).toBeUndefined();
   });
 
   it('ISO dates and times written as text are unchanged', async () => {
@@ -81,10 +87,10 @@ describe('FileReconcileModalComponent: statement dates reaching "Create entry"',
     expect((await dialogLine(c, 1)).date).toBe('2027-01-01');
   });
 
-  it('matching is unchanged: it still uses the engine\'s date, exactly as before', async () => {
-    // The engine reads 05/11/2026 as 11 May (US order). A books row on 2026-05-11 therefore still matches by amount and
-    // date, while the dialog is handed 2026-11-05. Only the date given to "Create entry" changed.
-    const c = make(['13/11/2026,Other,,9.000,', '05/11/2026,Card fee,,2.000,'], [books('a', 'X', 0, 2, '2026-05-11')]);
+  it('matching follows the column\'s date order (Phase D): 05/11 with a 13/11 in the column is 5 November', async () => {
+    // Before Phase D the engine read 05/11/2026 as 11 May. Now the column's order (13/11 proves day first) is applied before
+    // matching, so the books row on 2026-11-05 matches and the 2026-05-11 decoy of the same amount does not.
+    const c = make(['13/11/2026,Other,,9.000,', '05/11/2026,Card fee,,2.000,'], [books('a', 'X', 0, 2, '2026-11-05'), books('d', 'Y', 0, 2, '2026-05-11')]);
     c.method.set('amount-date');
     const matched = c.result()!.matched.map(p => p.file2['__id']);
     expect(matched).toEqual(['a']);
@@ -92,14 +98,14 @@ describe('FileReconcileModalComponent: statement dates reaching "Create entry"',
     expect((await dialogLine(c, 0)).date).toBe('2026-11-13');
   });
 
-  it('the rows given to the engine only gained a RawDate column: same lines, same totals', async () => {
+  it('the rows given to the engine: same lines, same totals, dates now yyyy-MM-dd (Phase D)', async () => {
     const c = make(['13/11/2026,Bank charges,,1.500,', '05/11/2026,Card fee,,2.000,']);
     const lines = c.prepared().lines;
     expect(lines).toHaveLength(2);
-    // The engine's own reading, unchanged: 13/11/2026 is not a date for `new Date`, so it stays as text (such a line cannot
-    // match by date), and 05/11/2026 is read month-first. Fixing that is a change to normalizeDate, which is out of scope.
-    expect(lines.map(l => l['Date'])).toEqual(['13/11/2026', '2026-05-11']);
-    expect(lines.map(l => l['RawDate'])).toEqual(['13/11/2026', '05/11/2026']);
+    // The column's order is applied BEFORE the engine: both dates reach it as ISO (previously 13/11/2026 stayed text and
+    // 05/11/2026 was read month-first). RawDate is the same normalised value, which Create entry reads without changing it.
+    expect(lines.map(l => l['Date'])).toEqual(['2026-11-13', '2026-11-05']);
+    expect(lines.map(l => l['RawDate'])).toEqual(['2026-11-13', '2026-11-05']);
     expect(c.tiles().notInBooks.count).toBe(2);
   });
 });

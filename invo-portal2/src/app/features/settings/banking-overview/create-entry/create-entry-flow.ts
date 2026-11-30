@@ -10,6 +10,7 @@ import {
   CreateEntryBulkData, CreateEntryDialogData, CreateOutcome, EntryPrivileges, LineState, StatementLine,
 } from './create-entry.types';
 import { canCreateFor } from './create-entry-rules';
+import { kindsFor } from './payments/payment-entry-rules';
 import { CreateEntryService } from './create-entry.service';
 import { LineStateStore, occurrenceIndexes } from './create-entry-state';
 
@@ -56,6 +57,8 @@ export interface ViewRow<R> {
   state: LineState | null;
   /** The line may still be created: nothing sent yet, an amount, and the user may create at least one type. */
   canCreate: boolean;
+  /** The line may be recorded as a customer / supplier payment (Phase 1B). */
+  canPay: boolean;
 }
 
 /**
@@ -77,7 +80,11 @@ export class CreateEntryFlow<R> {
     return rows.map((row, i) => {
       const line = lines[i];
       const state = this.store.at(line.key, ns[i]);
-      return { id: `${line.key}#${ns[i]}`, row, line, n: ns[i], state, canCreate: !state && line.amount > 0 && canCreateFor(line.direction, priv) };
+      return {
+        id: `${line.key}#${ns[i]}`, row, line, n: ns[i], state,
+        canCreate: !state && line.amount > 0 && canCreateFor(line.direction, priv),
+        canPay: !state && line.amount > 0 && kindsFor(line.direction, priv).length > 0,
+      };
     });
   });
 
@@ -111,6 +118,25 @@ export class CreateEntryFlow<R> {
       // Not closeable and no backdrop close: a result must never be lost by an accidental dismiss while a request runs.
       const ref = this.deps.modal.open<any, CreateEntryDialogData, CreateOutcome | null>(CreateEntryDialogComponent, {
         size: 'md', data, closeable: false, closeOnBackdrop: false,
+      });
+      const outcome = await ref.afterClosed();
+      if (!outcome) return;
+      const confirmed = await this.apply(v.line, outcome);
+      if (confirmed) await this.host.afterCreated?.();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Phase 1B: the same line recorded as a customer / supplier payment. Same outcomes, same state, same host callbacks. */
+  async createPayment(v: ViewRow<R>): Promise<void> {
+    if (this.busy() || !v.canPay) return;
+    this.busy.set(true);
+    try {
+      const { PaymentEntryDialogComponent } = await import('./payments/payment-entry-dialog.component');
+      const data: CreateEntryDialogData = { line: v.line, ...this.host.base() };
+      const ref = this.deps.modal.open<any, CreateEntryDialogData, CreateOutcome | null>(PaymentEntryDialogComponent, {
+        size: 'lg', data, closeable: false, closeOnBackdrop: false,
       });
       const outcome = await ref.afterClosed();
       if (!outcome) return;

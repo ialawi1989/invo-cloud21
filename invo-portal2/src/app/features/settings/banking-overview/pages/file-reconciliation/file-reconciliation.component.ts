@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostListener,
   OnInit,
   computed,
   inject,
@@ -16,6 +17,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
+import { MathUtils } from '@core/math/math-helpers';
+import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
@@ -26,10 +29,13 @@ import { ModalService } from '@shared/modal/modal.service';
 
 import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
 import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
+import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell.component';
 import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
 import { entryPrivileges } from '../../create-entry/create-entry-privileges';
 import { lineFromPageRow, outsideRange, toIsoDate as isoDate } from '../../create-entry/create-entry-rules';
-import { detectDateOrder, parseStatementDate, serverDateToIso } from '../../create-entry/statement-date';
+import { parseStatementDate, serverDateToIso } from '../../create-entry/statement-date';
+import { DateOrderModel } from '../../date-order/date-order.model';
+import { DateOrderControlComponent } from '../../date-order/date-order-control.component';
 import { LatestPeriod, ReconcileByFileEntry, entryRoute, reconcileByFileEntry } from '../../reconcile-entry/reconcile-by-file-entry';
 import { loadLatestPeriod } from '../../reconcile-entry/latest-periods';
 import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
@@ -50,6 +56,15 @@ import {
   reconcile,
 } from './file-reconciliation-engine';
 import { hasNegativeAmounts, withAbsoluteAmount } from './page-match-amount';
+import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
+import { FileUploads } from '../../reconciliation-files/file-uploads';
+import { ReconciliationFilesPanelComponent } from '../../reconciliation-files/reconciliation-files-panel.component';
+import { ReconciliationFilesService } from '../../reconciliation-files/reconciliation-files.service';
+import { MatchOverlay } from '../../match-overlay/match-overlay';
+import { ledgerLines, pageStatementLines } from '../../match-overlay/match-overlay.adapters';
+import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
+import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
+import type { OverlayInput } from '../../match-overlay/match-overlay.types';
 
 type ResultTab = 'matched' | 'unmatchedFile1' | 'unmatchedFile2';
 
@@ -128,13 +143,19 @@ function headerWords(header: string): string[] {
     DatePickerComponent,
     CreateEntryBarComponent,
     CreateEntryCellComponent,
+    PaymentEntryCellComponent,
+    DateOrderControlComponent,
     ExtractReferencePanelComponent,
+    ReconciliationFilesPanelComponent,
+    MatchOverlayBarComponent,
+    MatchRowActionComponent,
+    MynumberPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconciliation.component.html',
   styleUrl: './file-reconciliation.component.scss',
 })
-export class FileReconciliationComponent implements OnInit {
+export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
   private route      = inject(ActivatedRoute);
   private service    = inject(BankingOverviewService);
   private translate  = inject(TranslateService);
@@ -161,6 +182,8 @@ export class FileReconciliationComponent implements OnInit {
   // ─── Uploaded file (bank statement) ───────────────────────────────
   file1     = signal<ParsedCsv | null>(null);
   file1Name = signal<string>('');
+  /** The uploaded statement exactly as chosen: kept so "Keep the statement file" can store it after the save. */
+  private rawFile1: File | null = null;
   parsing1  = signal<boolean>(false);
   mapping1  = signal<ColumnMapping>({ ...EMPTY_MAPPING });
 
@@ -247,11 +270,11 @@ export class FileReconciliationComponent implements OnInit {
     // doesn't need anything loaded for the date range; amount+date does.
     const referenceOk = !!m1.referenceCol;
     const hasAmount = this.amountMode() === 'single' ? !!m1.amountCol : !!(this.debitCol() || this.creditCol());
-    const amountDateOk = hasAmount && !!m1.dateCol && !!f2?.rows.length;
+    const amountDateOk = hasAmount && !!m1.dateCol && !!f2?.rows.length && !this.dateModel.blocked();
 
     if (method === 'reference')   return referenceOk;
     if (method === 'amount-date') return amountDateOk;
-    return referenceOk && amountDateOk; // 'both'
+    return referenceOk && (amountDateOk || this.dateModel.blocked()); // 'both' (reference only while the date order is undecided)
   });
 
   // ─── Create entry (from the "Not in books" tab) ─────────────────────
@@ -260,7 +283,7 @@ export class FileReconciliationComponent implements OnInit {
   private createEntryService = inject(CreateEntryService);
   private createPrivileges = entryPrivileges(this.privilege);
   /** "Create entry" is offered only when the user may create at least one entry type. */
-  readonly canCreateEntries = this.createPrivileges.expense || this.createPrivileges.journal;
+  readonly canCreateEntries = this.createPrivileges.expense || this.createPrivileges.journal || !!this.createPrivileges.customerPayment || !!this.createPrivileges.supplierPayment;
 
   /** The ledger range loaded on this page, as dates. A date outside it cannot show up after the re-run. */
   private loadedRange = computed(() => {
@@ -300,31 +323,67 @@ export class FileReconciliationComponent implements OnInit {
         accountId: this.accountId(), accountName: this.accountName(),
         rows: this.matchedRows().rows, unresolved: this.matchedRows().unresolved,
         loadedRange: this.loadedRange(), defaultTo: lastStatementDate(dates), closingBalance: file?.closingBalance ?? null,
+        statementFile: this.rawFile1 ? { name: this.rawFile1.name, size: this.rawFile1.size } : null,
       };
       const ref = this.modalService.open<any, SavePeriodDialogData, SavePeriodResult | null>(SavePeriodDialogComponent, {
         size: 'lg', data, closeable: false, closeOnBackdrop: false,
       });
       const result = await ref.afterClosed();
       if (result?.kind !== 'saved') return;
-      const account = this.accountId();
-      if (result.id) {
-        this.toast.success(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED'));
-        await this.router.navigate(['/account/banking-overview/reconciliations', account, 'form', result.id]);
-      } else {
-        // The server confirmed but the new period could not be found to open it: the list shows it.
-        this.toast.warning(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED_NO_ID'));
-        await this.router.navigate(['/account/banking-overview/reconciliations', account]);
+      this.savedId.set(result.id);
+      const raw = this.rawFile1;
+      if (result.keepFile && raw && this.uploads.startWith(raw, 'statement')) {
+        // The period exists now. The file goes up BEFORE leaving; if it does not make it the page stays, with a file-only retry.
+        const target = result.id ? { reconciliationId: result.id } : { accountId: this.accountId(), from: result.from ?? '' };
+        if (!(await this.uploads.flush(target))) { this.toast.warning(this.translate.instant('BANKING_OVERVIEW.FILES.PAGE_UPLOAD_FAILED')); return; }
       }
+      await this.goSaved(result.id);
     } finally {
       this.savingPeriod.set(false);
     }
   }
 
-  /** Day/month order of the statement's date column, decided from the WHOLE column (never from one cell). */
-  private dateOrder = computed(() => {
-    const f = this.file1(); const col = this.mapping1().dateCol;
-    return f && col ? detectDateOrder(f.rows.map(r => r[col])).order : null;
-  });
+  /** The period just saved (or null when it could not be found to open). */
+  readonly savedId = signal<string | null>(null);
+  readonly uploads = new FileUploads(inject(ReconciliationFilesService));
+
+  /** After the save, and after the statement file (if kept) is stored: open the new period. */
+  async goSaved(id: string | null): Promise<void> {
+    const account = this.accountId();
+    if (id) {
+      this.toast.success(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED'));
+      await this.router.navigate(['/account/banking-overview/reconciliations', account, 'form', id]);
+    } else {
+      // The server confirmed but the new period could not be found to open it: the list shows it.
+      this.toast.warning(this.translate.instant('BANKING_OVERVIEW.SAVE_PERIOD.TOAST.SAVED_NO_ID'));
+      await this.router.navigate(['/account/banking-overview/reconciliations', account]);
+    }
+  }
+
+  /** A statement file that did not reach the server is lost when the page is left: warn first (route guard + tab close). */
+  hasUnsavedChanges(): boolean { return this.uploads.hasUnfinished(); }
+  readonly unsavedMessageKey = 'BANKING_OVERVIEW.FILES.PAGE_LEAVE';
+  @HostListener('window:beforeunload', ['$event'])
+  onUnload(e: BeforeUnloadEvent): void { if (this.hasUnsavedChanges()) e.preventDefault(); }
+
+  /** The shared "Date order" decision of the statement's date column (see date-order/): matching, Create entry, Record payment and Save period all read it. */
+  readonly dateModel = new DateOrderModel(() => this.file1(), () => this.mapping1().dateCol);
+  private dateOrder = computed(() => this.dateModel.info().order);
+
+  /** Manual match / unmatch on top of the engine's result: the tables, Create entry and Save as in-progress all read the final one. */
+  readonly overlay = new MatchOverlay({ publish: r => this.result.set(r) });
+
+  /** What the overlay needs to know about this run (rows as the engine received them, and how to run the engine again). */
+  private overlayInput(rows: CsvRow[], ledgerRows: CsvRow[], books: ReconciliationTransaction[], m1: ColumnMapping, method: MatchMethod): OverlayInput {
+    const afterDecimal = MathUtils.afterDecimal;
+    const m = this.mapping1();
+    return {
+      scope: this.file1() ?? this, idle: this.dateModel.blocked(), afterDecimal,
+      statement: pageStatementLines({ rows, amountMode: this.amountMode(), debitCol: this.debitCol(), creditCol: this.creditCol(), amountCol: m.amountCol, dateCol: m.dateCol, referenceCol: m.referenceCol, afterDecimal }),
+      ledger: ledgerLines(ledgerRows, '__id', books, afterDecimal),
+      rerun: (s, l) => reconcile(s, l, m1, this.mapping2(), method, this.tolerance(), this.dateWindow()),
+    };
+  }
 
   readonly flow = new CreateEntryFlow<CsvRow>({
     rows: () => this.result()?.unmatchedFile1 ?? [],
@@ -501,6 +560,7 @@ export class FileReconciliationComponent implements OnInit {
 
       this.file1.set(parsed);
       this.file1Name.set(file.name);
+      this.rawFile1 = file;
       // Best-effort default mapping from header names — the user can
       // still override any of these via the dropdowns.
       if (parsed.source === 'mt940') {
@@ -539,7 +599,7 @@ export class FileReconciliationComponent implements OnInit {
   }
 
   clearFile(): void {
-    this.file1.set(null); this.file1Name.set(''); this.mapping1.set({ ...EMPTY_MAPPING });
+    this.file1.set(null); this.file1Name.set(''); this.rawFile1 = null; this.mapping1.set({ ...EMPTY_MAPPING });
     this.debitCol.set(null); this.creditCol.set(null); this.amountMode.set('single');
     this.result.set(null);
   }
@@ -590,8 +650,8 @@ export class FileReconciliationComponent implements OnInit {
     if (!f1 || !this.canReconcile()) return;
 
     let m1 = this.mapping1();
-    const method = this.method();
-    let rows1 = f1.rows;
+    const method = this.dateModel.blocked() && this.method() === 'both' ? 'reference' : this.method();
+    let rows1 = this.dateModel.fix().rows;   // dates already yyyy-MM-dd: the engine never reads a dd/mm itself
     // Separate Debit / Credit columns collapse into one unsigned amount (our side is unsigned too).
     if (this.amountMode() === 'split') {
       const d = this.debitCol(); const c = this.creditCol();
@@ -629,7 +689,7 @@ export class FileReconciliationComponent implements OnInit {
         m1, this.mapping2(),
         method, this.tolerance(), this.dateWindow(),
       );
-      this.result.set(res);
+      this.result.set(this.overlay.apply(res, this.overlayInput(rows1, f2.rows, transactions, m1, method)));
       this.resultTab.set('matched');
     } catch (e) {
       console.error('[file-reconciliation] reconciliation run failed', e);

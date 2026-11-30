@@ -54,7 +54,7 @@ const EMPTY: ExtractResult = { value: '', source: null, candidates: [] };
 /** Text spans that can never hold a reference: IBANs, phone numbers, dates and amounts. */
 const EXCLUSION_PATTERNS: readonly RegExp[] = [
   /\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/g,                          // IBAN
-  /(?:PHONE|TEL|MOBILE|MOB)[\s:./-]*\+?\d[\d\s-]{6,}/gi,         // "PHONE: 3612 3456"
+  /(?:PHONE|TEL|MOBILE|MOB)[\s:./-]*\+?\d[\d\s-]{5,}\d(?![A-Za-z0-9])/gi, // "PHONE: 3612 3456" (stops before a following word such as "601FIO...")
   /\+\d{6,}/g,                                                  // international number
   /\b\d{8}\b/g,                                                 // 8-digit mobile / compact date
   /\b\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b/g,                       // 2026-11-20, 20/11/2026

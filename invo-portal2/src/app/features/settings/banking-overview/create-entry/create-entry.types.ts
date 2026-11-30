@@ -29,6 +29,9 @@ export interface StatementLine {
 export interface EntryPrivileges {
   expense: boolean;
   journal: boolean;
+  /** Phase 1B: record a customer payment on an invoice / a supplier payment on a bill. Optional so existing callers stay valid. */
+  customerPayment?: boolean;
+  supplierPayment?: boolean;
 }
 
 /** `company/transactionsDate` payload (only the two dates we read). */
@@ -92,7 +95,7 @@ export type DraftWarning = 'VAT_PERIOD' | 'OUTSIDE_LOADED_RANGE';
 
 /** What to look for in the ledger to find (or rule out) an entry that was sent. */
 export interface CheckContext {
-  type: EntryType;
+  type: EntryType | 'customer-payment' | 'supplier-payment';
   accountId: string;
   branchId: string;
   date: string;

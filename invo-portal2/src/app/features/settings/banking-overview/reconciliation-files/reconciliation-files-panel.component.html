@@ -1,0 +1,71 @@
+<section class="rfp" [attr.aria-label]="'BANKING_OVERVIEW.FILES.TITLE' | translate">
+  <div class="rfp-head">
+    <h3>{{ 'BANKING_OVERVIEW.FILES.TITLE' | translate }}</h3>
+    @if (!readonly()) {
+      <label class="btn btn-ghost btn-sm rfp-add">
+        {{ 'BANKING_OVERVIEW.FILES.ADD' | translate }}
+        <input type="file" multiple hidden [accept]="accept" (change)="pick($event)"/>
+      </label>
+    }
+  </div>
+
+  @if (listFailed()) {
+    <p class="rfp-alert rfp-alert--bad" role="alert">{{ 'BANKING_OVERVIEW.FILES.LIST_FAILED' | translate }}</p>
+  }
+
+  <!-- Files the server holds -->
+  @if (stored().length) {
+    <ul class="rfp-list">
+      @for (f of stored(); track f.id) {
+        <li class="rfp-item">
+          <span class="rfp-kind">{{ 'BANKING_OVERVIEW.FILES.KIND_' + f.kind.toUpperCase() | translate }}</span>
+          <span class="rfp-name" dir="auto">{{ f.fileName }}</span>
+          <span class="rfp-size">{{ sizeLabel(f.sizeBytes) }}</span>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="!!downloading()" (click)="download(f)">
+            {{ (f.kind === 'statement' ? 'BANKING_OVERVIEW.FILES.DOWNLOAD_STATEMENT' : 'BANKING_OVERVIEW.FILES.DOWNLOAD') | translate }}
+          </button>
+          @if (!readonly()) {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="remove(f)">{{ 'BANKING_OVERVIEW.FILES.REMOVE' | translate }}</button>
+          }
+        </li>
+      }
+    </ul>
+    @if (stored().some(f => f.kind === 'statement')) {
+      <!-- A statement file is bank data: opened in a spreadsheet, a cell starting with = + - or @ is run as a formula. -->
+      <p class="rfp-note">{{ 'BANKING_OVERVIEW.FILES.CSV_NOTE' | translate }}</p>
+      <!-- The nightly purge removes the statement a month after the period is closed (never an ordinary attachment). -->
+      <p class="rfp-note rfp-note--purge">{{ 'BANKING_OVERVIEW.FILES.PURGE_NOTE' | translate }}</p>
+    }
+  }
+
+  <!-- Files still on their way, each with its own state -->
+  @if (queue().items().length) {
+    <ul class="rfp-list" aria-live="polite">
+      @for (p of queue().items(); track p.key) {
+        <li class="rfp-item" [class.rfp-item--bad]="p.state === 'failed'" [class.rfp-item--warn]="p.state === 'unknown'">
+          <span class="rfp-kind">{{ 'BANKING_OVERVIEW.FILES.KIND_' + p.kind.toUpperCase() | translate }}</span>
+          <span class="rfp-name" dir="auto">{{ p.file.name }}</span>
+          <span class="rfp-size">{{ sizeLabel(p.file.size) }}</span>
+          <span class="rfp-state">{{ 'BANKING_OVERVIEW.FILES.STATE_' + p.state.toUpperCase() | translate }}</span>
+          @if (p.state === 'queued' || p.state === 'failed' || p.state === 'unknown') {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="discard(p)">{{ 'BANKING_OVERVIEW.FILES.DISCARD' | translate }}</button>
+          }
+          @if (p.state === 'failed' && p.message) { <p class="rfp-why">{{ p.message }}</p> }
+          @if (p.state === 'unknown') { <p class="rfp-why">{{ 'BANKING_OVERVIEW.FILES.UNKNOWN_HINT' | translate }}</p> }
+        </li>
+      }
+    </ul>
+    @if (queue().needsRetry()) {
+      <div class="rfp-alert rfp-alert--warn" role="alert">
+        <p>{{ 'BANKING_OVERVIEW.FILES.UPLOAD_PENDING' | translate }}</p>
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="queue().busy() || !target()" (click)="retry()">
+          {{ (queue().busy() ? 'BANKING_OVERVIEW.FILES.RETRYING' : 'BANKING_OVERVIEW.FILES.RETRY') | translate }}
+        </button>
+      </div>
+    }
+  }
+
+  @if (!stored().length && !queue().items().length) {
+    <p class="rfp-empty">{{ 'BANKING_OVERVIEW.FILES.EMPTY' | translate }}</p>
+  }
+</section>

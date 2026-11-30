@@ -5,7 +5,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { PrivilegeService } from '@core/auth/privileges/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
+import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
+import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { ModalRef, ModalService } from '@shared/modal/modal.service';
 import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
 import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
@@ -17,10 +19,17 @@ import { ToastService } from '@shared/components/toast/toast.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
 import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
+import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell.component';
 import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
 import { entryPrivileges } from '../../create-entry/create-entry-privileges';
 import { lineFromModalRow } from '../../create-entry/create-entry-rules';
-import { detectDateOrder } from '../../create-entry/statement-date';
+import { DateOrderModel } from '../../date-order/date-order.model';
+import { DateOrderControlComponent } from '../../date-order/date-order-control.component';
+import { MatchOverlay } from '../../match-overlay/match-overlay';
+import { ledgerLines, modalStatementLines } from '../../match-overlay/match-overlay.adapters';
+import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
+import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
+import type { OverlayInput } from '../../match-overlay/match-overlay.types';
 import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
 import { CreateEntryService } from '../../create-entry/create-entry.service';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/file-reconciliation-csv';
@@ -101,7 +110,8 @@ function cleanReference(v: string | undefined): string {
   imports: [
     CommonModule, FormsModule, TranslateModule, MycurrencyPipe,
     ModalHeaderComponent, ModalFooterComponent, SearchDropdownComponent, SegmentedToggleComponent,
-    CreateEntryBarComponent, CreateEntryCellComponent, ExtractReferencePanelComponent,
+    CreateEntryBarComponent, CreateEntryCellComponent, PaymentEntryCellComponent, ExtractReferencePanelComponent, DateOrderControlComponent,
+    MatchOverlayBarComponent, MatchRowActionComponent, MynumberPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconcile-modal.component.html',
@@ -122,17 +132,15 @@ export class FileReconcileModalComponent {
   /** Ledger ids on screen: a "Check ledger" look-up never counts them as the new entry. */
   private knownIds = new Set<string>(this.data.transactions.map(t => t.id));
 
-  /** Day/month order of the statement's date column, decided from the whole column (never from one cell). */
-  private dateOrder = computed(() => {
-    const f = this.file(); const col = this.dateCol();
-    return f && col ? detectDateOrder(f.rows.map(r => r[col])).order : null;
-  });
+  /** The shared "Date order" decision of the statement's date column (see date-order/): matching, Create entry and Record payment all read it. */
+  readonly dateModel = new DateOrderModel(() => this.file(), () => this.dateCol());
+  private dateOrder = computed(() => this.dateModel.info().order);
 
   private createFlow(): CreateEntryFlow<CsvRow> | null {
     const accountId = this.data.accountId;
     if (!accountId) return null;
     const privileges = entryPrivileges(this.injector.get(PrivilegeService));
-    if (!privileges.expense && !privileges.journal) return null;
+    if (!privileges.expense && !privileges.journal && !privileges.customerPayment && !privileges.supplierPayment) return null;
     const period = this.data.from && this.data.to ? { from: this.data.from, to: this.data.to } : null;
     return new CreateEntryFlow<CsvRow>({
       rows: () => this.result()?.unmatchedFile1 ?? [],
@@ -191,7 +199,7 @@ export class FileReconcileModalComponent {
     if (!this.file()?.rows.length) return false;
     const m = this.method();
     const refOk = !!this.refCol();
-    const amtOk = this.hasAmount() && !!this.dateCol();
+    const amtOk = this.hasAmount() && !!this.dateCol() && !this.dateModel.blocked();
     return m === 'reference' ? refOk : m === 'amount-date' ? amtOk : refOk || amtOk;
   });
 
@@ -204,7 +212,7 @@ export class FileReconcileModalComponent {
     const f = this.file();
     if (!f) return { lines: [] as CsvRow[], skipped: 0, signed: false };
     const split = this.amountMode() === 'split';
-    const raw = f.rows.map(r => {
+    const raw = this.dateModel.fix().rows.map(r => {
       let amount = 0;
       if (split) {
         const debit = this.debitCol() ? Math.abs(normalizeAmount(r[this.debitCol()!])) : 0;
@@ -251,13 +259,27 @@ export class FileReconcileModalComponent {
   refWarning = computed(() => !!this.refCol() && this.method() !== 'amount-date' && this.refBlankShare() >= 0.9);
 
   // ─── Result (live) ────────────────────────────────────────────────────
+  /** Manual match / unmatch on top of the engine's result (the form's apply-to-form reads the final one). */
+  readonly overlay = new MatchOverlay();
+
+  private overlayInput(mapping1: ColumnMapping, method: MatchMethod): OverlayInput {
+    const afterDecimal = MathUtils.afterDecimal;
+    const prepared = this.prepared();
+    return {
+      scope: this.file() ?? this, idle: this.dateModel.blocked(), afterDecimal,
+      statement: modalStatementLines(prepared.lines, prepared.signed, afterDecimal),
+      ledger: ledgerLines(this.books(), ID_KEY, this.data.transactions, afterDecimal),
+      rerun: (s, l) => reconcile(s, l, mapping1, COMMON, method, this.amountTol(), this.dateWindow()),
+    };
+  }
+
   result = computed<ReconciliationResult | null>(() => {
     if (!this.canMatch()) return null;
     const mapping1: ColumnMapping = { ...COMMON, referenceCol: this.refCol() ? 'Reference' : null };
     const method = this.method();
     // Without an amount/date mapping only reference matching is possible, whatever was chosen.
-    const effective: MatchMethod = this.hasAmount() && this.dateCol() ? method : 'reference';
-    return reconcile(this.prepared().lines, this.books(), mapping1, COMMON, effective, this.amountTol(), this.dateWindow());
+    const effective: MatchMethod = this.hasAmount() && this.dateCol() && !this.dateModel.blocked() ? method : 'reference';
+    return this.overlay.apply(reconcile(this.prepared().lines, this.books(), mapping1, COMMON, effective, this.amountTol(), this.dateWindow()), this.overlayInput(mapping1, effective));
   });
 
   resultTab = signal<ResultTab>('matched');

@@ -14,5 +14,7 @@ export function entryPrivileges(privilege: Pick<PrivilegeService, 'check'>): Ent
   return {
     expense: canView && privilege.check('expenseSecurity.actions.add.access'),
     journal: canView && privilege.check('manualJournalSecurity.actions.add.access'),
+    customerPayment: canView && privilege.check('invoicePaymentsSecurity.actions.add.access'),
+    supplierPayment: canView && privilege.check('billingPaymentsSecurity.actions.add.access'),
   };
 }

@@ -191,15 +191,15 @@ describe('SavePeriodDialogComponent', () => {
     it('saved: closes with the new period\'s id', async () => {
       const { c } = await make();
       await c.save();
-      expect(ref.setResult).toHaveBeenCalledWith({ kind: 'saved', id: 'new-1' });
-      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: 'new-1' });
+      expect(ref.setResult).toHaveBeenCalledWith({ kind: 'saved', id: 'new-1', keepFile: false, from: '2026-11-01' });
+      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: 'new-1', keepFile: false, from: '2026-11-01' });
     });
 
     it('saved without an id: closes saved with no id (the page then opens the list)', async () => {
       service['save'].mockResolvedValue({ kind: 'saved', id: null });
       const { c } = await make();
       await c.save();
-      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: null });
+      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: null, keepFile: false, from: '2026-11-01' });
     });
 
     it('FAILED: shows the SERVER message, stays open, and the user may fix it and save again', async () => {
@@ -270,7 +270,7 @@ describe('SavePeriodDialogComponent', () => {
       service['findCreated'].mockResolvedValue('found-9');
       await c.checkList();
       expect(service['findCreated']).toHaveBeenCalledWith('bank-1', '2026-11-01');
-      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: 'found-9' });
+      expect(ref.close).toHaveBeenCalledWith({ kind: 'saved', id: 'found-9', keepFile: false, from: '2026-11-01' });
     });
 
     it('a check that finds nothing allows saving again, by the user\'s own press', async () => {
