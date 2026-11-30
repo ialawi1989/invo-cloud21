@@ -4,7 +4,8 @@ import {
   Candidate, CsvRow, LedgerLine, MatchGroup, MatchOutcome, MatchRequest, MatchedPair, OverlayInfo, OverlayInput, ReconciliationResult,
   Side, StatementLine, ledgerSideFor,
 } from './match-overlay.types';
-import { fromMinor, sumMinor } from './match-overlay.money';
+import { fromMinor, sumMinor, toMinor } from './match-overlay.money';
+import { FeeFlowLike, FeeRow, feeLine, findFeePairs } from './match-overlay.fee';
 
 // ────────────────────────────────────────────────────────────────────
 // MatchOverlay: manual match / unmatch on top of the matching engine's OUTPUT.
@@ -55,7 +56,7 @@ export function daysBetween(a: string | null, b: string | null): number | null {
 export const groupId = (statement: readonly string[], ledger: readonly string[]): string =>
   `g:${[...statement].sort().join(',')}>${[...ledger].sort().join(',')}`;
 
-function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origin: 'engine' | 'manual', matchedBy: MatchGroup['matchedBy'], unsigned: boolean): MatchGroup {
+function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origin: 'engine' | 'manual' | 'fee', matchedBy: MatchGroup['matchedBy'], unsigned: boolean, fee = 0): MatchGroup {
   const statementTotal = sumMinor(sl.map(s => s.minor));
   const ledgerTotal = sumMinor(ll.map(l => l.minor));
   return {
@@ -67,6 +68,9 @@ function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origi
     statementTotal,
     ledgerTotal,
     difference: statementTotal - ledgerTotal,
+    statementSide: sl[0]?.side ?? null,
+    ledgerSide: ll[0].side,
+    fee,
     matchedBy,
     sideMismatch: sl.some(s => s.side !== null && ll.some(l => l.side !== ledgerSideFor(s.side as Side))),
     taggedElsewhere: ll.some(l => l.taggedElsewhere),
@@ -105,11 +109,39 @@ export class MatchOverlay {
   private meta = new WeakMap<MatchedPair, MatchGroup>();
   private infos = new WeakMap<ReconciliationResult, OverlayInfo>();
 
+  /** The bank fee tolerance in major units (what the user types), session only. 0 = the bank-fee pass is off. */
+  readonly feeTolerance = signal(0);
+
+  /** The second Create entry flow, over fee rows: "Create fee entry" uses it. Attached by the host. */
+  feeFlow: FeeFlowLike | null = null;
+
   constructor(private opts: MatchOverlayOptions = {}) {}
+
+  attachFeeFlow<T extends FeeFlowLike | null>(flow: T): T {
+    this.feeFlow = flow;
+    return flow;
+  }
+
+  setFeeTolerance(value: unknown): void {
+    const n = typeof value === 'number' ? value : parseFloat(String(value ?? ''));
+    this.feeTolerance.set(Number.isFinite(n) && n > 0 ? n : 0);
+    this.publish();
+  }
+
+  /** The fee groups of `result` as lines for the second Create entry flow. `prefix` starts the description ("Bank fee: "). */
+  feeRows(result: ReconciliationResult | null | undefined, prefix: string): FeeRow[] {
+    const out: FeeRow[] = [];
+    for (const g of this.info(result)?.groups ?? []) {
+      if (g.origin !== 'fee') continue;
+      const s = this.statementLine(g.statement[0]);
+      if (s) out.push({ groupId: g.id, line: feeLine(s, g.fee, this.afterDecimal, prefix) });
+    }
+    return out;
+  }
 
   private effective(scope: object): State {
     const s = this.state();
-    return s;
+    return s.scope === scope ? s : EMPTY_STATE;
   }
 
   // ─── The result ───────────────────────────────────────────────────────
@@ -126,7 +158,7 @@ export class MatchOverlay {
     const remember = (result: ReconciliationResult) => { this.last = { engine, input, result, sKey, lKey, sRow, lRow }; return result; };
 
     if (input.idle) {
-      this.infos.set(engine, { idle: true, groups: [], manualGroups: 0, stale: 0, vetoed: 0, mismatched: 0, unsigned: false });
+      this.infos.set(engine, { idle: true, groups: [], manualGroups: 0, stale: 0, vetoed: 0, mismatched: 0, feeGroups: 0, unsigned: false });
       return remember(engine);
     }
 
@@ -151,6 +183,13 @@ export class MatchOverlay {
       ? input.rerun(input.statement.filter(s => !claimedS.has(s.key)).map(s => s.row), input.ledger.filter(l => !claimedL.has(l.key)).map(l => l.row))
       : engine;
 
+    // Bank fees: only rows the engine and the user's manual state left free, and only when a tolerance was set.
+    const fees = findFeePairs({
+      statement: input.statement, ledger: input.ledger,
+      freeStatement: new Set(auto.unmatchedFile1), freeLedger: new Set(auto.unmatchedFile2),
+      tolerance: toMinor(this.feeTolerance(), input.afterDecimal), windowDays: input.dateWindow ?? 0, days: daysBetween,
+    });
+
     const matched: MatchedPair[] = [];
     for (const g of live) {
       const sl = g.statement.map(k => sKey.get(k)!);
@@ -169,9 +208,14 @@ export class MatchOverlay {
       if (s && l) this.meta.set(p, describe([s], [l], 'engine', p.matchedBy, false));
       matched.push(p);
     }
+    for (const f of fees) {
+      const pair: MatchedPair = { file1: f.statement.row, file2: f.ledger.row, matchedBy: 'amount-date' };
+      this.meta.set(pair, describe([f.statement], [f.ledger], 'fee', null, false, f.fee));
+      matched.push(pair);
+    }
 
     let result: ReconciliationResult;
-    if (!live.length && !vetoS.length && !vetoL.length) {
+    if (!live.length && !vetoS.length && !vetoL.length && !fees.length) {
       result = engine;                                   // nothing manual: the engine's own object, untouched
     } else {
       const used1 = new Set(matched.map(p => p.file1));
@@ -196,6 +240,7 @@ export class MatchOverlay {
       stale,
       vetoed: vetoS.length + vetoL.length,
       mismatched: groups.filter(g => g.sideMismatch).length,
+      feeGroups: groups.filter(g => g.origin === 'fee').length,
       unsigned: input.statement.some(s => s.side === null && s.minor > 0),
     });
     return remember(result);
