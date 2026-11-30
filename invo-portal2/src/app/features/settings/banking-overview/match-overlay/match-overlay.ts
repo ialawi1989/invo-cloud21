@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 
 import {
-  Candidate, CsvRow, LedgerLine, MatchGroup, MatchOutcome, MatchRequest, MatchedPair, OverlayInfo, OverlayInput, ReconciliationResult,
+  Candidate, CsvRow, GroupOrigin, LedgerLine, MatchGroup, MatchOutcome, MatchRequest, MatchedPair, OverlayInfo, OverlayInput, ReconciliationResult,
   Side, StatementLine, ledgerSideFor,
 } from './match-overlay.types';
 import { fromMinor, sumMinor, toMinor } from './match-overlay.money';
 import { FeeFlowLike, FeeRow, feeLine, findFeePairs } from './match-overlay.fee';
+import { SuggestResult, findSuggestions } from './match-overlay.suggest';
 
 // ────────────────────────────────────────────────────────────────────
 // MatchOverlay: manual match / unmatch on top of the matching engine's OUTPUT.
@@ -56,7 +57,7 @@ export function daysBetween(a: string | null, b: string | null): number | null {
 export const groupId = (statement: readonly string[], ledger: readonly string[]): string =>
   `g:${[...statement].sort().join(',')}>${[...ledger].sort().join(',')}`;
 
-function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origin: 'engine' | 'manual' | 'fee', matchedBy: MatchGroup['matchedBy'], unsigned: boolean, fee = 0): MatchGroup {
+function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origin: GroupOrigin, matchedBy: MatchGroup['matchedBy'], unsigned: boolean, fee = 0): MatchGroup {
   const statementTotal = sumMinor(sl.map(s => s.minor));
   const ledgerTotal = sumMinor(ll.map(l => l.minor));
   return {
@@ -78,7 +79,7 @@ function describe(sl: readonly StatementLine[], ll: readonly LedgerLine[], origi
   };
 }
 
-interface ManualGroup { statement: string[]; ledger: string[]; unsigned: boolean }
+interface ManualGroup { statement: string[]; ledger: string[]; unsigned: boolean; suggested?: boolean }
 
 interface State {
   scope: object | null;
@@ -86,7 +87,8 @@ interface State {
   vetoStatement: string[];
   vetoLedger: string[];
 }
-const EMPTY_STATE: State = { scope: null, manual: [], vetoStatement: [], vetoLedger: [] };
+const NO_IDS: readonly string[] = [];
+const EMPTY_STATE: State ={ scope: null, manual: [], vetoStatement: [], vetoLedger: [] };
 
 interface Last {
   engine: ReconciliationResult;
@@ -96,6 +98,9 @@ interface Last {
   lKey: Map<string, LedgerLine>;
   sRow: Map<CsvRow, StatementLine>;
   lRow: Map<CsvRow, LedgerLine>;
+  /** Rows the user unmatched: never offered as suggestion candidates. */
+  vetoS: ReadonlySet<string>;
+  vetoL: ReadonlySet<string>;
 }
 
 export interface MatchOverlayOptions {
@@ -108,6 +113,9 @@ export class MatchOverlay {
   private last: Last | null = null;
   private meta = new WeakMap<MatchedPair, MatchGroup>();
   private infos = new WeakMap<ReconciliationResult, OverlayInfo>();
+  private suggested = new WeakMap<ReconciliationResult, { dismissed: readonly string[]; value: SuggestResult }>();
+  /** Suggestion ids the user dismissed in this session, for this file. Cleared by {@link reset}. */
+  private dismissedState = signal<{ scope: object | null; ids: readonly string[] }>({ scope: null, ids: [] });
 
   /** The bank fee tolerance in major units (what the user types), session only. 0 = the bank-fee pass is off. */
   readonly feeTolerance = signal(0);
@@ -155,10 +163,13 @@ export class MatchOverlay {
     const lKey = new Map(input.ledger.map(l => [l.key, l] as const));
     const sRow = new Map(input.statement.map(s => [s.row, s] as const));
     const lRow = new Map(input.ledger.map(l => [l.row, l] as const));
-    const remember = (result: ReconciliationResult) => { this.last = { engine, input, result, sKey, lKey, sRow, lRow }; return result; };
+    const remember = (result: ReconciliationResult, vetoS: ReadonlySet<string> = new Set(), vetoL: ReadonlySet<string> = new Set()) => {
+      this.last = { engine, input, result, sKey, lKey, sRow, lRow, vetoS, vetoL };
+      return result;
+    };
 
     if (input.idle) {
-      this.infos.set(engine, { idle: true, groups: [], manualGroups: 0, stale: 0, vetoed: 0, mismatched: 0, feeGroups: 0, unsigned: false });
+      this.infos.set(engine, { idle: true, groups: [], manualGroups: 0, stale: 0, vetoed: 0, mismatched: 0, feeGroups: 0, dismissed: 0, unsigned: false });
       return remember(engine);
     }
 
@@ -194,7 +205,7 @@ export class MatchOverlay {
     for (const g of live) {
       const sl = g.statement.map(k => sKey.get(k)!);
       const ll = g.ledger.map(k => lKey.get(k)!);
-      const group = describe(sl, ll, 'manual', null, g.unsigned);
+      const group = describe(sl, ll, g.suggested ? 'suggestion' : 'manual', null, g.unsigned);
       for (const s of sl) for (const l of ll) {
         // The engine's `MatchedBy` has no "manual": the group meta (not this field) says where a pair came from.
         const pair: MatchedPair = { file1: s.row, file2: l.row, matchedBy: 'amount-date' };
@@ -241,9 +252,11 @@ export class MatchOverlay {
       vetoed: vetoS.length + vetoL.length,
       mismatched: groups.filter(g => g.sideMismatch).length,
       feeGroups: groups.filter(g => g.origin === 'fee').length,
+      // Read here so a host that recomputes from signals (the modal) recomputes when a card is dismissed.
+      dismissed: this.dismissedIds(input.scope).length,
       unsigned: input.statement.some(s => s.side === null && s.minor > 0),
     });
-    return remember(result);
+    return remember(result, new Set(vetoS), new Set(vetoL));
   }
 
   /** What the overlay did to `result` (null when the result is not one of its own). */
@@ -276,7 +289,7 @@ export class MatchOverlay {
   // ─── Manual match ─────────────────────────────────────────────────────
 
   /** Checks a request against what is on screen. Pure: nothing changes. */
-  check(req: MatchRequest): MatchOutcome {
+  check(req: MatchRequest, origin: GroupOrigin = 'manual'): MatchOutcome {
     const ctx = this.last;
     if (!ctx || ctx.input.idle) return { ok: false, reason: 'NO_RESULT' };
     if (!req.statement.length || !req.ledger.length) return { ok: false, reason: 'EMPTY' };
@@ -303,18 +316,18 @@ export class MatchOverlay {
     if (side !== null && l[0].side !== ledgerSideFor(side)) return { ok: false, reason: 'SIDES_DO_NOT_MIRROR' };
     if (unsigned && !req.confirmUnsigned) return { ok: false, reason: 'NEEDS_UNSIGNED_CONFIRM' };
     if (l.some(x => x.taggedElsewhere) && !req.confirmTagged) return { ok: false, reason: 'NEEDS_TAGGED_CONFIRM' };
-    return { ok: true, group: describe(s, l, 'manual', null, unsigned) };
+    return { ok: true, group: describe(s, l, origin, null, unsigned) };
   }
 
   /** Makes the match, if it is allowed. The rows leave both unmatched lists and the host is told. */
-  match(req: MatchRequest): MatchOutcome {
-    const outcome = this.check(req);
+  match(req: MatchRequest, opts: { suggested?: boolean } = {}): MatchOutcome {
+    const outcome = this.check(req, opts.suggested ? 'suggestion' : 'manual');
     if (!outcome.ok || !this.last) return outcome;
     const scope = this.last.input.scope;
     const cur = this.effective(scope);
     this.state.set({
       scope,
-      manual: [...cur.manual, { statement: [...req.statement], ledger: [...req.ledger], unsigned: outcome.group.unsigned }],
+      manual: [...cur.manual, { statement: [...req.statement], ledger: [...req.ledger], unsigned: outcome.group.unsigned, ...(opts.suggested ? { suggested: true } : {}) }],
       // A manual choice overrides an earlier "keep out of auto-matching".
       vetoStatement: cur.vetoStatement.filter(k => !req.statement.includes(k)),
       vetoLedger: cur.vetoLedger.filter(k => !req.ledger.includes(k)),
@@ -343,7 +356,60 @@ export class MatchOverlay {
   reset(): void {
     const scope = this.last?.input.scope ?? null;
     this.state.set({ scope, manual: [], vetoStatement: [], vetoLedger: [] });
+    this.dismissedState.set({ scope, ids: [] });
     this.publish();
+  }
+
+  // ─── Suggested groups (2D) ────────────────────────────────────────────
+
+  private dismissedIds(scope: object | null): readonly string[] {
+    const d = this.dismissedState();
+    return d.scope === scope ? d.ids : NO_IDS;
+  }
+
+  /**
+   * Suggested groups for `result` (the one the overlay last produced): 1:n and n:1 over the rows still unmatched. Only a SUGGESTION:
+   * nothing is applied until {@link acceptSuggestion}. Empty while idle or for a result that is not the current one.
+   */
+  suggestions(result: ReconciliationResult | null | undefined): SuggestResult {
+    const none: SuggestResult = { suggestions: [], truncated: { nodes: false, candidates: false, shown: false }, nodes: 0 };
+    const ctx = this.last;
+    if (!result || !ctx || ctx.result !== result || ctx.input.idle) return none;
+    const dismissed = this.dismissedIds(ctx.input.scope);
+    const hit = this.suggested.get(result);
+    if (hit && hit.dismissed === dismissed) return hit.value;
+    const freeStatement = new Set<string>();
+    const freeLedger = new Set<string>();
+    for (const r of result.unmatchedFile1) { const s = ctx.sRow.get(r); if (s && !ctx.vetoS.has(s.key)) freeStatement.add(s.key); }
+    for (const r of result.unmatchedFile2) { const l = ctx.lRow.get(r); if (l && !ctx.vetoL.has(l.key)) freeLedger.add(l.key); }
+    const value = findSuggestions({
+      statement: ctx.input.statement, ledger: ctx.input.ledger, freeStatement, freeLedger,
+      tolerance: toMinor(ctx.input.amountTolerance ?? 0, ctx.input.afterDecimal), windowDays: ctx.input.dateWindow ?? 0,
+      dismissed: new Set(dismissed),
+    });
+    this.suggested.set(result, { dismissed, value });
+    return value;
+  }
+
+  /** Hides a suggestion until "Reset manual changes". */
+  dismissSuggestion(id: string): void {
+    const ctx = this.last;
+    if (!ctx) return;
+    const cur = this.dismissedIds(ctx.input.scope);
+    if (cur.includes(id)) return;
+    this.dismissedState.set({ scope: ctx.input.scope, ids: [...cur, id] });
+    this.publish();
+  }
+
+  /**
+   * Turns a suggestion into a normal group through {@link match}. Refused with 'STALE' when the card is no longer among the current
+   * suggestions (a row was matched meanwhile, the file or the tolerance changed).
+   */
+  acceptSuggestion(id: string): MatchOutcome {
+    const ctx = this.last;
+    const s = ctx ? this.suggestions(ctx.result).suggestions.find(x => x.id === id) : undefined;
+    if (!s) return { ok: false, reason: 'STALE' };
+    return this.match({ statement: [...s.statement], ledger: [...s.ledger] }, { suggested: true });
   }
 
   private publish(): void {
