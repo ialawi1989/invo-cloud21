@@ -17,6 +17,8 @@ import { ReconciliationTransaction } from '../../services/banking-overview.types
 import { LatestPeriod } from '../reconcile-by-file-entry';
 import { SavePeriodService } from '../save-period.service';
 import { keepFileState } from '../../reconciliation-files/reconciliation-files.rules';
+import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
+import type { SavedHash } from '../../duplicate-warning/duplicate-warning.rules';
 import {
   SaveError, buildSavePayload, rangeMissesPeriod, rowsToSend, splitRows, tickedTotal, validateSave,
 } from '../save-period';
@@ -36,6 +38,8 @@ export interface SavePeriodDialogData {
   closingBalance: number | null;
   /** The uploaded statement (name + size): offers "Keep the statement file". Null/absent: nothing to keep. */
   statementFile?: { name: string; size: number } | null;
+  /** This exact file was saved for the account before (a hint shown as a warning; it never blocks the save). */
+  sameFile?: SavedHash | null;
 }
 
 /** `keepFile`: the user wants the statement stored and it can be (the page sends it after the save). `from`: the new period's start. */
@@ -49,7 +53,7 @@ export type SavePeriodResult = { kind: 'saved'; id: string | null; keepFile?: bo
 @Component({
   selector: 'app-save-period-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, DatePickerComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, DatePickerComponent, DuplicateWarningComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './save-period-dialog.component.html',
   styleUrl: './save-period-dialog.component.scss',

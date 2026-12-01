@@ -1,0 +1,211 @@
+<app-modal-header [title]="'BANKING_OVERVIEW.BANK_RULES.TITLE' | translate"
+                  [subtitle]="data.accountName || ('BANKING_OVERVIEW.BANK_RULES.SUBTITLE' | translate)"/>
+
+<div class="rm">
+  @if (notice(); as n) {
+    <p class="rm-notice" [class.rm-notice--warn]="n.tone === 'warn'" role="status">{{ n.key | translate: n.params }}</p>
+  }
+  @if (store.notSaved()) {
+    <p class="rm-notice rm-notice--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.NOT_SAVED' | translate }}</p>
+  }
+  @if (store.loadInfo().unsupported) {
+    <p class="rm-notice rm-notice--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.UNSUPPORTED' | translate }}</p>
+  }
+  @if (store.loadInfo().dropped > 0 && !store.loadInfo().corrupt) {
+    <p class="rm-notice">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.DROPPED' | translate: { count: (store.loadInfo().dropped | mynumber) } }}</p>
+  }
+  @if (store.rescaled()) {
+    <p class="rm-notice">
+      {{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.RESCALED' | translate }}
+      <button type="button" class="rm-link" (click)="store.ackRescaled()">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.OK' | translate }}</button>
+    </p>
+  }
+  @if (lookupFailed()) {
+    <p class="rm-notice">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.LOOKUP_FAILED' | translate }}</p>
+  }
+
+  @switch (view()) {
+    @case ('edit') {
+      <h3 class="rm-h">{{ (editingId() ? 'BANKING_OVERVIEW.BANK_RULES.EDIT_TITLE' : 'BANKING_OVERVIEW.BANK_RULES.ADD_TITLE') | translate }}</h3>
+      <app-rule-editor [rule]="editing()" [dp]="dp" [expenseAccounts]="expenseAccounts()" [journalAccounts]="journalAccounts()"
+                       [taxes]="taxes()" [lines]="snapshot()" [serverIssues]="serverIssues()"
+                       (save)="onSave($event)" (cancel)="closeEditor()"/>
+    }
+
+    @case ('import') {
+      <h3 class="rm-h">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.TITLE' | translate }}</h3>
+      <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.HINT' | translate }}</p>
+      <label class="rm-btn rm-file">
+        <input type="file" accept=".json,application/json" hidden (change)="onImportFile($event)"/>
+        <span>{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.CHOOSE' | translate }}</span>
+      </label>
+
+      @if (importReport(); as rep) {
+        @if (rep.fileError) {
+          <p class="rm-notice rm-notice--warn" role="alert">{{ fileErrorKey(rep.fileError) | translate }}</p>
+        } @else {
+          <p>{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.ACCEPTED' | translate: { count: (rep.accepted.length | mynumber) } }}</p>
+          @if (rep.rescaled) { <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.RESCALED' | translate }}</p> }
+          @if (rep.rejected.length) {
+            <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.REJECTED' | translate: { count: (rep.rejected.length | mynumber) } }}</p>
+            <ul class="rm-list rm-list--plain">
+              @for (r of rep.rejected; track r.index) {
+                <li>{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.REJECTED_ITEM' | translate: { index: ((r.index + 1) | mynumber), reason: (reasonKey(r.issues) | translate) } }}</li>
+              }
+            </ul>
+          }
+          @if (rep.accepted.length) {
+            <app-segmented-toggle [options]="importModeOptions" [value]="importMode()" (valueChange)="setImportMode($event)"/>
+            @if (importPlan(); as plan) {
+              <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.RESULT' | translate: { count: (plan.rules.length | mynumber) } }}</p>
+              @if (plan.overflow) { <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.OVERFLOW' | translate: { count: (plan.overflow | mynumber) } }}</p> }
+              @if (plan.duplicates.length) { <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.DUPLICATES' | translate: { count: (plan.duplicates.length | mynumber) } }}</p> }
+            }
+            @if (importMode() === 'replace') {
+              <label class="rm-check">
+                <input type="checkbox" [checked]="replaceAck()" (change)="replaceAck.set($any($event.target).checked)"/>
+                <span>{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.REPLACE_ACK' | translate: { count: (store.rules().length | mynumber) } }}</span>
+              </label>
+            }
+          }
+        }
+      }
+      <div class="rm-actions">
+        <button type="button" class="rm-btn" (click)="cancelImport()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" class="rm-btn rm-btn--primary" [disabled]="!canApplyImport()" (click)="applyImportNow()">
+          {{ (importMode() === 'replace' ? 'BANKING_OVERVIEW.BANK_RULES.IMPORT.APPLY_REPLACE' : 'BANKING_OVERVIEW.BANK_RULES.IMPORT.APPLY_MERGE') | translate }}
+        </button>
+      </div>
+    }
+
+    @default {
+      <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.INTRO' | translate }}</p>
+      <div class="rm-toolbar">
+        <button type="button" class="rm-btn rm-btn--primary" [disabled]="atLimit()" (click)="openEditor(null)">{{ 'BANKING_OVERVIEW.BANK_RULES.ADD' | translate }}</button>
+        <button type="button" class="rm-btn" (click)="openImport()">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.BUTTON' | translate }}</button>
+        <button type="button" class="rm-btn" [disabled]="!store.rules().length" (click)="exportFile()">{{ 'BANKING_OVERVIEW.BANK_RULES.EXPORT' | translate }}</button>
+        @if (atLimit()) { <span class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.CAP' | translate }}</span> }
+      </div>
+
+      @if (listPreview(); as p) {
+        @if (!p.done && !p.incomplete) {
+          <p class="rm-hint" aria-live="polite">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RUNNING' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+        }
+        @if (p.incomplete) {
+          <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INCOMPLETE' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+        }
+      } @else if (store.rules().length && !snapshot().subjects.length) {
+        <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.NO_LINES' | translate }}</p>
+      }
+
+      @if (!rows().length) {
+        <p class="rm-empty">{{ 'BANKING_OVERVIEW.BANK_RULES.EMPTY' | translate }}</p>
+      } @else {
+        <ol class="rm-list">
+          @for (row of rows(); track row.rule.id) {
+            @let r = row.rule;
+            @let f = facts(row.index);
+            <li class="rm-item" [class.is-off]="!r.enabled">
+              <div class="rm-item__head">
+                <label class="rm-switch" [appTooltip]="(r.enabled ? 'BANKING_OVERVIEW.BANK_RULES.ENABLED' : 'BANKING_OVERVIEW.BANK_RULES.DISABLED') | translate">
+                  <input type="checkbox" [checked]="r.enabled" [attr.aria-label]="'BANKING_OVERVIEW.BANK_RULES.ENABLED' | translate" (change)="toggle(r)"/>
+                </label>
+                <strong class="rm-name" dir="auto"><bdi>{{ r.name }}</bdi></strong>
+                <span class="rm-pos">{{ (row.index + 1) | mynumber }}</span>
+              </div>
+
+              <p class="rm-line">
+                {{ (r.match.mode === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.LIST.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.LIST.CONTAINS') | translate }}
+                <code dir="auto"><bdi>{{ r.match.text }}</bdi></code>
+              </p>
+              <p class="rm-line rm-line--muted rm-facts">
+                <span>{{ ('BANKING_OVERVIEW.BANK_RULES.SIDE.' + (r.match.side === 'any' ? 'ANY' : r.match.side === 'statement-debit' ? 'DEBIT' : 'CREDIT')) | translate }}</span>
+                @if (r.match.minMinor !== null || r.match.maxMinor !== null) {
+                  @if (r.match.minMinor !== null) { <span>{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.FROM' | translate }} {{ major(r.match.minMinor) | mycurrency }}</span> }
+                  @if (r.match.maxMinor !== null) { <span>{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.UP_TO' | translate }} {{ major(r.match.maxMinor) | mycurrency }}</span> }
+                } @else {
+                  <span>{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.ANY_AMOUNT' | translate }}</span>
+                }
+                <span>{{ (r.action.type === 'expense' ? 'BANKING_OVERVIEW.BANK_RULES.TYPE.EXPENSE' : 'BANKING_OVERVIEW.BANK_RULES.TYPE.JOURNAL') | translate }}</span>
+                <span dir="auto"><bdi>{{ r.action.offsetAccount.code ? r.action.offsetAccount.code + ' - ' : '' }}{{ r.action.offsetAccount.name }}</bdi></span>
+              </p>
+
+              @if (accountMissing(r)) {
+                <p class="rm-warn">
+                  {{ 'BANKING_OVERVIEW.BANK_RULES.LIST.ACCOUNT_MISSING' | translate }}
+                  @if (relinkId() !== r.id) {
+                    <button type="button" class="rm-link" (click)="startRelink(r)">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK' | translate }}</button>
+                  }
+                </p>
+                @if (relinkId() === r.id) {
+                  <div class="rm-relink">
+                    @if (suggestionFor(r); as s) {
+                      <p>{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK_SUGGEST' | translate }} <strong dir="auto"><bdi>{{ accountLabel(s) }}</bdi></strong></p>
+                      <button type="button" class="rm-btn rm-btn--primary" (click)="confirmRelink(r, s)">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK_CONFIRM' | translate }}</button>
+                    } @else {
+                      <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK_NONE' | translate }}</p>
+                    }
+                    <app-search-dropdown [items]="accountsFor(r)" [value]="relinkChoice()" (valueChange)="pickRelink($event)"
+                                         [displayWith]="accountLabel" [compareWith]="sameAccount"
+                                         [placeholder]="'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK_CHOOSE' | translate"
+                                         [searchPlaceholder]="'COMMON.SEARCH' | translate" [clearable]="true"/>
+                    <div class="rm-actions">
+                      <button type="button" class="rm-btn" (click)="cancelRelink()">{{ 'COMMON.CANCEL' | translate }}</button>
+                      @if (relinkChoice(); as chosen) {
+                        <button type="button" class="rm-btn rm-btn--primary" (click)="confirmRelink(r, chosen)">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.RELINK_CONFIRM_CHOSEN' | translate }}</button>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+
+              @if (f) {
+                @if (f.invalid) {
+                  <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INVALID_RULE' | translate }}</p>
+                } @else {
+                  <p class="rm-line rm-line--muted">
+                    {{ 'BANKING_OVERVIEW.BANK_RULES.LIST.MATCHES' | translate: { matches: (f.matches | mynumber), wins: (f.wins | mynumber), notInBooks: (f.notInBooks | mynumber) } }}
+                    @if (!f.complete && !f.skipped) { {{ 'BANKING_OVERVIEW.BANK_RULES.LIST.SO_FAR' | translate }} }
+                  </p>
+                }
+                @if (f.skipped) { <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.SKIPPED' | translate }}</p> }
+                @if (f.alsoLater > 0) {
+                  <p class="rm-line rm-line--muted">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.ALSO_LATER' | translate: { count: (f.alsoLater | mynumber) } }}</p>
+                }
+                @if (f.shadowed && f.complete) { <p class="rm-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.SHADOWED' | translate }}</p> }
+                @if (f.matches === 0 && f.complete && r.enabled && !f.invalid) {
+                  <p class="rm-line rm-line--muted">{{ 'BANKING_OVERVIEW.BANK_RULES.LIST.NO_MATCH' | translate }}</p>
+                }
+                @if (f.samples.length) {
+                  <ul class="rm-samples">
+                    @for (s of f.samples; track $index) { <li dir="auto"><bdi>{{ s }}</bdi></li> }
+                  </ul>
+                }
+              }
+
+              <div class="rm-item__actions">
+                <button type="button" class="rm-btn rm-btn--small" (click)="openEditor(r)">{{ 'COMMON.EDIT' | translate }}</button>
+                <button type="button" class="rm-btn rm-btn--small" [disabled]="row.index === 0" (click)="move(r, -1)">{{ 'BANKING_OVERVIEW.BANK_RULES.MOVE_UP' | translate }}</button>
+                <button type="button" class="rm-btn rm-btn--small" [disabled]="row.index === rows().length - 1" (click)="move(r, 1)">{{ 'BANKING_OVERVIEW.BANK_RULES.MOVE_DOWN' | translate }}</button>
+                @if (confirmDeleteId() === r.id) {
+                  <span class="rm-confirm" role="alertdialog">
+                    {{ 'BANKING_OVERVIEW.BANK_RULES.DELETE_CONFIRM' | translate }}
+                    <button type="button" class="rm-btn rm-btn--small rm-btn--danger" (click)="confirmDelete(r)">{{ 'COMMON.DELETE' | translate }}</button>
+                    <button type="button" class="rm-btn rm-btn--small" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
+                  </span>
+                } @else {
+                  <button type="button" class="rm-btn rm-btn--small" (click)="askDelete(r)">{{ 'COMMON.DELETE' | translate }}</button>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+</div>
+
+<app-modal-footer>
+  <span class="rm-hint rm-footnote">{{ 'BANKING_OVERVIEW.BANK_RULES.PRIVACY_NOTE' | translate }}</span>
+  <button type="button" class="rm-btn" (click)="close()">{{ 'COMMON.CLOSE' | translate }}</button>
+</app-modal-footer>

@@ -14,6 +14,8 @@ import { kindsFor } from './payments/payment-entry-rules';
 import { CreateEntryService } from './create-entry.service';
 import { LineStateStore, occurrenceIndexes } from './create-entry-state';
 
+type Prefill = NonNullable<CreateEntryDialogData['prefill']>;
+
 /** What the host screen knows about the account it is working on. */
 export interface FlowBase {
   accountId: string;
@@ -108,13 +110,28 @@ export class CreateEntryFlow<R> {
     this.selected.set(on ? new Set(this.creatable().map(v => v.id)) : new Set());
   }
 
+  /** A saved rule's prefill for the dialog this flow opens next. Set only while createOneWithPrefill / createSelectedWithPrefill run. */
+  private pending: Prefill | null = null;
+
+  /** Like createOne, with a saved rule's prefill. The user still confirms in the dialog; nothing is created here. */
+  async createOneWithPrefill(v: ViewRow<R>, prefill: Prefill): Promise<void> {
+    this.pending = prefill;
+    try { await this.createOne(v); } finally { this.pending = null; }
+  }
+
+  /** Like createSelected, with a saved rule's prefill (type and offset account only). The bulk dialog's review is the confirmation. */
+  async createSelectedWithPrefill(prefill: Prefill): Promise<void> {
+    this.pending = prefill;
+    try { await this.createSelected(); } finally { this.pending = null; }
+  }
+
   /** Single entry: opens the dialog. */
   async createOne(v: ViewRow<R>): Promise<void> {
     if (this.busy() || !v.canCreate) return;
     this.busy.set(true);
     try {
       const { CreateEntryDialogComponent } = await import('./dialog/create-entry-dialog.component');
-      const data: CreateEntryDialogData = { line: v.line, ...this.host.base() };
+      const data: CreateEntryDialogData = { line: v.line, ...this.host.base(), prefill: this.pending ?? undefined };
       // Not closeable and no backdrop close: a result must never be lost by an accidental dismiss while a request runs.
       const ref = this.deps.modal.open<any, CreateEntryDialogData, CreateOutcome | null>(CreateEntryDialogComponent, {
         size: 'md', data, closeable: false, closeOnBackdrop: false,
@@ -157,7 +174,7 @@ export class CreateEntryFlow<R> {
       const pending: Promise<boolean>[] = [];
       const data: CreateEntryBulkData = {
         lines: items.map(i => i.line),
-        ...this.host.base(),
+        ...this.host.base(), prefill: this.pending ?? undefined,
         onLineResult: (line, outcome) => { pending.push(this.apply(line, outcome)); },
       };
       const ref = this.deps.modal.open<any, CreateEntryBulkData, void>(CreateEntryBulkComponent, {

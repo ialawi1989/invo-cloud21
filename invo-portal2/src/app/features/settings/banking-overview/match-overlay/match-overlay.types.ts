@@ -37,7 +37,7 @@ export interface LedgerLine {
   taggedElsewhere: boolean;
 }
 
-export type GroupOrigin = 'engine' | 'manual';
+export type GroupOrigin = 'engine' | 'manual' | 'fee' | 'suggestion';
 export type GroupShape = '1:1' | '1:n' | 'n:1';
 
 /** One match: 1:1, one statement line to several ledger rows (1:n) or several statement lines to one ledger row (n:1). Never n:n. */
@@ -51,6 +51,11 @@ export interface MatchGroup {
   statementTotal: number;
   ledgerTotal: number;
   difference: number;
+  /** The sides of the group, named in the difference chip (statement side is null when the file gives none). */
+  statementSide: Side | null;
+  ledgerSide: Side;
+  /** Fee groups only: what the bank kept, in minor units (0 for every other group). */
+  fee: number;
   /** How the ENGINE matched it (engine groups only). */
   matchedBy: MatchedBy | null;
   /** An engine pair whose sides do not mirror (statement Credit with ledger Credit, or Debit with Debit). Flagged, not changed. */
@@ -68,6 +73,10 @@ export interface OverlayInput {
   idle: boolean;
   /** The company's decimals: the size of a minor unit. */
   afterDecimal: number;
+  /** Amount+date window of the run in days: a bank-fee pair must lie within it. */
+  dateWindow?: number;
+  /** The run's amount tolerance in major units (what the user typed): suggested groups may differ by this much. 0/absent = exact. */
+  amountTolerance?: number;
   statement: readonly StatementLine[];
   ledger: readonly LedgerLine[];
   /** Runs the engine again over a subset (same mapping, method, tolerance and window as the original run). */
@@ -84,6 +93,10 @@ export interface OverlayInfo {
   vetoed: number;
   /** Engine pairs whose sides do not mirror. */
   mismatched: number;
+  /** Pairs found by the bank-fee pass. */
+  feeGroups: number;
+  /** Suggested groups the user dismissed (until "Reset manual changes"). */
+  dismissed: number;
   /** The statement has lines with no side. */
   unsigned: boolean;
 }
@@ -91,7 +104,7 @@ export interface OverlayInfo {
 export type MatchRefusal =
   | 'NO_RESULT' | 'EMPTY' | 'MANY_TO_MANY' | 'UNKNOWN_ROW' | 'ALREADY_MATCHED' | 'ZERO_AMOUNT'
   | 'MIXED_STATEMENT_SIDES' | 'MIXED_LEDGER_SIDES' | 'SIDES_DO_NOT_MIRROR'
-  | 'NEEDS_TAGGED_CONFIRM' | 'NEEDS_UNSIGNED_CONFIRM';
+  | 'NEEDS_TAGGED_CONFIRM' | 'NEEDS_UNSIGNED_CONFIRM' | 'STALE';
 
 export type MatchOutcome = { ok: true; group: MatchGroup } | { ok: false; reason: MatchRefusal };
 

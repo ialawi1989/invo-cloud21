@@ -1,0 +1,112 @@
+<form class="re" (ngSubmit)="submit()" novalidate>
+  <label class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.NAME' | translate }}</span>
+    <input class="re-input" name="name" dir="auto" [maxlength]="nameMaxLength()" [ngModel]="name()" (ngModelChange)="touch(name, $event)"/>
+    @for (k of errorKeys('name'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </label>
+
+  <div class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.CONDITION' | translate }}</span>
+    <app-segmented-toggle [options]="modeOptions" [value]="mode()" (valueChange)="touch(mode, $event)"/>
+    <input class="re-input" name="text" dir="auto" [attr.aria-label]="(mode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT') | translate"
+           [placeholder]="(mode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT') | translate"
+           [ngModel]="text()" (ngModelChange)="touch(text, $event)"/>
+    <span class="re-hint">{{ (mode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN_HINT' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT_HINT') | translate }}</span>
+    @for (k of errorKeys('text'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </div>
+
+  <div class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.SIDE' | translate }}</span>
+    <app-segmented-toggle [options]="sideOptions" [value]="side()" (valueChange)="touch(side, $event)"/>
+    <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.SIDE_HINT' | translate }}</span>
+    @for (k of errorKeys('side'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </div>
+
+  <div class="re-row">
+    <label class="re-field">
+      <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.MIN' | translate }}</span>
+      <input class="re-input" name="min" inputmode="decimal" dir="ltr" [ngModel]="minText()" (ngModelChange)="touch(minText, $event)"/>
+      @for (k of errorKeys('min'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+    </label>
+    <label class="re-field">
+      <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.MAX' | translate }}</span>
+      <input class="re-input" name="max" inputmode="decimal" dir="ltr" [ngModel]="maxText()" (ngModelChange)="touch(maxText, $event)"/>
+      @for (k of errorKeys('max'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+    </label>
+  </div>
+  <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.RANGE_HINT' | translate }}</span>
+
+  <div class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.TYPE' | translate }}</span>
+    <app-segmented-toggle [options]="typeOptions" [value]="type()" (valueChange)="setType($event)"/>
+    @for (k of errorKeys('type'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </div>
+
+  <div class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.ACCOUNT' | translate }}</span>
+    <app-search-dropdown
+      [items]="accountList()" [value]="offset()" (valueChange)="setOffset($event)"
+      [displayWith]="accountLabel" [compareWith]="sameAccount"
+      [placeholder]="'BANKING_OVERVIEW.BANK_RULES.FORM.ACCOUNT_PLACEHOLDER' | translate"
+      [searchPlaceholder]="'COMMON.SEARCH' | translate" [clearable]="true"/>
+    @for (k of errorKeys('offset'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </div>
+
+  <label class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.DESCRIPTION' | translate }}</span>
+    <input class="re-input" name="description" dir="auto" [ngModel]="description()" (ngModelChange)="touch(description, $event)"/>
+    <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.DESCRIPTION_HINT' | translate }}</span>
+    @for (k of errorKeys('description'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </label>
+
+  @if (type() === 'expense') {
+    <div class="re-field">
+      <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.VAT' | translate }}</span>
+      <app-search-dropdown
+        [items]="taxes()" [value]="vat()" (valueChange)="setVat($event)"
+        [displayWith]="taxLabel" [compareWith]="sameTax"
+        [placeholder]="'BANKING_OVERVIEW.BANK_RULES.FORM.VAT_NONE' | translate"
+        [searchPlaceholder]="'COMMON.SEARCH' | translate" [clearable]="true"/>
+      @for (k of errorKeys('vat'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+    </div>
+  }
+
+  @for (k of errorKeys('form'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+
+  <section class="re-preview" aria-live="polite">
+    <h4 class="re-preview__title">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.TITLE' | translate }}</h4>
+    @if (!hasLines()) {
+      <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.NO_LINES' | translate }}</p>
+    } @else if (!check().rule) {
+      <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.FIX_ERRORS' | translate }}</p>
+    } @else if (preview(); as p) {
+      @if (p.invalid.includes(0)) {
+        <p class="re-err">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INVALID_RULE' | translate }}</p>
+      } @else {
+        <p>{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RESULT' | translate: { matches: (p.matches[0] | mynumber), total: (p.total | mynumber), notInBooks: (p.winsNotInBooks[0] | mynumber) } }}</p>
+      }
+      @if (!p.done && !p.incomplete) {
+        <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RUNNING' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+      }
+      @if (p.incomplete) {
+        <p class="re-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INCOMPLETE' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+      }
+      @if (p.skipped.includes(0)) {
+        <p class="re-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.SKIPPED' | translate }}</p>
+      }
+      @if (p.samples[0].length) {
+        <p class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.SAMPLES' | translate }}</p>
+        <ul class="re-samples">
+          @for (s of p.samples[0]; track $index) { <li dir="auto"><bdi>{{ s }}</bdi></li> }
+        </ul>
+      }
+    } @else if (previewing()) {
+      <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.PREPARING' | translate }}</p>
+    }
+  </section>
+
+  <div class="re-actions">
+    <button type="button" class="re-btn" (click)="cancel.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button type="submit" class="re-btn re-btn--primary" [disabled]="busy()">{{ (isNew() ? 'BANKING_OVERVIEW.BANK_RULES.FORM.ADD' : 'COMMON.SAVE') | translate }}</button>
+  </div>
+</form>

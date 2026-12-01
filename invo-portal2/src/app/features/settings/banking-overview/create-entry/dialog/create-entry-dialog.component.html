@@ -34,6 +34,16 @@
     <p class="ce-alert ce-alert--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LOAD_FAILED' | translate }}</p>
   }
 
+  <!-- A saved rule filled some fields in: the user still confirms everything -->
+  @if (data.prefill; as pf) {
+    <section class="ce-alert">
+      <p>{{ 'BANKING_OVERVIEW.BANK_RULES.PREFILL.FROM_RULE' | translate }} <strong dir="auto"><bdi>{{ pf.ruleName }}</bdi></strong></p>
+      @for (n of prefillNotes(); track n.key) {
+        <p>{{ n.key | translate }} @if (n.name) { <bdi dir="auto">{{ n.name }}</bdi> }</p>
+      }
+    </section>
+  }
+
   <!-- Unsigned statement: which way did the money go? -->
   @if (line.direction === null) {
     <div class="ce-field">

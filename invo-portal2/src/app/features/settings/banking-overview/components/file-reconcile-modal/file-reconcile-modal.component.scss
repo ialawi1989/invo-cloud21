@@ -199,3 +199,13 @@
   &:disabled { opacity: .5; cursor: not-allowed; }
   &--primary { background: #32acc1; border-color: #32acc1; color: #fff; &:hover:not(:disabled) { background: #2b95a8; } }
 }
+
+/* Match overlay: a manual or bank-fee pair was not matched "by amount + date", and a pair inside a 1:n / n:1 group has no
+   difference of its own. The overlay's row control marks its host element and says the truth (origin, group difference). */
+.frm-table tr:has(app-match-row-action[data-origin="manual"]) .frm-badge,
+.frm-table tr:has(app-match-row-action[data-origin="fee"]) .frm-badge,
+.frm-table tr:has(app-match-row-action[data-origin="suggestion"]) .frm-badge,
+.frm-table tr:has(app-match-row-action[data-group="multi"]) .frm-flag--bad { display: none; }
+
+/* Export button row above the result tiles. */
+.frm-export { margin: 0 0 8px; }

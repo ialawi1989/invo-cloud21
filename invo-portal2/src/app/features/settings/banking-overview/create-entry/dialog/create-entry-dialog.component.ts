@@ -188,6 +188,54 @@ export class CreateEntryDialogComponent {
     } finally {
       this.loading.set(false);
     }
+    this.applyPrefill();
+  }
+
+  // ─── A saved rule's prefill (Phase 3C) ────────────────────────────────
+  /** What the saved rule could not do here. Shown in the dialog: nothing is dropped silently. */
+  readonly prefillNotes = signal<{ key: string; name?: string }[]>([]);
+  private prefillDone = false;
+
+  /**
+   * Applies the saved rule ONCE, after init() has loaded the branches and both account lists: the type (when this line and this user
+   * may use it), the offset account (looked up by id, never by name), the fixed description and the VAT. A later setType never
+   * applies it again. Whatever cannot be applied is said in prefillNotes. Nothing is created: the user still confirms.
+   */
+  private applyPrefill(): void {
+    const p = this.data.prefill;
+    if (!p || this.prefillDone || this.loadError()) return;
+    this.prefillDone = true;
+    const K = 'BANKING_OVERVIEW.BANK_RULES.PREFILL.';
+    const notes: { key: string; name?: string }[] = [];
+    if (p.description) this.note.set(p.description);
+    if (!allowedTypes(this.direction(), this.data.privileges).includes(p.type)) {
+      notes.push({ key: K + 'TYPE_NOT_ALLOWED' });                       // the dialog keeps its own default type; the rule's account and VAT were for another type
+      this.prefillNotes.set(notes);
+    } else {
+      const before = this.type();
+      this.type.set(p.type);
+      if (p.type === 'expense' && before !== 'expense' && this.branch() && !this.methods().length) void this.loadMethods();
+      const list = p.type === 'expense' ? this.expenseAccounts() : this.journalAccounts();
+      const account = list.find(a => a.id === p.offsetAccountId);
+      if (account) this.offset.set(account);
+      else notes.push({ key: K + (p.type === 'journal' && list.length >= 999 ? 'ACCOUNT_CHECK' : 'ACCOUNT_NOT_FOUND'), name: p.offsetAccountName });
+      this.prefillNotes.set(notes);                                      // before the VAT lookup, which may add its own note at once
+      if (p.type === 'expense') this.prefillTaxes(p.vatTaxId);
+    }
+  }
+
+  /** Makes sure the tax list is there for an Expense and applies the rule's VAT (simple taxes only, by id). */
+  private prefillTaxes(vatTaxId: string | null): void {
+    const apply = (list: TaxOption[]) => {
+      if (!vatTaxId) return;
+      const tax = list.find(t => t.id === vatTaxId);
+      if (tax) this.tax.set(tax);
+      else this.prefillNotes.update(n => [...n, { key: 'BANKING_OVERVIEW.BANK_RULES.PREFILL.VAT_NOT_FOUND' }]);
+    };
+    if (this.taxes().length) { apply(this.taxes()); return; }
+    void this.service.getTaxes()
+      .then(list => { if (!this.taxes().length) this.taxes.set(list); apply(list); })
+      .catch(() => { if (!this.taxes().length) this.taxes.set([]); apply([]); });
   }
 
   // ─── Handlers ─────────────────────────────────────────────────────────

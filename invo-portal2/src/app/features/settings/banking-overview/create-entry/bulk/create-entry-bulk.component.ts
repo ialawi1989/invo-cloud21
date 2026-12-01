@@ -204,6 +204,37 @@ export class CreateEntryBulkComponent {
     } finally {
       this.loading.set(false);
     }
+    this.applyPrefill();
+  }
+
+  // ─── A saved rule's prefill (Phase 3C): type and offset account only ──
+  readonly prefillNotes = signal<{ key: string; name?: string }[]>([]);
+  private prefillDone = false;
+
+  /**
+   * Applies the saved rule ONCE after the lists are loaded: the type and the offset account (by id), for the lines of that ONE rule.
+   * Its description and VAT do not apply in bulk and the dialog says so. Each row's own checks (direction, privileges, lock) stay as
+   * they are, and the review screen with its run button is the confirmation.
+   */
+  private applyPrefill(): void {
+    const p = this.data.prefill;
+    if (!p || this.prefillDone || this.loadError()) return;
+    this.prefillDone = true;
+    const K = 'BANKING_OVERVIEW.BANK_RULES.PREFILL.';
+    const notes: { key: string; name?: string }[] = [];
+    if (!allowedTypes(null, this.data.privileges).includes(p.type)) {
+      notes.push({ key: K + 'TYPE_NOT_ALLOWED' });
+    } else {
+      const before = this.type();
+      this.type.set(p.type);
+      if (p.type === 'expense' && before !== 'expense' && this.branch() && !this.methods().length) void this.loadMethods();
+      const list = p.type === 'expense' ? this.expenseAccounts() : this.journalAccounts();
+      const account = list.find(a => a.id === p.offsetAccountId);
+      if (account) this.offset.set(account);
+      else notes.push({ key: K + (p.type === 'journal' && list.length >= 999 ? 'ACCOUNT_CHECK' : 'ACCOUNT_NOT_FOUND'), name: p.offsetAccountName });
+    }
+    if (p.description || p.vatTaxId) notes.push({ key: K + 'BULK_NOT_APPLIED' });
+    this.prefillNotes.set(notes);
   }
 
   // ─── Handlers ─────────────────────────────────────────────────────────

@@ -121,6 +121,23 @@ export type LineState =
   | { kind: 'not-found'; id: string; ctx: CheckContext }
   | { kind: 'unknown'; ctx: CheckContext };
 
+/**
+ * What a saved rule (Bank Rules) suggests for a line. It only PREFILLS the dialog: the user still confirms, and every check the
+ * dialog makes (privileges, ledger lock, confirmation, uncertain outcomes) is unchanged.
+ */
+export interface CreateEntryPrefill {
+  type: EntryType;
+  /** Looked up by id in the expense accounts (Expense) or the chart (Journal); never found by name. */
+  offsetAccountId: string;
+  /** The saved account's name: only used to say which account was not found. */
+  offsetAccountName: string;
+  /** Fixed text for the entry's description; null keeps the statement's own description. */
+  description: string | null;
+  /** Expense only; simple taxes, looked up by id. */
+  vatTaxId: string | null;
+  ruleName: string;
+}
+
 /** Data handed to the single-entry dialog. */
 export interface CreateEntryDialogData {
   line: StatementLine;
@@ -136,6 +153,8 @@ export interface CreateEntryDialogData {
   /** Pre-picked account (e.g. from the bulk screen). */
   offsetAccountId?: string | null;
   branchId?: string | null;
+  /** A saved rule's suggestion, applied once after the dialog has loaded its lists. */
+  prefill?: CreateEntryPrefill | null;
 }
 
 /** Data handed to the bulk dialog. */
@@ -149,4 +168,6 @@ export interface CreateEntryBulkData {
   knownIds: ReadonlySet<string>;
   /** Called once per created line, as soon as it is created, so partial progress is never lost. */
   onLineResult: (line: StatementLine, outcome: CreateOutcome) => void;
+  /** A saved rule's suggestion for ALL the lines (type and offset account only), applied once after the lists are loaded. */
+  prefill?: CreateEntryPrefill | null;
 }

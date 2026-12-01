@@ -28,8 +28,24 @@ import { DateOrderControlComponent } from '../../date-order/date-order-control.c
 import { MatchOverlay } from '../../match-overlay/match-overlay';
 import { ledgerLines, modalStatementLines } from '../../match-overlay/match-overlay.adapters';
 import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
+import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions.component';
+import { MatchExportComponent } from '../../match-overlay/match-export.component';
+import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
+import { DuplicateWatch } from '../../duplicate-warning/duplicate-watch';
+import { statementRange } from '../../duplicate-warning/duplicate-warning.rules';
+import { BankRulesButtonComponent } from '../../bank-rules/rules-button/bank-rules-button.component';
+import { BankRulesStore } from '../../bank-rules/bank-rules.store';
+import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/bank-rules-scope';
+import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/rule-lines';
+import { RuleOffers } from '../../bank-rules/rule-offers';
+import { RuleCellComponent } from '../../bank-rules/rule-cell/rule-cell.component';
+import { RuleBulkMenuComponent } from '../../bank-rules/rule-menu/rule-bulk-menu.component';
+import { BankingOverviewService } from '../../services/banking-overview.service';
+import { ExportMeta } from '../../match-overlay/match-overlay.export';
 import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
 import type { OverlayInput } from '../../match-overlay/match-overlay.types';
+import type { FeeRow } from '../../match-overlay/match-overlay.fee';
+import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
 import { CreateEntryService } from '../../create-entry/create-entry.service';
 import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/file-reconciliation-csv';
@@ -111,7 +127,9 @@ function cleanReference(v: string | undefined): string {
     CommonModule, FormsModule, TranslateModule, MycurrencyPipe,
     ModalHeaderComponent, ModalFooterComponent, SearchDropdownComponent, SegmentedToggleComponent,
     CreateEntryBarComponent, CreateEntryCellComponent, PaymentEntryCellComponent, ExtractReferencePanelComponent, DateOrderControlComponent,
-    MatchOverlayBarComponent, MatchRowActionComponent, MynumberPipe,
+    BankRulesButtonComponent,
+    RuleCellComponent, RuleBulkMenuComponent,
+    MatchOverlayBarComponent, MatchSuggestionsComponent, MatchExportComponent, DuplicateWarningComponent, MatchRowActionComponent, MynumberPipe, TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconcile-modal.component.html',
@@ -183,6 +201,35 @@ export class FileReconcileModalComponent {
   amountTol  = signal<number>(0);
   /** Banks usually post a day or two after the books. */
   dateWindow = signal<number>(2);
+  /** Duplicate statement warning (read only here: the modal saves no period). The service is looked up when first needed. */
+  readonly dup = new DuplicateWatch({
+    service: { getReconciliationList: p => this.injector.get(BankingOverviewService).getReconciliationList(p) },
+    accountId: () => this.data.accountId ?? '',
+    hasFile: () => !!this.file(),
+    range: () => (this.file() && !this.dateModel.blocked()
+      ? statementRange(this.dateModel.fix().rows.map(r => r[this.dateCol() ?? '']))
+      : null),
+  });
+  /** Bank rules: the saved rules of this company, employee and bank account. They only suggest; nothing is created from them here. */
+  readonly rulesStore = new BankRulesStore({ scope: rulesScopeFrom(() => this.data.accountId), dp: companyDp });
+  /** Keeps the store on the rules of the current company, employee and bank account. */
+  private readonly rulesSync = keepRulesInSync(this.rulesStore, () => this.data.accountId);
+  /** The current statement's lines for the rules manager's preview, read through Create entry's own row-to-line function. */
+  readonly ruleLines = (): RuleLinesSnapshot => collectRuleLines({
+    result: this.result(),
+    notInBooksRows: new Set((this.flow?.view() ?? []).filter(v => !v.state).map(v => v.row)),
+    toLine: row => lineFromModalRow(row, this.prepared().signed, this.dateOrder()),
+    dp: companyDp(),
+  });
+
+  /** Which saved rule (if any) applies to each "Not in books" line: matched once per change of the rules or of the lines. */
+  readonly ruleOffers = new RuleOffers({ rules: () => this.rulesStore.rules(), rows: () => this.flow?.view() ?? [], dp: companyDp });
+
+  /** What the export writes into its Summary and its file name. */
+  exportMeta = computed<ExportMeta>(() => ({
+    fileName: this.fileName(), accountName: '', from: this.data.from ?? '', to: this.data.to ?? '',
+    method: this.method(), tolerance: this.amountTol(), dateWindow: this.dateWindow(),
+  }));
   methodOptions: SegmentedToggleOption<MatchMethod>[] = [
     { value: 'both',        label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.METHOD_BOTH' },
     { value: 'reference',   label: 'BANKING_OVERVIEW.FILE_RECONCILIATION.METHOD_REFERENCE' },
@@ -267,10 +314,33 @@ export class FileReconcileModalComponent {
     const prepared = this.prepared();
     return {
       scope: this.file() ?? this, idle: this.dateModel.blocked(), afterDecimal,
+      dateWindow: this.dateWindow(),
+      amountTolerance: this.amountTol(),
       statement: modalStatementLines(prepared.lines, prepared.signed, afterDecimal),
       ledger: ledgerLines(this.books(), ID_KEY, this.data.transactions, afterDecimal),
       rerun: (s, l) => reconcile(s, l, mapping1, COMMON, method, this.amountTol(), this.dateWindow()),
     };
+  }
+
+  /** "Create fee entry" on a bank-fee group: a second Create entry flow over synthetic fee rows (null when the user may not create expenses). */
+  readonly feeFlow = this.overlay.attachFeeFlow(this.createFeeFlow());
+
+  private createFeeFlow(): CreateEntryFlow<FeeRow> | null {
+    const accountId = this.data.accountId;
+    if (!accountId) return null;
+    const privileges = entryPrivileges(this.injector.get(PrivilegeService));
+    if (!privileges.expense && !privileges.journal) return null;
+    const translate = this.injector.get(TranslateService);
+    const period = this.data.from && this.data.to ? { from: this.data.from, to: this.data.to } : null;
+    return new CreateEntryFlow<FeeRow>({
+      rows: () => this.overlay.feeRows(this.result(), translate.instant('BANKING_OVERVIEW.MATCH_OVERLAY.FEE_DESCRIPTION')),
+      toLine: row => row.line,
+      base: () => ({ accountId, privileges, period, knownIds: this.knownIds }),
+      onCreated: row => { this.knownIds.add(row.id); this.data.onEntryCreated?.(row); },
+    }, {
+      modal: this.injector.get(ModalService), service: this.injector.get(CreateEntryService),
+      toast: this.toast, translate,
+    });
   }
 
   result = computed<ReconciliationResult | null>(() => {
@@ -346,6 +416,7 @@ export class FileReconcileModalComponent {
         return;
       }
       this.applyFile(parsed, file.name);
+      this.dup.setFile(file);
     } catch (e) {
       console.error('[file-reconcile-modal] parse failed', e);
       this.toast.error('BANKING_OVERVIEW.FILE_RECONCILIATION.ERROR_PARSE_FAILED');
@@ -393,6 +464,7 @@ export class FileReconcileModalComponent {
 
   clearFile(): void {
     this.file.set(null); this.fileName.set('');
+    this.dup.setFile(null);
     this.dateCol.set(null); this.refCol.set(null); this.descCol.set(null);
     this.amountCol.set(null); this.debitCol.set(null); this.creditCol.set(null);
     this.excluded.set(new Set());

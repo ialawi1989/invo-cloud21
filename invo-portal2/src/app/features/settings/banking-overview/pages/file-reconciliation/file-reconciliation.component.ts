@@ -63,8 +63,23 @@ import { ReconciliationFilesService } from '../../reconciliation-files/reconcili
 import { MatchOverlay } from '../../match-overlay/match-overlay';
 import { ledgerLines, pageStatementLines } from '../../match-overlay/match-overlay.adapters';
 import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
+import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions.component';
+import { MatchExportComponent } from '../../match-overlay/match-export.component';
+import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
+import { DuplicateWatch } from '../../duplicate-warning/duplicate-watch';
+import { statementRange } from '../../duplicate-warning/duplicate-warning.rules';
+import { BankRulesButtonComponent } from '../../bank-rules/rules-button/bank-rules-button.component';
+import { BankRulesStore } from '../../bank-rules/bank-rules.store';
+import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/bank-rules-scope';
+import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/rule-lines';
+import { RuleOffers } from '../../bank-rules/rule-offers';
+import { RuleCellComponent } from '../../bank-rules/rule-cell/rule-cell.component';
+import { RuleBulkMenuComponent } from '../../bank-rules/rule-menu/rule-bulk-menu.component';
+import { ExportMeta, isoDay } from '../../match-overlay/match-overlay.export';
 import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
 import type { OverlayInput } from '../../match-overlay/match-overlay.types';
+import type { FeeRow } from '../../match-overlay/match-overlay.fee';
+import { TooltipDirective } from '@shared/directives/tooltip.directive';
 
 type ResultTab = 'matched' | 'unmatchedFile1' | 'unmatchedFile2';
 
@@ -147,9 +162,12 @@ function headerWords(header: string): string[] {
     DateOrderControlComponent,
     ExtractReferencePanelComponent,
     ReconciliationFilesPanelComponent,
-    MatchOverlayBarComponent,
+    BankRulesButtonComponent,
+    RuleCellComponent, RuleBulkMenuComponent,
+    MatchOverlayBarComponent, MatchSuggestionsComponent, MatchExportComponent, DuplicateWarningComponent,
     MatchRowActionComponent,
     MynumberPipe,
+    TooltipDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './file-reconciliation.component.html',
@@ -309,6 +327,43 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
   /** Matched pairs that can become ticked rows of a new period. */
   matchedCount = computed(() => this.matchedRows().rows.length);
   savingPeriod = signal<boolean>(false);
+  /** Duplicate statement warning (overlap with a saved period, same file saved before). Information only: it never blocks anything. */
+  readonly dup = new DuplicateWatch({
+    service: this.service,
+    accountId: () => this.accountId(),
+    hasFile: () => !!this.file1(),
+    range: () => (this.file1() && !this.dateModel.blocked()
+      ? statementRange(this.dateModel.fix().rows.map(r => r[this.mapping1().dateCol ?? '']))
+      : null),
+  });
+  /** Bank rules: the saved rules of this company, employee and bank account. They only suggest; nothing is created from them here. */
+  readonly rulesStore = new BankRulesStore({ scope: rulesScopeFrom(() => this.accountId()), dp: companyDp });
+  /** The page learns its bank account after it is created: the store reloads for it. */
+  private readonly rulesSync = keepRulesInSync(this.rulesStore, () => this.accountId());
+  /** The current statement's lines for the rules manager's preview, read through Create entry's own row-to-line function. */
+  readonly ruleLines = (): RuleLinesSnapshot => collectRuleLines({
+    result: this.result(),
+    notInBooksRows: new Set(this.flow.view().filter(v => !v.state).map(v => v.row)),
+    toLine: row => {
+      const m = this.mapping1();
+      return lineFromPageRow(
+        row,
+        { date: m.dateCol, reference: m.referenceCol, amount: m.amountCol, debit: this.debitCol(), credit: this.creditCol() },
+        this.amountMode() === 'split', this.signedAmounts(), [SPLIT_AMOUNT_COL], this.dateOrder(),
+      );
+    },
+    dp: companyDp(),
+  });
+
+  /** Which saved rule (if any) applies to each "Not in books" line: matched once per change of the rules or of the lines. */
+  readonly ruleOffers = new RuleOffers({ rules: () => this.rulesStore.rules(), rows: () => this.flow.view(), dp: companyDp });
+
+  /** What the export writes into its Summary and its file name. */
+  exportMeta = computed<ExportMeta>(() => ({
+    fileName: this.file1Name(), accountName: this.accountName(),
+    from: isoDay(this.dateRange()?.start), to: isoDay(this.dateRange()?.end),
+    method: this.method(), tolerance: this.tolerance(), dateWindow: this.dateWindow(),
+  }));
 
   /** Opens the save dialog with the matched ledger rows. The dialog does the saving; this only navigates afterwards. */
   async savePeriod(): Promise<void> {
@@ -324,6 +379,7 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
         rows: this.matchedRows().rows, unresolved: this.matchedRows().unresolved,
         loadedRange: this.loadedRange(), defaultTo: lastStatementDate(dates), closingBalance: file?.closingBalance ?? null,
         statementFile: this.rawFile1 ? { name: this.rawFile1.name, size: this.rawFile1.size } : null,
+        sameFile: this.dup.sameFile(),
       };
       const ref = this.modalService.open<any, SavePeriodDialogData, SavePeriodResult | null>(SavePeriodDialogComponent, {
         size: 'lg', data, closeable: false, closeOnBackdrop: false,
@@ -337,6 +393,8 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
         const target = result.id ? { reconciliationId: result.id } : { accountId: this.accountId(), from: result.from ?? '' };
         if (!(await this.uploads.flush(target))) { this.toast.warning(this.translate.instant('BANKING_OVERVIEW.FILES.PAGE_UPLOAD_FAILED')); return; }
       }
+      // The save succeeded (and its file upload did, or there was none): only now is this exact file remembered for the account.
+      this.dup.remember(this.file1Name());
       await this.goSaved(result.id);
     } finally {
       this.savingPeriod.set(false);
@@ -379,11 +437,29 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
     const m = this.mapping1();
     return {
       scope: this.file1() ?? this, idle: this.dateModel.blocked(), afterDecimal,
+      dateWindow: this.dateWindow(),
+      amountTolerance: this.tolerance(),
       statement: pageStatementLines({ rows, amountMode: this.amountMode(), debitCol: this.debitCol(), creditCol: this.creditCol(), amountCol: m.amountCol, dateCol: m.dateCol, referenceCol: m.referenceCol, afterDecimal }),
       ledger: ledgerLines(ledgerRows, '__id', books, afterDecimal),
       rerun: (s, l) => reconcile(s, l, m1, this.mapping2(), method, this.tolerance(), this.dateWindow()),
     };
   }
+
+  /** "Create fee entry" on a bank-fee group: a second Create entry flow over synthetic fee rows (same privileges, ledger-lock checks, confirmation and uncertain outcomes). */
+  readonly feeFlow = this.overlay.attachFeeFlow(new CreateEntryFlow<FeeRow>({
+    rows: () => this.overlay.feeRows(this.result(), this.translate.instant('BANKING_OVERVIEW.MATCH_OVERLAY.FEE_DESCRIPTION')),
+    toLine: row => row.line,
+    base: () => ({
+      accountId: this.accountId(), accountName: this.accountName(), privileges: this.createPrivileges,
+      loadedRange: this.loadedRange(), knownIds: new Set(this.ourTransactions().map(t => t.id)),
+    }),
+    onCreated: row => {
+      if (outsideRange(serverDateToIso(row.date), this.loadedRange())) {
+        this.toast.warning(this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.TOAST.OUT_OF_RANGE'));
+      }
+    },
+    afterCreated: () => this.refreshAfterCreate(),
+  }, { modal: this.modalService, service: this.createEntryService, toast: this.toast, translate: this.translate }));
 
   readonly flow = new CreateEntryFlow<CsvRow>({
     rows: () => this.result()?.unmatchedFile1 ?? [],
@@ -561,6 +637,7 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
       this.file1.set(parsed);
       this.file1Name.set(file.name);
       this.rawFile1 = file;
+      this.dup.setFile(file);
       // Best-effort default mapping from header names — the user can
       // still override any of these via the dropdowns.
       if (parsed.source === 'mt940') {
@@ -600,6 +677,7 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
 
   clearFile(): void {
     this.file1.set(null); this.file1Name.set(''); this.rawFile1 = null; this.mapping1.set({ ...EMPTY_MAPPING });
+    this.dup.setFile(null);
     this.debitCol.set(null); this.creditCol.set(null); this.amountMode.set('single');
     this.result.set(null);
   }
@@ -701,6 +779,7 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
 
   resetAll(): void {
     this.file1.set(null);
+    this.dup.setFile(null);
     this.file1Name.set('');
     this.mapping1.set({ ...EMPTY_MAPPING });
     this.debitCol.set(null); this.creditCol.set(null); this.amountMode.set('single');

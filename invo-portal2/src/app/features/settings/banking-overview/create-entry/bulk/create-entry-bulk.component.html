@@ -6,6 +6,16 @@
     <p class="ceb-alert ceb-alert--bad">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LOAD_FAILED' | translate }}</p>
   }
 
+  <!-- A saved rule filled the type and the account in: the review below is the confirmation -->
+  @if (data.prefill; as pf) {
+    <section class="ceb-card">
+      <p>{{ 'BANKING_OVERVIEW.BANK_RULES.PREFILL.FROM_RULE' | translate }} <strong dir="auto"><bdi>{{ pf.ruleName }}</bdi></strong></p>
+      @for (n of prefillNotes(); track n.key) {
+        <p>{{ n.key | translate }} @if (n.name) { <bdi dir="auto">{{ n.name }}</bdi> }</p>
+      }
+    </section>
+  }
+
   <!-- Setup: chosen once for every line -->
   <section class="ceb-card">
     <div class="ceb-grid">

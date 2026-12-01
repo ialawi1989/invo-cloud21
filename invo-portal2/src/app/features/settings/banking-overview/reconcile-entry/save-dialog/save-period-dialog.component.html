@@ -8,6 +8,7 @@
 
   <!-- What will be saved -->
   <p class="sp-summary" role="status">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.SUMMARY' | translate: { count: sendRows().length } }}</p>
+  <app-duplicate-warning [sameFile]="data.sameFile ?? null"/>
 
   <div class="sp-grid">
     <div class="sp-field">
