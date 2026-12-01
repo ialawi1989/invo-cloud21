@@ -2,8 +2,10 @@ import { TranslateService } from '@ngx-translate/core';
 
 import {
   ImportRow,
+  ImportSubmitOptions,
   ImportWizardConfig,
 } from '@shared/components/import-wizard/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/import-result';
 
 import { ProductCrudService } from '../../services/product-crud.service';
 
@@ -23,11 +25,18 @@ const TRUTHY = new Set(['yes', 'y', 'true', '1']);
 const toBool = (v: string | undefined): boolean =>
   TRUTHY.has(String(v ?? '').trim().toLowerCase());
 
-/** `Number` or 0 — mirrors the legacy `isNaN(+x) ? 0 : +x` coercion. */
-const toNum = (v: string | undefined): number => {
-  const n = Number(String(v ?? '').trim());
+/** `Number` or null. A blank cell is null so the server can tell "empty" from
+ *  "0": it keeps the existing value, or falls back to 0 for a new product. */
+const toNum = (v: string | undefined): number | null => {
+  const s = String(v ?? '').trim();
+  if (s === '') return null;
+  const n = Number(s);
   return Number.isFinite(n) ? n : 0;
 };
+
+/** Yes/no cell → boolean, blank → null (same reason as `toNum`). */
+const toOptionalBool = (v: string | undefined): boolean | null =>
+  String(v ?? '').trim() === '' ? null : toBool(v);
 
 /**
  * `undefined` for a blank or non-numeric cell. A blank Duration means
@@ -77,7 +86,7 @@ export function buildProductImportConfig(
   service: ProductCrudService,
   translate: TranslateService,
 ): ImportWizardConfig {
-  return {
+  const config: ImportWizardConfig = {
     // NOTE: a key, not `translate.instant(...)` — the wizard pipes the title
     // through `translate` itself.
     title: `${K}.TITLE`,
@@ -195,7 +204,18 @@ export function buildProductImportConfig(
       return p && !p.success ? (p.msg || null) : null;
     },
 
-    submit: async (rows) => {
+    existing: { default: 'update', emptyCells: true },
+
+    // Server dry run: the same checks as the real import (barcode / SKU already
+    // used, duplicates, bad types, which rows update vs create), nothing written.
+    check: async (rows, opts) => send(rows, opts, true),
+
+    submit: async (rows, opts) => send(rows, opts, false),
+  };
+  return config;
+
+  /** One request for both the dry run and the real import. */
+  async function send(rows: ImportRow[], opts: ImportSubmitOptions, dryRun: boolean) {
       const payload = rows.map(r => {
         const type = (r['type'] ?? '').trim();
         const lower = type.toLowerCase();
@@ -209,15 +229,15 @@ export function buildProductImportConfig(
           departmentName: (r['department'] ?? '').trim() || null,
           categoryName: (r['category'] ?? '').trim(),
           defaultPrice: toNum(r['defaultPrice']),
-          isDiscountable: toBool(r['isDiscountable']),
+          isDiscountable: toOptionalBool(r['isDiscountable']),
           tags: splitList(r['tags']),
-          UOM: (r['uom'] ?? '').trim() || 'pcs',
+          UOM: (r['uom'] ?? '').trim() || null,
           unitCost: toNum(r['unitCost']),
-          commissionPercentage: (r['commissionType'] ?? '').trim() === '%',
+          commissionPercentage: (r['commissionType'] ?? '').trim() === '' ? null : (r['commissionType'] ?? '').trim() === '%',
           commissionAmount: toNum(r['commissionValue']),
           brand: (r['brand'] ?? '').trim(),
           barcodes: splitList(r['barcodes']).map(barcode => ({ barcode })),
-          defaultTax: toBool(r['defaultTax']),
+          defaultTax: toOptionalBool(r['defaultTax']),
           kitchenName: (r['kitchenName'] ?? '').trim(),
           sku: (r['sku'] ?? '').trim(),
           translation: {
@@ -247,23 +267,14 @@ export function buildProductImportConfig(
         return product;
       });
 
-      const res = await service.importProducts(payload);
+      const res = await service.importProducts({
+        rows: payload,
+        options: { onExisting: opts.onExisting, emptyCells: opts.emptyCells, dryRun },
+      });
 
       if (!res?.success) {
         return { ok: false, msg: res?.msg || translate.instant(`${K}.ERR_IMPORT_FAILED`) };
       }
-
-      // Per-row errors come back inside a successful response — surface them
-      // rather than reporting a clean import.
-      const errors: { productName?: string; error?: string }[] = res?.data?.errors || [];
-      if (errors.length > 0) {
-        const detail = errors
-          .map(e => `${e.productName ?? '—'}: ${e.error ?? ''}`)
-          .join('\n');
-        return { ok: false, msg: `${res.msg ? res.msg + '\n' : ''}${detail}` };
-      }
-
-      return { ok: true };
-    },
-  };
+      return toImportResult(res, rows.length, {}, opts.lines);
+  }
 }

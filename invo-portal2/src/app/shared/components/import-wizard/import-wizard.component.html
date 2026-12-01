@@ -1,7 +1,39 @@
+<!-- Not-imported rows: used by the Review and Done steps. -->
+<ng-template #errorsTpl let-errs let-title="title">
+  <div class="iw__errors">
+    <div class="iw__errors-head">
+      <h4>{{ title | translate: { count: errs.length } }}</h4>
+      <button type="button" class="iw__btn iw__btn--ghost" (click)="downloadErrors(errs)">
+        {{ 'COMMON.IMPORT_WIZARD.DOWNLOAD_ERRORS' | translate }}
+      </button>
+    </div>
+    <div class="iw__table-wrap iw__errors-wrap">
+      <table class="iw__table">
+        <thead>
+          <tr>
+            <th>{{ 'COMMON.IMPORT_WIZARD.ROW' | translate }}</th>
+            <th>{{ 'COMMON.IMPORT_WIZARD.NAME' | translate }}</th>
+            <th>{{ 'COMMON.IMPORT_WIZARD.REASON' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of errs; track $index) {
+            <tr>
+              <td>{{ e.row ?? '—' }}</td>
+              <td>{{ e.name }}</td>
+              <td>{{ e.error }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-template>
+
 <app-modal-header [title]="(data.title || 'COMMON.IMPORT_WIZARD.TITLE') | translate" />
 
 <!-- Stepper -->
-<div class="iw__steps" [class.iw__steps--five]="hasModes()">
+<div class="iw__steps" [class.iw__steps--five]="hasOptions() || hasCheck()">
   @for (s of stepperItems(); let idx = $index; track s.key) {
     <div class="iw__step"
       [class.iw__step--active]="idx === currentStepIdx()"
@@ -41,6 +73,7 @@
         </p>
       }
 
+      @if (!data.fileSource) {
       <!-- Template download split-button (CSV / XLSX) — uses the
            shared `<app-dropdown-menu-btn>` so this stays a single source
            of truth across all features that need a dropdown. -->
@@ -78,6 +111,26 @@
           <span class="iw__file-name">{{ fileName() }}</span>
         }
       </label>
+
+      } @else {
+        <div class="iw__drop"
+          [class.iw__drop--active]="dragOver()"
+          [class.iw__drop--selected]="!!file()"
+          (dragover)="$event.preventDefault(); dragOver.set(true)"
+          (dragleave)="dragOver.set(false)"
+          (drop)="onSourceDrop($event)">
+          <label class="iw__drop-label">
+            <input type="file" [attr.accept]="data.fileSource.accept" (change)="onSourceFileInput($event)" hidden/>
+            @if (fileName() && !errorMsg()) {
+              <span class="iw__drop-file">{{ fileName() }}</span>
+              <span class="iw__drop-hint">{{ 'COMMON.IMPORT_WIZARD.CHANGE_FILE' | translate }}</span>
+            } @else {
+              <span class="iw__drop-title">{{ (data.fileSource.dropTitle || 'COMMON.IMPORT_WIZARD.DROP_TITLE') | translate }}</span>
+              <span class="iw__drop-hint">{{ (data.fileSource.dropHint || 'COMMON.IMPORT_WIZARD.DROP_HINT') | translate }}</span>
+            }
+          </label>
+        </div>
+      }
 
       @if (errorMsg()) {
         <p class="iw__error">{{ errorMsg() }}</p>
@@ -119,6 +172,16 @@
 
     <!-- ─── Preview ─────────────────────────────────────────────── -->
     @case ('preview') {
+      @if (data.fileSource) {
+        <p class="iw__hint">{{ 'COMMON.IMPORT_WIZARD.FILE_CONTENTS' | translate }}</p>
+        <div class="iw__sections">
+          @for (sec of fileSections(); track sec.label) {
+            <div class="iw__section-row" [class.iw__section-row--empty]="sec.count === 0">
+              <span>{{ sec.label | translate }}</span><strong>{{ sec.count }}</strong>
+            </div>
+          }
+        </div>
+      } @else {
       <!-- Validation summary cards -->
       <div class="iw__summary">
         <div class="iw__summary-card iw__summary-card--ok">
@@ -218,6 +281,8 @@
         <p class="iw__empty">{{ 'COMMON.IMPORT_WIZARD.EMPTY' | translate }}</p>
       }
 
+      }
+
       @if (errorMsg()) {
         <p class="iw__error">{{ errorMsg() }}</p>
       }
@@ -230,6 +295,28 @@
         <p>{{ 'COMMON.IMPORT_WIZARD.OPTIONS_SUB' | translate }}</p>
       </div>
 
+      @if (data.existing; as ex) {
+        <section class="iw__opt-group">
+          <h4 class="iw__section-title">{{ (ex.label || 'COMMON.IMPORT_WIZARD.EXISTING_TITLE') | translate }}</h4>
+          <app-segmented-toggle [options]="onExistingOptions" [value]="onExisting()"
+            (valueChange)="onExisting.set($any($event))"/>
+          <p class="iw__opt-note">
+            {{ (onExisting() === 'update' ? 'COMMON.IMPORT_WIZARD.EXISTING_UPDATE_HINT' : 'COMMON.IMPORT_WIZARD.EXISTING_SKIP_HINT') | translate }}
+          </p>
+        </section>
+        @if (ex.emptyCells) {
+          <section class="iw__opt-group">
+            <h4 class="iw__section-title">{{ 'COMMON.IMPORT_WIZARD.EMPTY_TITLE' | translate }}</h4>
+            <app-segmented-toggle [options]="emptyCellsOptions" [value]="emptyCells()"
+              (valueChange)="emptyCells.set($any($event))"/>
+            <p class="iw__opt-note">
+              {{ (emptyCells() === 'clear' ? 'COMMON.IMPORT_WIZARD.EMPTY_CLEAR_HINT' : (ex.emptyCellsHint || 'COMMON.IMPORT_WIZARD.EMPTY_KEEP_HINT')) | translate }}
+            </p>
+          </section>
+        }
+      }
+
+      @if (hasModes()) {
       <section class="iw__opt-group">
         <h4 class="iw__section-title">{{ 'COMMON.IMPORT_WIZARD.MODE_TITLE' | translate }}</h4>
         <div class="iw__modes">
@@ -261,6 +348,7 @@
           }
         </div>
       </section>
+      }
 
       @if (duplicateCount() > 0) {
         <section class="iw__opt-group">
@@ -277,7 +365,14 @@
       <div class="iw__summary-box">
         <strong>{{ 'COMMON.IMPORT_WIZARD.SUMMARY' | translate }}</strong>
         <ul>
-          <li>{{ validCount() }} {{ 'COMMON.IMPORT_WIZARD.WILL_BE_IMPORTED' | translate }}</li>
+          @if (data.fileSource) {
+            <li>{{ fileTotal() }} {{ 'COMMON.IMPORT_WIZARD.WILL_BE_IMPORTED_FILE' | translate }}</li>
+          } @else {
+            <li>{{ validCount() }} {{ 'COMMON.IMPORT_WIZARD.WILL_BE_IMPORTED' | translate }}</li>
+          }
+          @if (hasExisting()) {
+            <li>{{ (onExisting() === 'update' ? 'COMMON.IMPORT_WIZARD.SUMMARY_UPDATE' : 'COMMON.IMPORT_WIZARD.SUMMARY_SKIP') | translate }}</li>
+          }
           @if (duplicateCount() > 0) {
             @if (skipDuplicates()) {
               <li>{{ duplicateCount() }} {{ 'COMMON.IMPORT_WIZARD.WILL_BE_SKIPPED' | translate }}</li>
@@ -294,6 +389,28 @@
         </ul>
       </div>
 
+      @if (errorMsg()) {
+        <p class="iw__error">{{ errorMsg() }}</p>
+      }
+    }
+
+    <!-- ─── Review (server dry run) ─────────────────────────────── -->
+    @case ('review') {
+      @if (checkResult(); as c) {
+        <div class="iw__opt-head">
+          <h3>{{ 'COMMON.IMPORT_WIZARD.REVIEW_TITLE' | translate }}</h3>
+          <p>{{ 'COMMON.IMPORT_WIZARD.REVIEW_SUB' | translate }}</p>
+        </div>
+        <div class="iw__counts">
+          <div class="iw__counts--ok"><strong>{{ c.created ?? 0 }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.WILL_CREATE' | translate }}</span></div>
+          <div class="iw__counts--upd"><strong>{{ c.updated ?? 0 }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.WILL_UPDATE' | translate }}</span></div>
+          <div class="iw__counts--warn"><strong>{{ c.skipped }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.WILL_SKIP' | translate }}</span></div>
+          <div class="iw__counts--err"><strong>{{ c.failed }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.WILL_FAIL' | translate }}</span></div>
+        </div>
+        @if (c.errors?.length) {
+          <ng-container *ngTemplateOutlet="errorsTpl; context: { $implicit: c.errors, title: 'COMMON.IMPORT_WIZARD.WILL_NOT_IMPORT' }"/>
+        }
+      }
       @if (errorMsg()) {
         <p class="iw__error">{{ errorMsg() }}</p>
       }
@@ -321,10 +438,42 @@
           <h3>{{ 'COMMON.IMPORT_WIZARD.DONE_TITLE' | translate }}</h3>
           <div class="iw__counts">
             <div><strong>{{ r.total }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.TOTAL' | translate }}</span></div>
-            <div class="iw__counts--ok"><strong>{{ r.successful }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.IMPORTED' | translate }}</span></div>
+            @if (splitCounts()) {
+              <div class="iw__counts--ok"><strong>{{ r.created ?? 0 }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.CREATED' | translate }}</span></div>
+              <div class="iw__counts--upd"><strong>{{ r.updated ?? 0 }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.UPDATED' | translate }}</span></div>
+            } @else {
+              <div class="iw__counts--ok"><strong>{{ r.successful }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.IMPORTED' | translate }}</span></div>
+            }
             <div class="iw__counts--err"><strong>{{ r.failed }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.FAILED' | translate }}</span></div>
             <div class="iw__counts--warn"><strong>{{ r.skipped }}</strong><span>{{ 'COMMON.IMPORT_WIZARD.SKIPPED' | translate }}</span></div>
           </div>
+
+          @if (r.sections?.length) {
+            <table class="iw__result-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>{{ 'COMMON.IMPORT_WIZARD.CREATED' | translate }}</th>
+                  <th>{{ 'COMMON.IMPORT_WIZARD.UPDATED' | translate }}</th>
+                  <th>{{ 'COMMON.IMPORT_WIZARD.SKIPPED' | translate }}</th>
+                  <th>{{ 'COMMON.IMPORT_WIZARD.FAILED' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (sec of r.sections; track sec.key) {
+                  <tr>
+                    <td>{{ (sec.label || sec.key) | translate }}</td>
+                    <td>{{ sec.created }}</td><td>{{ sec.updated }}</td><td>{{ sec.skipped }}</td>
+                    <td [class.iw__result-bad]="sec.failed > 0">{{ sec.failed }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @if (r.errors?.length) {
+            <ng-container *ngTemplateOutlet="errorsTpl; context: { $implicit: r.errors, title: 'COMMON.IMPORT_WIZARD.NOT_IMPORTED' }"/>
+          }
         </div>
       }
     }
@@ -338,7 +487,7 @@
         {{ 'COMMON.CANCEL' | translate }}
       </button>
       <button type="button" class="iw__btn iw__btn--primary"
-        [disabled]="rows().length === 0"
+        [disabled]="!hasInput() || loading()"
         (click)="step.set('preview')">
         {{ 'COMMON.NEXT' | translate }}
       </button>
@@ -348,9 +497,9 @@
         {{ 'COMMON.IMPORT_WIZARD.START_OVER' | translate }}
       </button>
       <button type="button" class="iw__btn iw__btn--primary"
-        [disabled]="submittable().length === 0 || loading()"
+        [disabled]="!canSubmit() || loading()"
         (click)="continueFromPreview()">
-        @if (hasModes()) {
+        @if (hasOptions() || hasCheck()) {
           {{ 'COMMON.NEXT' | translate }}
         } @else {
           {{ 'COMMON.IMPORT_WIZARD.START_IMPORT' | translate }}
@@ -364,8 +513,18 @@
         {{ 'COMMON.BACK' | translate }}
       </button>
       <button type="button" class="iw__btn iw__btn--primary"
-        [disabled]="submittable().length === 0 || loading()"
+        [disabled]="!canSubmit() || loading()"
         (click)="startImport()">
+        {{ 'COMMON.IMPORT_WIZARD.START_IMPORT' | translate }}
+      </button>
+    }
+    @case ('review') {
+      <button type="button" class="iw__btn iw__btn--ghost" [disabled]="loading()" (click)="backFromReview()">
+        {{ 'COMMON.BACK' | translate }}
+      </button>
+      <button type="button" class="iw__btn iw__btn--primary"
+        [disabled]="((checkResult()?.created ?? 0) + (checkResult()?.updated ?? 0)) === 0 || loading()"
+        (click)="confirmImport()">
         {{ 'COMMON.IMPORT_WIZARD.START_IMPORT' | translate }}
       </button>
     }

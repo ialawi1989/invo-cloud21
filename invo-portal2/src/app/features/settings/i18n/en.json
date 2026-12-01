@@ -8,6 +8,24 @@
     "SEARCH_DID_YOU_MEAN": "Did you mean ",
 
     "IMPORT_FROM_INVO": {
+      "DROP_TITLE":      "Drop your .invobk file here, or click to browse",
+      "DROP_HINT":       "The file is read in your browser first, so you can see what it contains before anything is imported.",
+      "EXISTING_TITLE":  "Records that already exist",
+      "ERR_INVALID_FILE": "This is not a complete Invo backup. The file may be cut off or edited; export it again from Invo.",
+      "ERR_NOTHING_TO_IMPORT": "The file has no records to import.",
+      "SECTION": {
+        "products": "Products",
+        "options": "Options",
+        "categories": "Categories",
+        "menus": "Menus",
+        "dineIn": "Dine-in sections",
+        "customers": "Customers",
+        "employees": "Employees",
+        "surcharges": "Surcharges",
+        "discounts": "Discounts",
+        "priceLabels": "Price labels"
+      },
+
       "LABEL":            "Upload your Invo backup file",
       "DROPZONE_PROMPT":  "Drop your .invobk file here",
       "DROPZONE_BROWSE":  "or click to browse",

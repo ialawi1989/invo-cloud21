@@ -188,7 +188,7 @@ export class SupplierItemsCardComponent implements OnInit {
     const res = await this.modal.open<SupplierItemsImportModalComponent, void, SupplierImportResult | null>(SupplierItemsImportModalComponent, { size: 'md' }).afterClosed();
     if (!res) return;
     const items: SupplierItem[] = [];
-    const notFound: string[] = [];
+    const notFound: { row: number; barcode: string }[] = [];
     for (const line of res.lines) {
       const found = await this.suppliers.getPurchaseProductByBarcode({ searchTerm: line.barcode });
       const product = found?.data;
@@ -197,11 +197,15 @@ export class SupplierItemsCardComponent implements OnInit {
           barcode: line.barcode, supplierCode: line.SIC, minimumOrder: line.minimumOrder, cost: line.unitCost,
           id: product.id, productId: product.id, productName: product.name,
         }));
-      } else notFound.push(line.barcode);
+      } else notFound.push({ row: line.row, barcode: line.barcode });
     }
     if (items.length) await this.addItems(items);
-    const problems = [...res.errors.map(e => `#${e.row}: ${e.reason}`), ...notFound.map(b => `${b}: not found`)];
-    if (problems.length) this.toast.error('COMMON.OPS', problems.join(' · '));
+    const problems = [
+      ...res.errors.map(e => ({ row: e.row, text: `Row ${e.row}: ${e.reason}` })),
+      ...notFound.map(n => ({ row: n.row, text: `Row ${n.row}: no product with barcode ${n.barcode}` })),
+    ].sort((a, b) => a.row - b.row).map(p => p.text);
+    // every row that was not imported, with its reason, in file order
+    if (problems.length) this.toast.error(`${problems.length} row(s) not imported`, problems.join('\n'), 15000);
   }
 
   private async addItems(items: SupplierItem[]): Promise<void> {

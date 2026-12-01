@@ -54,11 +54,8 @@ export interface ImportModalData {
               {{ 'TRANSLATIONS.IMPORT.SKIPPED' | translate:{ count: unknownIds().length } }}
             </p>
             <ul class="itm__id-list">
-              @for (id of unknownIds().slice(0, 8); track id) {
+              @for (id of unknownIds(); track id) {
                 <li>{{ id }}</li>
-              }
-              @if (unknownIds().length > 8) {
-                <li>{{ 'TRANSLATIONS.IMPORT.AND_MORE' | translate:{ count: unknownIds().length - 8 } }}</li>
               }
             </ul>
           </div>
@@ -100,7 +97,7 @@ export interface ImportModalData {
     .itm__alert--error { background: var(--ui-red-soft); border: 1px solid var(--ui-red-soft-2); color: var(--ui-red-text); }
     .itm__alert--warn  { background: var(--ui-amber-soft); border: 1px solid var(--ui-amber-soft-2); color: var(--ui-amber-text); }
     .itm__alert-title { margin: 0 0 6px; font-weight: 700; }
-    .itm__id-list { margin: 0; padding-inline-start: 18px; font-family: ui-monospace, monospace; }
+    .itm__id-list { margin: 0; padding-inline-start: 18px; font-family: ui-monospace, monospace; max-height: 180px; overflow: auto; }
 
     .itm__foot {
       display: flex;

@@ -132,28 +132,23 @@ export class PriceLabelService {
     return !!res?.success;
   }
 
-  /** Bulk-import per-product overrides for a price label. Mirrors
-   *  the legacy `product/importPriceLabel` payload — `{ id, name,
-   *  products: [{ barcode, price }, …] }`. Server queues the job
-   *  in the background and returns once the queue accepts it.
-   *
-   *  `mode` is a client-supplied hint (`add_update` | `override` |
-   *  `add_only`) — the legacy server merges by barcode regardless
-   *  and ignores unknown fields, so the UI stays correct even when
-   *  the backend hasn't shipped mode handling yet. The form-side
-   *  `add_only` semantics are enforced client-side via a pre-fetch
-   *  + barcode filter (see `price-label-import.config.ts`). */
+  /** Bulk-import per-product overrides for a price label — `{ id, name, products: [{ barcode, price }], mode }`.
+   *  The server resolves barcodes (main or alias), applies `mode` (`add_update` | `override` | `add_only`,
+   *  `add_only` leaves products that already have an override untouched) and answers with the shared
+   *  import result in `data` (created / updated / skipped / failed / errors with row + reason).
+   *  `dryRun` checks only and writes nothing. Returns the raw envelope (null on a transport error). */
   async importPriceLabel(payload: {
     id: string;
     name: string;
     products: { barcode: string; price: number }[];
     mode?: string;
-  }): Promise<{ success: boolean; msg?: string } | null> {
+    onExisting?: 'update' | 'skip';
+    dryRun?: boolean;
+  }): Promise<any | null> {
     const res = await this.api.request<any>(
       this.api.post('product/importPriceLabel', payload),
     );
-    if (!res) return null;
-    return { success: !!res.success, msg: res.msg };
+    return res ?? null;
   }
 
   /** Active import job for a price label, if any. Returned shape
@@ -168,24 +163,20 @@ export class PriceLabelService {
     return { success: !!res.success, msg: res.msg };
   }
 
-  /** Bulk-import per-option overrides for a price label. Mirrors
-   *  the product flow at `importPriceLabel`, but keyed by the
-   *  option's display **name** rather than its id (option ids are
-   *  opaque to users — the server resolves name → optionId at
-   *  submit time). Server stores the merged set on the label's
-   *  `optionsPrices` array. `mode` accepts the same three values:
-   *  `add_update` | `override` | `add_only`. */
+  /** Bulk-import per-option overrides, rows keyed by the option's name (the server resolves name → option id;
+   *  unknown names come back as row errors). Same `mode` values, `dryRun` and result as `importPriceLabel`. */
   async importPriceLabelOptions(payload: {
     id: string;
     name: string;
     options: { name: string; price: number }[];
     mode?: string;
-  }): Promise<{ success: boolean; msg?: string } | null> {
+    onExisting?: 'update' | 'skip';
+    dryRun?: boolean;
+  }): Promise<any | null> {
     const res = await this.api.request<any>(
       this.api.post('product/importPriceLabelOptions', payload),
     );
-    if (!res) return null;
-    return { success: !!res.success, msg: res.msg };
+    return res ?? null;
   }
 
   /** Same gate as `getBulkImportProgress` but for the options

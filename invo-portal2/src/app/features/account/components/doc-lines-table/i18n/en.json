@@ -201,6 +201,8 @@
     "READY": "{{count}} item(s) ready to import.",
     "SKIPPED": "Some rows will be skipped:",
     "ROW_NO_BARCODE": "Row {{row}}: barcode is required {{name}}",
+    "ROW_BAD_NUMBER": "Row {{row}}: {{field}} must be a number {{name}}",
+    "ROW_NEGATIVE": "Row {{row}}: {{field}} cannot be negative {{name}}",
     "SKIP_DUPLICATE": "Skip duplicates",
     "TEMPLATE": "Download the template",
     "DOWNLOAD": "Download",

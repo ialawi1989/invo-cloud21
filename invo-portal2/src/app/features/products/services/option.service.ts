@@ -73,10 +73,11 @@ export interface OptionImportRow {
   name: string;
   displayName: string;
   kitchenName: string;
-  isMultiple: boolean;
-  isVisible: boolean;
-  price: number;
-  defaultPrice: number;
+  isMultiple: boolean | null;
+  isVisible: boolean | null;
+  /** null = the cell was empty (the server keeps the current value or uses its default). */
+  price: number | null;
+  defaultPrice: number | null;
   translation: { name: Record<string, string> };
 }
 
@@ -166,9 +167,15 @@ export class OptionService {
     return { success: !!res?.success, msg: res?.msg };
   }
 
-  async importOptions(rows: OptionImportRow[]): Promise<{ success: boolean; msg?: string }> {
-    const res = await this.api.request<any>(this.api.post('product/importOptions', rows));
-    return { success: !!res?.success, msg: res?.msg };
+  /**
+   * `product/importOptions`. Sends `{ rows, options }`; the server answers with the shared import
+   * result in `data` (created / updated / skipped / failed / errors). `dryRun` checks only.
+   */
+  async importOptions(
+    rows: OptionImportRow[],
+    options: { onExisting: 'update' | 'skip'; emptyCells: 'keep' | 'clear'; dryRun?: boolean },
+  ): Promise<any> {
+    return this.api.request<any>(this.api.post('product/importOptions', { rows, options }));
   }
 
   /** Streams the export straight to a file download. */

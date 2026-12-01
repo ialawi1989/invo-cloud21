@@ -113,7 +113,8 @@ function mergeAggregate(agg: ShopifyAggregate, data: any): void {
   pushCapped(agg.updated,    data?.updated);
   pushCapped(agg.willUpdate, data?.willUpdate);
   pushCapped(agg.skipped,    data?.skipped);
-  pushCapped(agg.failed,     data?.failed);
+  // Failures are never capped: each one has its own reason the user has to be able to read.
+  if (data?.failed?.length) agg.failed.push(...data.failed);
   if (Array.isArray(data?.productIds)) agg.productIds.push(...data.productIds);
   if (data?.slugSupport) agg.slugSupport = data.slugSupport;
 }

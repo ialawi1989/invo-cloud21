@@ -1,6 +1,7 @@
 import { TranslateService } from '@ngx-translate/core';
 
-import { ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { ImportRow, ImportSubmitOptions, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/import-result';
 
 import { PriceLabelService } from '../../services/price-label.service';
 
@@ -14,7 +15,9 @@ import { PriceLabelService } from '../../services/price-label.service';
  *
  * Pre-flight runs the bulk-progress gate again at submit time, so a
  * job started concurrently between the open-side check and submit
- * gets caught.
+ * gets caught. The three modes (add/update, override, add only) are
+ * the "existing records" choice, so the Options step shows them
+ * instead of the generic Update/Skip toggle.
  */
 export function buildPriceLabelImportConfig(
   args: {
@@ -25,6 +28,16 @@ export function buildPriceLabelImportConfig(
   },
 ): ImportWizardConfig {
   const { id, name, service, translate } = args;
+
+  const send = async (rows: ImportRow[], opts: ImportSubmitOptions, dryRun: boolean) => {
+    const products = rows.map(r => ({ price: Number(r['price']), barcode: r['barcode'] }));
+    const res = await service.importPriceLabel({
+      id, name, products, mode: opts.mode,
+      onExisting: opts.mode === 'add_only' ? 'skip' : 'update', dryRun,
+    });
+    return toImportResult(res, rows.length, {}, opts.lines);
+  };
+
   return {
     title: translate.instant('PRICE_LABEL.IMPORT.TITLE'),
     hint:  'PRICE_LABEL.IMPORT.HINT',
@@ -90,64 +103,10 @@ export function buildPriceLabelImportConfig(
       const p = await service.getBulkImportProgress(id);
       return p && !p.success ? (p.msg || null) : null;
     },
-    submit: async (rows, opts) => {
-      let products = rows.map(r => ({
-        price:   Number(r['price']),
-        barcode: r['barcode'],
-      }));
-
-      // `add_only` is enforced client-side: pre-fetch the label and
-      // drop any barcodes that already have an override. This lets
-      // the mode work today without waiting on a backend change —
-      // the legacy `importPriceLabel` always merges by barcode.
-      let preFiltered = 0;
-      if (opts.mode === 'add_only') {
-        const existing = await service.getById(id);
-        const taken = new Set<string>(
-          (existing?.productsPrices ?? [])
-            .map((p: any) => String(p?.barcode ?? ''))
-            .filter(Boolean),
-        );
-        const before = products.length;
-        products = products.filter(p => !taken.has(p.barcode));
-        preFiltered = before - products.length;
-
-        // Nothing left to send — surface as a successful no-op so
-        // the user gets the Complete screen instead of a stale
-        // "import failed" message.
-        if (products.length === 0) {
-          return {
-            ok: true,
-            result: {
-              total:      before,
-              successful: 0,
-              failed:     0,
-              skipped:    preFiltered,
-            },
-          };
-        }
-      }
-
-      const res = await service.importPriceLabel({
-        id, name, products, mode: opts.mode,
-      });
-      if (!res?.success) return { ok: false, msg: res?.msg };
-
-      // Surface client-side-filtered counts in `add_only` so the
-      // Complete step's "skipped" tile reflects what actually
-      // happened.
-      return preFiltered > 0
-        ? {
-            ok: true,
-            result: {
-              total:      products.length + preFiltered,
-              successful: products.length,
-              failed:     0,
-              skipped:    preFiltered,
-            },
-          }
-        : { ok: true };
-    },
+    // Server dry run: which barcodes exist, which would be created / updated / skipped, and which
+    // rows fail and why. `add_only` is applied by the server (it leaves existing overrides alone).
+    check:  async (rows, opts) => send(rows, opts, true),
+    submit: async (rows, opts) => send(rows, opts, false),
   };
 }
 
@@ -165,11 +124,10 @@ export function buildPriceLabelImportConfig(
  * the server picks one (first match) — surface that as a backend
  * concern, not a wizard concern.
  *
- * Modes, notes, and `add_only` client-side enforcement work the
- * same way as the products config; the only differences are the
- * columns, the service endpoints (`importPriceLabelOptions` +
- * `getBulkOptionsImportProgress`), and the existing-key set
- * (label's `optionsPrices`, compared by `name`).
+ * Modes, notes, the Review dry run and `add_only` (enforced by the
+ * server) work the same way as the products config; the only
+ * differences are the columns and the service endpoints
+ * (`importPriceLabelOptions` + `getBulkOptionsImportProgress`).
  */
 export function buildPriceLabelOptionImportConfig(
   args: {
@@ -181,10 +139,17 @@ export function buildPriceLabelOptionImportConfig(
 ): ImportWizardConfig {
   const { id, name, service, translate } = args;
 
-  // Lower-case helper used for case-insensitive name matching in
-  // the `add_only` pre-filter. Keeping it here so dedup and
-  // pre-filter agree on what counts as "the same name".
+  // Same notion of "the same name" as the server (trimmed, case-insensitive).
   const norm = (s: string) => s.trim().toLowerCase();
+
+  const send = async (rows: ImportRow[], opts: ImportSubmitOptions, dryRun: boolean) => {
+    const options = rows.map(r => ({ price: Number(r['price']), name: r['name'] }));
+    const res = await service.importPriceLabelOptions({
+      id, name, options, mode: opts.mode,
+      onExisting: opts.mode === 'add_only' ? 'skip' : 'update', dryRun,
+    });
+    return toImportResult(res, rows.length, {}, opts.lines);
+  };
 
   return {
     title: translate.instant('PRICE_LABEL.IMPORT.TITLE_OPTIONS'),
@@ -251,58 +216,7 @@ export function buildPriceLabelOptionImportConfig(
       const p = await service.getBulkOptionsImportProgress(id);
       return p && !p.success ? (p.msg || null) : null;
     },
-    submit: async (rows, opts) => {
-      let options = rows.map(r => ({
-        price: Number(r['price']),
-        name:  r['name'],
-      }));
-
-      let preFiltered = 0;
-      if (opts.mode === 'add_only') {
-        // Pre-fetch the label and drop incoming rows whose name
-        // already maps to an existing override. Server-side we
-        // can't easily do this without first resolving names →
-        // ids, so the front-end's view of "already taken" is the
-        // load-bearing check here.
-        const existing = await service.getById(id);
-        const taken = new Set<string>(
-          (existing?.optionsPrices ?? [])
-            .map((o: any) => norm(String(o?.name ?? '')))
-            .filter(Boolean),
-        );
-        const before = options.length;
-        options = options.filter(o => !taken.has(norm(o.name)));
-        preFiltered = before - options.length;
-
-        if (options.length === 0) {
-          return {
-            ok: true,
-            result: {
-              total:      before,
-              successful: 0,
-              failed:     0,
-              skipped:    preFiltered,
-            },
-          };
-        }
-      }
-
-      const res = await service.importPriceLabelOptions({
-        id, name, options, mode: opts.mode,
-      });
-      if (!res?.success) return { ok: false, msg: res?.msg };
-
-      return preFiltered > 0
-        ? {
-            ok: true,
-            result: {
-              total:      options.length + preFiltered,
-              successful: options.length,
-              failed:     0,
-              skipped:    preFiltered,
-            },
-          }
-        : { ok: true };
-    },
+    check:  async (rows, opts) => send(rows, opts, true),
+    submit: async (rows, opts) => send(rows, opts, false),
   };
 }

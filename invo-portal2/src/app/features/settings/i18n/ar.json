@@ -8,6 +8,24 @@
     "SEARCH_DID_YOU_MEAN": "هل تقصد ",
 
     "IMPORT_FROM_INVO": {
+      "DROP_TITLE":      "أفلت ملف .invobk هنا أو انقر للاستعراض",
+      "DROP_HINT":       "تتم قراءة الملف في متصفحك أولاً لتتمكن من رؤية محتواه قبل استيراد أي شيء.",
+      "EXISTING_TITLE":  "السجلات الموجودة مسبقاً",
+      "ERR_INVALID_FILE": "هذه ليست نسخة احتياطية كاملة من Invo. قد يكون الملف مقطوعاً أو معدّلاً؛ صدّره مرة أخرى من Invo.",
+      "ERR_NOTHING_TO_IMPORT": "لا يحتوي الملف على سجلات للاستيراد.",
+      "SECTION": {
+        "products": "المنتجات",
+        "options": "الخيارات",
+        "categories": "التصنيفات",
+        "menus": "القوائم",
+        "dineIn": "أقسام الطاولات",
+        "customers": "العملاء",
+        "employees": "الموظفون",
+        "surcharges": "الرسوم الإضافية",
+        "discounts": "الخصومات",
+        "priceLabels": "تسميات الأسعار"
+      },
+
       "LABEL":            "ارفع ملف نسخة Invo الاحتياطية",
       "DROPZONE_PROMPT":  "أفلت ملف .invobk هنا",
       "DROPZONE_BROWSE":  "أو انقر للاستعراض",

@@ -201,6 +201,8 @@
     "READY": "{{count}} صنف جاهز للاستيراد.",
     "SKIPPED": "سيتم تخطي بعض الصفوف:",
     "ROW_NO_BARCODE": "الصف {{row}}: الباركود مطلوب {{name}}",
+    "ROW_BAD_NUMBER": "الصف {{row}}: {{field}} يجب أن يكون رقماً {{name}}",
+    "ROW_NEGATIVE": "الصف {{row}}: {{field}} لا يمكن أن يكون سالباً {{name}}",
     "SKIP_DUPLICATE": "تخطي المكرر",
     "TEMPLATE": "تحميل القالب",
     "DOWNLOAD": "تحميل",

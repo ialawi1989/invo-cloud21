@@ -319,7 +319,7 @@ export class SettingsComponent {
     this.searchQuery.set('');
   }
 
-  openPopup(popup: { component: any; size?: string }): Promise<void> {
+  openPopup(popup: NonNullable<SettingItem['popup']>): Promise<void> {
     return this.access.openPopup(popup);
   }
 }

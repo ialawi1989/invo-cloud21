@@ -34,6 +34,8 @@ import {
 } from '@shared/components/import-wizard/import-wizard.types';
 
 import { CoveredAddressService } from '../services/covered-address.service';
+import { mergeCoveredAddresses } from '../services/covered-address-import';
+import type { ImportRow } from '@shared/components/import-wizard/import-wizard.types';
 import {
   BulkAssignFields,
   CountryAddress,
@@ -635,6 +637,53 @@ export class CoveredAddressComponent implements OnInit, CanLeaveComponent {
       if (k) countryByName.set(String(k), c);
     }
 
+    /** Materialise each incoming CSV/XLSX row into a fully-typed `CoveredAddressRow` (branch name → id,
+     *  country-list re-attach) so the merge compares like with like. */
+    const buildIncoming = (rows: ImportRow[]): CoveredAddressRow[] => {
+    const num = (v: string | undefined): number => {
+      const n = Number(v ?? 0);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    };
+    const numOrNull = (v: string | undefined): number | null => {
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    const parentKey = ({ Block: 'City', City: 'Governorate' } as Record<string, string>)[t] ?? '';
+
+    // Materialise each incoming CSV/XLSX row into a fully-
+    // typed `CoveredAddressRow`. Branch-name → id resolution
+    // and country-list re-attach happen here so the merge
+    // step below can compare apples to apples with what's
+    // already in `rows()`.
+    return rows.map(r => {
+      const addr = (r['address'] ?? '').trim();
+      const branchName = (r['branch'] ?? '').trim();
+      const branchId = branchByName.get(branchName.toLowerCase()) ?? '';
+      const country = countryByName.get(addr);
+      const translation = country ? { ...country.translation } : emptyTranslation();
+      const parent = country && this.isBuiltIn(t) && parentKey
+        ? String((country as any)[parentKey] ?? '')
+        : '';
+
+      return {
+        branchId,
+        address:          addr,
+        parent,
+        note:             r['note'] ?? '',
+        deliveryCharge:   num(r['deliveryCharge']),
+        minimumOrder:     num(r['minimumOrder']),
+        freeDeliveryOver: numOrNull(r['freeDeliveryOver']),
+        translation,
+        // Name-lock still applies if the address matches a
+        // country entry; otherwise it's user-managed.
+        newlyAdded:   !country,
+        isSelected:   false,
+        showInSearch: true,
+      };
+    });
+    };
+
     const config: ImportWizardConfig = {
       title: this.translate.instant('COVERED_ADDRESS.IMPORT.TITLE'),
       hint:  'COVERED_ADDRESS.IMPORT.HINT',
@@ -693,104 +742,13 @@ export class CoveredAddressComponent implements OnInit, CanLeaveComponent {
         },
       ],
       defaultMode: 'add_update',
+      // Review step: the merge worked out against what is on the page now, nothing staged.
+      check: async (rows, opts) => ({ ok: true, result: mergeCoveredAddresses(this.rows(), buildIncoming(rows), opts.mode).counts }),
       submit: async (rows, opts) => {
-        const num = (v: string | undefined): number => {
-          const n = Number(v ?? 0);
-          return Number.isFinite(n) && n >= 0 ? n : 0;
-        };
-        const numOrNull = (v: string | undefined): number | null => {
-          if (v == null || v === '') return null;
-          const n = Number(v);
-          return Number.isFinite(n) && n >= 0 ? n : null;
-        };
-        const parentKey = ({ Block: 'City', City: 'Governorate' } as Record<string, string>)[t] ?? '';
-
-        // Materialise each incoming CSV/XLSX row into a fully-
-        // typed `CoveredAddressRow`. Branch-name → id resolution
-        // and country-list re-attach happen here so the merge
-        // step below can compare apples to apples with what's
-        // already in `rows()`.
-        const incoming: CoveredAddressRow[] = rows.map(r => {
-          const addr = (r['address'] ?? '').trim();
-          const branchName = (r['branch'] ?? '').trim();
-          const branchId = branchByName.get(branchName.toLowerCase()) ?? '';
-          const country = countryByName.get(addr);
-          const translation = country ? { ...country.translation } : emptyTranslation();
-          const parent = country && this.isBuiltIn(t) && parentKey
-            ? String((country as any)[parentKey] ?? '')
-            : '';
-
-          return {
-            branchId,
-            address:          addr,
-            parent,
-            note:             r['note'] ?? '',
-            deliveryCharge:   num(r['deliveryCharge']),
-            minimumOrder:     num(r['minimumOrder']),
-            freeDeliveryOver: numOrNull(r['freeDeliveryOver']),
-            translation,
-            // Name-lock still applies if the address matches a
-            // country entry; otherwise it's user-managed.
-            newlyAdded:   !country,
-            isSelected:   false,
-            showInSearch: true,
-          };
-        });
-
-        // Pick the merge strategy by mode. `address` (lower-cased)
-        // is the primary key for matching against existing rows.
-        const keyOf = (r: { address: string }) => r.address.trim().toLowerCase();
-        const existing = this.rows();
-        let merged: CoveredAddressRow[];
-        let added = 0, updated = 0, skipped = 0;
-
-        switch (opts.mode) {
-          case 'override': {
-            // Replace All — drop existing entirely, keep only
-            // what was just imported.
-            merged = incoming;
-            added  = incoming.length;
-            break;
-          }
-          case 'add_only': {
-            // Keep existing exactly as-is; append only incoming
-            // rows whose address isn't already covered.
-            const taken = new Set<string>(existing.map(keyOf));
-            const newOnes = incoming.filter(r => !taken.has(keyOf(r)));
-            skipped = incoming.length - newOnes.length;
-            added   = newOnes.length;
-            merged  = [...existing, ...newOnes];
-            break;
-          }
-          case 'add_update':
-          default: {
-            // Merge by address — incoming wins on conflict.
-            const map = new Map<string, CoveredAddressRow>();
-            for (const r of existing) map.set(keyOf(r), r);
-            for (const r of incoming) {
-              const k = keyOf(r);
-              if (map.has(k)) updated++;
-              else            added++;
-              map.set(k, r);
-            }
-            merged = Array.from(map.values());
-            break;
-          }
-        }
-
-        // Stage the result. The user still has to click Save to
-        // persist — surface counts so the Complete screen tells
-        // them what landed.
+        // Stage the result. The user still has to click Save to persist; the counts say what landed.
+        const { merged, counts } = mergeCoveredAddresses(this.rows(), buildIncoming(rows), opts.mode);
         this.rows.set(merged);
-        return {
-          ok: true,
-          result: {
-            total:      incoming.length,
-            successful: added + updated,
-            failed:     0,
-            skipped,
-          },
-        };
+        return { ok: true, result: counts };
       },
       notes: {
         sections: [

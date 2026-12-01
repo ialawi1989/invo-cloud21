@@ -49,7 +49,8 @@ export class AccountService {
   getBulkImportProgress(): Promise<any> {
     return this.api.request(this.api.get('accounts/getAccountsBulkImportProgress'));
   }
-  importAccounts(accounts: unknown[]): Promise<any> {
+  /** `accounts` bare (legacy answer) or `{ rows, options: { onExisting, dryRun } }` (the shared import result). */
+  importAccounts(accounts: unknown): Promise<any> {
     return this.api.request(this.api.post('accounts/importAccounts', accounts));
   }
   async exportAccounts(type: 'csv' | 'xlsx'): Promise<void> {

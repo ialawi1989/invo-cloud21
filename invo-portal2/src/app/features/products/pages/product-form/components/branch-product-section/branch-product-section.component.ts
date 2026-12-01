@@ -1190,8 +1190,10 @@ export class BranchProductSectionComponent implements OnInit {
     rows: ImportRow[],
     mode: ImportMode,
     fallbackIdx: number,
-  ): { added: number; updated: number; skipped: number } {
+  ): { added: number; updated: number; skipped: number; skippedRows: { index: number; name: string; reason: string }[] } {
     let added = 0, updated = 0, skipped = 0;
+    const skippedRows: { index: number; name: string; reason: string }[] = [];
+    const skip = (index: number, name: string, reason: string) => { skipped++; skippedRows.push({ index, name, reason }); };
 
     // `replace` wipes the target branches first — but never rows that are
     // linked to a bill / invoice / transfer.
@@ -1213,14 +1215,16 @@ export class BranchProductSectionComponent implements OnInit {
 
     const field = kind === 'serials' ? 'serial' : 'batch';
 
-    for (const row of rows) {
+    for (let n = 0; n < rows.length; n++) {
+      const row = rows[n];
+      const label = String(row[field] ?? '').trim();
       const idx = this.resolveBranchByName(String(row['branch'] ?? ''), fallbackIdx);
-      if (idx === null) { skipped++; continue; }
+      if (idx === null) { skip(n, label, this.translate.instant('PRODUCTS.FORM.IO_SKIP_UNKNOWN_BRANCH', { name: String(row['branch'] ?? '') })); continue; }
       const arr = this.arrayOf(idx, kind);
-      if (!arr) { skipped++; continue; }
+      if (!arr) { skip(n, label, this.translate.instant('PRODUCTS.FORM.IO_SKIP_UNKNOWN_BRANCH', { name: String(row['branch'] ?? '') })); continue; }
 
-      const key = String(row[field] ?? '').trim();
-      if (!key) { skipped++; continue; }
+      const key = label;
+      if (!key) { skip(n, '', this.translate.instant('PRODUCTS.FORM.IO_SKIP_KEY_MISSING')); continue; }
 
       const existingIdx = arr.controls.findIndex(
         g => String((g.getRawValue() as any)[field] ?? '').trim().toLowerCase() === key.toLowerCase(),
@@ -1229,7 +1233,8 @@ export class BranchProductSectionComponent implements OnInit {
       if (existingIdx >= 0) {
         // `add` never overwrites; `upsert`/`replace` update in place, and a
         // server-locked (disabled) row is left alone either way.
-        if (mode === 'add' || arr.at(existingIdx).disabled) { skipped++; continue; }
+        if (mode === 'add') { skip(n, key, this.translate.instant('PRODUCTS.FORM.IO_SKIP_EXISTS')); continue; }
+        if (arr.at(existingIdx).disabled) { skip(n, key, this.translate.instant('PRODUCTS.FORM.IO_SKIP_LOCKED')); continue; }
         arr.at(existingIdx).patchValue(this.rowToValue(kind, row), { emitEvent: false });
         updated++;
         continue;
@@ -1249,7 +1254,7 @@ export class BranchProductSectionComponent implements OnInit {
       // One emission for the whole batch — keeps the model sync + tick cheap.
       this.rows.updateValueAndValidity();
     }
-    return { added, updated, skipped };
+    return { added, updated, skipped, skippedRows };
   }
 
   /** File cells → the shape `buildSerialGroup` / `buildBatchGroup` expect.

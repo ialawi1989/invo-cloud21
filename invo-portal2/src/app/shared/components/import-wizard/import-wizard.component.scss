@@ -426,6 +426,49 @@
     gap: 8px;
   }
 
+  &__opt-note {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ui-muted);
+    line-height: 1.45;
+  }
+
+  &__drop {
+    border: 2px dashed var(--ui-line);
+    border-radius: 12px;
+    background: var(--ui-surface-1);
+    transition: border-color 120ms ease, background 120ms ease;
+
+    &--active, &--selected { border-color: var(--ui-x-a7f3d0); background: var(--ui-x-e6f7f7); }
+  }
+  &__drop-label {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 36px 20px; cursor: pointer; text-align: center;
+  }
+  &__drop-title, &__drop-file { font-size: 14px; font-weight: 600; color: var(--ui-text); }
+  &__drop-hint { font-size: 12px; color: var(--ui-muted); }
+
+  &__sections { display: flex; flex-direction: column; gap: 6px; }
+  &__section-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; border: 1px solid var(--ui-line); border-radius: 8px; font-size: 13px;
+    &--empty { opacity: .55; }
+  }
+
+  &__result-table {
+    width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 12.5px;
+    th, td { padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--ui-line); }
+    th:first-child, td:first-child { text-align: start; }
+  }
+  &__result-bad { color: var(--ui-red-text); font-weight: 700; }
+
+  &__errors { margin-top: 16px; text-align: start; }
+  &__errors-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ui-red-text); }
+  }
+  &__errors-wrap { max-height: 220px; overflow: auto; }
+
   &__section-title {
     margin: 0 0 4px;
     font-size: 13px;
@@ -552,7 +595,7 @@
 
   &__counts {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
     gap: 8px;
     text-align: center;
 
@@ -567,6 +610,7 @@
 
     &--ok   { background: var(--ui-green-soft) !important; border-color: var(--ui-x-a7f3d0) !important; strong { color: var(--ui-green-text); } }
     &--err  { background: var(--ui-red-soft) !important; border-color: var(--ui-red-soft-2) !important; strong { color: var(--ui-red-text); } }
+    &--upd  { background: var(--ui-x-e6f7f7) !important; border-color: var(--ui-x-e6f7f7) !important; strong { color: #0e7490; } }
     &--warn { background: var(--ui-amber-soft) !important; border-color: var(--ui-amber-soft-2) !important; strong { color: var(--ui-amber-text); } }
   }
 

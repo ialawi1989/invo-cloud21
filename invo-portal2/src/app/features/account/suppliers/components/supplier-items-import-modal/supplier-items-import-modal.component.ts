@@ -11,8 +11,41 @@ import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 /** One row of the file: the product's barcode, the supplier's own code, minimum order and unit cost. */
-export interface SupplierImportLine { barcode: string; SIC: string; minimumOrder: number; unitCost: number }
+export interface SupplierImportLine { barcode: string; SIC: string; minimumOrder: number; unitCost: number; /** 1-based file row (header = 1) */ row: number }
 export interface SupplierImportResult { lines: SupplierImportLine[]; errors: { row: number; barcode: string; SIC: string; reason: string }[] }
+
+/**
+ * Every row of the file is accounted for: it becomes a line, or an error with its file row and reason
+ * (no barcode, a barcode already on an earlier row, a quantity / cost that is not a non-negative number).
+ * `rows` are the data rows without the header, so the first is file row 2.
+ */
+export function parseSupplierItemRows(rows: any[][]): { lines: SupplierImportLine[]; errors: SupplierImportResult['errors'] } {
+  const lines: SupplierImportLine[] = [];
+  const errors: SupplierImportResult['errors'] = [];
+  const seen = new Map<string, number>();
+  const num = (v: any): number | null => {
+    if (v === undefined || v === null || String(v).trim() === '') return 0;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  rows.forEach((r, i) => {
+    if (!r[0] && !r[1] && !r[2] && !r[3]) return;
+    const row = i + 2;
+    const barcode = String(r[0] ?? '').trim();
+    const SIC = String(r[1] ?? '');
+    const fail = (reason: string): void => { errors.push({ row, barcode, SIC, reason }); };
+    if (!barcode) return fail('Barcode is required');
+    const first = seen.get(barcode.toLowerCase());
+    if (first) return fail(`Barcode is already on row ${first}`);
+    const minimumOrder = num(r[2]);
+    if (minimumOrder === null) return fail('Minimum order must be a number of 0 or more');
+    const unitCost = num(r[3]);
+    if (unitCost === null) return fail('Unit cost must be a number of 0 or more');
+    seen.set(barcode.toLowerCase(), row);
+    lines.push({ barcode, SIC, minimumOrder, unitCost, row });
+  });
+  return { lines, errors };
+}
 
 const TEMPLATE = [
   ['Barcode', 'Supplier Item Code', 'Minimum Order', 'Unit Cost'],
@@ -89,14 +122,7 @@ export class SupplierItemsImportModalComponent {
   }
 
   importRows(): void {
-    const lines: SupplierImportLine[] = [];
-    const errors: SupplierImportResult['errors'] = [];
-    this.rows().forEach((r, i) => {
-      if (!r[0] && !r[1] && !r[2] && !r[3]) return;
-      const barcode = String(r[0] ?? '').trim();
-      if (!barcode) { errors.push({ row: i + 2, barcode: '', SIC: String(r[1] ?? ''), reason: 'Barcode is required' }); return; }
-      lines.push({ barcode, SIC: String(r[1] ?? ''), minimumOrder: Number(r[2]) || 0, unitCost: Number(r[3]) || 0 });
-    });
+    const { lines, errors } = parseSupplierItemRows(this.rows());
     this.ref.close({ lines, errors });
   }
 }

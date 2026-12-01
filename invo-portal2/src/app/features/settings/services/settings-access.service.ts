@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { PrivilegeService } from '../../../core/auth/privileges/privilege.service';
 import { FeatureService } from '../../../core/auth/feature.service';
 import { ModalService } from '../../../shared/modal/modal.service';
@@ -13,6 +13,7 @@ export class SettingsAccessService {
   private readonly privileges = inject(PrivilegeService);
   private readonly features   = inject(FeatureService);
   private readonly modal      = inject(ModalService);
+  private readonly injector   = inject(Injector);
 
   canAccess(item: SettingItem): boolean {
     if (item.feature && !this.features.isEnabled(item.feature)) return false;
@@ -35,10 +36,15 @@ export class SettingsAccessService {
     return this.accessibleItems(group).find(i => !!i.link);
   }
 
-  async openPopup(popup: { component: any; size?: string }): Promise<void> {
+  async openPopup(popup: SettingItem['popup'] & {}): Promise<void> {
     const component = typeof popup.component === 'function'
       ? await popup.component()
       : popup.component;
-    this.modal.open(component, { size: (popup.size as any) ?? 'md', closeOnBackdrop: true });
+    const data = popup.data ? await popup.data(this.injector) : undefined;
+    this.modal.open(component, {
+      size: (popup.size as any) ?? 'md',
+      closeOnBackdrop: popup.closeOnBackdrop ?? true,
+      ...(data !== undefined ? { data } : {}),
+    });
   }
 }

@@ -200,8 +200,14 @@ export interface BlogReportPost {
 export interface ImportPostsResult {
   imported: number;
   failed:   number;
-  created:  string[];
-  errors:   { index: number; title?: string; error: string }[];
+  /** New posts. (Was the list of new ids; that list is `createdIds`.) */
+  created:  number;
+  updated?: number;
+  skipped?: number;
+  createdIds?: string[];
+  errors:   { index: number; title?: string; error: string; name?: string; row?: number; section?: string }[];
+  sections?: { key: string; created: number; updated: number; skipped: number; failed: number }[];
+  dryRun?:  boolean;
 }
 
 /** Result of a bulk status-update / delete (per-id processing). */

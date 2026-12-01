@@ -36,11 +36,69 @@ export interface ImportMode {
   warn?:       boolean;
 }
 
+/** One row (or record) the import could not write, with why. */
+export interface ImportErrorItem {
+  /** 1-based data row in the file, when the backend knows it. */
+  row?:     number;
+  name:     string;
+  error:    string;
+  /** Which part of a multi-part import (e.g. 'products', 'options'). */
+  section?: string;
+}
+
+/** Per-part totals for imports that write several kinds of record. */
+export interface ImportSectionCounts {
+  key:     string;
+  /** i18n key or plain label; the wizard translates it when it can. */
+  label?:  string;
+  created: number;
+  updated: number;
+  skipped: number;
+  failed:  number;
+}
+
 export interface ImportSummaryCounts {
   total:      number;
+  /** Everything written: `created + updated` when those are reported. */
   successful: number;
   failed:     number;
   skipped:    number;
+  /** New records. Set (together with `updated`) when the backend can tell
+   *  creates from updates — the Done step then shows "Created / Updated"
+   *  instead of one "Imported" number. */
+  created?:   number;
+  /** Existing records that were matched and updated. */
+  updated?:   number;
+  /** Every row that was not imported, with its reason. Shown on the Done
+   *  step and downloadable as CSV. */
+  errors?:    ImportErrorItem[];
+  sections?:  ImportSectionCounts[];
+}
+
+/** What to do with a row that matches a record that already exists. */
+export type ImportOnExisting = 'update' | 'skip';
+/** What an empty cell means on an existing record. */
+export type ImportEmptyCells = 'keep' | 'clear';
+
+/** Options-step toggles for "this row already exists" handling. */
+export interface ImportExistingConfig {
+  default?: ImportOnExisting;
+  /** i18n key for the section title. Defaults to "Existing records". */
+  label?: string;
+  /** Also offer "Empty cells: Keep the current value / Clear the value". */
+  emptyCells?: boolean;
+  /** i18n key for the line under the empty-cells toggle. */
+  emptyCellsHint?: string;
+}
+
+export interface ImportSubmitOptions {
+  /** Line (1-based data row in the pasted / uploaded file) of each submitted row, in order.
+   *  Backends number errors by position in the request; `toImportResult` maps that back. */
+  lines:          number[];
+  mode:           string;
+  skipDuplicates: boolean;
+  onExisting:     ImportOnExisting;
+  emptyCells:     ImportEmptyCells;
 }
 
 export interface ImportSubmitResult {
@@ -50,6 +108,19 @@ export interface ImportSubmitResult {
   /** Counts shown on the Complete step. If omitted, the wizard
    *  derives them from the rows it sent. */
   result?: ImportSummaryCounts;
+}
+
+/** Upload a single non-tabular file (e.g. an Invo `.invobk` backup) instead of
+ *  pasting / picking CSV rows. The Preview step lists `inspect()`'s sections. */
+export interface ImportFileSource {
+  /** `accept` attribute and the extension the file name must end with. */
+  accept:    string;
+  extension: string;
+  /** i18n keys for the drop-zone texts. */
+  dropTitle?: string;
+  dropHint?:  string;
+  /** Reads the file locally and says what is in it. Throw to reject it. */
+  inspect: (file: File) => Promise<{ sections: { label: string; count: number }[] }>;
 }
 
 export interface ImportWizardConfig {
@@ -85,16 +156,33 @@ export interface ImportWizardConfig {
   modes?:       ImportMode[];
   defaultMode?: string;
 
+  /** Adds the "Existing records: Update them / Skip them" choice (and
+   *  optionally "Empty cells") to the Options step. Pair it with a backend
+   *  that reports `created` / `updated` so the Done step can say which. */
+  existing?: ImportExistingConfig;
+
   /** Called once before `submit`. Return a non-empty string to
    *  abort with that message (e.g. "an import is already in
    *  progress for this label"). */
   preflight?: () => Promise<string | null>;
 
+  /** Switches the Upload step to a single-file drop zone. Use `submitFile`
+   *  instead of `submit`; `columns` / `templateRows` are not used. */
+  fileSource?: ImportFileSource;
+  submitFile?: (file: File, opts: ImportSubmitOptions) => Promise<ImportSubmitResult>;
+  checkFile?:  (file: File, opts: ImportSubmitOptions) => Promise<ImportSubmitResult>;
+
+  /** Optional server-side dry run. When set, a Review step runs it after the
+   *  options and shows what WILL be created / updated / skipped and which rows
+   *  will fail, with reasons, before anything is written. Same contract as
+   *  `submit`; the backend must not write. */
+  check?: (rows: ImportRow[], opts: ImportSubmitOptions) => Promise<ImportSubmitResult>;
+
   /** Final submit. Receives the rows that passed validation
    *  (and weren't skipped as duplicates). */
   submit: (
     rows: ImportRow[],
-    opts: { mode: string; skipDuplicates: boolean },
+    opts: ImportSubmitOptions,
   ) => Promise<ImportSubmitResult>;
 
   /** Optional Guidelines block rendered at the bottom of the

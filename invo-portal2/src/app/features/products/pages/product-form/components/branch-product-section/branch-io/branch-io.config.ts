@@ -3,7 +3,10 @@
 //
 // Import reuses the shared `<app-import-wizard>` (upload → preview →
 // options → import → done, CSV + XLSX, template download, per-row
-// validation) rather than shipping a second wizard. This file owns the
+// validation) rather than shipping a second wizard. There is no server
+// call: rows are applied to the product form's own FormArray (and saved
+// with the product), so there is no server dry run / Review step, and
+// "existing records" is the Add / Update / Replace mode below. This file owns the
 // column schema, the per-row rules and the export writer; the section
 // component owns the FormArray mutation.
 // ────────────────────────────────────────────────────────────────────
@@ -42,7 +45,7 @@ export interface BranchImportCtx {
   apply: (
     rows: ImportRow[],
     mode: ImportMode,
-  ) => { added: number; updated: number; skipped: number };
+  ) => { added: number; updated: number; skipped: number; skippedRows?: { index: number; name: string; reason: string }[] };
 }
 
 // ─── Column schemas ───────────────────────────────────────────────────
@@ -176,11 +179,16 @@ export function buildBranchImportConfig(
       const res = ctx.apply(rows, (opts.mode || 'add') as ImportMode);
       return {
         ok: true,
+        // Same counts as every other import: the Done step shows Created / Updated / Skipped.
         result: {
           total:      rows.length,
+          created:    res.added,
+          updated:    res.updated,
           successful: res.added + res.updated,
           failed:     0,
           skipped:    res.skipped,
+          // Every row that did not land, with why, on the file's own line numbers.
+          errors:     (res.skippedRows ?? []).map(s => ({ row: opts.lines[s.index] ?? s.index + 1, name: s.name, error: s.reason })),
         },
       };
     },

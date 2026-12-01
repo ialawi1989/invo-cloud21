@@ -26,6 +26,40 @@ const TEMPLATE = [
  * Price, DiscountTotal — first row is the header). Only rows with a barcode are kept; the caller
  * matches them to products and reports the barcodes it could not find.
  */
+/**
+ * Rows of the file (without the header, so the first is file row 2) → lines, plus one message per row that
+ * cannot be used: no barcode, or a quantity / price / discount that is filled in but not a number (it would
+ * otherwise silently become the default), or a negative quantity or price.
+ */
+export function parseImportLineRows(
+  data: any[][], t: (key: string, params?: any) => string,
+): { ok: ImportedLine[]; bad: string[] } {
+  const ok: ImportedLine[] = [];
+  const bad: string[] = [];
+  data.forEach((r, i) => {
+    const row = i + 2;
+    const name = String(r[0] ?? '').trim();
+    const barcode = String(r[1] ?? '').trim();
+    if (!name && !barcode && (r[2] ?? '') === '' && (r[3] ?? '') === '') return;
+    if (!barcode) { bad.push(t('DOC_IMPORT.ROW_NO_BARCODE', { row, name })); return; }
+    const fields: [string, any, boolean][] = [['qty', r[2], true], ['price', r[3], true], ['discount', r[4], false]];
+    for (const [field, raw, nonNegative] of fields) {
+      const s = String(raw ?? '').trim();
+      if (s === '') continue;
+      const n = Number(s);
+      if (!Number.isFinite(n)) { bad.push(t('DOC_IMPORT.ROW_BAD_NUMBER', { row, field, name })); return; }
+      if (nonNegative && n < 0) { bad.push(t('DOC_IMPORT.ROW_NEGATIVE', { row, field, name })); return; }
+    }
+    ok.push({
+      barcode, productName: name,
+      qty: parseNumberField(r[2], 1) as number,
+      price: parseNumberField(r[3], null),
+      discountTotal: parseNumberField(r[4], 0) as number,
+    });
+  });
+  return { ok, bad };
+}
+
 @Component({
   selector: 'app-doc-import-lines-modal',
   standalone: true,
@@ -102,20 +136,7 @@ export class DocImportLinesModalComponent {
       const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const data: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
-      const ok: ImportedLine[] = [];
-      const bad: string[] = [];
-      data.slice(1).forEach((r, i) => {
-        const name = String(r[0] ?? '').trim();
-        const barcode = String(r[1] ?? '').trim();
-        if (!name && !barcode && r[2] === '' && r[3] === '') return;
-        if (!barcode) { bad.push(this.lang.instant('DOC_IMPORT.ROW_NO_BARCODE', { row: i + 2, name })); return; }
-        ok.push({
-          barcode, productName: name,
-          qty: parseNumberField(r[2], 1) as number,
-          price: parseNumberField(r[3], null),
-          discountTotal: parseNumberField(r[4], 0) as number,
-        });
-      });
+      const { ok, bad } = parseImportLineRows(data.slice(1), (k, p) => this.lang.instant(k, p));
       this.rows.set(ok);
       this.skipped.set(bad);
     } catch {

@@ -1,3 +1,4 @@
+import { Injector } from '@angular/core';
 // Single source of truth for the Settings landing tiles. Consumed by the Settings page
 // and by the top-bar global search, so a new tile is searchable the moment it is added.
 
@@ -12,7 +13,7 @@ export interface SettingItem {
   queryParams?: Record<string, string>;
   privilege?:  string;
   feature?:    string;
-  popup?:      { component: any; size?: string };
+  popup?:      { component: any; size?: string; /** builds the MODAL_DATA the component opens with */ data?: (injector: Injector) => any | Promise<any>; closeOnBackdrop?: boolean };
   /** i18n namespace prefix for this tile's destination. The settings
    *  search walks every translation under this prefix and folds it
    *  into the matcher's corpus — so any phrase visible inside the
@@ -254,7 +255,10 @@ export const SETTINGS_GROUPS: SettingGroup[] = [
         i18nPrefix: 'NOTIFICATIONS_SETTINGS' },
       { label: 'SETTINGS.ITEMS.IMPORT_FROM_INVO',   description: 'SETTINGS.ITEMS.IMPORT_FROM_INVO_DESC',   privilege: 'companySettingsSecurity.access',
         i18nPrefix: 'SETTINGS.IMPORT_FROM_INVO',
-        popup: { component: () => import('./components/import-from-invo/import-from-invo.component').then(m => m.ImportFromInvoComponent), size: 'md' } },
+        popup: {
+          component: () => import('../../shared/components/import-wizard/import-wizard.component').then(m => m.ImportWizardComponent),
+          data: async (injector) => (await import('./components/import-from-invo/invo-import.config')).buildInvoImportConfig(injector),
+          size: 'lg', closeOnBackdrop: false } },
     ],
   },
 ];

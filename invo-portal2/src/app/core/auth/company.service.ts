@@ -185,9 +185,13 @@ export class CompanyService {
 
   // ─── Import company data from .invobk file ────────────────────────────────
 
-  async importCompanyData(file: File): Promise<any> {
+  /** `dryRun` checks the file and reports what would happen without writing; `onExisting` says what to do
+   *  with records that already exist (matched by name). */
+  async importCompanyData(file: File, opts: { dryRun?: boolean; onExisting?: 'update' | 'skip' } = {}): Promise<any> {
     const formData = new FormData();
     formData.append('filename', file.name);
+    if (opts.dryRun) formData.append('dryRun', 'true');
+    if (opts.onExisting) formData.append('onExisting', opts.onExisting);
     formData.append('filedata', file);
     return firstValueFrom(
       this.http.post<any>(`${this.baseUrl}company/importCompanyData`, formData)

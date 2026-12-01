@@ -1,7 +1,8 @@
 import { TranslateService } from '@ngx-translate/core';
 
 import type { BlogApi } from '../../services/blog-api';
-import type { ImportWizardConfig, ImportRow } from '@shared/components/import-wizard/import-wizard.types';
+import type { ImportWizardConfig, ImportRow, ImportSubmitOptions } from '@shared/components/import-wizard/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/import-result';
 
 /**
  * Config for the shared `<app-import-wizard>` that imports blog posts.
@@ -18,6 +19,32 @@ export function buildBlogImportConfig(opts: {
   const t = (k: string) => translate.instant(k);
   const split = (v?: string) =>
     (v ?? '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+
+  const send = async (rows: ImportRow[], o: ImportSubmitOptions, dryRun: boolean) => {
+    const posts = rows.map(r => {
+      const lang = (r['language'] || defaultLang || 'en').trim();
+      return {
+        defaultLanguage: lang,
+        status: (r['status'] || 'draft').trim(),
+        translations: {
+          [lang]: {
+            title:   r['title'] ?? '',
+            slug:    r['slug'] ?? '',
+            excerpt: r['excerpt'] ?? '',
+            content: r['content'] ?? '',
+          },
+        },
+        taxonomyNames: { categories: split(r['categories']), tags: split(r['tags']) },
+      };
+    });
+    try {
+      // `api.importPosts` returns the unwrapped data, toImportResult reads the envelope.
+      const data = await api.importPosts({ source: 'json', posts, onExisting: o.onExisting, dryRun });
+      return toImportResult({ success: true, data }, rows.length, {}, o.lines);
+    } catch (e: any) {
+      return { ok: false, msg: e?.message || t('COMMON.SAVE_FAILED') };
+    }
+  };
 
   return {
     title: t('BLOG.LIST.MA_IMPORT'),
@@ -43,38 +70,11 @@ export function buildBlogImportConfig(opts: {
       return { errors };
     },
     duplicateKey: (cells: ImportRow) => (cells['slug'] || cells['title'] || '').toLowerCase(),
-    async submit(rows: ImportRow[]) {
-      const posts = rows.map(r => {
-        const lang = (r['language'] || defaultLang || 'en').trim();
-        return {
-          defaultLanguage: lang,
-          status: (r['status'] || 'draft').trim(),
-          translations: {
-            [lang]: {
-              title:   r['title'] ?? '',
-              slug:    r['slug'] ?? '',
-              excerpt: r['excerpt'] ?? '',
-              content: r['content'] ?? '',
-            },
-          },
-          taxonomyNames: { categories: split(r['categories']), tags: split(r['tags']) },
-        };
-      });
-      try {
-        const res = await api.importPosts({ source: 'json', posts });
-        return {
-          ok: true,
-          result: {
-            total:      rows.length,
-            successful: res.imported ?? rows.length,
-            failed:     res.failed ?? 0,
-            skipped:    rows.length - (res.imported ?? rows.length) - (res.failed ?? 0),
-          },
-        };
-      } catch (e: any) {
-        return { ok: false, msg: e?.message || t('COMMON.SAVE_FAILED') };
-      }
-    },
+    // The existing-post match is the post's URL slug (in its language).
+    existing: { default: 'update' },
+    // Server dry run: same row checks and slug matching as the import, nothing written.
+    check:  (rows: ImportRow[], o: ImportSubmitOptions) => send(rows, o, true),
+    submit: (rows: ImportRow[], o: ImportSubmitOptions) => send(rows, o, false),
     notes: {
       sections: [
         { title: 'BLOG.IMPORT.GUIDE_TITLE', items: ['BLOG.IMPORT.GUIDE_1', 'BLOG.IMPORT.GUIDE_2', 'BLOG.IMPORT.GUIDE_3'] },

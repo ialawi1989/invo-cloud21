@@ -19,18 +19,25 @@ import {
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 import { parseCsv } from './csv-parser';
+import { importErrorsToCsv } from './import-result';
 import { readXlsx } from './xlsx-reader';
 import { buildXlsxBlob } from './xlsx-writer';
 import {
   AnnotatedRow,
   ImportRow,
+  ImportEmptyCells,
+  ImportOnExisting,
   ImportSubmitResult,
   ImportSummaryCounts,
   ImportWizardConfig,
 } from './import-wizard.types';
+import {
+  SegmentedToggleComponent,
+  SegmentedToggleOption,
+} from '@shared/components/segmented-toggle/segmented-toggle.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-type WizardStep = 'upload' | 'preview' | 'options' | 'importing' | 'complete';
+type WizardStep = 'upload' | 'preview' | 'options' | 'review' | 'importing' | 'complete';
 
 /**
  * Generic Import wizard.
@@ -57,6 +64,7 @@ type WizardStep = 'upload' | 'preview' | 'options' | 'importing' | 'complete';
     ModalHeaderComponent,
     ModalFooterComponent,
     DropdownMenuBtnComponent,
+    SegmentedToggleComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './import-wizard.component.html',
@@ -78,6 +86,18 @@ export class ImportWizardComponent {
    *  `pasted` whenever the user pastes or picks a file. */
   rows = signal<AnnotatedRow[]>([]);
 
+  /** File-source mode (e.g. `.invobk`): the picked file and what is inside it. */
+  file         = signal<File | null>(null);
+  fileSections = signal<{ label: string; count: number }[]>([]);
+  dragOver     = signal<boolean>(false);
+  fileTotal    = computed<number>(() => this.fileSections().reduce((n, s) => n + s.count, 0));
+
+  /** Something to go on with: parsed rows, or a picked file. */
+  hasInput  = computed<boolean>(() => this.data.fileSource ? !!this.file() : this.rows().length > 0);
+
+  /** Server dry-run outcome shown on the Review step. */
+  checkResult = signal<ImportSummaryCounts | null>(null);
+
   validCount     = computed<number>(() => this.rows().filter(r => r.status === 'valid').length);
   invalidCount   = computed<number>(() => this.rows().filter(r => r.status === 'invalid').length);
   duplicateCount = computed<number>(() => this.rows().filter(r => r.status === 'duplicate').length);
@@ -93,11 +113,32 @@ export class ImportWizardComponent {
 
   mode             = signal<string>('');
   skipDuplicates   = signal<boolean>(false);
+  /** "Existing records" choice — only meaningful when `data.existing` is set. */
+  onExisting       = signal<ImportOnExisting>('update');
+  emptyCells       = signal<ImportEmptyCells>('keep');
+
+  readonly onExistingOptions: SegmentedToggleOption<ImportOnExisting>[] = [
+    { value: 'update', label: 'COMMON.IMPORT_WIZARD.EXISTING_UPDATE' },
+    { value: 'skip',   label: 'COMMON.IMPORT_WIZARD.EXISTING_SKIP' },
+  ];
+  readonly emptyCellsOptions: SegmentedToggleOption<ImportEmptyCells>[] = [
+    { value: 'keep',  label: 'COMMON.IMPORT_WIZARD.EMPTY_KEEP' },
+    { value: 'clear', label: 'COMMON.IMPORT_WIZARD.EMPTY_CLEAR' },
+  ];
 
   result = signal<ImportSummaryCounts | null>(null);
+  /** True when the backend reported created vs updated separately. */
+  splitCounts = signal<boolean>(false);
 
   // ─── Derived flags ──────────────────────────────────────────────────
   hasModes = computed<boolean>(() => (this.data.modes?.length ?? 0) > 0);
+  /** Rows (or the file) that can be submitted. */
+  canSubmit = computed<boolean>(() => this.data.fileSource ? !!this.file() : this.submittable().length > 0);
+  hasCheck  = computed<boolean>(() => this.data.fileSource ? !!this.data.checkFile : !!this.data.check);
+
+  /** The Options step exists when there are modes or an existing-records choice. */
+  hasExisting = computed<boolean>(() => !!this.data.existing);
+  hasOptions  = computed<boolean>(() => this.hasModes() || this.hasExisting());
 
   /** Translation key for the currently-picked mode's label, or empty
    *  when no modes are configured. Drives the "Import mode: …" line
@@ -114,7 +155,8 @@ export class ImportWizardComponent {
       { key: 'upload',    label: 'COMMON.IMPORT_WIZARD.STEP_UPLOAD' },
       { key: 'preview',   label: 'COMMON.IMPORT_WIZARD.STEP_PREVIEW' },
     ];
-    if (this.hasModes()) items.push({ key: 'options', label: 'COMMON.IMPORT_WIZARD.STEP_OPTIONS' });
+    if (this.hasOptions()) items.push({ key: 'options', label: 'COMMON.IMPORT_WIZARD.STEP_OPTIONS' });
+    if (this.hasCheck()) items.push({ key: 'review', label: 'COMMON.IMPORT_WIZARD.STEP_REVIEW' });
     items.push(
       { key: 'importing', label: 'COMMON.IMPORT_WIZARD.STEP_IMPORT' },
       { key: 'complete',  label: 'COMMON.IMPORT_WIZARD.STEP_DONE' },
@@ -133,6 +175,7 @@ export class ImportWizardComponent {
     // changes it we never overwrite it.
     const m = this.data.modes ?? [];
     this.mode.set(this.data.defaultMode ?? m[0]?.value ?? '');
+    this.onExisting.set(this.data.existing?.default ?? 'update');
   }
 
   // ─── Parse + validate pipeline ──────────────────────────────────────
@@ -289,24 +332,127 @@ export class ImportWizardComponent {
 
   // ─── Step navigation ────────────────────────────────────────────────
 
-  /** Continue from Preview. If modes are configured, route through
-   *  Options; otherwise go straight to Importing. */
+  /** Continue from Preview: Options if there are any, else the server check
+   *  (when configured), else straight to the import. */
   continueFromPreview(): void {
-    if (this.submittable().length === 0) return;
-    this.step.set(this.hasModes() ? 'options' : 'importing');
-    if (!this.hasModes()) this.runImport();
+    if (!this.canSubmit()) return;
+    if (this.hasOptions()) { this.step.set('options'); return; }
+    this.advanceToImport();
   }
 
+  /** Options → (Review →) Import. */
   startImport(): void {
-    if (this.submittable().length === 0) return;
+    if (!this.canSubmit()) return;
+    this.advanceToImport();
+  }
+
+  private advanceToImport(): void {
+    if (this.hasCheck()) { void this.runCheck(); return; }
     this.step.set('importing');
-    this.runImport();
+    void this.runImport();
+  }
+
+  /** Review → Import (the dry run already passed). */
+  confirmImport(): void {
+    this.step.set('importing');
+    void this.runImport();
+  }
+
+  /** Back from Review to wherever the user came from. */
+  backFromReview(): void {
+    this.step.set(this.hasOptions() ? 'options' : 'preview');
+  }
+
+  /** The server dry run: what will be created / updated / skipped / rejected. */
+  private async runCheck(): Promise<void> {
+    this.loading.set(true);
+    this.errorMsg.set('');
+    try {
+      if (this.data.preflight) {
+        const blockMsg = await this.data.preflight();
+        if (blockMsg) { this.errorMsg.set(blockMsg); return; }
+      }
+      const opts = this.submitOptions();
+      const res: ImportSubmitResult = this.data.fileSource
+        ? await this.data.checkFile!(this.file()!, opts)
+        : await this.data.check!(this.submittable(), opts);
+      if (!res.ok) { this.errorMsg.set(res.msg || 'Could not check the file.'); return; }
+      this.checkResult.set(res.result ?? null);
+      this.step.set('review');
+    } catch (err: any) {
+      this.errorMsg.set(err?.message || 'Could not check the file.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private submitOptions() {
+    const skip = this.skipDuplicates();
+    return {
+      lines: this.data.fileSource ? [] : this.rows()
+        .filter(r => r.status === 'valid' || (r.status === 'duplicate' && !skip))
+        .map(r => r.line),
+      mode:           this.mode(),
+      skipDuplicates: this.skipDuplicates(),
+      onExisting:     this.hasExisting() ? this.onExisting() : 'update' as ImportOnExisting,
+      emptyCells:     this.hasExisting() ? this.emptyCells() : 'keep' as ImportEmptyCells,
+    };
+  }
+
+  // ─── File-source upload ─────────────────────────────────────────────
+
+  onSourceFileInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (f) void this.setSourceFile(f);
+  }
+
+  onSourceDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(false);
+    const f = event.dataTransfer?.files?.[0];
+    if (f) void this.setSourceFile(f);
+  }
+
+  private async setSourceFile(f: File): Promise<void> {
+    const src = this.data.fileSource!;
+    this.errorMsg.set('');
+    this.file.set(null);
+    this.fileSections.set([]);
+    this.fileName.set(f.name);
+    if (!f.name.toLowerCase().endsWith(src.extension.toLowerCase())) {
+      this.errorMsg.set(`Choose a ${src.extension} file.`);
+      return;
+    }
+    this.loading.set(true);
+    try {
+      const info = await src.inspect(f);
+      this.fileSections.set(info.sections);
+      this.file.set(f);
+    } catch (err: any) {
+      this.errorMsg.set(err?.message || 'Could not read the file.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** Downloads the not-imported rows (from the Review or the Done step). */
+  downloadErrors(errors: { row?: number; name: string; error: string; section?: string }[] | undefined): void {
+    if (!errors?.length) return;
+    this.saveBlob(
+      new Blob([importErrorsToCsv(errors)], { type: 'text/csv;charset=utf-8' }),
+      `${this.data.templateName || 'import'}-errors.csv`,
+    );
   }
 
   reset(): void {
     this.pasted.set('');
     this.fileName.set('');
     this.rows.set([]);
+    this.file.set(null);
+    this.fileSections.set([]);
+    this.checkResult.set(null);
     this.errorMsg.set('');
     this.result.set(null);
     this.step.set('upload');
@@ -328,28 +474,30 @@ export class ImportWizardComponent {
           this.errorMsg.set(blockMsg);
           // Drop back to Preview so the user can read the message
           // alongside the rows; importing-step is a dead end here.
-          this.step.set(this.hasModes() ? 'options' : 'preview');
+          this.step.set(this.hasOptions() ? 'options' : 'preview');
           return;
         }
       }
 
-      const res: ImportSubmitResult = await this.data.submit(rows, {
-        mode:           this.mode(),
-        skipDuplicates: this.skipDuplicates(),
-      });
+      const submitOpts = this.submitOptions();
+      const res: ImportSubmitResult = this.data.fileSource
+        ? await this.data.submitFile!(this.file()!, submitOpts)
+        : await this.data.submit(rows, submitOpts);
 
       if (!res.ok) {
         this.errorMsg.set(res.msg || 'Import failed.');
-        this.step.set(this.hasModes() ? 'options' : 'preview');
+        this.step.set(this.hasCheck() ? 'review' : this.hasOptions() ? 'options' : 'preview');
         return;
       }
 
       const counts: ImportSummaryCounts = res.result ?? {
-        total:      this.rows().length,
+        total:      this.data.fileSource ? this.fileTotal() : this.rows().length,
         successful: rows.length,
         failed:     this.invalidCount(),
         skipped:    this.skipDuplicates() ? this.duplicateCount() : 0,
       };
+      // `created`/`updated` present → the Done step splits them.
+      this.splitCounts.set(counts.created !== undefined || counts.updated !== undefined);
       this.result.set(counts);
       // Pre-set the modal result so backdrop-dismiss after this
       // point still surfaces the import counts to the caller.

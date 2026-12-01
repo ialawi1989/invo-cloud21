@@ -50,6 +50,8 @@ export function buildAccountImportConfig(args: {
   /** Splits the file into rows to send, rows skipped and rows that can't be imported. */
   const classify = (rows: MappedRow[], overwrite: boolean) => {
     const send: MappedRow[] = [];
+    /** file row of each entry of `send` - the server numbers its errors by position in what it was sent. */
+    const sendRows: number[] = [];
     const skipped: MappedImportIssue[] = [];
     const failed: MappedImportIssue[] = [];
     const seen = new Set<string>();
@@ -67,8 +69,9 @@ export function buildAccountImportConfig(args: {
       if (found && found.type !== type) return void failed.push({ row, ref: name, reason: t('ERR_TYPE_LOCKED', { type: found.type }) });
       if (found?.default && found.name !== name) return void failed.push({ row, ref: name, reason: t('ERR_DEFAULT_NAME') });
       send.push(r);
+      sendRows.push(row);
     });
-    return { send, skipped, failed };
+    return { send, sendRows, skipped, failed };
   };
 
   return {
@@ -85,17 +88,16 @@ export function buildAccountImportConfig(args: {
       { key: 'overwrite', label: K + 'OVERWRITE', description: K + 'OVERWRITE_DESC' },
     ],
     tips: [K + 'TIP_ROWS', K + 'TIP_DUP', K + 'TIP_TYPE'],
-    // Nothing is sent before Import; account codes already used by another account are only known to the
-    // server and are reported after the run.
-    preview: (rows, { options }): MappedImportPreview => {
-      const { send, skipped, failed } = classify(rows, !!options['overwrite']);
-      return { total: rows.length, ready: send.length, skipped, failed };
-    },
-    run: async (rows, { options }): Promise<MappedImportPreview> => {
-      const { send, skipped, failed } = classify(rows, !!options['overwrite']);
-      const progress = await service.getBulkImportProgress();
-      // Inverted contract: success === "nothing running, go ahead".
-      if (progress && !progress.success) throw new Error(progress.msg || t('ERR_RUNNING'));
+    // Preview = the server's dry run of the rows that survive the local checks (name / type / already in the
+    // chart / repeated in the file, which are known here): it adds what only the server knows (account code
+    // used by another account, type or default-name locks) and writes nothing. Import runs the same call.
+    run: async (rows, { dryRun, options }): Promise<MappedImportPreview> => {
+      const { send, sendRows, skipped, failed } = classify(rows, !!options['overwrite']);
+      if (!dryRun) {
+        const progress = await service.getBulkImportProgress();
+        // Inverted contract: success === "nothing running, go ahead".
+        if (progress && !progress.success) throw new Error(progress.msg || t('ERR_RUNNING'));
+      }
 
       const payload = send.map(r => ({
         name: (r['name'] ?? '').trim(),
@@ -108,21 +110,41 @@ export function buildAccountImportConfig(args: {
         },
       }));
       let serverFailed: MappedImportIssue[] = [];
+      let ready = 0;
       if (payload.length) {
-        const res = await service.importAccounts(payload);
+        const res = await service.importAccounts({
+          rows: payload,
+          // rows already in the chart reach the server only when "overwrite" is on (see classify)
+          options: { onExisting: 'update', dryRun },
+        });
         if (!res?.success) throw new Error(res?.msg || t('ERR_FAILED'));
-        // The server answers with one `{ AccountName, error }` per account it refused.
-        serverFailed = (Array.isArray(res.data) ? res.data : [])
-          .filter((e: any) => e)
-          .map((e: any) => ({ row: 0, ref: e.AccountName ?? '', reason: String(e.error ?? '') }));
+        const m = mapAccountImportResult(res.data, sendRows);
+        serverFailed = m.failed;
+        ready = m.ready;
       }
       return {
         total: rows.length,
-        ready: send.length,
-        imported: send.length - serverFailed.length,
+        ready,
+        imported: dryRun ? undefined : ready,
         skipped,
-        failed: [...failed, ...serverFailed],
+        failed: [...failed, ...serverFailed].sort((a, b) => a.row - b.row),
       };
     },
   };
+}
+
+/**
+ * The shared import result (`created`, `updated`, `errors[{ row, name, error }]`) → what the mapped wizard
+ * shows. `row` is the position in what was sent (1-based); `sendRows` turns it back into the file row.
+ */
+export function mapAccountImportResult(
+  data: any,
+  sendRows: number[],
+): { ready: number; failed: MappedImportIssue[] } {
+  const failed: MappedImportIssue[] = (data?.errors ?? []).map((e: any) => ({
+    row: sendRows[(e.row ?? 0) - 1] ?? 0,
+    ref: e.name ?? '',
+    reason: String(e.error ?? ''),
+  }));
+  return { ready: Number(data?.created ?? 0) + Number(data?.updated ?? 0), failed };
 }

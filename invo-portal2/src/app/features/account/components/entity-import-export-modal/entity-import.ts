@@ -1,4 +1,5 @@
-import { ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { ImportRow, ImportSubmitOptions, ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/import-result';
 import { ImportWizardComponent } from '@shared/components/import-wizard/import-wizard.component';
 import { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { ModalService } from '@shared/modal/modal.service';
@@ -12,7 +13,8 @@ export interface EntityImportExportData {
   mapRow: (row: any[], header?: any[]) => any | null;
   /** The import's progress probe: `success: true` means no import is running. */
   progress: () => Promise<any>;
-  import: (rows: any[]) => Promise<any>;
+  /** Receives `{ rows, options: { onExisting, dryRun } }`; the backend also still accepts a bare array. */
+  import: (body: { rows: any[]; options: { onExisting: 'update' | 'skip'; dryRun: boolean } }) => Promise<any>;
   export: (type: 'csv' | 'xlsx') => Promise<void>;
   /** Wizard title + guideline i18n keys. */
   title: string;
@@ -23,6 +25,18 @@ export interface EntityImportExportData {
 export async function openEntityImport(modal: ModalService, data: EntityImportExportData): Promise<boolean> {
   const header = data.template[0].map(h => String(h));
   const toRow = (cells: Record<string, string>) => header.map((_, i) => cells['c' + i] ?? '');
+  const send = async (rows: ImportRow[], opts: ImportSubmitOptions, dryRun: boolean) => {
+    const mapped = rows.map((r, i) => ({ item: data.mapRow(toRow(r), header), line: opts.lines[i] })).filter(x => x.item != null);
+    const payload = mapped.map(x => x.item);
+    const lines = mapped.map(x => x.line);
+    if (!payload.length) return { ok: false, msg: 'No rows to import' };
+    try {
+      const res = await data.import({ rows: payload, options: { onExisting: opts.onExisting, dryRun } });
+      return toImportResult(typeof res === 'string' ? { success: false, msg: res } : res, rows.length, {}, lines);
+    } catch (e: any) {
+      return { ok: false, msg: e?.error?.msg ?? e?.message ?? '' };
+    }
+  };
   const cfg: ImportWizardConfig = {
     title: data.title,
     hint: 'DOC_IMPORT.IMPORT_HINT',
@@ -39,17 +53,10 @@ export async function openEntityImport(modal: ModalService, data: EntityImportEx
       const p = await data.progress();
       return p && !p.success ? (p.msg || null) : null;
     },
-    submit: async rows => {
-      const payload = rows.map(r => data.mapRow(toRow(r), header)).filter(x => x != null);
-      if (!payload.length) return { ok: false, msg: 'No rows to import' };
-      try {
-        const res = await data.import(payload);
-        if (res?.success) return { ok: true };
-        return { ok: false, msg: typeof res === 'string' ? res : (res?.msg ?? '') };
-      } catch (e: any) {
-        return { ok: false, msg: e?.error?.msg ?? e?.message ?? '' };
-      }
-    },
+    existing: { default: 'update' },
+    // Server dry run for the Review step: matches, validates, writes nothing.
+    check: (rows, opts) => send(rows, opts, true),
+    submit: (rows, opts) => send(rows, opts, false),
   };
   const counts = await modal.open<ImportWizardComponent, ImportWizardConfig, ImportSummaryCounts | undefined>(
     ImportWizardComponent, { size: 'lg', data: cfg, closeOnBackdrop: false },
