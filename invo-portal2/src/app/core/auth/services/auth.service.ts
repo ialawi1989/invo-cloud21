@@ -225,14 +225,14 @@ export class AuthService {
   // ─── 2FA ─────────────────────────────────────────────────────────────────
   async validate2FaCode(token: string, code: string): Promise<any> {
     return firstValueFrom(
-      this.http.post<any>(`${this.baseUrl}validate2FaCode`, { code },
+      this.http.post<any>(`${this.baseUrl}validate2FaCode`, { code, device: getDeviceInfo() },
         { headers: new HttpHeaders({ 'api-auth': token }) }
       ).pipe(catchError(error => Promise.resolve(error)))
     );
   }
   async validateOTP(token: string, OTP: string): Promise<any> {
     return firstValueFrom(
-      this.http.post<any>(`${this.baseUrl}validateOTP`, { OTP },
+      this.http.post<any>(`${this.baseUrl}validateOTP`, { OTP, device: getDeviceInfo() },
         { headers: new HttpHeaders({ 'api-auth': token }) }
       ).pipe(catchError(error => Promise.resolve(error)))
     );
