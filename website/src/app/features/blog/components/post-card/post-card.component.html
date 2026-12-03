@@ -1,0 +1,69 @@
+<article class="card" [class]="'v-' + variant">
+  @if (post.coverImage && variant !== 'editorial-mini') {
+    <a class="cover"
+       [routerLink]="blogLink(post.slug)"
+       (click)="onPostClick()"
+       [attr.aria-label]="post.title">
+      <img
+        [src]="post.coverImage"
+        [srcset]="srcset(post.coverImage)"
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        [alt]="'Cover image for ' + post.title"
+        [attr.loading]="eagerLoadCover ? 'eager' : 'lazy'"
+        decoding="async">
+      @if (post.isFeatured) {
+        <span class="featured-badge">{{ t('featured') }}</span>
+      }
+    </a>
+  }
+
+  <div class="body">
+    @if (display.showCategoryLabel && post.mainCategory) {
+      <a class="category"
+         [routerLink]="blogLink('category', post.mainCategory.slug)">
+        {{ post.mainCategory.name }}
+      </a>
+    }
+
+    <h3 class="title">
+      <a [routerLink]="blogLink(post.slug)" (click)="onPostClick()">{{ post.title }}</a>
+    </h3>
+
+    @if (variant !== 'compact' && post.excerpt) {
+      <p class="excerpt">{{ post.excerpt }}</p>
+    }
+
+    @if (display.showHashtags && post.hashtags.length) {
+      <div class="hashtags">
+        @for (h of post.hashtags; track h.slug) {
+          <a class="chip hash"
+             [routerLink]="blogLink('tag', h.slug)">#{{ h.name }}</a>
+        }
+      </div>
+    }
+
+    <div class="meta">
+      @if (display.showAuthor && post.author) {
+        <span class="author">
+          @if (post.author.image) {
+            <img [src]="post.author.image" alt="" class="avatar">
+          }
+          @if (post.author.id) {
+            <a [routerLink]="blogLink('authors', post.author.id)">{{ post.author.name }}</a>
+          } @else {
+            <span>{{ post.author.name }}</span>
+          }
+        </span>
+      }
+      @if (display.showDate) {
+        <span class="date">{{ formatDate(lang, post.publishDate) }}</span>
+      }
+      @if (display.showReadingTime && post.readingTime > 0) {
+        <span class="reading">{{ post.readingTime }} {{ t('min_read') }}</span>
+      }
+      @if (display.showCommentCount && post.commentsCount > 0) {
+        <span class="comments" aria-hidden="true">💬 {{ formatNumber(lang, post.commentsCount) }}</span>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,10 @@
+@if (items().length) {
+  <nav class="mbar">
+    @for (item of items(); track item.slug) {
+      <a class="mbar-item" [href]="href(item)">
+        <span class="mbar-icon" [innerHTML]="icon(item)"></span>
+        <span class="mbar-label">{{ label(item) }}</span>
+      </a>
+    }
+  </nav>
+}

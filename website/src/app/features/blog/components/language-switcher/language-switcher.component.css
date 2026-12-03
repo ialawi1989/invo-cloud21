@@ -1,0 +1,26 @@
+:host { display: inline-block; }
+.ls { position: relative; }
+.ls-trigger {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 6px;
+  background: transparent;
+  border: 1px solid rgba(0,0,0,.12);
+  cursor: pointer; font: inherit; color: inherit;
+}
+.ls-menu {
+  position: absolute; inset-block-start: calc(100% + 4px); inset-inline-end: 0;
+  min-width: 160px;
+  background: #fff; color: #111;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  padding: 4px; margin: 0; list-style: none; z-index: 50;
+}
+.ls-menu button {
+  width: 100%; text-align: start;
+  padding: 8px 10px; border-radius: 4px;
+  background: transparent; border: 0; cursor: pointer;
+  font: inherit; color: inherit;
+}
+.ls-menu button.active { background: rgba(99,102,241,.1); color: var(--primary, #6366f1); }
+.ls-menu button:hover { background: rgba(0,0,0,.04); }

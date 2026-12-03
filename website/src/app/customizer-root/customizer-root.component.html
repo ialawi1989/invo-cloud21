@@ -1,0 +1,10 @@
+@if (components().length === 0) {
+  <div class="empty-page">
+    <h2>Start Building Your Page</h2>
+    <p>Add components from the library to get started</p>
+  </div>
+} @else {
+  @for (component of sortedComponents(); track component.id) {
+    <app-dynamic-component [component]="component"></app-dynamic-component>
+  }
+}

@@ -1,0 +1,41 @@
+@if (settingsLoaded()) {
+  <app-blog-header [lang]="lang()" [siteName]="siteName()" [languages]="supportedLangs()"></app-blog-header>
+
+  <div class="container">
+    <form class="searchbar" (ngSubmit)="submit()">
+      <input type="search" [(ngModel)]="draft" name="q" [placeholder]="t(lang(), 'search_placeholder')">
+      <button type="submit" class="btn primary">{{ t(lang(), 'search') }}</button>
+    </form>
+
+    @if (query()) {
+      <h1 class="results-h">{{ t(lang(), 'showing_results', { n: total(), q: query() }) }}</h1>
+    }
+
+    @if (loading() && !result()) {
+      <app-loading-skeleton [count]="display().postsPerPage"></app-loading-skeleton>
+    } @else if (error()) {
+      <app-error-banner [lang]="lang()" [showRetry]="true" (retry)="load()"></app-error-banner>
+    } @else {
+      @if (result(); as r) {
+      @if (r.data.length === 0) {
+        <app-empty-state [title]="t(lang(), 'no_results')" [body]="t(lang(), 'no_results_hint')"></app-empty-state>
+      } @else {
+        <app-layout-renderer
+          [posts]="r.data"
+          [layout]="feedLayout()"
+          [lang]="lang()"
+          [display]="display()"
+          [mobile]="mobile()">
+        </app-layout-renderer>
+
+        <app-pagination
+          [page]="page()"
+          [pageCount]="r.pagination.totalPages"
+          [lang]="lang()"
+          (pageChange)="goToPage($event)">
+        </app-pagination>
+      }
+      }
+    }
+  </div>
+}

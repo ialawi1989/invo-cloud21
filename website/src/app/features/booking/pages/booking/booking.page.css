@@ -1,0 +1,27 @@
+.bk { max-width: 640px; margin: 0 auto; padding: 28px 20px 56px; }
+.bk__head { margin-bottom: 18px; }
+.bk__title { margin: 0; font-size: 26px; font-weight: 700; color: #111827; }
+
+.bk__form { display: grid; gap: 14px; }
+.bk__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.bk__field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4b5563; }
+.bk__field--narrow { max-width: 140px; }
+.bk__field small { color: #9ca3af; }
+.bk__field input, .bk__field select, .bk__field textarea {
+  padding: 9px 11px; border: 1px solid #e1e5eb; border-radius: 10px;
+  font: inherit; color: #111827; background: #fff;
+}
+.bk__field input:focus, .bk__field select:focus, .bk__field textarea:focus {
+  outline: 2px solid #6d3bf5; outline-offset: 1px;
+}
+
+.bk__btn {
+  justify-self: start; padding: 11px 22px; border: 0; border-radius: 999px;
+  background: #6d3bf5; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.bk__btn:disabled { opacity: .55; cursor: default; }
+
+.bk__error { margin: 0; color: #dc2626; font-size: 13px; }
+.bk__state { padding: 56px 0; text-align: center; }
+.bk__state-title { margin: 0 0 6px; font-size: 17px; font-weight: 600; color: #374151; }
+.bk__muted { color: #6b7280; font-size: 14px; margin: 0; }

@@ -1,0 +1,17 @@
+@if (author) {
+  <aside class="author-card">
+    @if (author.image) {
+      <img [src]="author.image" [alt]="author.name" class="avatar">
+    }
+    <div class="who">
+      <strong>{{ author.name }}</strong>
+      @if (author.publicTitle) { <div class="title">{{ author.publicTitle }}</div> }
+      @if (author.publicBio) { <p class="bio">{{ author.publicBio }}</p> }
+      @if (author.id) {
+        <a [routerLink]="blogLink('authors', author.id)" class="btn">
+          {{ t(lang, 'read_more_by', { name: author.name }) }}
+        </a>
+      }
+    </div>
+  </aside>
+}

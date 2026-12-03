@@ -1,0 +1,19 @@
+:host { display: block; min-height: 100vh; background: var(--body-bg, #fff); color: var(--body-text, #111); }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.cover { height: 240px; background-size: cover; background-position: center; }
+.profile {
+  text-align: center; padding: 0 24px 24px;
+  max-width: 720px; margin: 0 auto;
+}
+.avatar {
+  width: 128px; height: 128px; border-radius: 50%;
+  object-fit: cover;
+  margin-top: -64px; border: 6px solid var(--body-bg, #fff);
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.profile h1 { margin: 16px 0 4px; font-size: 28px; }
+.title { opacity: .7; font-size: 14px; }
+.bio { margin: 16px 0; line-height: 1.6; }
+.socials { list-style: none; padding: 0; display: flex; justify-content: center; gap: 14px; }
+.socials a { color: var(--primary, #6366f1); text-decoration: none; text-transform: capitalize; }
+.socials a:hover { text-decoration: underline; }

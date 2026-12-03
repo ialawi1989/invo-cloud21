@@ -1,0 +1,5 @@
+:host { display: block; }
+.empty { text-align: center; padding: 80px 24px; color: rgba(0,0,0,.55); }
+.icon { font-size: 56px; margin-bottom: 8px; }
+h3 { margin: 0 0 6px; }
+p { margin: 0; }

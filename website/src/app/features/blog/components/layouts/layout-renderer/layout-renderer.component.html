@@ -1,0 +1,84 @@
+@switch (resolvedLayout()) {
+  @case ('grid')      { <ng-container *ngTemplateOutlet="grid"></ng-container> }
+  @case ('list')      { <ng-container *ngTemplateOutlet="list"></ng-container> }
+  @case ('masonry')   { <ng-container *ngTemplateOutlet="masonry"></ng-container> }
+  @case ('magazine')  { <ng-container *ngTemplateOutlet="magazine"></ng-container> }
+  @case ('sideBySide'){ <ng-container *ngTemplateOutlet="sideBySide"></ng-container> }
+  @case ('editorial') { <ng-container *ngTemplateOutlet="editorial"></ng-container> }
+}
+
+<!-- 1. GRID -->
+<ng-template #grid>
+  <div class="grid">
+    @for (p of posts; track p.id; let i = $index) {
+      <app-post-card [post]="p" [lang]="lang" [display]="display"
+                     [eagerLoadCover]="i < 3"></app-post-card>
+    }
+  </div>
+</ng-template>
+
+<!-- 2. LIST -->
+<ng-template #list>
+  <div class="list">
+    @for (p of posts; track p.id; let i = $index) {
+      <app-post-card variant="list" [post]="p" [lang]="lang" [display]="display"
+                     [eagerLoadCover]="i < 2"></app-post-card>
+    }
+  </div>
+</ng-template>
+
+<!-- 3. MASONRY -->
+<ng-template #masonry>
+  <div class="masonry">
+    @for (p of posts; track p.id; let i = $index) {
+      <div class="masonry-item">
+        <app-post-card variant="masonry" [post]="p" [lang]="lang" [display]="display"
+                       [eagerLoadCover]="i < 3"></app-post-card>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<!-- 4. MAGAZINE: 1 hero, 2 medium, rest 3-col -->
+<ng-template #magazine>
+  @if (posts[0]; as hero) {
+    <app-post-card class="mag-hero" variant="hero"
+                   [post]="hero" [lang]="lang" [display]="display"
+                   [eagerLoadCover]="true"></app-post-card>
+  }
+  @if (posts.length > 1) {
+    <div class="mag-medium">
+      @for (p of posts.slice(1, 3); track p.id) {
+        <app-post-card variant="magazine-medium" [post]="p" [lang]="lang" [display]="display"></app-post-card>
+      }
+    </div>
+  }
+  @if (posts.length > 3) {
+    <div class="grid">
+      @for (p of posts.slice(3); track p.id) {
+        <app-post-card [post]="p" [lang]="lang" [display]="display"></app-post-card>
+      }
+    </div>
+  }
+</ng-template>
+
+<!-- 5. SIDE BY SIDE -->
+<ng-template #sideBySide>
+  <div class="side-stack">
+    @for (p of posts; track p.id; let i = $index) {
+      <app-post-card variant="side" [post]="p" [lang]="lang" [display]="display"
+                     [reverseSide]="i % 2 === 1"
+                     [eagerLoadCover]="i < 2"></app-post-card>
+    }
+  </div>
+</ng-template>
+
+<!-- 6. EDITORIAL -->
+<ng-template #editorial>
+  <div class="editorial">
+    @for (p of posts; track p.id; let i = $index) {
+      <app-post-card [variant]="i % 4 === 0 ? 'editorial' : 'editorial-mini'"
+                     [post]="p" [lang]="lang" [display]="display"></app-post-card>
+    }
+  </div>
+</ng-template>

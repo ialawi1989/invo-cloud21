@@ -1,0 +1,58 @@
+<section class="ct">
+  <header class="ct__head">
+    <h1 class="ct__title">{{ page().name || 'Your cart' }}</h1>
+    @if (lines().length) {
+      <button type="button" class="ct__link" [disabled]="busy()" (click)="clear()">Empty cart</button>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="ct__state"><span class="ct__spin"></span></div>
+  } @else if (!lines().length) {
+    <div class="ct__state">
+      <p class="ct__state-title">Your cart is empty</p>
+      <a class="ct__btn" [routerLink]="shopLink()">Start shopping</a>
+    </div>
+  } @else {
+    <ul class="ct__lines">
+      @for (line of lines(); track line.id) {
+        <li class="ct__line">
+          <div class="ct__thumb" [style.background-image]="thumb(line)"></div>
+
+          <div class="ct__info">
+            <span class="ct__name">{{ line.name }}</span>
+            @for (sub of line.subItems; track sub.id) {
+              <span class="ct__sub">{{ sub.qty }}× {{ sub.name }}</span>
+            }
+            @if (line.note) { <span class="ct__note">{{ line.note }}</span> }
+            <span class="ct__unit">{{ currency.format(line.unitPrice) }} each</span>
+          </div>
+
+          <div class="ct__qty">
+            <button type="button" [disabled]="busy()" (click)="step(line, -1)" aria-label="Decrease">−</button>
+            <span>{{ line.qty }}</span>
+            <button type="button" [disabled]="busy()" (click)="step(line, 1)" aria-label="Increase">+</button>
+          </div>
+
+          <span class="ct__total">{{ currency.format(line.total) }}</span>
+
+          <button type="button" class="ct__remove" [disabled]="busy()"
+                  (click)="remove(line)" aria-label="Remove">×</button>
+        </li>
+      }
+    </ul>
+
+    <div class="ct__summary">
+      @if (cart().subTotal) { <div><span>Subtotal</span><span>{{ currency.format(cart().subTotal) }}</span></div> }
+      @if (cart().discount) { <div><span>Discount</span><span>−{{ currency.format(cart().discount) }}</span></div> }
+      @if (cart().delivery) { <div><span>Delivery</span><span>{{ currency.format(cart().delivery) }}</span></div> }
+      @if (cart().tax)      { <div><span>Tax</span><span>{{ currency.format(cart().tax) }}</span></div> }
+      <div class="ct__grand"><span>Total</span><span>{{ currency.format(cart().total) }}</span></div>
+    </div>
+
+    <div class="ct__actions">
+      <a class="ct__link" [routerLink]="shopLink()">Continue shopping</a>
+      <a class="ct__btn" [routerLink]="checkoutLink()">Checkout</a>
+    </div>
+  }
+</section>

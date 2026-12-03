@@ -3,7 +3,7 @@ import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
-import { StorefrontTrackingSettings } from './marketing-tools.types';
+import { StorefrontTrackingSettings } from '../models/marketing-tools.types';
 import { PreviewService } from './preview.service';
 
 declare global {

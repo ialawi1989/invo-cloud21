@@ -1,0 +1,60 @@
+<section class="ac">
+  <header class="ac__head">
+    <h1 class="ac__title">{{ page().name || 'My account' }}</h1>
+    @if (shopper(); as who) {
+      <span class="ac__who">{{ who.name || who.email }}</span>
+    }
+  </header>
+
+  @if (!signedIn()) {
+    <!-- Signed out is a different thing from "no orders", and conflating
+         them is how a customer concludes their order vanished. -->
+    <div class="ac__state">
+      <p class="ac__state-title">Sign in to see your account</p>
+      <p class="ac__muted">Your orders and details appear here once you're signed in.</p>
+      <a class="ac__btn" routerLink="/">Back to the store</a>
+    </div>
+  } @else {
+    <nav class="ac__tabs">
+      <button type="button" class="ac__tab" [class.ac__tab--on]="tab() === 'orders'"
+              (click)="setTab('orders')">Orders</button>
+      <button type="button" class="ac__tab" [class.ac__tab--on]="tab() === 'profile'"
+              (click)="setTab('profile')">Details</button>
+    </nav>
+
+    @if (loading()) {
+      <div class="ac__state"><span class="ac__spin"></span></div>
+    } @else if (tab() === 'orders') {
+      @if (!orders().length) {
+        <div class="ac__state ac__muted">No orders yet.</div>
+      } @else {
+        <ul class="ac__orders">
+          @for (order of orders(); track order.id) {
+            <li class="ac__order">
+              <div class="ac__order-main">
+                @if (order.reference) {
+                  <span class="ac__order-ref">#{{ order.reference }}</span>
+                } @else {
+                  <!-- Numbered on acceptance, not at placement. -->
+                  <span class="ac__order-ref ac__order-ref--pending">Awaiting confirmation</span>
+                }
+                @if (order.status) { <span class="ac__chip">{{ order.status }}</span> }
+              </div>
+              <div class="ac__order-meta">
+                @if (order.createdAt) { <span>{{ order.createdAt | date: 'medium' }}</span> }
+                @if (order.serviceName) { <span>{{ order.serviceName }}</span> }
+              </div>
+              <span class="ac__order-total">{{ currency.format(order.total) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <dl class="ac__profile">
+        <div><dt>Name</dt><dd>{{ profile()?.name || '—' }}</dd></div>
+        <div><dt>Email</dt><dd>{{ profile()?.email || '—' }}</dd></div>
+        <div><dt>Mobile</dt><dd>{{ profile()?.mobile || '—' }}</dd></div>
+      </dl>
+    }
+  }
+</section>

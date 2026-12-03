@@ -1,0 +1,24 @@
+@if (languages.length > 1) {
+  <div class="ls" (mouseleave)="open.set(false)">
+    <button class="ls-trigger" type="button"
+            (click)="open.set(!open())"
+            [attr.aria-expanded]="open()">
+      <span aria-hidden="true">🌐</span>
+      <span>{{ name(current) }}</span>
+      <span aria-hidden="true">▾</span>
+    </button>
+    @if (open()) {
+      <ul class="ls-menu" role="menu">
+        @for (lang of languages; track lang) {
+          <li>
+            <button type="button" role="menuitem"
+                    (click)="pick(lang)"
+                    [class.active]="lang === current">
+              {{ name(lang) }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

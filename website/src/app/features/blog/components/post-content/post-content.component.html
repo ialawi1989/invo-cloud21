@@ -1,0 +1,40 @@
+<div class="prose" [innerHTML]="safe" (click)="onClick($event)" (contextmenu)="onContentMenu($event)"></div>
+
+@if (lb(); as box) {
+  <div class="lb" role="dialog" aria-modal="true" (click)="closeLb()">
+    <button type="button" class="lb__btn lb__expand" (click)="toggleFs($event)" aria-label="Full screen">
+      <svg width="60" height="60" viewBox="0 0 60 60"><g fill="none" fill-rule="evenodd"><g fill="#2F2E2E"><path d="M4.333 15.167H5.413V27.084H4.333z" transform="translate(17 17) rotate(45 4.873 21.125)"/><path d="M26 8h-1V1h-7V0h8v8z" transform="translate(17 17)"/><path d="M20.583 -1.083H21.666V10.834H20.583z" transform="translate(17 17) rotate(45 21.125 4.875)"/><path d="M0 26v-8h1v7h7v1H0z" transform="translate(17 17)"/></g></g></svg>
+    </button>
+    <button type="button" class="lb__btn lb__close" (click)="closeLb()" aria-label="Close">
+      <svg width="60" height="60" viewBox="0 0 60 60"><path fill="#2F2E2E" d="M42.188 17l.812.813L30.812 30 43 42.188l-.813.812L30 30.812 17.812 43 17 42.187 29.187 30 17 17.812l.813-.812L30 29.187 42.188 17z"/></svg>
+    </button>
+    @if (box.items.length > 1) {
+      <button type="button" class="lb__btn lb__prev" (click)="step($event, -1)" aria-label="Previous">
+        <svg width="23" height="39" viewBox="0 0 23 39" style="transform: scaleX(-1)"><path fill="#2F2E2E" d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z" transform="translate(-855 -230)"/></svg>
+      </button>
+      <button type="button" class="lb__btn lb__next" (click)="step($event, 1)" aria-label="Next">
+        <svg width="23" height="39" viewBox="0 0 23 39"><path fill="#2F2E2E" d="M857.005,231.479L858.5,230l18.124,18-18.127,18-1.49-1.48L873.638,248Z" transform="translate(-855 -230)"/></svg>
+      </button>
+    }
+    <figure class="lb__stage" (click)="$event.stopPropagation()">
+      @for (it of [box.items[box.index]]; track it.src) {
+        <img class="lb__img"
+             [class.lb__img--next]="slideDir() >= 0"
+             [class.lb__img--prev]="slideDir() < 0"
+             [src]="it.src" [alt]="it.alt"
+             (contextmenu)="onImgMenu($event, it.download)">
+      }
+    </figure>
+    @if (box.items.length > 1 || box.items[box.index].download) {
+      <div class="lb__bar">
+        @if (box.items.length > 1) { <span class="lb__count">{{ box.index + 1 }} / {{ box.items.length }}</span> }
+        @if (box.items[box.index].download) {
+          <a class="lb__dl" [href]="box.items[box.index].src" download target="_blank" rel="noopener" (click)="$event.stopPropagation()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F2E2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"/></svg>
+            Download
+          </a>
+        }
+      </div>
+    }
+  </div>
+}

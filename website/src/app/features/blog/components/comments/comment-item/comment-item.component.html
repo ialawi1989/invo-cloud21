@@ -1,0 +1,57 @@
+
+    <div class="cmt" [style.padding-inline-start.px]="depth * 24">
+      <header class="head">
+        @if (comment.author.image) {
+          <img class="avatar" [src]="comment.author.image" [alt]="comment.author.name">
+        } @else {
+          <div class="avatar placeholder" aria-hidden="true">{{ initials() }}</div>
+        }
+        <div class="who">
+          <strong>{{ comment.author.name }}</strong>
+          <span class="kind">{{ comment.author.type === 'employee' ? t(lang, 'staff') : t(lang, 'customer') }}</span>
+          @if (comment.isPending) {
+            <span class="pending">{{ t(lang, 'pending_approval') }}</span>
+          }
+        </div>
+        <time class="when" [attr.datetime]="comment.createdAt">{{ formatDate(lang, comment.createdAt) }}</time>
+      </header>
+
+      @if (comment.isDeleted) {
+        <p class="deleted">{{ t(lang, 'comment_deleted') }}</p>
+      } @else if (editing()) {
+        <textarea class="ta" rows="3" [(ngModel)]="draft"></textarea>
+        <div class="actions">
+          <button type="button" class="btn primary" (click)="saveEdit()">{{ t(lang, 'save') }}</button>
+          <button type="button" class="btn" (click)="cancelEdit()">{{ t(lang, 'cancel') }}</button>
+        </div>
+      } @else {
+        <p class="body">{{ comment.content }}</p>
+        <div class="actions">
+          @if (canReply && !comment.isPending) {
+            <button type="button" class="link" (click)="reply.emit({ parentId: comment.id })">{{ t(lang, 'reply') }}</button>
+          }
+          @if (comment.canEdit) {
+            <button type="button" class="link" (click)="startEdit()">{{ t(lang, 'edit') }}</button>
+            <button type="button" class="link danger" (click)="del.emit({ id: comment.id })">{{ t(lang, 'delete') }}</button>
+          }
+        </div>
+      }
+
+      @if (comment.replies.length) {
+        <div class="children">
+          @for (child of comment.replies; track child.id) {
+            <app-comment-item
+              [comment]="child"
+              [lang]="lang"
+              [depth]="depth + 1"
+              [canReply]="depth + 1 < maxDepth"
+              [maxDepth]="maxDepth"
+              (reply)="reply.emit($event)"
+              (edit)="edit.emit($event)"
+              (del)="del.emit($event)">
+            </app-comment-item>
+          }
+        </div>
+      }
+    </div>
+  

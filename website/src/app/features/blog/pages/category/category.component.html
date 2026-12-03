@@ -1,0 +1,40 @@
+@if (settingsLoaded()) {
+  <app-blog-header [lang]="lang()" [siteName]="siteName()" [languages]="supportedLangs()"></app-blog-header>
+
+  <div class="container">
+    <a class="back" [routerLink]="blogLink()">← {{ t(lang(), 'back_to_blog') }}</a>
+
+    @if (loading() && !result()) {
+      <app-loading-skeleton [count]="display().postsPerPage"></app-loading-skeleton>
+    } @else if (notFound()) {
+      <h1>{{ t(lang(), '404_title') }}</h1>
+    } @else if (error()) {
+      <app-error-banner [lang]="lang()" [showRetry]="true" (retry)="load()"></app-error-banner>
+    } @else {
+      @if (result(); as r) {
+      <header class="banner"
+              [style.background-image]="r.category.image ? 'url(' + r.category.image + ')' : null">
+        <div class="banner-inner">
+          <h1>{{ r.category.name }}</h1>
+          @if (r.category.description) { <p>{{ r.category.description }}</p> }
+        </div>
+      </header>
+
+      <app-layout-renderer
+        [posts]="r.data"
+        [layout]="categoryLayout()"
+        [lang]="lang()"
+        [display]="display()"
+        [mobile]="mobile()">
+      </app-layout-renderer>
+
+      <app-pagination
+        [page]="page()"
+        [pageCount]="r.pagination.totalPages"
+        [lang]="lang()"
+        (pageChange)="goToPage($event)">
+      </app-pagination>
+      }
+    }
+  </div>
+}

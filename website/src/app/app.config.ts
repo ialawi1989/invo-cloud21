@@ -9,7 +9,7 @@ import { catchError } from 'rxjs/operators';
 import { APP_ROUTES } from './app.routes';
 import { APP_CONFIG, AppConfig } from './app-config.token';
 import { TenantService } from './features/blog/services/tenant.service';
-import { CurrencyService } from './core/currency/currency.service';
+import { CurrencyService } from './core/currency/services/currency.service';
 import { BlogSettingsService } from './features/blog/services/blog-settings.service';
 import { NavigationService } from './features/navigation/services/navigation.service';
 

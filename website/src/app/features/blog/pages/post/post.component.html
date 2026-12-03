@@ -1,0 +1,114 @@
+@if (settingsLoaded()) {
+  <app-blog-header
+    [lang]="lang()"
+    [siteName]="siteName()"
+    [languages]="supportedLangs()">
+  </app-blog-header>
+
+  <div class="container">
+    @if (loading()) {
+      <p class="loading">…</p>
+    } @else if (notFound()) {
+      <div class="not-found">
+        <h1>{{ t(lang(), '404_title') }}</h1>
+        <p>{{ t(lang(), '404_body') }}</p>
+        <a class="btn" [routerLink]="blogLink()">{{ t(lang(), 'back_to_blog') }}</a>
+      </div>
+    } @else if (error()) {
+      <app-error-banner [lang]="lang()" [showRetry]="true" (retry)="load()"></app-error-banner>
+    } @else {
+      @if (post(); as p) {
+      <div class="post-top">
+        <app-breadcrumbs [crumbs]="crumbs()"></app-breadcrumbs>
+        @if (p.availableLanguages.length > 1) {
+          <app-language-switcher
+            [languages]="p.availableLanguages"
+            [current]="lang()"
+            [urlFor]="urlForLang">
+          </app-language-switcher>
+        }
+      </div>
+
+      @if (p.wasFallback) {
+        <div class="fallback-notice" role="status">
+          {{ fallbackNotice(p) }}
+        </div>
+      }
+
+      <header class="head">
+        @if (display().showCategoryLabel && p.mainCategory; as cat) {
+          <a class="cat" [routerLink]="blogLink('category', cat.slug)">{{ cat.name }}</a>
+        }
+        <h1>{{ p.title }}</h1>
+        <div class="meta">
+          @if (display().showAuthor && p.author) {
+            <span class="author">
+              @if (p.author.image) { <img [src]="p.author.image" alt="" class="avatar"> }
+              @if (p.author.id) {
+                <a [routerLink]="blogLink('authors', p.author.id)">{{ p.author.name }}</a>
+              } @else { <span>{{ p.author.name }}</span> }
+              @if (p.author.publicTitle) { <span class="title">· {{ p.author.publicTitle }}</span> }
+            </span>
+          }
+          @if (display().showDate) {
+            <time class="date" [attr.datetime]="p.publishDate">{{ formatDate(lang(), p.publishDate) }}</time>
+          }
+          @if (display().showReadingTime && p.readingTime > 0) {
+            <span class="reading">{{ p.readingTime }} {{ t(lang(), 'min_read') }}</span>
+          }
+          @if (display().showCommentCount && p.commentsCount > 0) {
+            <span class="comments-count">💬 {{ formatNumber(lang(), p.commentsCount) }}</span>
+          }
+          <span class="views">👁 {{ formatNumber(lang(), p.views) }}</span>
+        </div>
+        @if (display().showTags && p.tags.length) {
+          <div class="tags">
+            @for (tagRef of p.tags; track tagRef.id) {
+              <a class="chip" [routerLink]="blogLink('tag', tagRef.slug)">{{ tagRef.name }}</a>
+            }
+          </div>
+        }
+      </header>
+
+      @if (p.coverImage) {
+        <figure class="cover">
+          <img [src]="p.coverImage"
+               [alt]="'Cover image for ' + p.title"
+               fetchpriority="high"
+               loading="eager">
+        </figure>
+      } @else {
+        <div class="cover-fallback"></div>
+      }
+
+      <app-post-content [html]="p.content" [lang]="lang()"></app-post-content>
+
+      @if (display().showSocialShare) {
+        <div class="share-row">
+          <app-share-buttons
+            [url]="canonicalUrl()"
+            [title]="p.title"
+            [lang]="lang()">
+          </app-share-buttons>
+        </div>
+      }
+
+      <app-author-card [author]="p.author" [lang]="lang()"></app-author-card>
+
+      @if (display().showRelatedPosts) {
+        <app-related-posts
+          [posts]="p.relatedPosts"
+          [lang]="lang()"
+          [display]="display()">
+        </app-related-posts>
+      }
+
+      <app-comment-section
+        [postId]="p.id"
+        [lang]="lang()"
+        [settings]="commentsSettings()">
+      </app-comment-section>
+      }
+    }
+  </div>
+}

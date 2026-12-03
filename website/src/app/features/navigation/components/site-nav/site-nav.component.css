@@ -1,0 +1,32 @@
+.site-nav { display:flex; }
+.nav-root { list-style:none; display:flex; gap:4px; margin:0; padding:0; align-items:center; }
+.nav-node { position:relative; }
+.nav-link { display:inline-flex; align-items:center; gap:4px; padding:8px 12px; color:var(--header-text); text-decoration:none; font-size:14px; opacity:.85; border-radius:6px; white-space:nowrap; }
+.nav-link:hover { opacity:1; }
+.caret { transition:transform .15s; }
+.nav-node:hover > .nav-link .caret { transform:rotate(180deg); }
+
+/* Pop-outs share a hidden→shown on hover */
+.dropdown, .mega { position:absolute; top:100%; left:0; opacity:0; visibility:hidden; transform:translateY(6px); transition:opacity .15s, transform .15s, visibility .15s; z-index:200; background:var(--header-bg, #fff); border:1px solid rgba(0,0,0,.08); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.12); }
+.nav-node:hover > .dropdown, .nav-node:hover > .mega { opacity:1; visibility:visible; transform:translateY(0); }
+
+/* Dropdown */
+.dropdown { min-width:200px; padding:6px; list-style:none; }
+.dropdown li { position:relative; list-style:none; }
+.dropdown a { display:block; padding:8px 12px; color:var(--header-text); text-decoration:none; font-size:14px; border-radius:6px; }
+.dropdown a:hover { background:rgba(0,0,0,.05); }
+.dropdown .sub { position:absolute; top:0; left:100%; min-width:190px; padding:6px; margin:0; list-style:none; background:var(--header-bg,#fff); border:1px solid rgba(0,0,0,.08); border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,.12); opacity:0; visibility:hidden; transition:.15s; }
+.dropdown li.has-sub:hover > .sub { opacity:1; visibility:visible; }
+
+/* Mega */
+.mega { padding:20px; min-width:520px; }
+.mega.full { left:0; right:0; position:fixed; width:100vw; border-radius:0; }
+.mega-inner { display:flex; gap:28px; max-width:var(--container-width,1200px); margin:0 auto; }
+.mega-col { flex:1 1 0; min-width:140px; }
+.mega-col-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--header-text); opacity:.6; margin:0 0 10px; }
+.mega-col ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.mega-col a { color:var(--header-text); text-decoration:none; font-size:14px; opacity:.85; }
+.mega-col a:hover { opacity:1; }
+.mega-img img { width:100%; border-radius:8px; display:block; }
+
+@media (max-width:768px) { .site-nav { display:none; } }

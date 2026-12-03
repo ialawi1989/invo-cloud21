@@ -1,0 +1,72 @@
+
+    @if (settings.enabled) {
+      <section class="comments" id="comments">
+        <header class="head">
+          <h2>{{ t(lang, 'comments_count', { n: formatNumber(lang, totalCount()) }) }}</h2>
+          <label class="sort">
+            <span>{{ t(lang, 'sort_by') }}:</span>
+            <select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+              <option value="newest">{{ t(lang, 'newest') }}</option>
+              <option value="oldest">{{ t(lang, 'oldest') }}</option>
+            </select>
+          </label>
+        </header>
+
+        @if (settings.requireShopperLogin && !shopperAuth.current() && shopperAuth.loaded()) {
+          <div class="login-prompt">
+            <p>{{ t(lang, 'sign_in_to_comment') }}</p>
+            <button type="button" class="btn primary" (click)="loginRequest.set(true)">
+              {{ t(lang, 'sign_in') }}
+            </button>
+          </div>
+        } @else {
+          <form class="compose" (ngSubmit)="submit()" #f="ngForm">
+            @if (replyTo()) {
+              <div class="reply-banner">
+                {{ t(lang, 'reply_to', { name: replyTo()!.author.name }) }}
+                <button type="button" class="link" (click)="cancelReply()">{{ t(lang, 'cancel') }}</button>
+              </div>
+            }
+            <textarea
+              required
+              minlength="1"
+              maxlength="4000"
+              [(ngModel)]="draft"
+              name="content"
+              rows="3"
+              [placeholder]="t(lang, 'write_a_comment')"
+              [attr.aria-label]="t(lang, 'write_a_comment')"></textarea>
+            <div class="actions">
+              <button type="submit" class="btn primary"
+                      [disabled]="submitting() || !draft.trim() || f.invalid">
+                {{ t(lang, 'post_comment') }}
+              </button>
+            </div>
+            @if (submitError()) {
+              <p class="error">{{ submitError() }}</p>
+            }
+          </form>
+        }
+
+        @if (loading()) {
+          <p class="loading">…</p>
+        } @else if (comments().length === 0) {
+          <p class="empty">{{ t(lang, 'no_comments') }}</p>
+        } @else {
+          <div class="thread">
+            @for (c of sorted(); track c.id) {
+              <app-comment-item
+                [comment]="c"
+                [lang]="lang"
+                [maxDepth]="settings.maxDepth"
+                [canReply]="settings.allowReplies && 0 < settings.maxDepth"
+                (reply)="onReply($event)"
+                (edit)="onEdit($event)"
+                (del)="onDelete($event)">
+              </app-comment-item>
+            }
+          </div>
+        }
+      </section>
+    }
+  

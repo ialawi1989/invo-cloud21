@@ -1,0 +1,25 @@
+.cl { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+.cl__head { margin-bottom: 20px; }
+.cl__title { margin: 0; font-size: 26px; font-weight: 700; color: #111827; }
+
+.cl__group + .cl__group { margin-top: 32px; }
+.cl__group-title { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: #374151; }
+
+.cl__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.cl__tile {
+  display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit;
+  border: 1px solid #eceff3; border-radius: 12px; overflow: hidden; background: #fff;
+  transition: border-color .15s, transform .15s;
+}
+.cl__tile:hover { border-color: #d6dbe3; transform: translateY(-2px); }
+.cl__thumb { width: 100%; padding-top: 72%; background: #f3f4f6 center/cover no-repeat; }
+.cl__name { padding: 0 12px 12px; font-size: 14px; font-weight: 500; }
+
+.cl__state { padding: 60px 0; text-align: center; }
+.cl__muted { color: #6b7280; font-size: 14px; }
+.cl__spin {
+  display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid #e5e7eb; border-top-color: #6d3bf5; animation: clspin .8s linear infinite;
+}
+@keyframes clspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cl__spin { animation: none; } }

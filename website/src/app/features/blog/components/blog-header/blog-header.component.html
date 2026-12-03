@@ -1,0 +1,26 @@
+<header class="blog-header">
+  <div class="left">
+    <a [routerLink]="blogLink()" class="brand">
+      <strong>{{ siteName }}</strong>
+      <span class="dot">·</span>
+      <span>{{ t('blog') }}</span>
+    </a>
+  </div>
+
+  <form class="search" (ngSubmit)="submit()">
+    <span aria-hidden="true" class="icon">🔍</span>
+    <input type="search"
+           [(ngModel)]="query"
+           name="q"
+           [placeholder]="t('search_placeholder')"
+           [attr.aria-label]="t('search')">
+  </form>
+
+  <div class="right">
+    <app-language-switcher
+      [languages]="languages"
+      [current]="lang"
+      [urlFor]="urlFor">
+    </app-language-switcher>
+  </div>
+</header>

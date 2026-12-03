@@ -1,0 +1,109 @@
+
+    <section class="co">
+      <h1 class="co__title">{{ page().name || 'Checkout' }}</h1>
+
+      @if (placed(); as order) {
+        <!-- Confirmation read back from the server, not assumed from a success
+             flag — cash checkout returns no order data of its own. -->
+        <div class="co__done">
+          <p class="co__done-title">Order placed</p>
+          @if (order.reference) {
+            <p class="co__done-ref">Reference <strong>{{ order.reference }}</strong></p>
+          } @else {
+            <!-- The order number is issued when the store accepts the order,
+                 so there is nothing to quote yet. Better to say that than to
+                 show the internal row id as if it were a reference. -->
+            <p class="co__done-ref">You'll get an order number once the store confirms it.</p>
+          }
+          @if (order.total) { <p class="co__muted">{{ currency.format(order.total) }}</p> }
+          @if (order.serviceName) { <p class="co__muted">{{ order.serviceName }}</p> }
+          <p class="co__muted">Pay when you collect or receive your order.</p>
+          <a class="co__btn" [routerLink]="shopLink()">Continue shopping</a>
+        </div>
+      } @else if (loading()) {
+        <div class="co__state"><span class="co__spin"></span></div>
+      } @else if (!lines().length) {
+        <div class="co__state">
+          <p class="co__done-title">Your cart is empty</p>
+          <a class="co__btn" [routerLink]="shopLink()">Start shopping</a>
+        </div>
+      } @else {
+        <div class="co__grid">
+          <form class="co__form" (submit)="submit($event)">
+            <label class="co__field">
+              <span>Branch</span>
+              <select [value]="branchId()" (change)="pickBranch($any($event.target).value)">
+                <option value="">Choose a branch…</option>
+                @for (b of branches(); track b.id) {
+                  <option [value]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="co__field">
+              <span>How would you like it?</span>
+              <select [value]="serviceName()" [disabled]="!branchId()"
+                      (change)="serviceName.set($any($event.target).value)">
+                <option value="">Choose…</option>
+                @for (s of services(); track s.id) {
+                  <option [value]="s.name">{{ s.name }}</option>
+                }
+              </select>
+              @if (branchId() && !services().length) {
+                <small class="co__hint">This branch isn't taking online orders right now.</small>
+              }
+            </label>
+
+            <label class="co__field">
+              <span>Name</span>
+              <input type="text" [value]="name()" (input)="name.set($any($event.target).value)"
+                     autocomplete="name" required/>
+            </label>
+
+            <label class="co__field">
+              <span>Phone</span>
+              <input type="tel" [value]="phone()" (input)="phone.set($any($event.target).value)"
+                     autocomplete="tel" required/>
+              <small class="co__hint">We'll use this to reach you about the order.</small>
+            </label>
+
+            <label class="co__field">
+              <span>Note <em>(optional)</em></span>
+              <textarea rows="2" [value]="note()" (input)="note.set($any($event.target).value)"></textarea>
+            </label>
+
+            <div class="co__pay">
+              <strong>Pay on collection or delivery</strong>
+              <span class="co__muted">No card is taken now.</span>
+            </div>
+
+            @if (error(); as err) {
+              <p class="co__error" role="alert">{{ err }}</p>
+            }
+
+            <button type="submit" class="co__btn" [disabled]="!canSubmit() || placing()">
+              {{ placing() ? 'Placing your order…' : 'Place order' }}
+            </button>
+          </form>
+
+          <aside class="co__summary">
+            <h2 class="co__summary-title">Your order</h2>
+            <ul class="co__lines">
+              @for (line of lines(); track line.id) {
+                <li>
+                  <span class="co__line-name">{{ line.qty }}× {{ line.name }}</span>
+                  <span>{{ currency.format(line.total) }}</span>
+                </li>
+              }
+            </ul>
+            @if (cart().subTotal) { <div class="co__row"><span>Subtotal</span><span>{{ currency.format(cart().subTotal) }}</span></div> }
+            @if (cart().discount) { <div class="co__row"><span>Discount</span><span>−{{ currency.format(cart().discount) }}</span></div> }
+            @if (cart().delivery) { <div class="co__row"><span>Delivery</span><span>{{ currency.format(cart().delivery) }}</span></div> }
+            @if (cart().tax)      { <div class="co__row"><span>Tax</span><span>{{ currency.format(cart().tax) }}</span></div> }
+            <div class="co__row co__row--grand"><span>Total</span><span>{{ currency.format(cart().total) }}</span></div>
+            <a class="co__link" [routerLink]="cartLink()">Edit cart</a>
+          </aside>
+        </div>
+      }
+    </section>
+  

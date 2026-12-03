@@ -1,0 +1,9 @@
+<div class="share" role="group" [attr.aria-label]="t('share')">
+  <a class="btn" target="_blank" rel="noopener" [href]="fbUrl()">Facebook</a>
+  <a class="btn" target="_blank" rel="noopener" [href]="twUrl()">X</a>
+  <a class="btn" target="_blank" rel="noopener" [href]="liUrl()">LinkedIn</a>
+  <a class="btn mobile-only" target="_blank" rel="noopener" [href]="waUrl()">WhatsApp</a>
+  <button class="btn" type="button" (click)="copy()">
+    {{ copied() ? t('link_copied') : t('copy_link') }}
+  </button>
+</div>

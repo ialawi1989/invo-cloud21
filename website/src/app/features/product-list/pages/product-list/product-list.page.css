@@ -1,0 +1,45 @@
+.pl { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+.pl__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+.pl__title { margin: 0; font-size: 26px; font-weight: 700; color: #111827; }
+.pl__count { font-size: 13px; color: #6b7280; }
+
+.pl__group + .pl__group { margin-top: 34px; }
+.pl__group-title { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: #374151; }
+
+.pl__items { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+.pl__items--list { grid-template-columns: 1fr; }
+.pl__items--list .pl__card { flex-direction: row; align-items: center; gap: 14px; }
+.pl__items--list .pl__thumb { width: 96px; padding-top: 0; height: 96px; flex: none; }
+
+.pl__card {
+  display: flex; flex-direction: column; text-decoration: none; color: inherit;
+  border: 1px solid #eceff3; border-radius: 12px; overflow: hidden; background: #fff;
+  transition: border-color .15s, transform .15s;
+}
+.pl__card:hover { border-color: #d6dbe3; transform: translateY(-2px); }
+
+.pl__thumb {
+  width: 100%; padding-top: 100%; background: #f3f4f6 center/cover no-repeat;
+}
+.pl__info { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; }
+.pl__name { font-size: 14px; font-weight: 500; }
+.pl__name--clamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.pl__price { font-size: 14px; font-weight: 700; color: #111827; }
+
+.pl__more { display: flex; justify-content: center; margin-top: 28px; }
+.pl__more-btn {
+  padding: 10px 24px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #d6dbe3; background: #fff; color: #374151;
+  font-size: 14px; font-weight: 600;
+}
+.pl__more-btn:hover:not(:disabled) { border-color: #6d3bf5; color: #6d3bf5; }
+.pl__more-btn:disabled { opacity: .6; cursor: default; }
+
+.pl__state { padding: 60px 0; text-align: center; }
+.pl__muted { color: #6b7280; font-size: 14px; }
+.pl__spin {
+  display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid #e5e7eb; border-top-color: #6d3bf5; animation: plspin .8s linear infinite;
+}
+@keyframes plspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pl__spin { animation: none; } }

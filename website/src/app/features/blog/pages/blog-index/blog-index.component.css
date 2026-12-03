@@ -1,0 +1,23 @@
+:host { display: block; min-height: 100vh; background: var(--body-bg, #fff); color: var(--body-text, #111); }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.page-head { padding: 40px 0 16px; }
+.page-head h1 { margin: 0 0 8px; font-size: 36px; }
+.page-head p { margin: 0; opacity: .7; }
+.hero {
+  aspect-ratio: 21 / 7;
+  border-radius: 16px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  margin-bottom: 24px;
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.1));
+  color: #fff;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 32px;
+  border-radius: 16px;
+}
+.hero-overlay h1 { margin: 0; font-size: 40px; }
+.hero-overlay p { margin: 6px 0 0; opacity: .9; }

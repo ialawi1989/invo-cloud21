@@ -1,0 +1,11 @@
+@if (posts?.length) {
+  <section class="related">
+    <h2>{{ t(lang, 'related_posts') }}</h2>
+    <div class="row">
+      @for (p of posts; track p.id) {
+        <app-post-card variant="compact"
+                       [post]="p" [lang]="lang" [display]="display"></app-post-card>
+      }
+    </div>
+  </section>
+}

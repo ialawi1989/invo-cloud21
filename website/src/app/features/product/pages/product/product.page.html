@@ -1,0 +1,113 @@
+@if (loading()) {
+  <div class="pp pp--center">
+    <div class="pp__spinner" aria-hidden="true"></div>
+    <p class="pp__muted">Loading…</p>
+  </div>
+} @else if (!product()) {
+  <div class="pp pp--center">
+    <h1 class="pp__notfound">Product not found</h1>
+    <p class="pp__muted">This product may have been removed, or the link is out of date.</p>
+    <a class="pp__btn" routerLink="/">Back to the store</a>
+  </div>
+} @else {
+  <!-- Breadcrumb driven by the from= query param: the listing the visitor
+       actually came from. Falls back to the store home when a product URL
+       is opened cold (shared link, search result), so Back is never a dead
+       end. -->
+  <nav class="pp__crumbs" aria-label="Breadcrumb">
+    <a [routerLink]="backLink()">{{ backLabel() }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="pp__crumb-current">{{ name() }}</span>
+  </nav>
+
+  <article class="pp pp__grid">
+    <div class="pp__media">
+      @if (image()) {
+        <img [src]="image()" [alt]="name()" class="pp__img"/>
+      } @else {
+        <div class="pp__img pp__img--empty" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="9" cy="9" r="2"/>
+            <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>
+          </svg>
+        </div>
+      }
+    </div>
+
+    <div class="pp__body">
+      @if (product()?.brandName) {
+        <p class="pp__brand">{{ product()?.brandName }}</p>
+      }
+      <h1 class="pp__title">{{ name() }}</h1>
+
+      <p class="pp__price">
+        <span class="pp__price-now">{{ currency.format($safeNavigationMigration(product()?.defaultPrice)) }}</span>
+        @if (hasCompare()) {
+          <span class="pp__price-was">{{ currency.format($safeNavigationMigration(product()?.comparePriceAt)) }}</span>
+        }
+      </p>
+
+      @if (product()?.warning) {
+        <p class="pp__warn">{{ product()?.warning }}</p>
+      }
+
+      @if (canAdd()) {
+        <div class="pp__buy">
+          <div class="pp__qty">
+            <button type="button" (click)="stepQty(-1)" [disabled]="qty() <= 1 || adding()"
+                    aria-label="Decrease quantity">−</button>
+            <span>{{ qty() }}</span>
+            <button type="button" (click)="stepQty(1)" [disabled]="adding()"
+                    aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="pp__btn pp__btn--buy" [disabled]="adding()" (click)="addToCart()">
+            {{ adding() ? 'Adding…' : 'Add to cart' }}
+          </button>
+        </div>
+      } @else if (outOfStock()) {
+        <p class="pp__warn">Out of stock.</p>
+      } @else {
+        <!-- Options, variants, package contents and measurements aren't
+             ported yet. Saying so beats an Add button that would send an
+             incomplete order line. -->
+        <p class="pp__warn">
+          This product needs options chosen before it can be ordered, which isn't
+          available here yet.
+        </p>
+      }
+
+      @if (addError(); as err) {
+        <p class="pp__warn" role="alert">{{ err }}</p>
+      } @else if (added()) {
+        <p class="pp__added" role="status">
+          Added to your cart. <a [routerLink]="cartLink()">View cart</a>
+        </p>
+      }
+
+      @if (descriptionHtml()) {
+        <div class="pp__desc" [innerHTML]="descriptionHtml()"></div>
+      }
+
+      <dl class="pp__facts">
+        @if (product()?.sku) {
+          <div><dt>SKU</dt><dd>{{ product()?.sku }}</dd></div>
+        }
+        @if (product()?.barcode) {
+          <div><dt>Barcode</dt><dd>{{ product()?.barcode }}</dd></div>
+        }
+        @if (product()?.UOM) {
+          <div><dt>Unit</dt><dd>{{ product()?.UOM }}</dd></div>
+        }
+      </dl>
+
+      @if (attributes().length) {
+        <ul class="pp__attrs">
+          @for (a of attributes(); track a.name) {
+            <li><span>{{ a.name }}</span><strong>{{ a.value }}</strong></li>
+          }
+        </ul>
+      }
+    </div>
+  </article>
+}

@@ -1,0 +1,21 @@
+:host { display: block; }
+.author-card {
+  display: flex; gap: 20px; align-items: flex-start;
+  padding: 24px;
+  background: rgba(0,0,0,.03);
+  border-radius: 12px;
+  margin: 48px 0;
+}
+.avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.who { flex: 1; }
+.title { font-size: 13px; opacity: .7; margin-top: 2px; }
+.bio { margin: 12px 0; font-size: 15px; line-height: 1.6; }
+.btn {
+  display: inline-block; padding: 8px 14px;
+  border: 1px solid currentColor; border-radius: 6px;
+  text-decoration: none; color: inherit; font-size: 14px;
+}
+.btn:hover { background: rgba(0,0,0,.04); }
+@media (max-width: 600px) {
+  .author-card { flex-direction: column; }
+}

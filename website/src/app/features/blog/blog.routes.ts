@@ -11,12 +11,12 @@ import { BlogSettingsService } from './services/blog-settings.service';
  * path segment or the `?lang=` query by each page (see `activeLangFromRoute`).
  */
 export const BLOG_CHILDREN: Routes = [
-  { path: '',                        loadComponent: () => import('./pages/blog-index.component').then(m => m.BlogIndexPage) },
-  { path: 'search',                  loadComponent: () => import('./pages/search.component').then(m => m.SearchPage) },
-  { path: 'category/:categorySlug',  loadComponent: () => import('./pages/category.component').then(m => m.CategoryPage) },
-  { path: 'tag/:tagSlug',            loadComponent: () => import('./pages/tag.component').then(m => m.TagPage) },
-  { path: 'authors/:authorEmployeeId', loadComponent: () => import('./pages/author.component').then(m => m.AuthorPage) },
-  { path: ':slug',                   loadComponent: () => import('./pages/post.component').then(m => m.PostPage) },
+  { path: '',                        loadComponent: () => import('./pages/blog-index/blog-index.component').then(m => m.BlogIndexPage) },
+  { path: 'search',                  loadComponent: () => import('./pages/search/search.component').then(m => m.SearchPage) },
+  { path: 'category/:categorySlug',  loadComponent: () => import('./pages/category/category.component').then(m => m.CategoryPage) },
+  { path: 'tag/:tagSlug',            loadComponent: () => import('./pages/tag/tag.component').then(m => m.TagPage) },
+  { path: 'authors/:authorEmployeeId', loadComponent: () => import('./pages/author/author.component').then(m => m.AuthorPage) },
+  { path: ':slug',                   loadComponent: () => import('./pages/post/post.component').then(m => m.PostPage) },
 ];
 
 /**

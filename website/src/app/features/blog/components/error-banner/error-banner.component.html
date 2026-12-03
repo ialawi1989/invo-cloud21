@@ -1,0 +1,7 @@
+<div class="err" role="alert">
+  <strong>{{ t(lang, 'error_title') }}</strong>
+  <p>{{ message || t(lang, 'error_body') }}</p>
+  @if (showRetry) {
+    <button type="button" (click)="retry.emit()">{{ t(lang, 'retry') }}</button>
+  }
+</div>

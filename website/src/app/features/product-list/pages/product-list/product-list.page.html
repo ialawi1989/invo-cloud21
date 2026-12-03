@@ -1,0 +1,46 @@
+<section class="pl">
+  <header class="pl__head">
+    <h1 class="pl__title">{{ page().name || page().slug }}</h1>
+    @if (!loading() && count()) {
+      <span class="pl__count">{{ count() }} products</span>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="pl__state"><span class="pl__spin"></span></div>
+  } @else if (!groups().length) {
+    <div class="pl__state pl__muted">Nothing to show here yet.</div>
+  } @else {
+    @for (group of groups(); track group.id) {
+      <section class="pl__group">
+        @if (group.title) { <h2 class="pl__group-title">{{ group.title }}</h2> }
+
+        <div [class]="view() === 'list' ? 'pl__items pl__items--list' : 'pl__items'">
+          @for (p of group.products; track p.id) {
+            <!-- Canonical product URL + provenance in the query, never in
+                 the path: one product = one URL, and Back knows where it
+                 came from. -->
+            <a class="pl__card"
+               [routerLink]="productLink(p.id)"
+               [queryParams]="{ from: page().slug }">
+              <div class="pl__thumb" [style.background-image]="thumb(p)"
+                   [style.background-size]="imageSize()"></div>
+              <div class="pl__info">
+                <span class="pl__name" [class.pl__name--clamp]="!longName()">{{ p.name }}</span>
+                <span class="pl__price">{{ currency.format(p.defaultPrice) }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    @if (hasNext()) {
+      <div class="pl__more">
+        <button type="button" class="pl__more-btn" [disabled]="loadingMore()" (click)="loadMore()">
+          {{ loadingMore() ? 'Loading…' : 'Load more' }}
+        </button>
+      </div>
+    }
+  }
+</section>

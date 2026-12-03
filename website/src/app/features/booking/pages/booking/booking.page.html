@@ -1,0 +1,70 @@
+
+    <section class="bk">
+      <header class="bk__head">
+        <h1 class="bk__title">{{ page().name || 'Book a table' }}</h1>
+      </header>
+
+      @if (kind() === 'appointment') {
+        <div class="bk__state">
+          <p class="bk__state-title">Appointment booking isn't available here yet</p>
+          <p class="bk__muted">It needs the slot-hold flow, which is still being moved over.</p>
+        </div>
+      } @else if (done()) {
+        <div class="bk__state">
+          <p class="bk__state-title">Your table is booked</p>
+          @if (reference()) { <p class="bk__muted">Reference: {{ reference() }}</p> }
+          <button type="button" class="bk__btn" (click)="again()">Book another</button>
+        </div>
+      } @else {
+        <form class="bk__form" (ngSubmit)="submit()">
+          @if (branches().length > 1) {
+            <label class="bk__field">
+              <span>Branch</span>
+              <select [(ngModel)]="branchId" name="branchId" required>
+                @for (b of branches(); track b.id) {
+                  <option [value]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </label>
+          }
+
+          <div class="bk__row">
+            <label class="bk__field">
+              <span>Date</span>
+              <input type="date" [(ngModel)]="date" name="date" [min]="today" required/>
+            </label>
+            <label class="bk__field">
+              <span>Time</span>
+              <input type="time" [(ngModel)]="time" name="time" required/>
+            </label>
+            <label class="bk__field bk__field--narrow">
+              <span>Guests</span>
+              <input type="number" min="1" [(ngModel)]="guests" name="guests" required/>
+            </label>
+          </div>
+
+          <div class="bk__row">
+            <label class="bk__field">
+              <span>Name</span>
+              <input type="text" [(ngModel)]="name" name="name" required/>
+            </label>
+            <label class="bk__field">
+              <span>Phone</span>
+              <input type="tel" [(ngModel)]="phone" name="phone" required/>
+            </label>
+          </div>
+
+          <label class="bk__field">
+            <span>Note <small>(optional)</small></span>
+            <textarea rows="3" [(ngModel)]="note" name="note"></textarea>
+          </label>
+
+          @if (error()) { <p class="bk__error">{{ error() }}</p> }
+
+          <button type="submit" class="bk__btn" [disabled]="!canSubmit() || saving()">
+            {{ saving() ? 'Booking…' : 'Book a table' }}
+          </button>
+        </form>
+      }
+    </section>
+  

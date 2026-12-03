@@ -1,0 +1,15 @@
+:host { display: block; }
+.skel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media (max-width: 1024px) { .skel-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .skel-grid { grid-template-columns: 1fr; } }
+.skel-card { display: flex; flex-direction: column; gap: 10px; }
+.skel {
+  background: linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.09), rgba(0,0,0,.05));
+  background-size: 200% 100%;
+  animation: pulse 1.4s linear infinite;
+  border-radius: 6px;
+}
+.skel.cover { aspect-ratio: 16 / 9; }
+.skel.line { height: 12px; }
+.w70 { width: 70%; } .w40 { width: 40%; }
+@keyframes pulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

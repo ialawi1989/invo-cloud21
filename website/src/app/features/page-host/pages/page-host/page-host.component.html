@@ -1,0 +1,47 @@
+<!-- Sections saved in the builder render AROUND the page's own output, so a
+     system page (a listing, checkout) can carry a banner or some copy while
+     keeping the core it exists for. A section's slot decides the side;
+     anything without one sits on top, where decoration usually goes. -->
+@for (section of sectionsBefore(); track section.id) {
+  <app-dynamic-component [component]="section" />
+}
+
+@switch (renderAs()) {
+  @case ('product-list') {
+    <app-product-list-page [page]="page()!" />
+  }
+  @case ('category-list') {
+    <app-category-list-page [page]="page()!" />
+  }
+  @case ('account') {
+    <app-account-page [page]="page()!" />
+  }
+  @case ('booking') {
+    <app-booking-page [page]="page()!" />
+  }
+  @case ('cart') {
+    <app-cart-page [page]="page()!" />
+  }
+  @case ('checkout') {
+    <app-checkout-page [page]="page()!" />
+  }
+  @case ('content') {
+    <app-customizer-root />
+  }
+  @default {
+    <!-- A type the registry classifies but this app cannot render yet.
+         Every page type now has a renderer, so this is reachable only via a
+         type added to the manifest without one here. Saying so beats an
+         empty canvas that looks like a page whose content went missing —
+         and it keeps any sections the merchant added visible above and
+         below. -->
+    <div class="ph-gap">
+      <p class="ph-gap__title">This page isn't available yet</p>
+      <p class="ph-gap__hint">It's being moved over to the new storefront.</p>
+    </div>
+  }
+}
+
+@for (section of sectionsAfter(); track section.id) {
+  <app-dynamic-component [component]="section" />
+}

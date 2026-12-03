@@ -118,7 +118,7 @@ export const APP_ROUTES: Routes = [
   // Declared first + gated on isParamMode so they win only in parameter mode.
   {
     path: '', pathMatch: 'full', canMatch: [isParamMode],
-    loadComponent: () => import('./customizer-root.component').then(m => m.CustomizerRoot),
+    loadComponent: () => import('./customizer-root/customizer-root.component').then(m => m.CustomizerRoot),
   },
   {
     path: 'blog', canMatch: [isParamMode],
@@ -128,11 +128,11 @@ export const APP_ROUTES: Routes = [
   // `menu/product/x` is never swallowed as a one-segment page slug.
   {
     path: 'product/:key', canMatch: [isParamMode],
-    loadComponent: () => import('./features/product/product.page').then(m => m.ProductPage),
+    loadComponent: () => import('./features/product/pages/product/product.page').then(m => m.ProductPage),
   },
   {
     path: ':page', canMatch: [isParamMode],
-    loadComponent: () => import('./features/page-host/page-host.component').then(m => m.PageHostComponent),
+    loadComponent: () => import('./features/page-host/pages/page-host/page-host.component').then(m => m.PageHostComponent),
   },
 
   // ── Subdirectory mode + lang-less entry points ────────────────────────
@@ -152,7 +152,7 @@ export const APP_ROUTES: Routes = [
   {
     path: ':lang/product/:key',
     canActivate: [langGuard],
-    loadComponent: () => import('./features/product/product.page').then(m => m.ProductPage),
+    loadComponent: () => import('./features/product/pages/product/product.page').then(m => m.ProductPage),
   },
 
   // Legacy provenance-in-path URLs (`/menu/product/:id`, `/shop/product/:id`,
@@ -161,26 +161,26 @@ export const APP_ROUTES: Routes = [
   {
     path: ':lang/:parent/product/:key',
     canActivate: [langGuard],
-    loadComponent: () => import('./features/product/legacy-product-redirect').then(m => m.LegacyProductRedirect),
+    loadComponent: () => import('./features/product/pages/legacy-product-redirect/legacy-product-redirect').then(m => m.LegacyProductRedirect),
   },
   {
     path: ':parent/product/:key', canMatch: [isParamMode],
-    loadComponent: () => import('./features/product/legacy-product-redirect').then(m => m.LegacyProductRedirect),
+    loadComponent: () => import('./features/product/pages/legacy-product-redirect/legacy-product-redirect').then(m => m.LegacyProductRedirect),
   },
 
   // Storefront home + arbitrary page (customizer canvas, CSR).
   {
     path: ':lang',
     canActivate: [langGuard],
-    loadComponent: () => import('./customizer-root.component').then(m => m.CustomizerRoot),
+    loadComponent: () => import('./customizer-root/customizer-root.component').then(m => m.CustomizerRoot),
   },
   {
     path: ':lang/:page',
     canActivate: [langGuard],
-    loadComponent: () => import('./features/page-host/page-host.component').then(m => m.PageHostComponent),
+    loadComponent: () => import('./features/page-host/pages/page-host/page-host.component').then(m => m.PageHostComponent),
   },
 
   // Legacy lang-less deep links → prepend default language (subdirectory only).
   { path: '**', canMatch: [langlessRedirect], children: [] },
-  { path: '**', loadComponent: () => import('./features/blog/pages/not-found.component').then(m => m.NotFoundPage) },
+  { path: '**', loadComponent: () => import('./features/blog/pages/not-found/not-found.component').then(m => m.NotFoundPage) },
 ];

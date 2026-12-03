@@ -1,0 +1,30 @@
+<section class="cl">
+  <header class="cl__head">
+    <h1 class="cl__title">{{ page().name || 'Categories' }}</h1>
+  </header>
+
+  @if (loading()) {
+    <div class="cl__state"><span class="cl__spin"></span></div>
+  } @else if (!groups().length) {
+    <div class="cl__state cl__muted">Nothing to browse yet.</div>
+  } @else {
+    @for (group of groups(); track group.id) {
+      <section class="cl__group">
+        @if (group.name) { <h2 class="cl__group-title">{{ group.name }}</h2> }
+
+        <div class="cl__tiles">
+          @for (cat of group.categories; track cat.id) {
+            <a class="cl__tile"
+               [routerLink]="listingLink()"
+               [queryParams]="{ categoryId: cat.id, departmentId: group.id }">
+              <div class="cl__thumb"
+                   [style.background-image]="thumb(cat.mediaUrl)"
+                   [style.background-size]="imageFit()"></div>
+              <span class="cl__name">{{ cat.name }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

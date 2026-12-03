@@ -1,0 +1,15 @@
+<nav class="strip" [attr.aria-label]="t('category')">
+  <a class="pill"
+     [routerLink]="blogLink()"
+     routerLinkActive="active"
+     [routerLinkActiveOptions]="{ exact: true }">
+    {{ t('all_posts') }}
+  </a>
+  @for (c of categories; track c.id) {
+    <a class="pill"
+       [routerLink]="blogLink('category', c.slug)"
+       routerLinkActive="active">
+      {{ c.name }}
+    </a>
+  }
+</nav>

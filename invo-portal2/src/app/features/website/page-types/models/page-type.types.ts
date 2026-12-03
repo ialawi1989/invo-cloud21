@@ -7,7 +7,7 @@
  * from the manifest instead, so a new setting is added in one place.
  *
  * Keep these shapes identical to the storefront's copy in
- * `website/src/app/core/page-types/page-type.types.ts`.
+ * `website/src/app/core/page-types/models/page-type.types.ts`.
  */
 
 export type FieldType = 'boolean' | 'select' | 'multi-select' | 'image' | 'text' | 'number';

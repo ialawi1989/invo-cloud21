@@ -5,7 +5,7 @@
  * (those affect the dashboard, not the storefront).
  */
 
-import { StorefrontTrackingSettings } from '../../../services/marketing-tools.types';
+import { StorefrontTrackingSettings } from '../../../models/marketing-tools.types';
 
 export type FeedLayout =
   | 'grid'

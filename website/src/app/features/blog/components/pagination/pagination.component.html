@@ -1,0 +1,22 @@
+@if (pageCount > 1) {
+  <nav class="pager" [attr.aria-label]="t('page')">
+    <button class="btn"
+            [disabled]="page <= 1"
+            (click)="go(page - 1)">{{ t('previous') }}</button>
+
+    @for (item of items(); track $index) {
+      @if (item === '…') {
+        <span class="ellipsis">…</span>
+      } @else {
+        <button class="btn num"
+                [class.active]="item === page"
+                [attr.aria-current]="item === page ? 'page' : null"
+                (click)="go(item)">{{ item }}</button>
+      }
+    }
+
+    <button class="btn"
+            [disabled]="page >= pageCount"
+            (click)="go(page + 1)">{{ t('next') }}</button>
+  </nav>
+}

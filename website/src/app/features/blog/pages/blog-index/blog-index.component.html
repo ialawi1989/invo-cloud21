@@ -1,0 +1,53 @@
+@if (settingsLoaded()) {
+  <app-blog-header
+    [lang]="lang()"
+    [siteName]="siteName()"
+    [languages]="supportedLangs()">
+  </app-blog-header>
+
+  <div class="container">
+    @if (heroImage()) {
+      <div class="hero" [style.background-image]="'url(' + heroImage() + ')'">
+        <div class="hero-overlay">
+          <h1>{{ t(lang(), 'blog') }}</h1>
+          @if (tagline()) { <p>{{ tagline() }}</p> }
+        </div>
+      </div>
+    } @else {
+      <header class="page-head">
+        <h1>{{ t(lang(), 'blog') }}</h1>
+        @if (tagline()) { <p>{{ tagline() }}</p> }
+      </header>
+    }
+
+    @if (mobile().showCategoryMenu || !isMobile) {
+      <app-category-menu-strip
+        [lang]="lang()"
+        [categories]="categories()">
+      </app-category-menu-strip>
+    }
+
+    @if (loading() && !posts().length) {
+      <app-loading-skeleton [count]="display().postsPerPage"></app-loading-skeleton>
+    } @else if (error()) {
+      <app-error-banner [lang]="lang()" [showRetry]="true" (retry)="load()"></app-error-banner>
+    } @else if (posts().length === 0) {
+      <app-empty-state [title]="t(lang(), 'no_posts')"></app-empty-state>
+    } @else {
+      <app-layout-renderer
+        [posts]="posts()"
+        [layout]="display().postsPerPage > 0 ? layouts.feed : 'grid'"
+        [lang]="lang()"
+        [display]="display()"
+        [mobile]="mobile()">
+      </app-layout-renderer>
+
+      <app-pagination
+        [page]="page()"
+        [pageCount]="pageCount()"
+        [lang]="lang()"
+        (pageChange)="goToPage($event)">
+      </app-pagination>
+    }
+  </div>
+}

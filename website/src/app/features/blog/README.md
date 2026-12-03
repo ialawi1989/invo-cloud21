@@ -25,37 +25,35 @@ features/blog/
     i18n.ts                    # UI chrome strings (en + ar shipped)
   utils/
     hashtag-linker.ts          # auto-link #hashtags in rendered HTML
-  components/
+  components/                  # one folder per component: <name>.component.{ts,html,css}
     layouts/
-      layout-renderer.component.ts   # picks the right layout
-                                     # (Grid / List / Masonry /
-                                     #  Magazine / SideBySide / Editorial
-                                     #  are all inline here as templates)
-    post-card.component.ts           # variants: default | compact | hero |
-                                     #           list | side | magazine-medium |
-                                     #           editorial | editorial-mini |
-                                     #           masonry
-    post-content.component.ts        # renders trusted HTML, runs hashtag linker
-    related-posts.component.ts
-    breadcrumbs.component.ts
-    pagination.component.ts
-    language-switcher.component.ts
-    blog-header.component.ts         # logo + search + lang switcher
-    category-menu-strip.component.ts
-    author-card.component.ts
-    share-buttons.component.ts
-    ui-bits.component.ts             # loading skeleton, empty state, error banner
+      layout-renderer/         # picks the right layout (Grid / List / Masonry /
+                               #  Magazine / SideBySide / Editorial live in its template)
+    post-card/                 # variants: default | compact | hero | list | side |
+                               #  magazine-medium | editorial | editorial-mini | masonry
+    post-content/              # renders trusted HTML, runs hashtag linker
+    related-posts/
+    breadcrumbs/
+    pagination/
+    language-switcher/
+    blog-header/               # logo + search + lang switcher
+    category-menu-strip/
+    author-card/
+    share-buttons/
+    loading-skeleton/
+    empty-state/
+    error-banner/
     comments/
-      comment-section.component.ts
-      comment-item.component.ts
-  pages/
-    blog-index.component.ts
-    post.component.ts
-    category.component.ts
-    tag.component.ts
-    author.component.ts
-    search.component.ts
-    not-found.component.ts
+      comment-section/
+      comment-item/
+  pages/                       # one folder per page, same file layout
+    blog-index/
+    post/
+    category/
+    tag/
+    author/
+    search/
+    not-found/
 ```
 
 ---
