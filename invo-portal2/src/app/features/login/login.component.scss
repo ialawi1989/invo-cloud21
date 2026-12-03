@@ -8,42 +8,36 @@
 
 // ── Branding panel ──────────────────────────────────────────────────────────
 .login-branding {
-  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
-  background: linear-gradient(160deg, #143742 0%, #1e5f6e 50%, #287a8a 100%);
-  padding: 40px; position: relative; overflow: hidden;
-  &::before {
-    content: ''; position: absolute; top: -50%; right: -30%;
-    width: 80%; height: 200%;
-    background: radial-gradient(ellipse, rgba(50,172,193,0.15) 0%, transparent 70%);
-    pointer-events: none;
-  }
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+  // The soft glow is a background layer: as an oversized element it hung below the panel and caused a scrollbar.
+  background:
+    radial-gradient(ellipse 57% 141% at 90% 50%, rgba(50,172,193,0.15) 0%, transparent 70%),
+    linear-gradient(160deg, #143742 0%, #1e5f6e 50%, #287a8a 100%);
+  padding: 40px; position: relative; overflow: hidden auto; container-type: inline-size;
 }
-.branding-content {
-  position: relative; z-index: 1; flex: 1;
-  display: flex; flex-direction: column; justify-content: center;
+// `safe` keeps the top reachable when a short window makes the column taller than the panel.
+.login-branding { justify-content: safe center; }
+.brand-logo { position: relative; width: clamp(180px, 22cqw, 280px); height: auto; }
+.brand-showcase {
+  position: relative; width: 100%; max-width: 1120px;
+  display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center;
 }
-.brand-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; }
-.logo-icon  { font-size: 24px; color: #32acc1; }
-.logo-text  { font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
-.brand-illustration svg { width: 100%; max-width: 360px; height: auto; margin-bottom: 48px; }
-.dot-pulse  { animation: pulse 2s ease-in-out infinite; }
-.d1 { animation-delay: .5s; } .d2 { animation-delay: 1s; } .d3 { animation-delay: 1.5s; }
-@keyframes pulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
-.brand-tagline h2 { font-size: 32px; font-weight: 700; color: #fff; line-height: 1.25; letter-spacing: -.5px; margin: 0 0 16px; }
-.brand-tagline p  { font-size: 15px; color: rgba(255,255,255,.6); line-height: 1.6; margin: 0; max-width: 400px; }
-.branding-footer  { position: relative; z-index: 1; }
-.feature-pills    { display: flex; gap: 8px; flex-wrap: wrap; }
-.pill {
-  padding: 6px 14px; background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.1); border-radius: 100px;
-  font-size: 13px; font-weight: 500; color: rgba(255,255,255,.7);
+.brand-illustration { width: 100%; max-width: 640px; height: auto; max-height: 46vh; object-fit: contain; }
+.brand-carousel { width: 100%; max-width: 420px; }
+
+// Enough room: the highlights move to the right of the illustration.
+@container (min-width: 900px) {
+  .brand-showcase { flex-direction: row; justify-content: center; gap: 48px; }
+  .brand-illustration { flex: 1 1 0; min-width: 0; max-height: 60vh; }
+  .brand-carousel { flex: 0 0 360px; text-align: start; --bc-dots-justify: flex-start; }
 }
 
 // ── Form panel ──────────────────────────────────────────────────────────────
 .login-form-panel {
   width: 480px; min-width: 480px; display: flex; align-items: center;
-  justify-content: center; background: var(--ui-surface); padding: 40px; overflow-y: auto;
+  justify-content: center; background: var(--ui-surface); padding: 40px; overflow-y: auto; position: relative;
 }
+.lang-switch { position: absolute; top: 20px; inset-inline-end: 24px; }
 .form-container { width: 100%; max-width: 360px; }
 .form-header    { margin-bottom: 32px; }
 .form-header h1 { font-size: 24px; font-weight: 700; color: var(--ui-text); margin: 0 0 8px; letter-spacing: -.3px; }
@@ -83,13 +77,13 @@
   &:focus-within { border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.1); }
   &.has-error    { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.08); }
 }
-.input-icon { flex-shrink: 0; color: var(--ui-faint); margin-right: 10px; }
+.input-icon { flex-shrink: 0; color: var(--ui-faint); margin-inline-end: 10px; }
 .input-wrapper input {
   flex: 1; height: 100%; border: none; background: transparent;
   font-size: 16px; font-family: inherit; color: var(--ui-text); outline: none;
   &::placeholder { color: var(--ui-faint); }
 }
-.toggle-pass { display: flex; align-items: center; background: none; border: none; padding: 4px; cursor: pointer; color: var(--ui-faint); margin-left: 4px; &:hover { color: var(--ui-muted); } }
+.toggle-pass { display: flex; align-items: center; background: none; border: none; padding: 4px; cursor: pointer; color: var(--ui-faint); margin-inline-start: 4px; &:hover { color: var(--ui-muted); } }
 .field-error { margin-top: 6px; span { display: block; font-size: 12px; color: var(--ui-red-text); line-height: 1.4; } }
 
 // ── Checkbox ────────────────────────────────────────────────────────────────
@@ -125,16 +119,36 @@
 // ── Footer ──────────────────────────────────────────────────────────────────
 .form-footer { margin-top: 40px; text-align: center; p { font-size: 12px; color: var(--ui-faint); margin: 0; } }
 
+.whatsapp-link {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-size: 13px; font-weight: 500; color: var(--ui-muted); text-decoration: none;
+  svg { color: #25d366; } /* theme-ok: WhatsApp brand colour */
+  &:hover { color: var(--ui-text); }
+}
+
+// ── Right-to-left ───────────────────────────────────────────────────────────
+:host-context([dir='rtl']) {
+  .flip-rtl { transform: scaleX(-1); }
+  .form-header h1 { letter-spacing: 0; }
+}
+
 // ── Responsive ──────────────────────────────────────────────────────────────
+// Short windows: tighten up so everything still fits without scrolling.
+@media (min-width: 961px) and (max-height: 820px) {
+  .login-branding { padding: 24px; gap: 16px; }
+  .brand-logo { width: 160px; }
+  .brand-showcase { gap: 12px; }
+  .brand-illustration { max-height: calc(100vh - 390px); }
+}
+
 @media (max-width: 960px) {
   .login-wrapper { flex-direction: column; }
-  .login-branding { padding: 32px 24px; flex: none; }
-  .brand-illustration, .feature-pills { display: none; }
-  .brand-tagline p { display: none; }
-  .brand-tagline h2 { font-size: 22px; }
-  .login-form-panel { width: 100%; min-width: 100%; flex: 1; padding: 32px 24px; }
+  .login-branding { padding: 32px 24px; flex: none; gap: 16px; }
+  .brand-logo { width: 150px; }
+  .brand-illustration { display: none; }
+  .login-form-panel { width: 100%; min-width: 100%; flex: 1; padding: 64px 24px 32px; }
 }
 @media (max-width: 480px) {
-  .login-form-panel { padding: 24px 20px; }
+  .login-form-panel { padding: 64px 20px 24px; }
   .form-container { max-width: 100%; }
 }

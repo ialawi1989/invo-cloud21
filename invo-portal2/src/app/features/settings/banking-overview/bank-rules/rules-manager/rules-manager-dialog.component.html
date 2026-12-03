@@ -5,6 +5,9 @@
   @if (notice(); as n) {
     <p class="rm-notice" [class.rm-notice--warn]="n.tone === 'warn'" role="status">{{ n.key | translate: n.params }}</p>
   }
+  @if (server) {
+    <app-rules-server-status [store]="server"/>
+  }
   @if (store.notSaved()) {
     <p class="rm-notice rm-notice--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.NOT_SAVED' | translate }}</p>
   }
@@ -28,7 +31,7 @@
     @case ('edit') {
       <h3 class="rm-h">{{ (editingId() ? 'BANKING_OVERVIEW.BANK_RULES.EDIT_TITLE' : 'BANKING_OVERVIEW.BANK_RULES.ADD_TITLE') | translate }}</h3>
       <app-rule-editor [rule]="editing()" [dp]="dp" [expenseAccounts]="expenseAccounts()" [journalAccounts]="journalAccounts()"
-                       [taxes]="taxes()" [lines]="snapshot()" [linesStale]="stale()" [serverIssues]="serverIssues()"
+                       [taxes]="taxes()" [lines]="snapshot()" [linesStale]="stale()" [serverIssues]="serverIssues()" [busy]="readOnly()"
                        (save)="onSave($event)" (cancel)="closeEditor()"/>
     }
 
@@ -81,8 +84,8 @@
     @default {
       <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.INTRO' | translate }}</p>
       <div class="rm-toolbar">
-        <button type="button" class="rm-btn rm-btn--primary" [disabled]="atLimit()" (click)="openEditor(null)">{{ 'BANKING_OVERVIEW.BANK_RULES.ADD' | translate }}</button>
-        <button type="button" class="rm-btn" (click)="openImport()">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.BUTTON' | translate }}</button>
+        <button type="button" class="rm-btn rm-btn--primary" [disabled]="atLimit() || readOnly()" (click)="openEditor(null)">{{ 'BANKING_OVERVIEW.BANK_RULES.ADD' | translate }}</button>
+        <button type="button" class="rm-btn" [disabled]="readOnly()" (click)="openImport()">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.BUTTON' | translate }}</button>
         <button type="button" class="rm-btn" [disabled]="!store.rules().length" (click)="exportFile()">{{ 'BANKING_OVERVIEW.BANK_RULES.EXPORT' | translate }}</button>
         @if (atLimit()) { <span class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.NOTICE.CAP' | translate }}</span> }
       </div>
@@ -100,9 +103,10 @@
         <p class="rm-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.NO_LINES' | translate }}</p>
       }
 
-      @if (!rows().length) {
+      @if (!rows().length && !server?.blank()) {
         <p class="rm-empty">{{ 'BANKING_OVERVIEW.BANK_RULES.EMPTY' | translate }}</p>
       } @else {
+        <fieldset class="rm-lock" [disabled]="readOnly()">
         <ol class="rm-list">
           @for (row of rows(); track row.rule.id) {
             @let r = row.rule;
@@ -207,6 +211,7 @@
             </li>
           }
         </ol>
+        </fieldset>
       }
     }
   }

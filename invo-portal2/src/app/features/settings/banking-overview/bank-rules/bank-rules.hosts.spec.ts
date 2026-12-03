@@ -16,6 +16,8 @@ import { FileReconciliationComponent } from '../pages/file-reconciliation/file-r
 import { ReconciliationFilesService } from '../reconciliation-files/services/reconciliation-files.service';
 import { BankingOverviewService } from '../services/banking-overview.service';
 import { ReconciliationTransaction } from '../services/banking-overview.types';
+import { BankRulesApi } from './services/bank-rules-api.service';
+import { FakeRulesServer } from './utils/server-rules.testkit';
 
 const book = (id: string, over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({
   id, reference: 'Invoice Payment', referenceId: null, referenceNumber: `X-${id}`, transactionDetails: '', date: '2026-11-05',
@@ -39,6 +41,7 @@ describe('the Rules button on the file page', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BankRulesApi, useValue: new FakeRulesServer() },
         ...(identity ? IDENTITY : []),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'bank-1' } } } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
@@ -110,9 +113,9 @@ describe('the Rules button on the file page', () => {
     expect(el.querySelector('app-bank-rules-button')).toBeNull();
   });
 
-  it('the rules belong to company + employee + bank account (the key carries all three)', async () => {
+  it('the rules belong to company + bank account, shared by its employees (the key carries those two)', async () => {
     const { c } = await make();
-    expect(c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:emp-1:bank-1');
+    expect(c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:bank-1');
   });
 
   it('without a known company or employee the store is inert: the button is disabled with a short hint', async () => {
@@ -159,6 +162,7 @@ describe('the Rules button in the reconcile modal', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BankRulesApi, useValue: new FakeRulesServer() },
         ...(identity ? IDENTITY : []),
         { provide: MODAL_DATA, useValue: { transactions: BOOKS, accountId, from: '2026-11-01', to: '2026-11-30', onEntryCreated: vi.fn() } },
         { provide: MODAL_REF, useValue: { close: vi.fn(), dismiss: vi.fn() } },
@@ -191,8 +195,8 @@ describe('the Rules button in the reconcile modal', () => {
     expect(modalOpen.mock.calls[0][1].data.lines().subjects.length).toBe(3);
   });
 
-  it('the key carries company, employee and the bank account of the modal', () => {
-    expect(make('bank-9').c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:emp-1:bank-9');
+  it('the key carries company and the bank account of the modal', () => {
+    expect(make('bank-9').c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:bank-9');
   });
 
   it('without a bank account (no Create entry flow) there is no Rules button, and the store is inert', () => {

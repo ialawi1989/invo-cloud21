@@ -6,6 +6,8 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/shared/paging-params';
+import { RouterLink } from '@angular/router';
+import { movementQuery } from '../../utils/movement-query';
 import { ReportApiFilter } from '../../models/report.model';
 import { ListSort, OptionRecord, OptionsData, SalesByProductsVsOptionsService } from './services/sales-by-products-vs-options.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
@@ -28,7 +30,7 @@ interface ProductGroup { productName: string; lineQty: number; qty: number; tota
 @Component({
   selector: 'app-sales-by-products-vs-options',
   standalone: true,
-  imports: [ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [RouterLink, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-products-vs-options.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-products-vs-options.component.scss',
@@ -39,6 +41,7 @@ export class SalesByProductsVsOptionsComponent {
   private urlState = inject(QueryParamsService);
 
   filter = input.required<ReportApiFilter>();
+  movementParams = (productId: string) => movementQuery(this.filter(), productId);
   refresh = input(0);
 
   readonly sizes = [10, 25, 50, 100];

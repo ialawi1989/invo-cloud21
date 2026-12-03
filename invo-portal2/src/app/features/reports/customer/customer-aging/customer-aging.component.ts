@@ -1,3 +1,4 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -35,7 +36,7 @@ const AGING_PARAMS = {
 @Component({
   selector: 'app-customer-aging',
   standalone: true,
-  imports: [ReportSkeletonComponent, 
+  imports: [HelpHintComponent, ReportSkeletonComponent, 
     ReportErrorComponent, ReportEmptyComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent,
     SegmentedToggleComponent, StatusBadgeComponent, BoTableShellComponent,
   ],

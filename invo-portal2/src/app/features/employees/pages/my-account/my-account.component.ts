@@ -174,8 +174,15 @@ export class MyAccountComponent implements OnInit, CanLeaveComponent {
     const token = this.auth.getAccessToken() ?? '';
     const result = await this.modal.open<QrCodeTwoFaComponent, TwoFaModalData, TwoFaResult>(QrCodeTwoFaComponent, {
       size: 'sm', closeOnBackdrop: false,
-      data: { accessToken: token, email: this.original()?.email ?? '', qrCode, codeStr, action },
+      // Turning it off: set2FA below checks the code itself, as in the legacy screen.
+      data: { accessToken: token, email: this.original()?.email ?? '', qrCode, codeStr, action, callerVerifies: action === 'unset' },
     }).afterClosed();
+    // "Try another method": the e-mailed code was accepted, which removes 2FA on the server.
+    if (result?.isOTP && result.response?.data?.code !== 'TERMS_REQUIRED') {
+      this.setTwoFaState(false);
+      this.toast.success('EMPLOYEES.MY_ACCOUNT.TWO_FACTOR_DISABLED');
+      return;
+    }
     if (!result?.pincode) return;
     if (action === 'setup') {
       this.setTwoFaState(true);

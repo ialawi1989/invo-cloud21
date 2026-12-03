@@ -10,13 +10,18 @@
         </svg>
       </div>
       <div>
-        <h4 class="terms-title">{{ data.terms?.title || 'Terms & Conditions' }}</h4>
+        <h4 class="terms-title">{{ data.terms?.title || ('AUTH.TERMS.TITLE' | translate) }}</h4>
         <p class="terms-meta">
-          Version {{ data.terms?.version }}
+          {{ 'AUTH.TERMS.VERSION' | translate: { version: data.terms?.version } }}
           <span class="dot">·</span>
-          Updated {{ $safeNavigationMigration(data.terms?.published_at) | date:'mediumDate' }}
+          {{ 'AUTH.TERMS.UPDATED' | translate: { date: ($safeNavigationMigration(data.terms?.published_at) | date:'mediumDate') } }}
         </p>
       </div>
+      <button type="button" class="terms-close" [attr.aria-label]="'AUTH.TERMS.CLOSE' | translate" (click)="onDecline()" [disabled]="isAccepting">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </div>
 
     <!-- Scroll hint -->
@@ -26,21 +31,21 @@
           <circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/>
           <line x1="12" y1="8" x2="12" y2="16"/>
         </svg>
-        Please scroll to the bottom to accept
+        {{ 'AUTH.TERMS.SCROLL_HINT' | translate }}
       } @else {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
-        You've read the terms — you may now accept
+        {{ 'AUTH.TERMS.READ_DONE' | translate }}
       }
     </div>
 
     <!-- Scrollable body -->
     <div class="terms-body" #scrollContainer (scroll)="onScroll()">
       @if (renderedContent) {
-        <div class="terms-content" [innerHTML]="renderedContent"></div>
+        <div class="terms-content" dir="auto" [innerHTML]="renderedContent"></div>
       } @else if (data.terms?.content_md) {
-        <pre class="terms-content terms-plain">{{ data.terms?.content_md }}</pre>
+        <pre class="terms-content terms-plain" dir="auto">{{ data.terms?.content_md }}</pre>
       }
       <div class="terms-sentinel"></div>
     </div>
@@ -65,21 +70,21 @@
         </div>
         <p class="lock-label">
           @if (!hasScrolledToBottom) {
-            Scroll to the bottom to unlock acceptance
+            {{ 'AUTH.TERMS.LOCKED' | translate }}
           } @else {
-            By clicking <strong>Accept</strong>, you confirm you have read and agree to the above terms.
+            {{ 'AUTH.TERMS.CONFIRM_HINT' | translate }}
           }
         </p>
       </div>
 
       <div class="terms-actions">
         <button class="btn-decline" (click)="onDecline()" [disabled]="isAccepting">
-          Decline
+          {{ 'AUTH.TERMS.DECLINE' | translate }}
         </button>
         <button class="btn-accept" (click)="onAccept()"
           [disabled]="!hasScrolledToBottom || isAccepting">
           @if (isAccepting) { <span class="spinner"></span> }
-          @else { Accept &amp; Continue }
+          @else { {{ 'AUTH.TERMS.ACCEPT' | translate }} }
         </button>
       </div>
     </div>

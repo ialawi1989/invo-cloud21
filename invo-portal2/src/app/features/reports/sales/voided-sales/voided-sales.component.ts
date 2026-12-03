@@ -9,6 +9,7 @@ import { QueryParamsService } from '@shared/services/query-params.service';
 import { journalLink } from '../../../settings/chart-of-accounts/utils/journal-links';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/shared/paging-params';
+import { movementQuery } from '../../utils/movement-query';
 import { ReportApiFilter } from '../../models/report.model';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
@@ -48,6 +49,7 @@ export class VoidedSalesComponent {
   private urlState = inject(QueryParamsService);
 
   filter = input.required<ReportApiFilter>();
+  movementParams = (productId: string) => movementQuery(this.filter(), productId);
   refresh = input(0);
 
   readonly sizes = [10, 25, 50, 100];

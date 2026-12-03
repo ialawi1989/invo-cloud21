@@ -1,3 +1,4 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -34,7 +35,7 @@ const toNum = (v: unknown): number => {
 @Component({
   selector: 'app-sales-by-product',
   standalone: true,
-  imports: [TooltipDirective, ReportEmptyComponent, ReportErrorComponent, TranslateModule, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [HelpHintComponent, TooltipDirective, ReportEmptyComponent, ReportErrorComponent, TranslateModule, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-product.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-product.component.scss',

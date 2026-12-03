@@ -23,7 +23,7 @@
               @for (r of g.records; track trackRecord($index, r); let first = $first) {
                 <tr class="data-row">
                   <td class="sticky-col-1">@if (first) { <strong>{{ g.serviceName }}</strong> }</td>
-                  <td>{{ r.productName }}</td>
+                  <td>@if (r.productId) { <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(r.productId)">{{ r.productName }}</a> } @else { {{ r.productName }} }</td>
                   @for (c of cols; track c.key) {
                     <td class="text-end" [class.neg]="num(r[c.key]) < 0">{{ c.money ? (num(r[c.key]) | mycurrency) : num(r[c.key]) }}</td>
                   }

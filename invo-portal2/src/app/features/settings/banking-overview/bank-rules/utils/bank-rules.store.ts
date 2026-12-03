@@ -30,6 +30,11 @@ export type StoreFailure =
   | 'NOT_SAVED'             // the browser refused the write (quota, private mode): the change is kept in memory only
   | 'CAP'                   // more than 100 rules
   | 'INVALID'
+  | 'READ_ONLY'             // server rules: loading, offline, refused, unreadable rules, or a save under way or unanswered
+  | 'REFUSED'               // the server said no
+  | 'SERVER_INVALID'        // the server found problems in the rules
+  | 'UNREACHABLE'           // the server was not there: nothing saved
+  | 'UNKNOWN'               // no answer: it may or may not be saved
   | 'NOT_FOUND';
 
 export type StoreResult =

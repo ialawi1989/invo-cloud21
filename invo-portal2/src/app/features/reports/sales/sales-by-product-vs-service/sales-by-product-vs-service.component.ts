@@ -6,6 +6,8 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
+import { RouterLink } from '@angular/router';
+import { movementQuery } from '../../utils/movement-query';
 import { ReportApiFilter } from '../../models/report.model';
 import { ProductVsServiceData, ProductVsServiceRecord, SalesByProductVsServiceService } from './services/sales-by-product-vs-service.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
@@ -30,7 +32,7 @@ interface Group { serviceId: string; serviceName: string; first: ProductVsServic
 @Component({
   selector: 'app-sales-by-product-vs-service',
   standalone: true,
-  imports: [ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [RouterLink, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-product-vs-service.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-product-vs-service.component.scss',
@@ -41,6 +43,7 @@ export class SalesByProductVsServiceComponent {
   private urlState = inject(QueryParamsService);
 
   filter = input.required<ReportApiFilter>();
+  movementParams = (productId: string) => movementQuery(this.filter(), productId);
   refresh = input(0);
 
   readonly cols = COLS;

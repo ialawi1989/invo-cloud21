@@ -25,7 +25,7 @@
           } @else {
             <tr class="header-row">
               @for (c of columns(); track c.key; let first = $first) {
-                <th [class.sticky-col-1]="first" [class.text-end]="c.end" [class.text-start]="!c.end" [class]="c.tone ? 'tn-' + c.tone : ''"><span class="fl-th">{{ labelOf(c) | translate }}@if (c.hint) { <svg class="fl-hint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [appTooltip]="c.hint | translate" role="img" [attr.aria-label]="c.hint | translate"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> }</span></th>
+                <th [class.sticky-col-1]="first" [class.text-end]="c.end" [class.text-start]="!c.end" [class]="c.tone ? 'tn-' + c.tone : ''"><span class="fl-th">{{ labelOf(c) | translate }}@if (hintOf(c); as hint) { <app-help-hint [text]="hint | translate" /> }</span></th>
               }
             </tr>
           }
@@ -50,7 +50,10 @@
                         }
                         @case ('ymd') { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'yyyy/MM/dd') : row.rec[c.key] }} }
                         @case ('dateLong') { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'dd MMM yyyy') : row.rec[c.key] }} }
-                        @case ('date') { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'dd/MM/yyyy') : row.rec[c.key] }} }
+                        @case ('date') {
+                          @if (c.period && periodParams(row.rec, c); as p) { <a class="account-link" [routerLink]="['/reports/view', 'sales-by-invoice']" [queryParams]="p">{{ row.rec[c.key] | date: 'dd/MM/yyyy' }}</a> }
+                          @else { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'dd/MM/yyyy') : row.rec[c.key] }} }
+                        }
                         @case ('datetime12') { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'dd/MM/yyyy hh:mm a') : row.rec[c.key] }} }
                         @case ('datetime') { {{ isEmptyVal(row.rec[c.key]) ? '-' : isDateVal(row.rec[c.key]) ? (row.rec[c.key] | date: 'dd/MM/yyyy HH:mm') : row.rec[c.key] }} }
                         @case ('profit') { <span [class.neg]="num(row.rec[c.key]) < 0" [class.pos]="num(row.rec[c.key]) > 0">{{ num(row.rec[c.key]) | mycurrency }}</span> }
@@ -116,8 +119,10 @@
                           } @else if (c.link === 'product' && row.rec['productId'] && !isEmptyVal(row.rec[c.key])) {
                             <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(row.rec)"
                                [appTooltip]="'REPORTS.GENERAL_INVENTORY.VIEW_MOVEMENT' | translate">{{ row.rec[c.key] }}</a>
-                          } @else if (c.link === 'supplier' && row.rec['id'] && row.rec['id'] !== 'null' && !isEmptyVal(row.rec[c.key])) {
-                            <a class="account-link" [routerLink]="['/account/suppliers/view', row.rec['id']]">{{ row.rec[c.key] }}</a>
+                          } @else if (c.record && recordLink(row.rec, c) && !isEmptyVal(row.rec[c.key])) {
+                            <a class="account-link" [routerLink]="recordLink(row.rec, c)">{{ row.rec[c.key] }}</a>
+                          } @else if (c.period && !isEmptyVal(row.rec[c.key]) && periodParams(row.rec, c)) {
+                            <a class="account-link" [routerLink]="['/reports/view', 'sales-by-invoice']" [queryParams]="periodParams(row.rec, c)">{{ row.rec[c.key] }}</a>
                           } @else if (c.drill && (row.rec[c.drill.idKey] || c.drill.fallback) && !isEmptyVal(row.rec[c.key])) {
                             <a class="account-link" [routerLink]="['/reports/view', c.drill.slug]" [queryParams]="drillParams(row.rec, c)">{{ row.rec[c.key] }}</a>
                           } @else if (!isEmptyVal(row.rec[c.key]) && (!groupColumn() || c.key !== groupColumn() || row.first)) { {{ row.rec[c.key] }} }

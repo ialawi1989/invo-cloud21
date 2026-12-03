@@ -5,7 +5,7 @@ import { ReportApiFilter } from '../../../models/report.model';
 type N = number | string;
 
 export interface OptionRecord {
-  productName: string; optionName: string;
+  productId?: string; optionId?: string; productName: string; optionName: string;
   lineQty: N; qty: N; optionPrice: N; totalOptionPrice: N;
 }
 

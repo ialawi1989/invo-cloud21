@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { MODAL_DATA, MODAL_REF } from '../../../../shared/modal/utils/modal.tokens';
 import { ModalRef } from '../../../../shared/modal/services/modal.service';
@@ -29,7 +31,7 @@ export interface TermsResult {
 @Component({
   selector: 'app-terms-and-conditions',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [CommonModule, DatePipe, TranslateModule],
   templateUrl: './terms-and-conditions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './terms-and-conditions.component.scss'
@@ -37,6 +39,7 @@ export interface TermsResult {
 export class TermsAndConditionsComponent implements OnInit, AfterViewInit, OnDestroy {
   private auth = inject(AuthService);
   private cdr  = inject(ChangeDetectorRef);
+  private lang = inject(LanguageService);
 
   data = inject<TermsModalData>(MODAL_DATA);
   ref  = inject<ModalRef<TermsResult>>(MODAL_REF);
@@ -98,12 +101,13 @@ export class TermsAndConditionsComponent implements OnInit, AfterViewInit, OnDes
       if (res?.success) {
         this.ref.close({ accepted: true, data: res.data });
       } else {
-        this.error = res?.msg || 'Failed to accept terms. Please try again.';
+        this.error = res?.msg || this.lang.instant('AUTH.TERMS.ACCEPT_FAILED');
       }
     } catch (err: any) {
-      this.error = err?.error?.msg || 'An unexpected error occurred.';
+      this.error = err?.error?.msg || this.lang.instant('AUTH.ERRORS.GENERAL_ERROR');
     } finally {
       this.isAccepting = false;
+      this.cdr.markForCheck();
     }
   }
 

@@ -14,13 +14,13 @@
               <th class="sticky-col-1">{{ 'REPORTS.SALES_BY_HOURS_BY_PRODUCT.COLUMNS.HOUR' | translate }}</th>
               <th class="text-end">{{ 'REPORTS.SALES_BY_HOURS_BY_PRODUCT.COLUMNS.QTY' | translate }}</th>
               <th class="text-end">{{ 'REPORTS.SALES_BY_HOURS_BY_PRODUCT.COLUMNS.SALES' | translate }}</th>
-              <th class="text-end">{{ 'REPORTS.SALES_BY_HOURS_BY_PRODUCT.COLUMNS.PCT' | translate }}</th>
+              <th class="text-end">{{ 'REPORTS.SALES_BY_HOURS_BY_PRODUCT.COLUMNS.PCT' | translate }} <app-help-hint [text]="'REPORTS.HINTS.hourPct' | translate" /></th>
             </tr>
           </thead>
           <tbody>
             @for (p of records(); track trackProduct($index, p)) {
               <tr class="group-row">
-                <td class="sticky-col-1" colspan="4"><strong>{{ p.productName }}</strong></td>
+                <td class="sticky-col-1" colspan="4"><strong>@if (p.productId) { <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(p.productId)">{{ p.productName }}</a> } @else { {{ p.productName }} }</strong></td>
               </tr>
               @for (h of p.hours; track $index) {
                 <tr class="data-row">

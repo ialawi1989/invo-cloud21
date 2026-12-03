@@ -35,7 +35,7 @@ const PURCHASE_ITEM_RATIOS: Record<string, { amount: string; qty: string }> = {
 
 export const COMPARISON_REPORTS: Record<string, ComparisonReportConfig> = {
   'sales-by-department':  { route: 'salesByDepartments', rowTotal: true,         nameField: 'departmentName',  chart: true },
-  'sales-by-category':    { route: 'salesByCategoryReport', rowTotal: true,      nameField: 'categoryName',    chart: true },
+  'sales-by-category':    { route: 'salesByCategoryReport', rowTotal: true,      nameField: 'categoryName',    chart: true, drill: { idField: 'categoryId', slug: 'sales-by-products-category', param: 'categories' } },
   'sales-by-menu':        { route: 'salesByMenuReport', rowTotal: true,          nameField: 'menuName' },
   'sales-by-menu-sections': { route: 'salesByMenuSectionsReport', rowTotal: true, nameField: 'menuSectionName' },
   'sales-by-aggregator':  { route: 'salesByAggregatorReport', rowTotal: true,    nameField: 'pluginName', drill: { idField: 'pluginName', slug: 'sales-by-aggregator-sub', param: 'aggregatorName' }, countSubs: ['invoiceProdQty', 'creditNoteProdQty'] },

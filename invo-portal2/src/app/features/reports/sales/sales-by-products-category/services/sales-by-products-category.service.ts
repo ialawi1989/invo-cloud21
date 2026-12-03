@@ -4,6 +4,7 @@ import { ReportApiFilter } from '../../../models/report.model';
 
 export interface ProductCategoryRecord {
   categoryName: string;
+  productId?: string;
   productName: string;
   invoiceProdQty: number; invoiceSales: number;
   creditNoteProdQty: number; creditNoteSales: number;

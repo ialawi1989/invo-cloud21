@@ -1,3 +1,4 @@
+import { flatHint } from '../utils/column-hints';
 import { DatePipe } from '@angular/common';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
@@ -14,10 +15,12 @@ import { ReportErrorComponent } from '../components/report-error/report-error.co
 import { ReportApiFilter, ReportKpi } from '../models/report.model';
 import { ReportKpiRowComponent } from '../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { FLAT_REPORTS, FlatColumn } from './utils/flat-reports';
+import { periodRange } from './utils/period-range';
 import { FlatData, FlatRecord, FlatReportService } from './services/flat-report.service';
 import { ReportEmptyComponent } from '../components/report-empty/report-empty.component';
 import { ReportSkeletonComponent } from '../../../shared/components/report-skeleton/report-skeleton.component';
 
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
 
@@ -30,7 +33,7 @@ interface Row { kind: 'data' | 'subtotal'; rec: FlatRecord; first: boolean; grou
 @Component({
   selector: 'app-flat-report',
   standalone: true,
-  imports: [TooltipDirective, ReportSkeletonComponent, RouterLink, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent, ReportKpiRowComponent],
+  imports: [HelpHintComponent, TooltipDirective, ReportSkeletonComponent, RouterLink, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent, ReportKpiRowComponent],
   templateUrl: './flat-report.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './flat-report.component.scss',
@@ -246,7 +249,8 @@ export class FlatReportComponent {
   movementParams(rec: FlatRecord): Record<string, string | null> {
     const f = this.filter();
     return {
-      preset: 'custom', fromDate: f.fromDate ?? null, toDate: f.toDate ?? null,
+      // a report without a period (expired, reorder) leaves the card on its own default one
+      preset: f.fromDate ? 'custom' : null, fromDate: f.fromDate ?? null, toDate: f.toDate ?? null,
       branches: f.branches?.length ? f.branches.join(',') : null, products: rec['productId'] ?? null,
     };
   }
@@ -256,12 +260,27 @@ export class FlatReportComponent {
   drillParams(rec: FlatRecord, c: FlatColumn): Record<string, string | null> {
     const f = this.filter();
     return {
-      preset: 'custom', fromDate: f.fromDate ?? null, toDate: f.toDate ?? null,
+      preset: f.fromDate ? 'custom' : null, fromDate: f.fromDate ?? null, toDate: f.toDate ?? null,
       branches: f.branches?.length ? f.branches.join(',') : null, openingHour: f.applyOpeningHour ? '1' : null,
       [c.drill!.param ?? 'customers']: rec[c.drill!.idKey] ?? c.drill!.fallback ?? null,
       ...Object.fromEntries(Object.entries(c.drill!.extra ?? {}).map(([k, f]) => [k, rec[f] === null || rec[f] === undefined ? null : String(rec[f])])),
     };
   }
+  /** The record page behind a cell, or null when the row has no id (a walk-in customer …). */
+  recordLink(rec: FlatRecord, c: FlatColumn): string[] | null {
+    const id = c.record ? rec[c.record.idKey] : null;
+    return id && id !== 'null' ? [c.record!.path, String(id)] : null;
+  }
+  /** The row's day / month / year as a date range for Sales by Invoice (kept inside the report's own period). */
+  periodParams(rec: FlatRecord, c: FlatColumn): Record<string, string | null> | null {
+    const f = this.filter();
+    const range = periodRange(rec[c.key], c.period!, f.fromDate, f.toDate);
+    return range && {
+      preset: 'custom', fromDate: range.from, toDate: range.to,
+      branches: f.branches?.length ? f.branches.join(',') : null, openingHour: f.applyOpeningHour ? '1' : null,
+    };
+  }
+  hintOf = (c: FlatColumn): string | null => c.hint ?? flatHint(this.slug(), c.key);
   labelOf = (c: FlatColumn): string => c.label ?? `REPORTS.FLAT.COLUMNS.${c.key}`;
   /** A value the date pipe can format (the API sends text such as `Never` for a missing date). */
   isDateVal = (v: unknown): boolean => v instanceof Date || (typeof v === 'string' && !isNaN(Date.parse(v))) || typeof v === 'number';

@@ -1,0 +1,76 @@
+/**
+ * Which headings carry a "(?)" explanation: report slug → column → name under `REPORTS.HINTS`.
+ * Only columns whose wording was checked against how the backend calculates them are listed.
+ */
+const FLAT: Record<string, Record<string, string>> = {
+  'customer-balance-summary': { invoiceBalance: 'invoiceBalance', availableCredits: 'customerCredits', balance: 'customerBalance' },
+  'supplier-balances': { billingBalance: 'billingBalance', availableCredits: 'supplierCredits', balance: 'supplierBalance' },
+  'sales-by-customers-summary': { invoiceSales: 'salesWithTaxAfterDiscount', totalSales: 'invoicesMinusReturns' },
+  'credit-notes': { balanceAmount: 'creditNoteRemaining' },
+  'purchase-by-supplier': { docCount: 'purchaseDocCount', docAmount: 'purchaseDocAmount', creditAmount: 'purchaseCredits', total: 'purchaseNet' },
+  'supplier-change-price': { priceChange: 'priceChange', effectiveDate: 'effectiveDate' },
+  'open-pending-po': { remainingAmount: 'poRemaining' },
+  'payment-method-sub': { paymentTotal: 'paymentTotal', paymentEquivalent: 'paymentEquivalent' },
+  'daily-payment': { total: 'dailyPaymentTotal' },
+  'cashier-summary-report': { transactions: 'shiftTransactions', startAmount: 'startAmount', expected: 'shiftExpected', endAmount: 'endAmount', variance: 'variance' },
+  'short-over-report': { tender: 'tender', countAmount: 'countedAmount', expected: 'expectedAmount', shortOver: 'shortOver' },
+  'short-over-summary-report': { tender: 'tender', countAmount: 'countedAmount', expected: 'expectedAmount', shortOver: 'shortOver' },
+  'driver-report': { avgDeliveryTime: 'deliveryTime' },
+  'driver-details-report': { deliveryTime: 'deliveryTime' },
+  'sales-by-tables': { invoiceSales: 'salesExTaxBeforeDiscount', salesOrderAvg: 'orderAverage' },
+  'sales-by-table-groups': { invoiceSales: 'salesExTaxBeforeDiscount', salesAvg: 'orderAverage' },
+  'sales-by-employee': { invoiceSales: 'salesExTaxBeforeDiscount', invoiceProdQty: 'itemsSoldQty', creditNoteProdQty: 'itemsReturnedQty' },
+  'sales-by-employee-vs-products': { invoiceSales: 'salesExTaxBeforeDiscount', invoiceProdQty: 'itemsSoldQty', creditNoteProdQty: 'itemsReturnedQty' },
+  'table-usage-report': { usage: 'tableUsage' },
+  'table-usage-summary-report': { usage: 'tableUsage' },
+  'customer-table-by-employee': { numberOfTables: 'tableOrders', guestTableAvg: 'guestsPerOrder' },
+  'daily-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'hourly-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'weekday-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'weekly-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'monthly-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'quarterly-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'yearly-sales': { grossSales: 'grossSales', netSales: 'netSales', salesInclTax: 'salesInclTax', productQty: 'productQtyNet' },
+  'monthly-bld-breakdown': { breakfastSales: 'mealSales', lunchSales: 'mealSales', dinnerSales: 'mealSales', avg: 'avgSpendPerGuest' },
+  'discount-report': { salesCount: 'discountSalesCount', salesAmount: 'discountSalesAmount', netSales: 'discountNetSales' },
+  'surcharge': { chargeAmount: 'surchargeRate', salesIncludingSurcharge: 'salesInclSurcharge' },
+  'delivery-charge': { ChargedInvoices: 'chargedInvoices', Free: 'freeInvoices', NetDeliveryCharges: 'netDelivery' },
+  'delivery-charge-by-city': { NetDeliveryCharges: 'netDelivery' },
+  'void-transactions': { amount: 'voidLineAmount' },
+  'sales-vs-inventory-usage': { usages: 'usagesCost', salesWithDiscount: 'usageSales', profitAmount: 'usageProfit' },
+  'product-sales-vs-inventory-usage': { usages: 'usagesCost', profitAmount: 'usageProfit' },
+  'unsold-products': { unitCost: 'highestCost', lastSaleDate: 'lastSaleInPeriod', daysUnSold: 'lastSaleInPeriod', ageBucket: 'ageBucket' },
+  'reorder-report': { UOM: 'uom', reorderLevel: 'reorderLevel', reorderPoint: 'reorderPoint', suggestedOrderQty: 'suggestedQty' },
+  'reorder-alert': { UOM: 'uom', reorderLevel: 'reorderLevel', reorderPoint: 'reorderPoint', suggestedOrderQty: 'suggestedQty', stockStatus: 'stockStatus' },
+  'wastage-summary': { wastageValue: 'wastageValue' },
+  'detailed-wastage': { wastageValue: 'wastageValue' },
+  'expired-products': { quantity: 'expiredQty' },
+  'inventory-transfer': { amount: 'transferValue' },
+  'price-comparison-report': { defaultPrice: 'defaultPrice', totalImapct: 'priceImpact' },
+  'vat-details-sales': { taxableAmount: 'taxable', none_taxableAmount: 'nonTaxable' },
+  'vat-details-purchases': { taxableAmount: 'taxable', none_taxableAmount: 'nonTaxable' },
+  'vat-audit': { taxableAmount: 'taxable', none_taxableAmount: 'nonTaxable' },
+  'product-wise-vat': { salesAmountAfterDiscount: 'vatSales', purchaseAmount: 'vatPurchases', netVat: 'netVat' },
+  'product-wise-vat-sub': { salesAmountAfterDiscount: 'vatSales', purchaseAmount: 'vatPurchases' },
+  'missing-punches': { age: 'missingAge' },
+  'hours-summary': { regularHours: 'regularHours', overtimeHours: 'overtimeHours', totalBreakDeduction: 'breakDeduction', peakWeekHours: 'peakWeek', grossPayBHD: 'grossPay' },
+  'overtime': { regularHours: 'regularHours', overtimeHours: 'overtimeHours', peakWeekHours: 'peakWeek', otPercentage: 'otPct', weeksOverLimit: 'weeksOver', otPayBHD: 'otPay' },
+  'late-and-early': { lateCount: 'lateDays', earlyOutCount: 'earlyDays' },
+  'daily-sheet': { adjusted: 'adjusted' },
+  'branch-comparison': { attendancePct: 'attendancePct', absenceRatePct: 'absenceRate', branchRank: 'branchRank' },
+  'scorecard': { onTimePct: 'onTime', noUnauthAbsencePct: 'noUnauthAbsence', unauthAbsenceDays: 'unauthDays' },
+};
+
+/** The same for the sub-columns of the comparison reports. */
+const COMPARISON: Record<string, Record<string, string>> = {
+  'payment-method': { paymentTotal: 'paymentTotal', paymentEquivalent: 'paymentEquivalent', transactionCount: 'paymentCount' },
+  'sales-by-department': { salesAmount: 'cmpSalesAmount', salesAfterDiscount: 'cmpAfterDiscount', total: 'cmpTotal' },
+  'sales-by-aggregator': { totalSales: 'aggregatorNet' },
+  'purchase-by-item': { 'FOC Items': 'focItems', 'Average Price': 'avgPrice' },
+  'prepared-time-summary': { unCountedInvoices: 'uncounted', totalReadyTime: 'readyTime' },
+  'product-prepared-time-summary': { avgReadyTime: 'readyTime', totalPreparedTime: 'readyTime' },
+};
+
+const key = (name: string | undefined): string | null => (name ? `REPORTS.HINTS.${name}` : null);
+export const flatHint = (slug: string, column: string): string | null => key(FLAT[slug]?.[column]);
+export const comparisonHint = (slug: string, sub: string): string | null => key(COMPARISON[slug]?.[sub]);

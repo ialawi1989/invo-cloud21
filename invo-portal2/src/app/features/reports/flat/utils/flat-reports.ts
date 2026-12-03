@@ -59,8 +59,12 @@ export interface FlatColumn {
   pctKey?: string;
   /** A zero shows as a dash (a count that is usually none: photos). */
   dashZero?: boolean;
-  /** The value links to this report's detail: a product opens its Product Movement (when the row carries `productId`). */
-  link?: 'product' | 'supplier';
+  /** A product opens its Product Movement (when the row carries `productId`). */
+  link?: 'product';
+  /** The value opens a record's page (`path/<rec[idKey]>`) when the row carries the id. */
+  record?: { path: string; idKey: string };
+  /** The row's period (a day, "March/2026", a year) opens Sales by Invoice for those dates. */
+  period?: 'day' | 'month' | 'year';
   /** The number opens another report for this row's customer, with the same period and branches. */
   drill?: { slug: string; idKey: string; /** URL param that carries the id (default `customers`). */ param?: string; /** value used when the row has no id */ fallback?: string; /** More URL params, each filled from a field of the row: `{ urlParam: 'rowField' }`. */ extra?: Record<string, string> };
   /** The cell opens this document (`journalLink(type, rec[idKey])`) when the row carries its id. */
@@ -113,21 +117,26 @@ export interface FlatReportConfig {
   groupBy?: { field: string; subtotal?: Record<string, string>; /** leave out each group's subtotal row */ noSubtotal?: boolean; /** a second field merged inside each group (Short / Over: the cashier within a date) */ then?: string };
 }
 
-/** A product with its barcode. Legacy links it to Product Movement only in Product Sales vs Inventory Usage (and General Inventory). */
-const PRODUCT = { key: 'productName', badge: 'barcode' } as const;
+/** A product with its barcode, opening its Product Movement. */
+const PRODUCT = { key: 'productName', badge: 'barcode', link: 'product' } as const;
+
+const CUSTOMER = { path: '/account/customers/view', idKey: 'customerId' };
+const SUPPLIER = { path: '/account/suppliers/view', idKey: 'supplierId' };
+/** The employee's attendance detail, for the same period. */
+const ATTENDANCE_DETAIL = { slug: 'attendance-detail', idKey: 'employeeId', param: 'employee' };
 
 export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'customer-order-history': {
     route: 'customerOrderHistoryReport', paged: true,
     columns: [
-      { key: 'customerName' }, { key: 'contact' }, { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } },
+      { key: 'customerName', record: CUSTOMER }, { key: 'contact' }, { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } },
       { key: 'invoiceDate', type: 'date' }, { key: 'total', type: 'currency', end: true },
     ],
   },
   'sales-by-customers-summary': {
     route: 'salesByCustomer', paged: true,
     columns: [
-      { key: 'customerName' }, { key: 'numberOfInvoices', type: 'number', decimals: 0, end: true, total: true, drill: { slug: 'customer-order-history', idKey: 'customerId' } },
+      { key: 'customerName', record: CUSTOMER }, { key: 'numberOfInvoices', type: 'number', decimals: 0, end: true, total: true, drill: { slug: 'customer-order-history', idKey: 'customerId' } },
       { key: 'invoiceSales', type: 'currency', end: true, total: true },
       { key: 'numberOfCreditNotes', type: 'number', decimals: 0, end: true, total: true },
       { key: 'creditNoteSales', type: 'currency', end: true, total: true }, { key: 'totalSales', type: 'currency', end: true, total: true },
@@ -136,7 +145,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'customer-balance-summary': {
     route: 'customerBalance', paged: true,
     columns: [
-      { key: 'name', label: 'REPORTS.FLAT.COLUMNS.customerName' }, { key: 'invoiceBalance', type: 'currency', end: true },
+      { key: 'name', record: { path: CUSTOMER.path, idKey: 'id' }, label: 'REPORTS.FLAT.COLUMNS.customerName' }, { key: 'invoiceBalance', type: 'currency', end: true },
       { key: 'availableCredits', type: 'currency', end: true }, { key: 'balance', type: 'profit', end: true },
     ],
   },
@@ -150,7 +159,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       },
     },
     columns: [
-      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber' }, { key: 'customerName' }, { key: 'paymentMode' }, { key: 'depositTo' },
+      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber', record: { path: '/account/payments/view', idKey: 'invoicePaymentId' } }, { key: 'customerName', record: CUSTOMER }, { key: 'paymentMode' }, { key: 'depositTo' },
       { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } }, { key: 'note' }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
   },
@@ -158,7 +167,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'payment-received-sub': {
     route: 'paymentReceived', paged: true, expand: 'paymentList',
     columns: [
-      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber' }, { key: 'customerName' }, { key: 'paymentMode' }, { key: 'depositTo' },
+      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber', record: { path: '/account/payments/view', idKey: 'invoicePaymentId' } }, { key: 'customerName', record: CUSTOMER }, { key: 'paymentMode' }, { key: 'depositTo' },
       { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } }, { key: 'note' }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
   },
@@ -173,7 +182,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'credit-notes': {
     route: 'creditNoteReport', paged: true,
     columns: [
-      { key: 'creditNoteDate', type: 'date' }, { key: 'creditNoteNumber', doc: { type: 'CreditNote', idKey: 'id' } }, { key: 'customerName' },
+      { key: 'creditNoteDate', type: 'date' }, { key: 'creditNoteNumber', doc: { type: 'CreditNote', idKey: 'id' } }, { key: 'customerName', record: CUSTOMER },
       { key: 'creditNoteAmount', type: 'currency', end: true }, { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } },
       { key: 'balanceAmount', type: 'currency', end: true },
     ],
@@ -185,7 +194,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       options: { Customer: { groupColumn: 'customerName', flatField: 'customerName' }, 'Payment Method': { groupColumn: 'mode', flatField: 'mode' } },
     },
     columns: [
-      { key: 'refundDate', type: 'date' }, { key: 'refrenceNumber', label: 'REPORTS.FLAT.COLUMNS.referenceNumber' }, { key: 'customerName' }, { key: 'mode' },
+      { key: 'refundDate', type: 'date' }, { key: 'refrenceNumber', record: { path: '/account/credit-notes/refund/view', idKey: 'id' }, label: 'REPORTS.FLAT.COLUMNS.referenceNumber' }, { key: 'customerName', record: CUSTOMER }, { key: 'mode' },
       { key: 'creditNoteNumber', doc: { type: 'CreditNote', idKey: 'creditNoteId' } }, { key: 'note' }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
   },
@@ -194,7 +203,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     groupedBy: { filterKey: 'groupBy', default: 'Customer', options: { Customer: { groupColumn: 'customerName', flatField: 'customerName' } } },
     groupBy: { field: 'customerName', subtotal: { qty: 'totalQtyPerCustomer', sales: 'totalSalesPerCustomer' } },
     columns: [
-      { key: 'customerName' }, { key: 'productName', label: 'REPORTS.FLAT.COLUMNS.itemDescription' }, { key: 'qty', type: 'number', end: true, total: true },
+      { key: 'customerName', record: CUSTOMER }, { key: 'productName', link: 'product', label: 'REPORTS.FLAT.COLUMNS.itemDescription' }, { key: 'qty', type: 'number', end: true, total: true },
       { key: 'unitPrice', type: 'currency', end: true }, { key: 'sales', type: 'currency', end: true, total: true },
     ],
   },
@@ -202,7 +211,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: 'customerWiseDiscountReport', paged: true,
     groupedBy: { filterKey: 'groupBy', default: 'Customer', options: { Customer: { groupColumn: 'customerName', flatField: 'customerName' } } },
     groupBy: { field: 'customerName', subtotal: { discountTotal: 'discountTotalPerCustomer' } },
-    columns: [{ key: 'customerName' }, { key: 'discountName' }, { key: 'discountTotal', type: 'currency', end: true, total: true }],
+    columns: [{ key: 'customerName', record: CUSTOMER }, { key: 'discountName' }, { key: 'discountTotal', type: 'currency', end: true, total: true }],
   },
   'purchase-by-supplier': {
     route: 'purchaseBySupplier', paged: true,
@@ -224,7 +233,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'supplier-balances': {
     route: 'supplierBalances', paged: true,
     columns: [
-      { key: 'name', label: 'REPORTS.FLAT.COLUMNS.supplierName', link: 'supplier' }, { key: 'billingBalance', type: 'currency', end: true, total: true },
+      { key: 'name', label: 'REPORTS.FLAT.COLUMNS.supplierName', record: { path: SUPPLIER.path, idKey: 'id' } }, { key: 'billingBalance', type: 'currency', end: true, total: true },
       { key: 'availableCredits', type: 'currency', end: true, total: true }, { key: 'balance', type: 'profit', end: true, total: true },
     ],
   },
@@ -238,7 +247,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       },
     },
     columns: [
-      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber' }, { key: 'supplierName' }, { key: 'paymentMode' }, { key: 'depositTo' },
+      { key: 'paymentDate', type: 'date' }, { key: 'referenceNumber', record: { path: '/account/bills-payment/view', idKey: 'billingPaymentId' } }, { key: 'supplierName', record: SUPPLIER }, { key: 'paymentMode' }, { key: 'depositTo' },
       { key: 'billingNumber', doc: { type: 'Billing', idKey: 'billingId' } }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
   },
@@ -247,7 +256,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     // grouping by supplier only orders the rows; a run of the same supplier is a group
     groupedBy: { filterKey: 'groupBy', options: { Supplier: { groupColumn: 'supplierName', flatField: 'supplierName' } } },
     columns: [
-      { key: 'supplierCreditDate', type: 'date' }, { key: 'supplierCreditNumber', doc: { type: 'SupplierCredit', idKey: 'id' } }, { key: 'supplierName' },
+      { key: 'supplierCreditDate', type: 'date' }, { key: 'supplierCreditNumber', doc: { type: 'SupplierCredit', idKey: 'id' } }, { key: 'supplierName', record: SUPPLIER },
       { key: 'supplierCreditAmount', type: 'currency', end: true, total: true }, { key: 'billingNumber', doc: { type: 'Billing', idKey: 'billingId' } },
       { key: 'balanceAmount', type: 'currency', end: true, total: true },
     ],
@@ -255,14 +264,14 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'supplier-refunds': {
     route: 'supplierRefundReport', paged: true,
     columns: [
-      { key: 'refundDate', type: 'date' }, { key: 'refrenceNumber', label: 'REPORTS.FLAT.COLUMNS.referenceNumber' }, { key: 'supplierName' }, { key: 'mode' },
+      { key: 'refundDate', type: 'date' }, { key: 'refrenceNumber', label: 'REPORTS.FLAT.COLUMNS.referenceNumber' }, { key: 'supplierName', record: SUPPLIER }, { key: 'mode' },
       { key: 'supplierCreditNumber', doc: { type: 'SupplierCredit', idKey: 'supplierCreditId' } }, { key: 'note' }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
   },
   'supplier-change-price': {
     route: 'supplierChangePriceReport', paged: true,
     columns: [
-      { key: 'supplierName' }, { key: 'productName', link: 'product' }, { key: 'oldPrice', type: 'currency', end: true }, { key: 'newPrice', type: 'currency', end: true },
+      { key: 'supplierName', record: SUPPLIER }, { key: 'productName', link: 'product' }, { key: 'oldPrice', type: 'currency', end: true }, { key: 'newPrice', type: 'currency', end: true },
       { key: 'priceChange', type: 'number', decimals: 3, end: true }, { key: 'effectiveDate', type: 'ymd' },
     ],
   },
@@ -297,7 +306,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       },
     },
     columns: [
-      { key: 'employeeName' }, { key: 'productName' }, { key: 'invoiceProdQty', tone: 'blue', type: 'number', end: true, total: true }, { key: 'invoiceSales', tone: 'blue', type: 'currency', end: true, total: true },
+      { key: 'employeeName' }, { key: 'productName', link: 'product' }, { key: 'invoiceProdQty', tone: 'blue', type: 'number', end: true, total: true }, { key: 'invoiceSales', tone: 'blue', type: 'currency', end: true, total: true },
       { key: 'creditNoteProdQty', tone: 'orange', type: 'number', end: true, total: true }, { key: 'creditNoteSales', tone: 'orange', type: 'currency', end: true, total: true },
       { key: 'totalSalesQty', tone: 'green', type: 'number', end: true, total: true }, { key: 'totalSales', tone: 'green', type: 'currency', end: true, total: true },
     ],
@@ -400,7 +409,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'cashier-summary-report': {
     route: 'getCashierReport', paged: true,
     columns: [
-      { key: 'cashierName' }, { key: 'cashierIn', type: 'datetime' }, { key: 'cashierOut', type: 'datetime' },
+      { key: 'cashierName', drill: { slug: 'short-over-summary-report', idKey: 'employeeId', param: 'employee' } }, { key: 'cashierIn', type: 'datetime' }, { key: 'cashierOut', type: 'datetime' },
       { key: 'transactions', tone: 'amber', type: 'number', decimals: 0, end: true, total: true, totalKey: 'transactionsTotal' }, { key: 'startAmount', tone: 'blue', type: 'currency', end: true, total: true },
       { key: 'totalPayment', tone: 'green', type: 'currency', end: true, total: true }, { key: 'totalRefunds', tone: 'green', type: 'currency', end: true, total: true },
       { key: 'expected', tone: 'teal', type: 'currency', end: true, total: true }, { key: 'endAmount', tone: 'teal', type: 'currency', end: true, total: true },
@@ -452,7 +461,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: '/attendance/missingPunches', paged: true,
     map: r => ({ ...r, age: r['ageMs'] != null ? Number(r['ageMs']) / 1000 : null }),
     columns: [
-      { key: 'employeeName' }, { key: 'branchName' }, { key: 'issue', type: 'tag' }, { key: 'clockedIn', tone: 'green', type: 'datetime' }, { key: 'clockedOut', tone: 'orange', type: 'datetime' },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL }, { key: 'branchName' }, { key: 'issue', type: 'tag' }, { key: 'clockedIn', tone: 'green', type: 'datetime' }, { key: 'clockedOut', tone: 'orange', type: 'datetime' },
       { key: 'adjClockedIn', tone: 'blue', type: 'datetime' }, { key: 'adjClockedOut', tone: 'blue', type: 'datetime' }, { key: 'age', type: 'age', end: true },
     ],
   },
@@ -460,7 +469,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: '/attendance/hoursSummary', paged: true,
     kpis: [{ key: 'totalDaysWorked', tone: 'teal' }, { key: 'regularHours', tone: 'blue' }, { key: 'overtimeHours', tone: 'orange' }, { key: 'grossPayBHD', tone: 'green' }, { key: '#records', tone: 'purple' }],
     columns: [
-      { key: 'employeeName' }, { key: 'regularHours', tone: 'blue', type: 'number', decimals: 2, end: true, total: true },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL }, { key: 'regularHours', tone: 'blue', type: 'number', decimals: 2, end: true, total: true },
       { key: 'overtimeHours', tone: 'orange', type: 'number', decimals: 2, end: true, total: true }, { key: 'totalBreakDeduction', type: 'number', decimals: 2, end: true },
       { key: 'totalDaysWorked', type: 'number', decimals: 0, end: true }, { key: 'peakWeekHours', type: 'number', decimals: 2, end: true },
       { key: 'hourlyRate', type: 'currency', end: true }, { key: 'grossPayBHD', tone: 'green', type: 'currency', end: true, total: true },
@@ -470,7 +479,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: '/attendance/overtime', paged: true,
     kpis: [{ key: 'regularHours', tone: 'blue' }, { key: 'overtimeHours', tone: 'orange' }, { key: 'otPayBHD', tone: 'green' }, { key: '#records', tone: 'purple' }],
     columns: [
-      { key: 'employeeName' }, { key: 'regularHours', tone: 'blue', type: 'number', decimals: 2, end: true }, { key: 'overtimeHours', tone: 'orange', type: 'number', decimals: 2, end: true, total: true },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL }, { key: 'regularHours', tone: 'blue', type: 'number', decimals: 2, end: true }, { key: 'overtimeHours', tone: 'orange', type: 'number', decimals: 2, end: true, total: true },
       { key: 'peakWeekHours', type: 'number', decimals: 2, end: true }, { key: 'weeksOverLimit', type: 'number', decimals: 0, dashZero: true, end: true }, { key: 'otPercentage', tone: 'orange', type: 'pct', end: true },
       { key: 'status', type: 'tag' }, { key: 'otPayBHD', tone: 'green', type: 'currency', end: true, total: true },
     ],
@@ -479,7 +488,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: '/attendance/lateAndEarly', paged: true,
     kpis: [{ key: 'lateCount', tone: 'amber' }, { key: 'totalMinutesLate', tone: 'amber' }, { key: 'earlyOutCount', tone: 'orange' }, { key: 'totalMinutesEarly', tone: 'orange' }, { key: '#records', tone: 'purple' }],
     columns: [
-      { key: 'employeeName' }, { key: 'lateCount', tone: 'amber', type: 'number', decimals: 0, end: true }, { key: 'totalMinutesLate', tone: 'amber', type: 'number', decimals: 0, end: true },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL }, { key: 'lateCount', tone: 'amber', type: 'number', decimals: 0, end: true }, { key: 'totalMinutesLate', tone: 'amber', type: 'number', decimals: 0, end: true },
       { key: 'avgMinutesLate', tone: 'amber', type: 'number', decimals: 1, end: true }, { key: 'worstLateMinutes', tone: 'amber', type: 'number', decimals: 0, end: true }, { key: 'earlyOutCount', tone: 'orange', type: 'number', decimals: 0, end: true },
       { key: 'totalMinutesEarly', tone: 'orange', type: 'number', decimals: 0, end: true },
     ],
@@ -499,7 +508,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       };
     },
     columns: [
-      { key: 'employeeName' }, { key: 'shift' },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL }, { key: 'shift' },
       { key: 'clockedIn', type: 'time' }, { key: 'clockedOut', type: 'time' }, { key: 'photos', type: 'shots' },
       { key: 'leaveTypeRaw', label: 'REPORTS.FLAT.COLUMNS.leaveType' }, { key: 'status', type: 'tag' }, { key: 'adjusted', type: 'yesno' },
     ],
@@ -516,7 +525,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'scorecard': {
     route: '/attendance/scorecard', paged: true,
     columns: [
-      { key: 'employeeName' },
+      { key: 'employeeName', drill: ATTENDANCE_DETAIL },
       { key: 'scheduledDays', tone: 'blue', type: 'number', decimals: 0, end: true }, { key: 'attendedDays', tone: 'blue', type: 'number', decimals: 0, end: true },
       { key: 'missedPunches', tone: 'amber', type: 'number', decimals: 0, end: true }, { key: 'unauthAbsenceDays', tone: 'red', type: 'number', decimals: 0, end: true },
       { key: 'onTimePct', tone: 'green', type: 'pct', end: true }, { key: 'noUnauthAbsencePct', tone: 'green', type: 'pct', end: true },
@@ -541,7 +550,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'daily-sales': {
     route: 'salesByPeriodReport', paged: false,
     columns: [
-      { key: 'date', type: 'date' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
+      { key: 'date', period: 'day', type: 'date' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
       { key: 'netSales', type: 'currency', end: true, total: true }, { key: 'salesInclTax', type: 'currency', end: true, total: true },
     ],
   },
@@ -569,7 +578,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'monthly-sales': {
     route: 'salesByPeriodReport', paged: false,
     columns: [
-      { key: 'month' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
+      { key: 'month', period: 'month' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
       { key: 'netSales', type: 'currency', end: true, total: true }, { key: 'salesInclTax', type: 'currency', end: true, total: true },
     ],
   },
@@ -583,7 +592,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'yearly-sales': {
     route: 'salesByPeriodReport', paged: false,
     columns: [
-      { key: 'year' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
+      { key: 'year', period: 'year' }, { key: 'productQty', type: 'number', end: true, total: true }, { key: 'grossSales', type: 'currency', end: true, total: true },
       { key: 'netSales', type: 'currency', end: true, total: true }, { key: 'salesInclTax', type: 'currency', end: true, total: true },
     ],
   },
@@ -597,7 +606,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'void-transactions': {
     route: 'voidTransactionsReport', paged: true,
     columns: [
-      { key: 'createdAt', type: 'date', label: 'REPORTS.FLAT.COLUMNS.date' }, { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } }, { key: 'productName' }, { key: 'employeeName' },
+      { key: 'createdAt', type: 'date', label: 'REPORTS.FLAT.COLUMNS.date' }, { key: 'invoiceNumber', doc: { type: 'Invoice', idKey: 'invoiceId' } }, { key: 'productName', link: 'product' }, { key: 'employeeName' },
       { key: 'amount', type: 'currency', end: true, total: true }, { key: 'voidReason' },
     ],
   },
@@ -696,7 +705,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
       return { ...r, billCount: t['Number Of Bills'] ?? r['billCount'] ?? 0, poAmount: t['PO Amount'] ?? 0, billedAmount: t['Converted Bill Amount'] ?? 0, remainingAmount: t['Remaining To Convert'] ?? 0 };
     },
     columns: [
-      { key: 'createdAt', type: 'dateLong' }, { key: 'purchaseNumber', doc: { type: 'PurchaseOrder', idKey: 'purchaseOrderId', newTab: true } }, { key: 'supplierName' },
+      { key: 'createdAt', type: 'dateLong' }, { key: 'purchaseNumber', doc: { type: 'PurchaseOrder', idKey: 'purchaseOrderId', newTab: true } }, { key: 'supplierName', record: SUPPLIER },
       { key: 'branchName' }, { key: 'conversionStatus', type: 'conversion' }, { key: 'billCount', type: 'number', decimals: 0, end: true },
       { key: 'poAmount', type: 'currency', end: true, total: true }, { key: 'billedAmount', type: 'currency', end: true, total: true },
       { key: 'remainingAmount', type: 'currency', end: true, total: true },
@@ -706,7 +715,7 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
     route: 'inventoryTransferReport', paged: false,
     grouped: { groupKey: 'reason', listKey: 'transctions', groupColumn: 'reason' },
     columns: [
-      { key: 'reason' }, { key: 'transferNumber' }, { key: 'type', type: 'direction' }, { key: 'branchesNames', label: 'REPORTS.FLAT.COLUMNS.branchName' },
+      { key: 'reason' }, { key: 'transferNumber', doc: { type: 'Inventory Transfer', idKey: 'inventoryTransferId' } }, { key: 'type', type: 'direction' }, { key: 'branchesNames', label: 'REPORTS.FLAT.COLUMNS.branchName' },
       { key: 'transferedQty', type: 'number', end: true }, { key: 'createdDate', type: 'datetime' }, { key: 'confirmDatetime', type: 'datetime' },
       { key: 'note' }, { key: 'amount', type: 'currency', end: true, total: true },
     ],
@@ -743,13 +752,13 @@ export const FLAT_REPORTS: Record<string, FlatReportConfig> = {
   'reorder-alert': {
     route: 'reorderAlertReport', paged: true,
     columns: [
-      { key: 'branchName' }, { key: 'locationName' }, { key: 'barcode', label: 'REPORTS.FLAT.COLUMNS.productBarcode' }, { key: 'productName' },
+      { key: 'branchName' }, { key: 'locationName' }, { key: 'barcode', label: 'REPORTS.FLAT.COLUMNS.productBarcode' }, { key: 'productName', link: 'product' },
       { key: 'UOM', label: 'REPORTS.FLAT.COLUMNS.uom' },
       { key: 'parentBarcode' }, { key: 'parentName' }, { key: 'currentStock', type: 'stock', end: true },
       { key: 'reorderLevel', type: 'number', end: true }, { key: 'reorderPoint', type: 'number', end: true },
       { key: 'suggestedOrderQty', type: 'orderQty', end: true }, { key: 'stockStatus', type: 'status' },
       { key: 'weeklyUsage', type: 'number', end: true }, { key: 'weeklySales', type: 'number', end: true },
-      { key: 'expectedStockoutDate', type: 'stockout' }, { key: 'lastSupplierName' }, { key: 'lastPurchaseDate', type: 'date' },
+      { key: 'expectedStockoutDate', type: 'stockout' }, { key: 'lastSupplierName', record: { path: SUPPLIER.path, idKey: 'lastSupplierId' } }, { key: 'lastPurchaseDate', type: 'date' },
       { key: 'lastQty', type: 'number', end: true },
     ],
   },

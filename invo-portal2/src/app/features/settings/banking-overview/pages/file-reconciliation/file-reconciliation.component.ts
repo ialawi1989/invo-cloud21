@@ -69,7 +69,7 @@ import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-war
 import { DuplicateWatch } from '../../duplicate-warning/utils/duplicate-watch';
 import { statementRange } from '../../duplicate-warning/utils/duplicate-warning.rules';
 import { BankRulesButtonComponent } from '../../bank-rules/rules-button/bank-rules-button.component';
-import { BankRulesStore } from '../../bank-rules/utils/bank-rules.store';
+import { createRulesStore } from '../../bank-rules/utils/create-rules-store';
 import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/utils/bank-rules-scope';
 import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/utils/rule-lines';
 import { RuleOffers } from '../../bank-rules/utils/rule-offers';
@@ -337,7 +337,7 @@ export class FileReconciliationComponent implements OnInit, CanLeaveComponent {
       : null),
   });
   /** Bank rules: the saved rules of this company, employee and bank account. They only suggest; nothing is created from them here. */
-  readonly rulesStore = new BankRulesStore({ scope: rulesScopeFrom(() => this.accountId()), dp: companyDp });
+  readonly rulesStore = createRulesStore({ scope: rulesScopeFrom(() => this.accountId()), dp: companyDp });
   /** The page learns its bank account after it is created: the store reloads for it. */
   private readonly rulesSync = keepRulesInSync(this.rulesStore, () => this.accountId());
   /** The current statement's lines for the rules manager's preview, read through Create entry's own row-to-line function. */

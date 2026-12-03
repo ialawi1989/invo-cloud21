@@ -1,3 +1,4 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -16,7 +17,7 @@ import { ReportEmptyComponent } from '../report-empty/report-empty.component';
 @Component({
   selector: 'app-report-data-table',
   standalone: true,
-  imports: [ReportEmptyComponent, CommonModule, TranslateModule, MycurrencyPipe, MynumberPipe, RouterLink],
+  imports: [HelpHintComponent, ReportEmptyComponent, CommonModule, TranslateModule, MycurrencyPipe, MynumberPipe, RouterLink],
   templateUrl: './report-data-table.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-data-table.component.scss',

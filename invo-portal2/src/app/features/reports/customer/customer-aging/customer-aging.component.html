@@ -24,9 +24,9 @@
             <th class="text-start">{{ (isSupplier() ? 'REPORTS.CUSTOMER_AGING.COLUMNS.bill' : 'REPORTS.CUSTOMER_AGING.COLUMNS.invoice') | translate }}</th>
             <th class="text-start">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.status' | translate }}</th>
             <th class="text-start">{{ (isSupplier() ? 'REPORTS.CUSTOMER_AGING.COLUMNS.supplier' : 'REPORTS.CUSTOMER_AGING.COLUMNS.customer') | translate }}</th>
-            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.age' | translate }}</th>
-            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.amount' | translate }}</th>
-            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.balanceDue' | translate }}</th>
+            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.age' | translate }}@if (!isSupplier()) { <app-help-hint [text]="'REPORTS.HINTS.agingAge' | translate" /> }</th>
+            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.amount' | translate }}@if (!isSupplier()) { <app-help-hint [text]="'REPORTS.HINTS.agingAmount' | translate" /> }</th>
+            <th class="text-end">{{ 'REPORTS.CUSTOMER_AGING.COLUMNS.balanceDue' | translate }}@if (!isSupplier()) { <app-help-hint [text]="'REPORTS.HINTS.agingBalance' | translate" /> }</th>
           </tr>
         </thead>
         <tbody>

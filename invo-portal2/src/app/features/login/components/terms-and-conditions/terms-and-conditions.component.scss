@@ -2,7 +2,7 @@
 
 .terms-header {
   display: flex; align-items: center; gap: 12px;
-  padding: 20px 52px 16px 24px;
+  padding: 20px 24px 16px; padding-inline-end: 60px; position: relative;
   border-bottom: 1px solid var(--ui-line); flex-shrink: 0;
 }
 .terms-icon {
@@ -11,6 +11,12 @@
   color: #32acc1; display: flex; align-items: center; justify-content: center;
 }
 .terms-title { font-size: 16px; font-weight: 600; color: var(--ui-text); margin: 0 0 2px; }
+.terms-close {
+  position: absolute; top: 16px; inset-inline-end: 16px; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--ui-surface-2); border: none; border-radius: 8px; color: var(--ui-muted);
+  &:hover:not(:disabled) { color: var(--ui-text); }
+}
 .terms-meta  { font-size: 12px; color: var(--ui-faint); margin: 0; }
 .dot { margin: 0 6px; }
 
@@ -32,7 +38,16 @@
 .terms-body::-webkit-scrollbar-thumb { background: #32acc1; border-radius: 3px; }
 
 .terms-content { color: var(--ui-t-2c3e50); font-size: 14px; line-height: 1.75; }
-.terms-content h2, .terms-content h3 { color: var(--ui-text); font-weight: 600; margin-top: 1.4em; }
+// The text arrives as HTML at run time, so these rules have to reach past style encapsulation.
+.terms-content ::ng-deep {
+  h1, h2, h3, h4 { color: var(--ui-text); font-weight: 600; margin: 1.4em 0 .6em; }
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1rem; border-bottom: 1px solid var(--ui-line); padding-bottom: 6px; }
+  h3, h4 { font-size: .95rem; }
+  :first-child { margin-top: 0; }
+  p { margin: 0 0 .8em; }
+  ul, ol { margin: 0 0 .8em; padding-inline-start: 1.5em; }
+}
 .terms-plain { white-space: pre-wrap; word-break: break-word; font-family: inherit; }
 .terms-sentinel { height: 1px; }
 

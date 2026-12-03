@@ -26,7 +26,7 @@
               @for (r of g.records; track $index; let first = $first) {
                 <tr class="data-row">
                   <td class="sticky-col-1">@if (first) { <span class="gl-group">{{ r.categoryName }}</span> }</td>
-                  <td>{{ r.productName }}</td>
+                  <td>@if (r.productId) { <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(r.productId)">{{ r.productName }}</a> } @else { {{ r.productName }} }</td>
                   <td class="text-end">{{ r.invoiceProdQty }}</td>
                   <td class="text-end">{{ r.invoiceSales | mycurrency }}</td>
                   <td class="text-end">{{ r.creditNoteProdQty }}</td>

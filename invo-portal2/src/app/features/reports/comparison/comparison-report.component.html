@@ -20,7 +20,7 @@
             <tr class="header-row">
               <th class="sticky-col-1" [attr.rowspan]="subs().length && !flatHeader() ? 2 : 1">{{ 'REPORTS.COMPARISON.NAME.' + slug() | translate }}</th>
               @if (flatHeader()) {
-                @for (sc of subs(); track sc) { <th class="text-end total-header" data-p="0">{{ subLabel(sc) }}</th> }
+                @for (sc of subs(); track sc) { <th class="text-end total-header" data-p="0">{{ subLabel(sc) }}@if (subHint(sc); as hint) { <app-help-hint [text]="hint | translate" /> }</th> }
               } @else {
                 @for (c of columns(); track c; let i = $index) {
                   <th class="text-end" [attr.colspan]="subs().length || 1" [attr.data-period-index]="i"
@@ -33,7 +33,7 @@
               <tr class="subheader-row">
                 @for (c of columns(); track c; let ci = $index) {
                   @for (sc of subs(); track sc) {
-                    <th class="text-end" [attr.data-p]="ci" [class]="c === 'Total' ? 'total-header' : 'bo-p' + slot(ci)">{{ subLabel(sc) }}</th>
+                    <th class="text-end" [attr.data-p]="ci" [class]="c === 'Total' ? 'total-header' : 'bo-p' + slot(ci)">{{ subLabel(sc) }}@if (subHint(sc); as hint) { <app-help-hint [text]="hint | translate" /> }</th>
                   }
                 }
               </tr>

@@ -1,10 +1,14 @@
-import { Component, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { LanguageService } from '../../core/i18n/language.service';
+import { SegmentedToggleComponent } from '../../shared/components/segmented-toggle/segmented-toggle.component';
 import { AuthService } from '../../core/auth/services/auth.service';
 import { ModalService } from '../../shared/modal/services/modal.service';
 import { QrCodeTwoFaComponent, TwoFaResult, TwoFaModalData } from '../../shared/components/qr-code-two-fa/qr-code-two-fa.component';
+import { BrandCarouselComponent } from './components/brand-carousel/brand-carousel.component';
 import { TermsAndConditionsComponent, TermsResult, TermsModalData } from './components/terms-and-conditions/terms-and-conditions.component';
 
 type FormMode = 'login' | 'forgetPassword' | 'sendOTP' | 'resetPassword';
@@ -21,7 +25,7 @@ function passwordValidator(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslateModule, SegmentedToggleComponent, BrandCarouselComponent],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.scss',
@@ -32,6 +36,12 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
   private route  = inject(ActivatedRoute);
   private modal  = inject(ModalService);
+  readonly lang  = inject(LanguageService);
+
+  readonly languages = computed(() =>
+    this.lang.available.map((l) => ({ value: l.code, label: l.nativeLabel, translate: false })),
+  );
+  readonly whatsappUrl = 'https://api.whatsapp.com/send/?phone=97317483999&text&type=phone_number&app_absent=0';
 
   // ── State signals ──────────────────────────────────────────────────────────
   formMode  = signal<FormMode>('login');
@@ -99,7 +109,7 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.invalid) {
       this.submitted.set(false);
       if (this.loginForm.controls['email'].errors?.['email'])
-        this.error.set('Please enter a valid email');
+        this.error.set(this.lang.instant('AUTH.ERRORS.EMAIL_INVALID'));
       return;
     }
 
@@ -119,10 +129,10 @@ export class LoginComponent implements OnInit {
           this.handleLoginSuccess(data);
         }
       } else {
-        this.error.set(data.msg || 'Login failed');
+        this.error.set(data.msg || this.lang.instant('AUTH.ERRORS.LOGIN_FAILED'));
       }
     } catch (err: any) {
-      this.error.set(err?.error?.msg || 'An error occurred');
+      this.error.set(err?.error?.msg || this.lang.instant('AUTH.ERRORS.GENERAL_ERROR'));
     } finally {
       this.loading.set(false);
     }
@@ -135,8 +145,13 @@ export class LoginComponent implements OnInit {
       return;
     }
     // ── Normal success ───────────────────────────────────────────────────────
+    // Never claim success without a session: the route guard would only send the user back here.
+    if (!data?.data?.accessToken || !data.data.employee) {
+      this.error.set(this.lang.instant('AUTH.ERRORS.GENERAL_ERROR'));
+      return;
+    }
     this.error.set(''); this.warning.set('');
-    this.success.set('Signed in successfully');
+    this.success.set(this.lang.instant('AUTH.SUCCESS.SIGNED_IN'));
     this.auth.storeAccessToken(data.data);
     this.router.navigateByUrl(this.returnUrl || '/');
   }
@@ -158,11 +173,10 @@ export class LoginComponent implements OnInit {
       }
     );
 
+    // The dialog closes only after the server accepted the code. Its reply holds the session, or the
+    // terms still to be accepted, so it goes through the same path as a password-only sign-in.
     ref.afterClosed().then(result => {
-      if (!result) return; // dismissed
-      // result already verified inside the component via auto-verify
-      // so if we have a result, login was successful
-      this.router.navigateByUrl(this.returnUrl || '/');
+      if (result?.response) this.handleLoginSuccess(result.response);
     });
   }
 
@@ -182,7 +196,7 @@ export class LoginComponent implements OnInit {
       if (result?.accepted && result.data) {
         this.handleLoginSuccess({ data: result.data });
       } else if (result?.accepted === false) {
-        this.error.set('You must accept the Terms & Conditions to continue.');
+        this.error.set(this.lang.instant('AUTH.ERRORS.TERMS_REQUIRED'));
       }
     });
   }
@@ -199,11 +213,11 @@ export class LoginComponent implements OnInit {
       const data = await this.auth.resetPassword(email);
       if (data.success) {
         this.error.set('');
-        this.success.set('OTP sent to your email');
+        this.success.set(this.lang.instant('AUTH.SUCCESS.OTP_SENT'));
         if (data.data?.sessionId) { this.sessionId = data.data.sessionId; this.switchMode('sendOTP'); }
       } else { this.error.set(data.msg); }
     } catch (err: any) {
-      this.error.set(err?.error?.msg || 'Failed to send reset email');
+      this.error.set(err?.error?.msg || this.lang.instant('AUTH.ERRORS.SEND_CODE_FAILED'));
     } finally { this.loading.set(false); }
   }
 
@@ -221,7 +235,7 @@ export class LoginComponent implements OnInit {
       if (data.success) { this.switchMode('resetPassword'); }
       else { this.error.set(data.msg); }
     } catch (err: any) {
-      this.error.set(err?.error?.msg || 'Invalid OTP');
+      this.error.set(err?.error?.msg || this.lang.instant('AUTH.ERRORS.OTP_INVALID'));
     } finally { this.loading.set(false); }
   }
 
@@ -235,10 +249,10 @@ export class LoginComponent implements OnInit {
       const data = await this.auth.setNewPassword(
         this.sessionId, this.otpValue, this.resetForm.controls['password'].value
       );
-      if (data.success) { this.switchMode('login'); this.success.set('Password changed successfully!'); }
+      if (data.success) { this.switchMode('login'); this.success.set(this.lang.instant('AUTH.SUCCESS.PASSWORD_CHANGED')); }
       else { this.error.set(data.msg); }
     } catch (err: any) {
-      this.error.set(err?.error?.msg || 'Failed to reset password');
+      this.error.set(err?.error?.msg || this.lang.instant('AUTH.ERRORS.RESET_FAILED'));
     } finally { this.loading.set(false); }
   }
 }

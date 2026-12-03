@@ -26,6 +26,7 @@
 }
 .pincode-error   .pin-input { border-color: #ef4444; }
 .pincode-success .pin-input { border-color: #10b981; }
+.code-message { margin: 0; font-size: 13px; font-weight: 500; color: var(--ui-red-text); text-align: center; }
 
 .btn-primary {
   width: 100%; padding: 12px; background: #32acc1; color: #fff;

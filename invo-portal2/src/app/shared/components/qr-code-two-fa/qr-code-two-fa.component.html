@@ -1,26 +1,26 @@
 @if (!isRecoveryCode) {
-  <form (ngSubmit)="done()">
+  <form [formGroup]="pincodeForm" (ngSubmit)="done()">
     <div class="body">
-      <h2 class="title">Two-Factor Authentication</h2>
+      <h2 class="title">{{ 'AUTH.TWO_FA.TITLE' | translate }}</h2>
 
       <!-- QR / Manual setup -->
       @if (data.action === 'setup') {
         <div class="setup-block">
           @if (codeMode === 'scan') {
-            <p class="hint">Open your authenticator app and scan the QR code</p>
-            <img [src]="data.qrCode" class="qr-img" width="120" height="120" alt="QR code"/>
-            <a href="javascript:void(0)" (click)="toggleMode()">Trouble scanning?</a>
+            <p class="hint">{{ 'AUTH.TWO_FA.SCAN_HINT' | translate }}</p>
+            <img [src]="data.qrCode" class="qr-img" width="120" height="120" [alt]="'AUTH.TWO_FA.QR_ALT' | translate"/>
+            <a href="javascript:void(0)" (click)="toggleMode()">{{ 'AUTH.TWO_FA.TROUBLE_SCANNING' | translate }}</a>
           } @else {
-            <div class="code-box">{{ data.codeStr }}</div>
-            <button type="button" class="btn-copy" (click)="copyCode()">Copy Code</button>
-            <a href="javascript:void(0)" (click)="toggleMode()">Scan QR code instead</a>
+            <div class="code-box" dir="ltr">{{ data.codeStr }}</div>
+            <button type="button" class="btn-copy" (click)="copyCode()">{{ 'AUTH.TWO_FA.COPY_CODE' | translate }}</button>
+            <a href="javascript:void(0)" (click)="toggleMode()">{{ 'AUTH.TWO_FA.SCAN_INSTEAD' | translate }}</a>
           }
         </div>
       }
 
-      <p class="hint">Enter the 6-digit code from your authenticator app</p>
+      <p class="hint">{{ 'AUTH.TWO_FA.APP_CODE_HINT' | translate }}</p>
 
-      <div class="pincode-row"
+      <div class="pincode-row" dir="ltr"
            [class.pincode-error]="error === true"
            [class.pincode-success]="error === false">
         <input
@@ -29,28 +29,31 @@
           [formControl]="getControl(i)"
           (input)="onInput($event, i)"
           (keydown)="onBackspace($event, i)"
+          [attr.aria-label]="'AUTH.TWO_FA.DIGIT' | translate: { n: i + 1 }"
           #pincodeInputs autocomplete="off"
         />
       </div>
 
-      <button type="submit" class="btn-primary" [disabled]="checkDisable()">
-        Continue
+      @if (errorText) { <p class="code-message" role="alert">{{ errorText }}</p> }
+
+      <button type="submit" class="btn-primary" [disabled]="checkDisable() || busy">
+        {{ 'AUTH.TWO_FA.CONTINUE' | translate }}
       </button>
       @if (data.action !== 'setup') {
         <a href="javascript:void(0)" (click)="toggleRecoveryMode()" class="alt-link">
-          Try another method
+          {{ 'AUTH.TWO_FA.TRY_ANOTHER' | translate }}
         </a>
       }
     </div>
   </form>
 } @else {
-  <form (ngSubmit)="done2()">
+  <form [formGroup]="pincodeForm" (ngSubmit)="done2()">
     <div class="body">
-      <h2 class="title">Verify Your Identity</h2>
-      <p class="hint">We've sent a code to <strong>{{ maskedEmail }}</strong></p>
-      <p class="hint">Enter the 6-digit code from your email</p>
+      <h2 class="title">{{ 'AUTH.TWO_FA.VERIFY_TITLE' | translate }}</h2>
+      <p class="hint">{{ 'AUTH.TWO_FA.EMAIL_SENT' | translate: { email: maskedEmail } }}</p>
+      <p class="hint">{{ 'AUTH.TWO_FA.EMAIL_CODE_HINT' | translate }}</p>
 
-      <div class="pincode-row"
+      <div class="pincode-row" dir="ltr"
            [class.pincode-error]="error2 === true"
            [class.pincode-success]="error2 === false">
         <input
@@ -59,12 +62,15 @@
           [formControl]="getOTPControl(i)"
           (input)="onInput2($event, i)"
           (keydown)="onBackspace2($event, i)"
+          [attr.aria-label]="'AUTH.TWO_FA.DIGIT' | translate: { n: i + 1 }"
           #OTPInputs autocomplete="off"
         />
       </div>
 
-      <button type="submit" class="btn-primary" [disabled]="checkDisable2()">
-        Continue
+      @if (errorText) { <p class="code-message" role="alert">{{ errorText }}</p> }
+
+      <button type="submit" class="btn-primary" [disabled]="checkDisable2() || busy">
+        {{ 'AUTH.TWO_FA.CONTINUE' | translate }}
       </button>
     </div>
   </form>

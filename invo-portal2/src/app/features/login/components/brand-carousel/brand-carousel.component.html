@@ -1,0 +1,18 @@
+<section class="bc" aria-roledescription="carousel" [attr.aria-label]="'AUTH.BRANDING.HIGHLIGHTS' | translate">
+  <div class="bc__stage">
+    @for (slide of slides; track slide.id; let i = $index) {
+      <article class="bc__slide" [class.is-active]="i === active()" [attr.aria-hidden]="i === active() ? null : 'true'">
+        <span class="bc__label">{{ slide.label | translate }}</span>
+        <h2>{{ slide.title | translate }}</h2>
+        <p>{{ slide.text | translate }}</p>
+      </article>
+    }
+  </div>
+  <div class="bc__dots">
+    @for (slide of slides; track slide.id; let i = $index) {
+      <button type="button" class="bc__dot" [class.is-active]="i === active()"
+        [attr.aria-label]="slide.label | translate" [attr.aria-current]="i === active() ? 'true' : null"
+        (click)="show(i)"></button>
+    }
+  </div>
+</section>

@@ -45,7 +45,7 @@ const DRILL_TARGETS = new Set<string>([
   ...Object.values(COMPARISON_REPORTS).flatMap(c => [c.drill?.slug, c.countDrill?.slug].filter((x): x is string => !!x)),
   // linked from custom report bodies (voided sales from Sales by Product, an employee's sales from Employee Detail,
   // a customer's / supplier's invoices from the aging summary, a product's stock card, P&L from the Balance Sheet)
-  'voided-sales', 'sales-by-employee', 'customer-aging', 'supplier-aging', 'product-movement', 'profit-and-loss',
+  'voided-sales', 'sales-by-invoice', 'sales-by-employee', 'customer-aging', 'supplier-aging', 'product-movement', 'profit-and-loss',
   // an employee's lines / totals opened from the commission and tips reports
   'employee-commission-detail', 'employee-commission-summary', 'tips-detail', 'tips-summary',
 ]);

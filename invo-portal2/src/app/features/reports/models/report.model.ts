@@ -323,6 +323,8 @@ export interface ReportNormalizeContext {
 export interface ReportColumn {
   key: string;
   label: string;
+  /** i18n key of a short explanation shown as a (?) beside the heading. */
+  hint?: string;
   /** Values for the placeholders of the label's translation ("Balance at {{date}}"). */
   labelParams?: Record<string, unknown>;
   align?: 'start' | 'end' | 'center';

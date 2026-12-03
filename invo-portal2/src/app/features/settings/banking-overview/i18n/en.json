@@ -510,7 +510,7 @@
         "PAUSED": "{{count}} rule(s) were paused because they were too slow, so no action is offered from them.",
         "CHECKING": "Rules checked for {{done}} of {{total}} lines so far."
       },
-      "PRIVACY_NOTE": "Rules are saved in this browser only, for you and this bank account.",
+      "PRIVACY_NOTE": "Rules are saved on the server and shared by everyone who works on this bank account.",
       "EMPTY": "There are no rules yet.",
       "ADD": "Add rule",
       "ADD_TITLE": "New rule",
@@ -635,7 +635,15 @@
         "ADDED": "The rule was added.",
         "UPDATED": "The rule was saved.",
         "RELINKED": "The account was re-linked.",
-        "IMPORT_INVALID": "The import was refused because a rule is not valid."
+        "IMPORT_INVALID": "The import was refused because a rule is not valid.",
+        "READ_ONLY": "Rules cannot be changed right now.",
+        "SERVER_REFUSED": "The server did not save the change.",
+        "SERVER_INVALID": "Nothing was saved. See the problems below.",
+        "SERVER_UNREACHABLE": "The server cannot be reached. Nothing was saved.",
+        "SERVER_UNKNOWN": "It is not known whether the change was saved. Press Check.",
+        "CONFLICT_KEPT": "Someone else saved these rules first. The current rules were loaded and what you typed is still here: review it and save again.",
+        "CONFLICT_GONE": "Someone else removed this rule. What you typed is still here: saving adds it as a new rule.",
+        "CONFLICT_SERVER": "Someone else saved these rules first. The current rules were loaded: please repeat your change."
       },
       "ERR": {
         "NOT_OBJECT": "This is not a rule.",
@@ -669,6 +677,55 @@
         "VAT_INVALID": "The VAT is not valid.",
         "VAT_ON_JOURNAL": "VAT can only be used with an Expense.",
         "DUPLICATE": "Another rule has the same condition."
+      },
+      "SERVER": {
+        "LOADING": "Loading the saved rules...",
+        "OFFLINE": "The server cannot be reached. Showing a local copy: changes cannot be saved.",
+        "RETRY": "Try again",
+        "REFUSED": "The saved rules could not be shown.",
+        "UNREADABLE": "{{count}} saved rules cannot be read by this version, so nothing can be changed here. They stay on the server as they are.",
+        "SAVING": "Saving...",
+        "DP_MISMATCH": "The server saved the amounts with a different number of decimals. Reload the page and check the amount ranges.",
+        "UNKNOWN": "No answer came back, so it is not known whether the change was saved.",
+        "CHECK": "Check",
+        "CHECK_SAVED": "The change was saved.",
+        "CHECK_NOT_SAVED": "The change was not saved. You can make it again.",
+        "CHECK_CHANGED": "The rules on the server are different now. Review them before making your change again.",
+        "CHECK_NO_ANSWER": "The server still does not answer. Try the check again.",
+        "ISSUES_TITLE": "The server did not accept these rules. Nothing was saved.",
+        "ISSUE_RULE": "Rule {{position}}",
+        "IMPORT_PROMPT": "This browser has {{count}} rules saved by you before rules moved to the server. Import them for everyone on this account?",
+        "IMPORT_NOTICE": "This browser has {{count}} older rules of yours. You can add them after the rules on the server, or skip them.",
+        "IMPORT": "Import",
+        "MERGE": "Merge",
+        "SKIP": "Skip",
+        "IMPORTED": "{{count}} rules were added.",
+        "IMPORT_FAILED": "The older rules were not saved. They are still in this browser.",
+        "CODE": {
+          "NOT_OBJECT": "this is not a rule",
+          "REQUIRED": "a value is required",
+          "TOO_LONG": "the text is too long",
+          "ENABLED_INVALID": "on or off is not valid",
+          "MATCH_MISSING": "the conditions are missing",
+          "MODE_INVALID": "the match type is not valid",
+          "TEXT_INVALID": "the condition text is not valid",
+          "TEXT_TOO_LONG": "the condition text is too long",
+          "TEXT_EMPTY": "the condition text is empty",
+          "TOO_MANY_WORDS": "more than 5 words",
+          "REFERENCE_INVALID": "the reference condition is not valid",
+          "NO_CONDITION": "a description or reference condition is required",
+          "SIDE_INVALID": "the Debit or Credit choice is not valid",
+          "AMOUNT_INVALID": "the amount is not valid",
+          "RANGE_REVERSED": "the smallest amount is larger than the largest",
+          "ACTION_MISSING": "the entry to create is missing",
+          "TYPE_INVALID": "the entry type is not valid",
+          "OFFSET_MISSING": "the offset account is missing",
+          "ID_INVALID": "the account is not valid",
+          "DESCRIPTION_INVALID": "the description is not valid",
+          "VAT_INVALID": "the VAT is not valid",
+          "VAT_ON_JOURNAL": "a journal cannot have VAT",
+          "OTHER": "the value is not accepted"
+        }
       }
     },
     "DUPLICATE": {
@@ -841,7 +898,13 @@
       "OTHER_IN_PROGRESS": "A new reconciliation cannot be started while another one is in progress.",
       "SAVE_ERROR": "The reconciliation could not be saved.",
       "FILES_NOT_PERMITTED": "You are not permitted to use reconciliation files.",
-      "FILES_UNAVAILABLE": "Bank document storage is not available right now. Please contact your administrator."
+      "FILES_UNAVAILABLE": "Bank document storage is not available right now. Please contact your administrator.",
+      "VIEW_NOT_PERMITTED": "You are not permitted to view bank reconciliations.",
+      "CHANGE_NOT_PERMITTED": "You are not permitted to change bank reconciliations.",
+      "RULES_INVALID": "Some rules are not valid.",
+      "RULES_TOO_MANY": "At most 100 rules can be saved.",
+      "RULES_TOO_LARGE": "The rules are too large to save.",
+      "RULES_CONFLICT": "These rules were changed by someone else. Reload them and try again."
     }
   }
 }

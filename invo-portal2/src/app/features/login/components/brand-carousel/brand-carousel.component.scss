@@ -1,0 +1,48 @@
+// Sits on the dark branding panel, so its colours are translucent whites in both themes.
+:host { display: block; }
+
+// Every slide occupies the same cell: the tallest one sets the height, so nothing jumps.
+.bc__stage { display: grid; }
+.bc__slide {
+  grid-area: 1 / 1;
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .45s ease, transform .45s ease, visibility .45s;
+  &.is-active { opacity: 1; visibility: visible; transform: none; }
+}
+.bc__label {
+  display: inline-block; margin-bottom: 16px; padding: 6px 14px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); border-radius: 100px; /* theme-ok */
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); /* theme-ok */
+}
+h2 { margin: 0 0 16px; font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -.5px; color: white; } /* theme-ok */
+p  { margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.65); } /* theme-ok */
+
+.bc__dots { display: flex; justify-content: var(--bc-dots-justify, center); gap: 4px; margin-top: 24px; }
+.bc__dot {
+  padding: 8px 4px; border: none; background: none; cursor: pointer;
+  &::before {
+    content: ''; display: block; width: 8px; height: 8px; border-radius: 100px;
+    background: rgba(255,255,255,.3); transition: width .3s ease, background-color .3s ease; /* theme-ok */
+  }
+  &:hover::before { background: rgba(255,255,255,.55); } /* theme-ok */
+  &.is-active::before { width: 24px; background: white; } /* theme-ok */
+  &:focus-visible { outline: 2px solid white; outline-offset: 2px; border-radius: 100px; } /* theme-ok */
+}
+
+:host-context([dir='rtl']) h2 { letter-spacing: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bc__slide, .bc__dot::before { transition: none; }
+}
+
+@media (min-width: 961px) and (max-height: 820px) {
+  .bc__label { margin-bottom: 8px; padding: 4px 12px; }
+  h2 { margin-bottom: 8px; font-size: 22px; }
+  p  { font-size: 14px; line-height: 1.5; }
+  .bc__dots { margin-top: 8px; }
+}
+
+@media (max-width: 960px) {
+  h2 { margin: 0; font-size: 22px; }
+  .bc__label, p, .bc__dots { display: none; }
+}

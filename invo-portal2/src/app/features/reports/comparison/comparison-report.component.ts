@@ -1,3 +1,5 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
+import { comparisonHint } from '../utils/column-hints';
 import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -26,7 +28,7 @@ import { ReportSkeletonComponent } from '../../../shared/components/report-skele
 @Component({
   selector: 'app-comparison-report',
   standalone: true,
-  imports: [ReportSkeletonComponent, MynumberPipe, ReportEmptyComponent,ReportErrorComponent, TranslateModule, RouterLink, BoTableShellComponent, BoAmountPipe, BoColumnPipe, ReportChartComponent, ReportColumnsButtonComponent],
+  imports: [HelpHintComponent, ReportSkeletonComponent, MynumberPipe, ReportEmptyComponent,ReportErrorComponent, TranslateModule, RouterLink, BoTableShellComponent, BoAmountPipe, BoColumnPipe, ReportChartComponent, ReportColumnsButtonComponent],
   templateUrl: './comparison-report.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './comparison-report.component.scss',
@@ -154,6 +156,7 @@ export class ComparisonReportComponent {
 
   /** What the user picked (the report's defaults — all of them — until they change it). */
   selected = computed(() => this.subColumns() ?? getDefaultColumnKeys(this.slug()));
+  subHint = (key: string): string | null => comparisonHint(this.slug(), key);
   subLabel = (key: string): string => columnLabel(this.slug(), key, this.lang.current());
 
   private entry(r: ComparisonRecord, column: string): Record<string, number> | number | undefined {

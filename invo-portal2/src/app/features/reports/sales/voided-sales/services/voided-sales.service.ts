@@ -8,7 +8,7 @@ export type VoidTiming = 'sameDay' | 'differentDay' | 'differentMonth' | 'differ
 /** One main-table row: an invoice voided on one business day. */
 export interface VoidedSalesRecord {
   invoiceId: string; invoiceNumber: string; invoiceDate: string; voidDate: string; voidBusinessDate: string;
-  voidTiming: VoidTiming; customerName: string;
+  voidTiming: VoidTiming; customerId?: string | null; customerName: string;
   itemsCount: N; voidedQty: N; saleAmount: N; salesAmount: N; discountTotal: N; taxTotal: N; voidAmount: N;
   employeeName: string | null; voidReason: string | null;
 }

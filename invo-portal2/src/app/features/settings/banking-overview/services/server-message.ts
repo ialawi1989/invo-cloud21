@@ -41,6 +41,12 @@ const KNOWN: Record<string, string> = {
   "not allowed to create new reconciliation while other reconciliation is 'in progress'": 'OTHER_IN_PROGRESS',
   'error in saving reconciliation': 'SAVE_ERROR',
   'not permitted to use reconciliation files': 'FILES_NOT_PERMITTED',
+  'not permitted to view bank reconciliations': 'VIEW_NOT_PERMITTED',
+  'not permitted to change bank reconciliations': 'CHANGE_NOT_PERMITTED',
+  'some rules are not valid': 'RULES_INVALID',
+  'at most 100 rules can be saved': 'RULES_TOO_MANY',
+  'the rules are too large to save': 'RULES_TOO_LARGE',
+  'these rules were changed by someone else. reload them and try again': 'RULES_CONFLICT',
   'banking document storage is not available right now. please contact your administrator': 'FILES_UNAVAILABLE',
 };
 

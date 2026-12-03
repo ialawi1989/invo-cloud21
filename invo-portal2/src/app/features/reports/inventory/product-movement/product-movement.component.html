@@ -15,10 +15,10 @@
               <th class="sticky-col-1">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.type' | translate }}</th>
               <th class="text-start">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.createdAt' | translate }}</th>
               <th class="text-start">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.branch' | translate }}</th>
-              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.qtyUsage' | translate }}</th>
-              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.qtyBalance' | translate }}</th>
-              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.cost' | translate }}</th>
-              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.costBalance' | translate }}</th>
+              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.qtyUsage' | translate }} <app-help-hint [text]="'REPORTS.HINTS.pmQtyUsage' | translate" /></th>
+              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.qtyBalance' | translate }} <app-help-hint [text]="'REPORTS.HINTS.pmQtyBalance' | translate" /></th>
+              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.cost' | translate }} <app-help-hint [text]="'REPORTS.HINTS.pmCost' | translate" /></th>
+              <th class="text-end">{{ 'REPORTS.PRODUCT_MOVEMENT.COLUMNS.costBalance' | translate }} <app-help-hint [text]="'REPORTS.HINTS.pmCostBalance' | translate" /></th>
             </tr>
           </thead>
           <tbody>

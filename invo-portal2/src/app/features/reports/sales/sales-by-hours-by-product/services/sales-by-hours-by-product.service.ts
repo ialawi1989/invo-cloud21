@@ -5,7 +5,7 @@ import { ReportApiFilter } from '../../../models/report.model';
 type N = number | string;
 
 export interface HourRecord { hour: string; qty: N; sales: N; Dailysales: N; }
-export interface HoursProductRecord { productName: string; totalQty: N; totalSales: N; hours: HourRecord[]; }
+export interface HoursProductRecord { productId?: string; productName: string; totalQty: N; totalSales: N; hours: HourRecord[]; }
 export interface HoursByProductData { records: HoursProductRecord[]; count: number; pageCount: number; }
 
 /** Sales By Hours By Product — `POST accounts/reports/salesByHoursbyProduct` (paged by product, by the backend). */

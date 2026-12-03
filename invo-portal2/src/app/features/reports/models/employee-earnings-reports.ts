@@ -43,6 +43,7 @@ const text = (key: string, labelKey: string, end = false, i18n?: string): Report
 /** The closing-balance column of the summary reports: legacy heads it "Balance at {end date}" (dd/MM/yyyy). */
 const balanceAt = (key: string, ctx?: ReportNormalizeContext): ReportColumn =>
   ({ ...money(key, 'BALANCE_AT'), labelParams: { date: dmy(ctx?.filter.toDate) } });
+const hinted = (c: ReportColumn, name: string): ReportColumn => ({ ...c, hint: 'REPORTS.HINTS.' + name });
 const linked = (c: ReportColumn, link: ReportColumn['link']): ReportColumn => ({ ...c, link });
 
 const rowsOf = (raw: RawReportResponse): Record<string, any>[] =>
@@ -58,10 +59,10 @@ const commissionDetail = (raw: RawReportResponse): ReportResult => {
       columns: [
         linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('employee-commission-summary')), linked(col('invoiceNumber', 'INVOICE_NUMBER'), toInvoice), text('invoiceDate', 'INVOICE_DATE'),
         linked(col('productName', 'PRODUCT'), toProductMovement), text('soldQty', 'SOLD_QTY', true), text('returnedQty', 'RETURNED_QTY', true),
-        money('netSale', 'NET_SALE'), text('commissionType', 'COMMISSION_TYPE', false, 'REPORTS.COMMISSION_TYPES.'), text('commissionRate', 'COMMISSION_RATE', true),
+        hinted(money('netSale', 'NET_SALE'), 'commissionBase'), text('commissionType', 'COMMISSION_TYPE', false, 'REPORTS.COMMISSION_TYPES.'), text('commissionRate', 'COMMISSION_RATE', true),
         money('grossCommission', 'GROSS_COMMISSION'), money('returnedCommission', 'RETURNED_COMMISSION'),
-        money('netCommission', 'NET_COMMISSION'), money('earnedAmount', 'EARNED'), money('paidAmount', 'PAID'),
-        money('outstandingAmount', 'OUTSTANDING'), text('eligibleDate', 'ELIGIBLE_DATE'), text('status', 'STATUS', false, 'REPORTS.EARNINGS_STATUS.'),
+        money('netCommission', 'NET_COMMISSION'), hinted(money('earnedAmount', 'EARNED'), 'commissionEarned'), money('paidAmount', 'PAID'),
+        hinted(money('outstandingAmount', 'OUTSTANDING'), 'commissionOutstanding'), hinted(text('eligibleDate', 'ELIGIBLE_DATE'), 'eligibleDate'), text('status', 'STATUS', false, 'REPORTS.EARNINGS_STATUS.'),
         col('paymentReferences', 'PAYMENT_REFERENCES'),
       ],
       rows,
@@ -75,8 +76,8 @@ const commissionSummary = (raw: RawReportResponse, ctx?: ReportNormalizeContext)
   return {
     table: {
       columns: [
-        linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('employee-commission-detail')), money('salesAmount', 'SALES_AMOUNT'), money('pending', 'PENDING'),
-        money('earned', 'EARNED'), money('reversals', 'REVERSALS'), money('paid', 'PAID'), balanceAt('outstanding', ctx),
+        linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('employee-commission-detail')), money('salesAmount', 'SALES_AMOUNT'), hinted(money('pending', 'PENDING'), 'commissionPending'),
+        money('earned', 'EARNED'), hinted(money('reversals', 'REVERSALS'), 'commissionReversals'), money('paid', 'PAID'), balanceAt('outstanding', ctx),
       ],
       rows,
     },
@@ -93,7 +94,7 @@ const tipsDetail = (raw: RawReportResponse): ReportResult => {
       columns: [
         text('tipDate', 'TIP_DATE'), col('branchName', 'BRANCH_NAME'), linked(col('invoiceNumber', 'INVOICE_NUMBER'), toInvoice), text('kind', 'KIND', false, 'REPORTS.TIP_KINDS.'),
         linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('tips-summary')),
-        ...(hasCardFees ? [money('grossAmount', 'TIP_GROSS'), money('feeAmount', 'CARD_FEE')] : []),
+        ...(hasCardFees ? [money('grossAmount', 'TIP_GROSS'), hinted(money('feeAmount', 'CARD_FEE'), 'cardFee')] : []),
         money('amount', hasCardFees ? 'NET_TIP' : 'AMOUNT'), money('paidAmount', 'PAID'), money('outstandingAmount', 'OUTSTANDING'),
         text('status', 'STATUS', false, 'REPORTS.EARNINGS_STATUS.'), text('distributionDate', 'DISTRIBUTION_DATE'),
       ],
@@ -114,8 +115,8 @@ const tipsSummary = (raw: RawReportResponse, ctx?: ReportNormalizeContext): Repo
   return {
     table: {
       columns: [
-        linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('tips-detail')), money('directTips', 'DIRECT_TIPS'), money('poolShares', 'POOL_SHARES'),
-        ...(hasCardFees ? [money('cardFees', 'CARD_FEES')] : []),
+        linked(col('employeeName', 'EMPLOYEE_NAME'), toEmployeeReport('tips-detail')), hinted(money('directTips', 'DIRECT_TIPS'), 'directTips'), hinted(money('poolShares', 'POOL_SHARES'), 'poolShares'),
+        ...(hasCardFees ? [hinted(money('cardFees', 'CARD_FEES'), 'cardFee')] : []),
         money('paid', 'PAID'), balanceAt('outstanding', ctx),
       ],
       rows,

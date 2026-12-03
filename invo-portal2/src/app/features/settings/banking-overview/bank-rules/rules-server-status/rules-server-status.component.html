@@ -1,0 +1,70 @@
+@let s = store();
+
+@if (s.status() === 'loading') {
+  <p class="rss-note" role="status">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.LOADING' | translate }}</p>
+}
+@if (s.status() === 'offline') {
+  <p class="rss-note rss-note--warn" role="alert">
+    {{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.OFFLINE' | translate }}
+    <button type="button" class="rss-link" (click)="s.refresh()">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.RETRY' | translate }}</button>
+  </p>
+}
+@if (s.status() === 'refused') {
+  <p class="rss-note rss-note--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.REFUSED' | translate }}</p>
+}
+@if (message(s.refusal()); as said) {
+  <p class="rss-note rss-note--warn"><bdi dir="auto">{{ said }}</bdi></p>
+}
+@if (s.unreadable()) {
+  <p class="rss-note rss-note--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.UNREADABLE' | translate: { count: (s.unreadable() | mynumber:0) } }}</p>
+}
+@if (s.saving()) {
+  <p class="rss-note" role="status">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.SAVING' | translate }}</p>
+}
+@if (s.dpMismatch()) {
+  <p class="rss-note rss-note--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.DP_MISMATCH' | translate }}</p>
+}
+@if (s.pending()) {
+  <p class="rss-note rss-note--warn rss-pending" role="alert">
+    {{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.UNKNOWN' | translate }}
+    <button type="button" class="rss-btn rss-check" [disabled]="checking()" (click)="check()">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.CHECK' | translate }}</button>
+  </p>
+}
+@if (checked(); as outcome) {
+  <p class="rss-note" role="status">{{ checkKey(outcome) | translate }}</p>
+}
+@if (s.issues().length) {
+  <p class="rss-note rss-note--warn">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.ISSUES_TITLE' | translate }}</p>
+  <ul class="rss-issues">
+    @for (i of s.issues(); track $index) {
+      <li>
+        {{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.ISSUE_RULE' | translate: { position: (i.position | mynumber:0) } }}
+        <bdi dir="auto">{{ i.name }}</bdi>: <bdi dir="ltr">{{ i.field }}</bdi>, {{ codeKey(i) | translate }}
+      </li>
+    }
+  </ul>
+}
+
+@if (s.localRules().length) {
+  <div class="rss-import" [class.rss-import--prompt]="!s.rules().length">
+    @if (!s.rules().length) {
+      <p>{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.IMPORT_PROMPT' | translate: { count: (s.localRules().length | mynumber:0) } }}</p>
+    } @else {
+      <p>{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.IMPORT_NOTICE' | translate: { count: (s.localRules().length | mynumber:0) } }}</p>
+    }
+    <button type="button" class="rss-btn rss-import-yes" [disabled]="importing() || s.readOnly()" (click)="importNow()">
+      {{ (s.rules().length ? 'BANKING_OVERVIEW.BANK_RULES.SERVER.MERGE' : 'BANKING_OVERVIEW.BANK_RULES.SERVER.IMPORT') | translate }}
+    </button>
+    <button type="button" class="rss-btn rss-import-skip" [disabled]="importing()" (click)="skip()">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.SKIP' | translate }}</button>
+  </div>
+}
+@if (importResult(); as r) {
+  @if (!r.failed) {
+    <p class="rss-note" role="status">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.IMPORTED' | translate: { count: (r.added | mynumber:0) } }}</p>
+    @if (r.overflow) {
+      <p class="rss-note rss-note--warn">{{ 'BANKING_OVERVIEW.BANK_RULES.IMPORT.OVERFLOW' | translate: { count: (r.overflow | mynumber:0) } }}</p>
+    }
+  } @else {
+    <p class="rss-note rss-note--warn" role="alert">{{ 'BANKING_OVERVIEW.BANK_RULES.SERVER.IMPORT_FAILED' | translate }}</p>
+  }
+}

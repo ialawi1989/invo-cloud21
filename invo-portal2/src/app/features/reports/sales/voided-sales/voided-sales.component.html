@@ -98,7 +98,7 @@
                   <div>{{ r.voidDate | date: 'dd/MM/yyyy HH:mm' }}</div>
                   <span class="ls-badge" [class]="'ls-badge ls-timing-' + r.voidTiming">{{ 'REPORTS.FILTER.VOID_TIMING.' + r.voidTiming | translate }}</span>
                 </td>
-                <td>{{ r.customerName }}</td>
+                <td>@if (r.customerId) { <a class="account-link" [routerLink]="['/account/customers/view', r.customerId]">{{ r.customerName }}</a> } @else { {{ r.customerName }} }</td>
                 <td class="text-end">{{ num(r.itemsCount) }}</td>
                 <td class="text-end">{{ num(r.voidedQty) }}</td>
                 <td class="text-end">{{ num(r.saleAmount) | mycurrency }}</td>
@@ -166,7 +166,7 @@
                                     <tr [class.ls-filtered]="isFilteredProduct(row.item)">
                                       <td [style.padding-inline-start.px]="12 + row.depth * 20">
                                         @if (row.depth > 0) { <span class="ls-muted" aria-hidden="true">↳ </span> }
-                                        {{ row.item.productName }}
+                                        @if (row.item.productId) { <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(row.item.productId)">{{ row.item.productName }}</a> } @else { {{ row.item.productName }} }
                                         @if (row.item.waste) { <span class="ls-badge ls-badge-void" [appTooltip]="'REPORTS.VOIDED_SALES.DETAILS.WASTE_HINT' | translate">{{ 'REPORTS.VOIDED_SALES.DETAILS.WASTE' | translate }}</span> }
                                       </td>
                                       <td class="ls-muted">{{ row.item.barcode || '—' }}</td>

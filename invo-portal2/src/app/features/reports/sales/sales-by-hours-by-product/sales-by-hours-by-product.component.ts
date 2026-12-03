@@ -1,3 +1,4 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,6 +8,8 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
+import { RouterLink } from '@angular/router';
+import { movementQuery } from '../../utils/movement-query';
 import { ReportApiFilter } from '../../models/report.model';
 import { HoursByProductData, HoursProductRecord, SalesByHoursByProductService } from './services/sales-by-hours-by-product.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
@@ -19,7 +22,7 @@ const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : pa
 @Component({
   selector: 'app-sales-by-hours-by-product',
   standalone: true,
-  imports: [ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [HelpHintComponent, RouterLink, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-hours-by-product.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-hours-by-product.component.scss',
@@ -30,6 +33,7 @@ export class SalesByHoursByProductComponent {
   private urlState = inject(QueryParamsService);
 
   filter = input.required<ReportApiFilter>();
+  movementParams = (productId: string) => movementQuery(this.filter(), productId);
   refresh = input(0);
 
   readonly sizes = [10, 15, 25, 50];

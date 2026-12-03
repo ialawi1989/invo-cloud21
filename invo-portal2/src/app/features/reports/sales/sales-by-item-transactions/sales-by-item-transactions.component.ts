@@ -1,3 +1,4 @@
+import { HelpHintComponent } from '@shared/components/help-hint/help-hint.component';
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -35,7 +36,7 @@ const toNum = (v: unknown): number => {
 @Component({
   selector: 'app-sales-by-item-transactions',
   standalone: true,
-  imports: [TooltipDirective, ReportSelectPromptComponent, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [HelpHintComponent, TooltipDirective, ReportSelectPromptComponent, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-item-transactions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-item-transactions.component.scss',

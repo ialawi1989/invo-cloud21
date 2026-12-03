@@ -46,7 +46,7 @@
                 <button type="button" class="ls-sort" [class.active]="sort()?.sortValue === 'transactionNumber'" (click)="sortBy('transactionNumber')">
                   {{ 'REPORTS.ITEM_TRANSACTIONS.COLUMNS.TRANSACTION' | translate }}
                   <svg class="ls-sort-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 4 18 9" [style.opacity]="ariaSort('transactionNumber') === 'descending' ? .25 : 1"/><polyline points="6 15 12 20 18 15" [style.opacity]="ariaSort('transactionNumber') === 'ascending' ? .25 : 1"/></svg>
-                </button>
+                </button> <app-help-hint [text]="'REPORTS.HINTS.itNetSales' | translate" /> <app-help-hint [text]="'REPORTS.HINTS.itNetQty' | translate" />
               </th>
               <th class="text-start" [attr.aria-sort]="ariaSort('transactionType')">
                 <button type="button" class="ls-sort" [class.active]="sort()?.sortValue === 'transactionType'" (click)="sortBy('transactionType')">

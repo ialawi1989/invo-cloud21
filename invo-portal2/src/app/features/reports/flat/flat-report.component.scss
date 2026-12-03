@@ -80,7 +80,6 @@ $tones: ('amber': (#d97706, var(--ui-amber-soft)), 'orange': (#c2410c, #fff7ed),
 .fl-rank-rest { background: #6b7280; color: #fff; }
 
 .fl-th { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.fl-hint { flex: none; width: 13px; height: 13px; opacity: .8; cursor: help; }
 
 /* photo icons per shift + the floating preview */
 .fl-shot { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 2px 0; &.divided { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--ui-line-strong); } }

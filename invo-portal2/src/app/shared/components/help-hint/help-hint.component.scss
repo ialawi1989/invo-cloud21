@@ -1,0 +1,5 @@
+:host { display: inline-flex; flex: none; vertical-align: middle; }
+.hh { display: inline-flex; border-radius: 50%; cursor: help; opacity: .75; }
+.hh:hover, .hh:focus-visible { opacity: 1; }
+.hh:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.hh svg { width: 13px; height: 13px; }

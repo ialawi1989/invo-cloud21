@@ -1,5 +1,4 @@
-/** Only document types whose view page exists in this app are linked (payouts, transfers, physical counts,
- *  manual adjustments and VAT payments are not migrated yet — they stay plain text).
+/** Only document types whose view page exists in this app are linked (POS payouts have none and stay plain text).
  *
  *  Route of the source document behind an account-journal line, by its journal `type` (legacy `LinkedTypes`).
  *  Empty string = no document to open. */
@@ -18,6 +17,11 @@ add('/account/bill-of-entry/view/', ['Bill Of Entry', 'BillOfEntry', 'billOfEntr
 add('/account/expense/view/', ['Expense', 'Expenses']);
 add('/account/manual-journals/view/', ['Journal', 'Journals']);
 add('/account/bills/view/', ['Billing', 'Billings']);
+add('/inventory/transfer/view/', ['Inventory Transfer', 'InventoryTransfers']);
+add('/inventory/physical-counts/view/', ['Physical Count', 'PhysicalCount']);
+// 'Adjusment' is how the stock movements spell it.
+add('/manual-adjustment/view/', ['Manual Adjustment', 'Manual Adjusment']);
+add('/account/vat-payment/view/', ['Vat Payment', 'Vat Payments']);
 
 export function journalLink(type: string | null | undefined, id: string | null | undefined): string {
   const prefix = type ? ROUTES[type.trim().toLowerCase()] : '';

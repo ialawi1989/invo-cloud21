@@ -6,7 +6,7 @@ import { withTranslations } from '@core/i18n/with-translations';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ModalService } from '@shared/modal/services/modal.service';
 
-import { BankRulesStore } from '../utils/bank-rules.store';
+import type { RulesStore } from '../models/rules-store.types';
 import { RuleLinesSnapshot } from '../utils/rule-lines';
 import { companyDp } from '../utils/bank-rules-scope';
 import type { RulesManagerData } from '../rules-manager/rules-manager-dialog.component';
@@ -24,7 +24,7 @@ import type { RulesManagerData } from '../rules-manager/rules-manager-dialog.com
   styleUrl: './bank-rules-button.component.scss',
 })
 export class BankRulesButtonComponent {
-  readonly store = input.required<BankRulesStore>();
+  readonly store = input.required<RulesStore>();
   /** The current statement's lines, read when the manager opens. */
   readonly lines = input.required<() => RuleLinesSnapshot>();
   readonly accountName = input<string>('');
@@ -37,6 +37,7 @@ export class BankRulesButtonComponent {
   async open(): Promise<void> {
     if (this.store().inert() || this.opening()) return;
     this.store().syncScope();                                  // the rules of the CURRENT company, employee and account
+    void this.store().refresh?.();                             // server rules: read them again, others may have changed them
     this.opening.set(true);
     try {
       const { RulesManagerDialogComponent } = await import('../rules-manager/rules-manager-dialog.component');

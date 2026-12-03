@@ -6,6 +6,8 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
+import { RouterLink } from '@angular/router';
+import { movementQuery } from '../../utils/movement-query';
 import { ReportApiFilter } from '../../models/report.model';
 import { ProductCategoryData, ProductCategoryRecord, SalesByProductsCategoryService } from './services/sales-by-products-category.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
@@ -27,7 +29,7 @@ interface CategoryGroup {
 @Component({
   selector: 'app-sales-by-products-category',
   standalone: true,
-  imports: [ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
+  imports: [RouterLink, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-products-category.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-products-category.component.scss',
@@ -38,6 +40,7 @@ export class SalesByProductsCategoryComponent {
   private urlState = inject(QueryParamsService);
 
   filter = input.required<ReportApiFilter>();
+  movementParams = (productId: string) => movementQuery(this.filter(), productId);
   refresh = input(0);
 
   readonly sizes = [10, 25, 50, 100];

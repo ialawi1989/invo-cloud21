@@ -47,7 +47,7 @@
             @for (g of groups(); track g.productName) {
               @for (r of g.records; track $index; let first = $first) {
                 <tr class="data-row">
-                  <td class="sticky-col-1">@if (first) { <span class="gl-group">{{ r.productName }}</span> }</td>
+                  <td class="sticky-col-1">@if (first) { <span class="gl-group">@if (r.productId) { <a class="account-link" [routerLink]="['/reports/view', 'product-movement']" [queryParams]="movementParams(r.productId)">{{ r.productName }}</a> } @else { {{ r.productName }} }</span> }</td>
                   <td class="text-end">@if (first) { {{ g.lineQty }} }</td>
                   <td>{{ r.optionName }}</td>
                   <td class="text-end">{{ num(r.optionPrice) | mycurrency }}</td>

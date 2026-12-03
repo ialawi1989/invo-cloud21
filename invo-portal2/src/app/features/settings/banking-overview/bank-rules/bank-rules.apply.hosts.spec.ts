@@ -18,6 +18,8 @@ import { ReconciliationFilesService } from '../reconciliation-files/services/rec
 import { BankingOverviewService } from '../services/banking-overview.service';
 import { ReconciliationTransaction } from '../services/banking-overview.types';
 import { rawRule } from './utils/bank-rules.test-utils';
+import { BankRulesApi } from './services/bank-rules-api.service';
+import { FakeRulesServer } from './utils/server-rules.testkit';
 
 const book = (id: string, over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({
   id, reference: 'Invoice Payment', referenceId: null, referenceNumber: `X-${id}`, transactionDetails: '', date: '2026-11-05',
@@ -34,6 +36,13 @@ const IDENTITY = [
 
 const FEE_RULE = rawRule({ name: 'Fee rule', match: { text: 'bank fee', side: 'statement-debit' }, action: { type: 'expense', description: 'Card fee', offsetAccount: { id: 'e1', name: 'Bank charges' } } });
 const SALARY_RULE = rawRule({ name: 'Salary rule', match: { text: 'salary' }, action: { type: 'journal', offsetAccount: { id: 'j1', name: 'Suspense' } } });
+
+/** The saved rules are on the server: it is seeded before the host is created. */
+const serverWith = (rules: Record<string, unknown>[]) => {
+  const server = new FakeRulesServer();
+  server.seed('bank-1', rules);
+  return server;
+};
 
 const settle = async (fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) => {
   fixture.detectChanges();
@@ -55,6 +64,7 @@ describe('saved rules on the file page: the rule cell and "Create all from rule"
       providers: [
         provideHttpClient(withXhr()),
         provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BankRulesApi, useValue: serverWith(rules) },
         ...(identity ? IDENTITY : []),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'bank-1' } } } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
@@ -91,7 +101,6 @@ describe('saved rules on the file page: the rule cell and "Create all from rule"
     await c.runReconciliation();
     c.entry.set('open-file-page');
     c.resultTab.set('unmatchedFile1');
-    for (const r of rules) c.rulesStore.add(r);
     fixture.detectChanges();
     await settle(fixture);
     return { c, fixture, el: fixture.nativeElement as HTMLElement };
@@ -192,7 +201,7 @@ describe('saved rules on the file page: the rule cell and "Create all from rule"
     c.rulesStore.setEnabled(c.rulesStore.rules()[0].id, false);
     await settle(fixture);
     expect(badge()).toBe('Broad');
-    c.rulesStore.setEnabled(c.rulesStore.rules()[0].id, true);
+    await c.rulesStore.setEnabled(c.rulesStore.rules()[0].id, true);               // one save at a time
     c.rulesStore.move(c.rulesStore.rules()[1].id, -1);
     await settle(fixture);
     expect(badge()).toBe('Broad');
@@ -253,6 +262,7 @@ describe('saved rules in the reconcile modal', () => {
       providers: [
         provideHttpClient(withXhr()),
         provideTranslateService({ fallbackLang: 'en' }),
+        { provide: BankRulesApi, useValue: serverWith(rules) },
         ...IDENTITY,
         { provide: MODAL_DATA, useValue: { transactions: BOOKS, accountId, from: '2026-11-01', to: '2026-11-30', onEntryCreated: vi.fn() } },
         { provide: MODAL_REF, useValue: { close: vi.fn(), dismiss: vi.fn() } },
@@ -269,7 +279,6 @@ describe('saved rules in the reconcile modal', () => {
     c.amountTol.set(0);
     c.method.set('amount-date');
     c.resultTab.set('notInBooks');
-    for (const r of rules) c.rulesStore.add(r);
     fixture.detectChanges();
     await settle(fixture);
     return { c, fixture, el: fixture.nativeElement as HTMLElement };

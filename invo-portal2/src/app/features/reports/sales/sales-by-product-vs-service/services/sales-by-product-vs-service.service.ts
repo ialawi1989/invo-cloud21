@@ -5,7 +5,7 @@ import { ReportApiFilter } from '../../../models/report.model';
 type N = number | string;
 
 export interface ProductVsServiceRecord {
-  serviceId: string | null; serviceName: string | null; productName: string | null;
+  serviceId: string | null; serviceName: string | null; productId?: string | null; productName: string | null;
   invoiceProdQty: N; invoiceSales: N; creditNoteProdQty: N; creditNoteSales: N; totalSalesQty: N; totalSales: N;
   invoiceProdQtyPerService: N; invoiceSalesPerService: N; creditNoteProdQtyPerService: N; creditNoteSalesPerService: N;
   salesQtyTotalPerService: N; salesTotalPerService: N;

@@ -14,7 +14,7 @@
               <th class="sticky-col-1">{{ 'REPORTS.GENERAL_INVENTORY.COLUMNS.product' | translate }}</th>
               <th class="text-start">{{ 'REPORTS.GENERAL_INVENTORY.COLUMNS.category' | translate }}</th>
               @for (c of cols; track c.key) {
-                <th class="text-end" [class]="'text-end gi-' + c.sec">{{ 'REPORTS.GENERAL_INVENTORY.COLUMNS.' + c.label | translate }}</th>
+                <th class="text-end" [class]="'text-end gi-' + c.sec">{{ 'REPORTS.GENERAL_INVENTORY.COLUMNS.' + c.label | translate }} <app-help-hint [text]="'REPORTS.HINTS.gi_' + c.label | translate" /></th>
               }
             </tr>
           </thead>

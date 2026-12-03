@@ -3,7 +3,7 @@ import { EffectRef, Injector, effect, inject, untracked } from '@angular/core';
 import { AuthService } from '@core/auth/services/auth.service';
 import { CompanyService } from '@core/auth/services/company.service';
 import { MathUtils } from '@core/math/math-helpers';
-import { BankRulesStore, RulesScope } from './bank-rules.store';
+import { RulesScope } from './bank-rules.store';
 
 /**
  * The scope of the saved rules for the store: the company (`CompanyService.currentCompany()?.id`), the signed-in employee
@@ -29,7 +29,7 @@ export const companyDp = (): number => MathUtils.afterDecimal;
  * Keeps a rules store on the right rules while the bank account becomes known or changes (the page learns its account after it is
  * created): whenever the account changes the store reloads for the new scope. Call it where `effect()` works (a field initialiser).
  */
-export function keepRulesInSync(store: BankRulesStore, accountId: () => string | null | undefined): EffectRef {
+export function keepRulesInSync(store: { syncScope(): boolean }, accountId: () => string | null | undefined): EffectRef {
   return effect(() => {
     accountId();
     untracked(() => { store.syncScope(); });
