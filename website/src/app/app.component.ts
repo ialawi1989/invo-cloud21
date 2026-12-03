@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 
@@ -72,6 +72,7 @@ import { MobileIconBarComponent } from './features/navigation/components/mobile-
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .site-wrapper { min-height: 100vh; display: flex; flex-direction: column; background: var(--body-bg); color: var(--body-text); }
     .container { max-width: var(--container-width, 1200px); margin: 0 auto; padding: 0 24px; }

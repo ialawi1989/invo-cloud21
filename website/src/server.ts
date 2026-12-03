@@ -63,7 +63,11 @@ console.log('Runtime Config:', {
 /* ------------------------------ Server ----------------------------- */
 
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({
+  // CloudFront/ELB set these two; the app already relies on them for the public URL.
+  // Security-sensitive: https://angular.dev/best-practices/security#configuring-trusted-proxy-headers
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+});
 
 // Behind proxies (ELB/CloudFront) use X-Forwarded-* correctly
 app.set('trust proxy', true);

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PageComponent, COMPONENT_NAMES, ComponentType } from '../../models/settings.model';
 import { PublicBlogApiService } from '../../features/blog/services/public-blog-api.service';
@@ -337,6 +337,7 @@ import { BlogSettingsService } from '../../features/blog/services/blog-settings.
     }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .component-wrapper {
       position: relative;

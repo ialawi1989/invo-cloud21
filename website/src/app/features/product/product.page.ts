@@ -84,9 +84,9 @@ import { CurrencyService } from '../../core/currency/currency.service';
           <h1 class="pp__title">{{ name() }}</h1>
 
           <p class="pp__price">
-            <span class="pp__price-now">{{ currency.format(product()?.defaultPrice) }}</span>
+            <span class="pp__price-now">{{ currency.format($safeNavigationMigration(product()?.defaultPrice)) }}</span>
             @if (hasCompare()) {
-              <span class="pp__price-was">{{ currency.format(product()?.comparePriceAt) }}</span>
+              <span class="pp__price-was">{{ currency.format($safeNavigationMigration(product()?.comparePriceAt)) }}</span>
             }
           </p>
 

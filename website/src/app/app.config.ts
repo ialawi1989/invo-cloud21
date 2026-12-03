@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideZoneChangeDetection, provideAppInitializer, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideClientHydration, withEventReplay, withHttpTransferCacheOptions } from '@angular/platform-browser';
+import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular/router';
+import { provideClientHydration, withEventReplay, withHttpTransferCacheOptions, withNoIncrementalHydration } from '@angular/platform-browser';
 import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -95,6 +95,8 @@ export const appConfig: ApplicationConfig = {
 
     provideRouter(
       APP_ROUTES,
+      // Angular 22 made 'always' the default. The routes here were written for 'emptyOnly'.
+      withRouterConfig({ paramsInheritanceStrategy: 'emptyOnly' }),
       withInMemoryScrolling({
         scrollPositionRestoration: 'top',
         anchorScrolling: 'enabled',
@@ -104,6 +106,7 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(
       withEventReplay(),
       withHttpTransferCacheOptions({ includePostRequests: true }),
+      withNoIncrementalHydration(),
     ),
   ],
 };
