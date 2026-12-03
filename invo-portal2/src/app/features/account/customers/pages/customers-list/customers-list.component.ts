@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -34,6 +34,7 @@ import { listPageConfig } from '@shared/components/list-page/list-page.config';
     CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective,
     ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './customers-list.component.html',
 })
 export class CustomersListComponent implements OnInit {

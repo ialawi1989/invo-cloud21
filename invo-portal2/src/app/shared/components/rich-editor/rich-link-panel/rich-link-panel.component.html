@@ -1,0 +1,106 @@
+<div class="re-link-panel">
+  <header class="re-link-panel__head" (mousedown)="headerPointerDown.emit($event)">
+    <h4>{{ title }}</h4>
+    <button type="button" class="re-link-panel__close"
+            (click)="cancel.emit()" (mousedown)="$event.stopPropagation()" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+
+  <div class="re-link-panel__body">
+    <div class="re-link-panel__stack">
+      <label class="rlp__label">Link to</label>
+      <app-search-dropdown
+        [items]="kindOptions"
+        [displayWith]="kindDisplay"
+        [compareWith]="kindCompare"
+        [toValue]="kindToValue"
+        [clearable]="false"
+        [searchable]="false"
+        [ngModel]="kind()"
+        (ngModelChange)="pickKind($any($event))"/>
+    </div>
+
+    @if (kind() === 'web') {
+      <div class="re-link-panel__stack">
+        <label class="rlp__label">URL</label>
+        <input type="text" class="rlp__urlInput"
+               placeholder="Enter or paste a link"
+               [ngModel]="url()" (ngModelChange)="url.set($event)"/>
+      </div>
+    } @else if (kind() === 'section') {
+      <div class="re-link-panel__stack">
+        <label class="rlp__label">Select a section to link to</label>
+        @if (sections.length === 0) {
+          <div class="rlp__empty">No sections in this post yet — add a heading first.</div>
+        } @else {
+          <div class="rlp__list">
+            @for (s of sections; track s.id) {
+              <button type="button" [class.is-on]="url() === '#' + s.id" (click)="url.set('#' + s.id)">
+                <span class="rlp__tag">{{ s.tag }}</span>
+                <span class="rlp__itemLabel">{{ s.label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- page / blog / dynamic — TODO(link-targets) -->
+      <div class="re-link-panel__stack">
+        <label class="rlp__label">{{ kind() === 'page' ? 'Page' : kind() === 'blog' ? 'Post' : 'Dynamic page' }}</label>
+        @if (activeTargets().length === 0) {
+          <div class="rlp__empty">{{ kind() === 'page' ? 'No pages available — wire the host to populate.' : kind() === 'blog' ? 'No posts available — wire the host to populate.' : 'No dynamic items available — wire the host to populate.' }}</div>
+        } @else {
+          <div class="rlp__list">
+            @for (t of activeTargets(); track t.id) {
+              <button type="button" [class.is-on]="url() === t.url" (click)="url.set(t.url)">
+                <span class="rlp__itemLabel">{{ t.label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="rlp__row">
+      <span class="rlp__labelGroup">Open link in a new tab</span>
+      <span class="rlp__toggle" [class.is-on]="newTab()" (mousedown)="$event.preventDefault(); newTab.set(!newTab())"></span>
+    </div>
+    <div class="rlp__row">
+      <span class="rlp__labelGroup">
+        Noreferrer
+        <span class="rlp__info" [appReTooltip]="'The destination site will not receive the referring URL.'">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </span>
+      </span>
+      <span class="rlp__toggle" [class.is-on]="noReferrer()" (mousedown)="$event.preventDefault(); noReferrer.set(!noReferrer())"></span>
+    </div>
+    <div class="rlp__row">
+      <span class="rlp__labelGroup">
+        Nofollow
+        <span class="rlp__info" [appReTooltip]="'Tells search engines not to follow this link for ranking.'">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </span>
+      </span>
+      <span class="rlp__toggle" [class.is-on]="noFollow()" (mousedown)="$event.preventDefault(); noFollow.set(!noFollow())"></span>
+    </div>
+    <div class="rlp__row">
+      <span class="rlp__labelGroup">
+        Sponsored
+        <span class="rlp__info" [appReTooltip]="'Marks the link as paid/sponsored content.'">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </span>
+      </span>
+      <span class="rlp__toggle" [class.is-on]="sponsored()" (mousedown)="$event.preventDefault(); sponsored.set(!sponsored())"></span>
+    </div>
+  </div>
+
+  <footer class="re-link-panel__foot">
+    <button type="button" class="rlp__footBtn"
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+            (click)="cancel.emit()">Cancel</button>
+    <button type="button" class="rlp__footBtn rlp__footBtn--primary"
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+            (click)="onSave()">Save</button>
+  </footer>
+</div>

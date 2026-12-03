@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -9,15 +9,15 @@ import { DatePickerComponent } from '@shared/components/datepicker/date-picker.c
 import { CustomerPickerComponent } from '@shared/components/customer-picker/customer-picker.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { Invoice, InvoiceLine } from '../../../models/invoice.model';
 import { Expense, ExpenseLine } from '../../../models/expense.model';
 import { DocFormConfig, DocFormService, DocumentFormBase } from '../../../services/document-form-base';
 import { DocumentLineEditor } from '../../../services/document-line-editor';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent, SupplierMini } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { SupplierQuickCreateModalComponent } from '../../../suppliers/components/supplier-quick-create-modal/supplier-quick-create-modal.component';
@@ -56,6 +56,7 @@ class ExpenseLineEditor extends DocumentLineEditor {
     DocFormShellComponent, DocSupplierSectionComponent, SearchDropdownComponent, DatePickerComponent, CustomerPickerComponent,
     SegmentedToggleComponent, DocAttachmentsCardComponent, EntityCustomFieldsComponent, ExpenseLinesComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './expense-form.component.html',
 })
 export class ExpenseFormComponent extends DocumentFormBase {

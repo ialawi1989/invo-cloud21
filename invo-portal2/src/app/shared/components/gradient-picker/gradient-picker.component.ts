@@ -21,7 +21,7 @@ import {
   GradientValue,
   gradientToCss,
   parseGradient,
-} from './gradient-picker.types';
+} from './models/gradient-picker.types';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**

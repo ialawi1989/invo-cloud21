@@ -1,7 +1,7 @@
-import { companySavePayload } from '@core/auth/employee-earnings';
+import { companySavePayload } from '@core/auth/utils/employee-earnings';
 import { Injectable, inject, signal } from '@angular/core';
 import { ApiService } from '@core/http';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import {
   CountryEntry,
   Rate,

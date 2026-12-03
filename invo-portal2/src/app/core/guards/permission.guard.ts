@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { PermissionService } from '../auth/permission.service';
-import { Permission } from '../auth/auth.models';
+import { PermissionService } from '../auth/services/permission.service';
+import { Permission } from '../auth/models/auth.models';
 
 export const PermissionGuard: CanActivateFn = (route) => {
   const permissionService = inject(PermissionService);

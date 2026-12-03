@@ -1,18 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import { BillingPayment } from '../../../models/billing-payment.model';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
-import { DocViewSkeletonComponent } from '../../../components/doc-view-skeleton/doc-view-skeleton.component';
-import { DocAdditionalDetailsComponent } from '../../../components/doc-additional-details/doc-additional-details.component';
-import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../components/doc-additional-details/doc-additional-details.types';
-import { DocJournalRow } from '../../../components/doc-journal-tab/doc-journal-tab.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
+import { DocViewSkeletonComponent } from '../../../../../shared/components/doc-view-skeleton/doc-view-skeleton.component';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
+import { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { buildExtraJournals } from '../../../services/doc-journal-extras';
 import { BillPaymentReceiptComponent } from '../../components/bill-payment-receipt/bill-payment-receipt.component';
 import { BillsPaymentService } from '../../services/bills-payment.service';
@@ -33,6 +33,7 @@ import { PartyPeekChipsComponent } from '../../../components/party-peek-chips/pa
   templateUrl: './bill-payment-view.component.html',
   styleUrl: './bill-payment-view.component.scss',
   // See invoice-view.component.ts - `display: contents` keeps the fixed-height chain intact.
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { style: 'display: contents' },
 })
 export class BillPaymentViewComponent extends DocumentViewBase {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,7 +10,7 @@ import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/se
 
 import { Expense } from '../../../models/expense.model';
 import { DocFormConfig, DocFormService, ymd } from '../../../services/document-form-base';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { RecurringScheduleCardComponent } from '../../../components/recurring-schedule-card/recurring-schedule-card.component';
 import { ExpenseLinesComponent } from '../../../expenses/components/expense-lines/expense-lines.component';
@@ -35,6 +35,7 @@ import { RECURRING_EXPENSE_RULES, RecurringExpenseActions } from '../../services
     DocFormShellComponent, DocSupplierSectionComponent, SearchDropdownComponent, CustomerPickerComponent, SegmentedToggleComponent,
     ExpenseLinesComponent, RecurringScheduleCardComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recurring-expense-form.component.html',
 })
 export class RecurringExpenseFormComponent extends ExpenseFormComponent {

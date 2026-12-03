@@ -1,0 +1,35 @@
+<app-modal-header [title]="'BLOG.COMPOSER.VIDEO_MODAL_TITLE' | translate" />
+
+<div class="vm__body">
+  <!-- TODO(upload): video upload isn't implemented yet, so the source
+       tabs are hidden and the modal is embed-only. Restore the
+       vm__label + vm__tabs block (Embed / Upload) once upload lands. -->
+  @if (tab() === 'embed') {
+    <p class="vm__hint">{{ 'BLOG.COMPOSER.VIDEO_PASTE_HINT' | translate }}</p>
+    <input class="vm__input"
+           type="url"
+           [ngModel]="url()"
+           (ngModelChange)="url.set($event); error.set('')"
+           (keydown.enter)="submitEmbed()"
+           placeholder="e.g., www.youtube.com/example"
+           autofocus/>
+    @if (error()) { <p class="vm__error">{{ error() }}</p> }
+  } @else {
+    <p class="vm__hint">{{ 'BLOG.COMPOSER.VIDEO_UPLOAD_HINT' | translate }}</p>
+  }
+</div>
+
+<app-modal-footer>
+  <button class="vm__btn vm__btn--ghost" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  @if (tab() === 'embed') {
+    <button class="vm__btn vm__btn--primary"
+            [disabled]="!canSubmit()"
+            (click)="submitEmbed()">
+      {{ 'BLOG.COMPOSER.VIDEO_EMBED_ACTION' | translate }}
+    </button>
+  } @else {
+    <button class="vm__btn vm__btn--primary" (click)="ref.close({ kind: 'upload' })">
+      {{ 'BLOG.COMPOSER.VIDEO_OPEN_LIBRARY' | translate }}
+    </button>
+  }
+</app-modal-footer>

@@ -1,0 +1,22 @@
+<div class="pi" [class.pi--disabled]="disabled()">
+  <app-search-dropdown class="pi__code"
+    [loadFn]="loadCodes"
+    [pageSize]="500"
+    [displayWith]="display"
+    [compareWith]="compare"
+    [clearable]="false"
+    [searchable]="true"
+    [disabled]="disabled()"
+    [placeholder]="codePlaceholder()"
+    [value]="selectedOption()"
+    (valueChange)="onCodePicked($any($event))"/>
+  <input type="tel" class="pi__number"
+    [attr.id]="inputId() || null"
+    aria-label="Phone number"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [ngModel]="number()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="onNumberChange($event)"
+    (blur)="onBlur()"/>
+</div>

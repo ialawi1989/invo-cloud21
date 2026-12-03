@@ -4,11 +4,11 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } fro
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import type { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { MenuBuilderService } from '../../services/menu-builder.service';
 

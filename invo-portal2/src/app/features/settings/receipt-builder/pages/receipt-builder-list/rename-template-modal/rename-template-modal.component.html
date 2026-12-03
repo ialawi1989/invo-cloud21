@@ -1,0 +1,32 @@
+<app-modal-header [title]="'RECEIPT_BUILDER.RENAME.TITLE' | translate" />
+
+<div class="body">
+  <label for="rt-name" class="lbl">{{ 'RECEIPT_BUILDER.NAME' | translate }}</label>
+  <input
+    id="rt-name"
+    type="text"
+    class="input"
+    [class.input--invalid]="error()"
+    [ngModel]="name()"
+    (ngModelChange)="name.set($event); error.set('')"
+    [disabled]="busy()"
+    [placeholder]="'RECEIPT_BUILDER.NAME_PLACEHOLDER' | translate"
+    autofocus
+  />
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-cancel" (click)="ref.dismiss()" [disabled]="busy()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn-confirm" (click)="save()" [disabled]="busy() || !canSave()">
+    @if (busy()) {
+      <span class="spinner"></span>
+    }
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</app-modal-footer>

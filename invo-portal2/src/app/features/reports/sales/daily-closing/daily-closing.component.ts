@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ReportApiFilter } from '../../models/report.model';
-import { CategoryDetail, DailyClosingData, DailyClosingService, SalesReturn, TenderDetail } from './daily-closing.service';
+import { CategoryDetail, DailyClosingData, DailyClosingService, SalesReturn, TenderDetail } from './services/daily-closing.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
 
@@ -22,6 +22,7 @@ interface BreakdownRow { key: string; labelKey: string; sales: number; ret: numb
   standalone: true,
   imports: [ReportSkeletonComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe],
   templateUrl: './daily-closing.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './daily-closing.component.scss',
 })
 export class DailyClosingComponent {

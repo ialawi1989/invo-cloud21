@@ -1,10 +1,10 @@
-import { Component, inject, OnInit, signal, HostListener, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, HostListener, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { listPageConfig } from '@shared/components/list-page/list-page.config';
 import { buildChildrenBody, buildCountBody, buildRootListBody, RootListInput } from '../../services/product-list-requests';
 import {
@@ -29,15 +29,15 @@ import { ProductsService } from '../../services/products.service';
 import { ProductsListStateService } from '../../state/products-list.state';
 import { LanguageService } from '@core/i18n/language.service';
 import { withTranslations } from '@core/i18n/with-translations';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { VouchersService } from '@features/promotions/services/vouchers.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { PickTaxModalComponent } from '@shared/components/pick-tax-modal/pick-tax-modal.component';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { getProductTypeBadgeStyle } from '../../utils/product-type-badge';
-import { ProductDetailDrawerComponent, ProductDetailDrawerData, ProductDrawerNav } from '../../components/product-detail-drawer/product-detail-drawer.component';
+import { ProductDetailDrawerComponent, ProductDetailDrawerData, ProductDrawerNav } from '../../../../shared/components/product-detail-drawer/product-detail-drawer.component';
 import { productTypeKey, treePillKey } from '../../utils/product-labels';
 import { ProductGalleryCardComponent } from '../../components/product-gallery-card/product-gallery-card.component';
 import { ProductStockModalComponent, ProductStockModalData } from '../../components/product-stock-modal/product-stock-modal.component';
@@ -52,7 +52,7 @@ import {
 } from '@shared/components/logs-drawer/logs-drawer.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ADD_NEW_ICONS, MORE_ACTIONS_ICONS, MenuIconDef, showMenuIcons } from './products-list-menu-icons';
+import { ADD_NEW_ICONS, MORE_ACTIONS_ICONS, MenuIconDef, showMenuIcons } from './utils/products-list-menu-icons';
 /**
  * Minimum widths of the numeric columns, from the number of characters of the widest value, not a pixel guess:
  * "BHD -1,234,567.890" is 18 characters, so money columns reserve 18ch (tabular digits) plus the cell's side padding
@@ -82,6 +82,7 @@ const TAX_COL_W = cellW(9);    // "VAT 15.5%"
   ],
   providers: [ProductsListStateService],
   templateUrl: './products-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './products-list.component.scss'
 })
 export class ProductsListComponent implements OnInit {

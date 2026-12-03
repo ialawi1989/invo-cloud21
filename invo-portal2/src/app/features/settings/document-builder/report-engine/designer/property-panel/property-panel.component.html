@@ -24,7 +24,7 @@
                    [displayWith]="invoiceLabel"
                    [compareWith]="invoiceCompare"
                    [clearable]="false"
-                   (valueChange)="importInvoiceLines($any($event)?.id)"></app-search-dropdown>
+                   (valueChange)="importInvoiceLines($safeNavigationMigration($any($event)?.id))"></app-search-dropdown>
         <span class="pp__modal-import-spinner" *ngIf="importingInvoiceLines()">
           <i class="mdi mdi-loading mdi-spin"></i>
         </span>

@@ -1,10 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { statusClass } from '@shared/utils/status-tone';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
@@ -25,6 +25,7 @@ import { PurchaseOrderActions } from '../../services/purchase-order-actions';
   selector: 'app-purchase-orders-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe, DocBoardViewComponent, DocCalendarViewComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './purchase-orders-list.component.html',
 })
 export class PurchaseOrdersListComponent extends DocumentListBase implements OnInit {

@@ -34,7 +34,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/whatsapp-notifications.component').then(m => m.WhatsappNotificationsComponent),
+      import('./pages/forms/whatsapp-notifications/whatsapp-notifications.component').then(m => m.WhatsappNotificationsComponent),
   },
   {
     path: 'whatsapp-infobip/:id',
@@ -42,7 +42,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/whatsapp-infobip.component').then(m => m.WhatsappInfobipComponent),
+      import('./pages/forms/whatsapp-infobip/whatsapp-infobip.component').then(m => m.WhatsappInfobipComponent),
   },
   {
     path: 'whatsapp-wasender/:id',
@@ -50,7 +50,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/whatsapp-wasender.component').then(m => m.WhatsappWasenderComponent),
+      import('./pages/forms/whatsapp-wasender/whatsapp-wasender.component').then(m => m.WhatsappWasenderComponent),
   },
 
   // ── SMS ──────────────────────────────────────────────────────────────
@@ -60,7 +60,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/sms-infobip.component').then(m => m.SmsInfobipComponent),
+      import('./pages/forms/sms-infobip/sms-infobip.component').then(m => m.SmsInfobipComponent),
   },
   {
     path: 'sms-bareedsms/:id',
@@ -68,7 +68,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/sms-bareedsms.component').then(m => m.SmsBareedsmsComponent),
+      import('./pages/forms/sms-bareedsms/sms-bareedsms.component').then(m => m.SmsBareedsmsComponent),
   },
 
   // ── Email ────────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/email-smtp.component').then(m => m.EmailSmtpComponent),
+      import('./pages/forms/email-smtp/email-smtp.component').then(m => m.EmailSmtpComponent),
   },
 
   // ── Utilities ────────────────────────────────────────────────────────
@@ -88,7 +88,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/moic.component').then(m => m.MoicComponent),
+      import('./pages/forms/moic/moic.component').then(m => m.MoicComponent),
   },
   {
     path: 'footfallcam/:id',
@@ -96,7 +96,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/footfallcam.component').then(m => m.FootfallcamComponent),
+      import('./pages/forms/footfallcam/footfallcam.component').then(m => m.FootfallcamComponent),
   },
   {
     path: 'grub-tech/:id',
@@ -104,14 +104,14 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/grubtech.component').then(m => m.GrubtechComponent),
+      import('./pages/forms/grubtech/grubtech.component').then(m => m.GrubtechComponent),
   },
   {
     path: 'zatca/:id',
     data: { pageWidth: 'narrow' },
     canActivate: [translationsLoaded],
     loadComponent: () =>
-      import('./pages/forms/zatca.component').then(m => m.ZatcaComponent),
+      import('./pages/forms/zatca/zatca.component').then(m => m.ZatcaComponent),
   },
   {
     path: 'jordanfatoorah/:id',
@@ -119,7 +119,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/jordanfatoorah.component').then(m => m.JordanFatoorahComponent),
+      import('./pages/forms/jordanfatoorah/jordanfatoorah.component').then(m => m.JordanFatoorahComponent),
   },
 
   // ── Analytics ────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ export const PLUGINS_ROUTES: Routes = [
     data: { pageWidth: 'form' },
     canActivate: [translationsLoaded],
     loadComponent: () =>
-      import('./pages/forms/google-setup-guide.component').then(m => m.GoogleSetupGuideComponent),
+      import('./pages/forms/google-setup-guide/google-setup-guide.component').then(m => m.GoogleSetupGuideComponent),
   },
   {
     path: 'google-analytics-ga4/:id',
@@ -136,7 +136,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/google-analytics-ga4.component').then(m => m.GoogleAnalyticsGa4Component),
+      import('./pages/forms/google-analytics-ga4/google-analytics-ga4.component').then(m => m.GoogleAnalyticsGa4Component),
   },
   {
     path: 'google-search-console/:id',
@@ -144,7 +144,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/google-search-console.component').then(m => m.GoogleSearchConsoleComponent),
+      import('./pages/forms/google-search-console/google-search-console.component').then(m => m.GoogleSearchConsoleComponent),
   },
 
   // ── Marketing Tools ──────────────────────────────────────────────────
@@ -153,7 +153,7 @@ export const PLUGINS_ROUTES: Routes = [
     data: { pageWidth: 'form' },
     canActivate: [translationsLoaded],
     loadComponent: () =>
-      import('./pages/forms/marketing-setup-guide.component').then(m => m.MarketingSetupGuideComponent),
+      import('./pages/forms/marketing-setup-guide/marketing-setup-guide.component').then(m => m.MarketingSetupGuideComponent),
   },
   {
     path: 'google-tag/:id',
@@ -161,7 +161,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/google-tag.component').then(m => m.GoogleTagComponent),
+      import('./pages/forms/google-tag/google-tag.component').then(m => m.GoogleTagComponent),
   },
   {
     path: 'facebook-pixel/:id',
@@ -169,7 +169,7 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/facebook-pixel.component').then(m => m.FacebookPixelComponent),
+      import('./pages/forms/facebook-pixel/facebook-pixel.component').then(m => m.FacebookPixelComponent),
   },
 
   // ── AI ───────────────────────────────────────────────────────────────
@@ -179,6 +179,6 @@ export const PLUGINS_ROUTES: Routes = [
     canActivate: [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/forms/content-ai.component').then(m => m.ContentAiComponent),
+      import('./pages/forms/content-ai/content-ai.component').then(m => m.ContentAiComponent),
   },
 ];

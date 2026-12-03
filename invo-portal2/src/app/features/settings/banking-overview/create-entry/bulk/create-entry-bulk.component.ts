@@ -8,23 +8,23 @@ import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalRef, ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalRef, ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { presentServerMessage } from '../../services/server-message';
-import { CreateEntryService } from '../create-entry.service';
-import type { TaxOption } from '../create-entry.types';
+import { CreateEntryService } from '../services/create-entry.service';
+import type { TaxOption } from '../models/create-entry.types';
 import {
   AccountOption, BranchOption, CreateEntryBulkData, DraftError, EntryDirection, EntryDraft, EntryType, LockInfo,
   PaymentMethodOption, StatementLine,
-} from '../create-entry.types';
+} from '../models/create-entry.types';
 import {
   allowedTypes, defaultType, expenseMinDate, findTransferLookalike, initialReference, offsetIssue, validateDraft,
-} from '../create-entry-rules';
+} from '../utils/create-entry-rules';
 
 type RowStatus = 'ready' | 'running' | 'created' | 'not-found' | 'unknown' | 'failed' | 'skipped';
 

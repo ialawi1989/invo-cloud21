@@ -3,4 +3,4 @@ export type {
   DropdownLoadFn,
   DropdownLoadParams,
   DropdownLoadResult,
-} from './search-dropdown.types';
+} from './models/search-dropdown.types';

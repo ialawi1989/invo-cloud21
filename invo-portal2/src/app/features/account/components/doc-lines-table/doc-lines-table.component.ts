@@ -1,6 +1,6 @@
 import { DragIconComponent } from '@shared/components/drag-icon/drag-icon.component';
 import '../../account-i18n';
-import { Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
@@ -15,22 +15,22 @@ import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/component
 import { QtyInputComponent } from '@shared/components/qty-input';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { evalArithmetic } from '@core/math/expression';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { InvoiceLine } from '../../models/invoice.model';
 import { DocumentLike, DocumentLineEditor } from '../../services/document-line-editor';
 import { DocItemFilterModalComponent, ItemFilterData } from '../doc-item-filter-modal/doc-item-filter-modal.component';
-import { ProductDetailDrawerComponent, ProductDetailDrawerData } from '../../../products/components/product-detail-drawer/product-detail-drawer.component';
-import { DocImportLinesModalComponent, ImportLinesResult } from '../doc-import-lines-modal/doc-import-lines-modal.component';
+import { ProductDetailDrawerComponent, ProductDetailDrawerData } from '../../../../shared/components/product-detail-drawer/product-detail-drawer.component';
+import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../shared/components/doc-import-lines-modal/doc-import-lines-modal.component';
 import { BulkUpdateData, BulkUpdateResult, DocBulkUpdateModalComponent } from '../doc-bulk-update-modal/doc-bulk-update-modal.component';
 import { BulkItemsData, BulkPick, DocBulkItemsModalComponent } from '../doc-bulk-items-modal/doc-bulk-items-modal.component';
 import { DocSerialBatchModalComponent, SerialBatchData } from '../doc-serial-batch-modal/doc-serial-batch-modal.component';
 import { PickSubItemsComponent, PickSubItemsData, PickSubItemsResult } from '../pick-sub-items/pick-sub-items.component';
 import { isSubItemsProduct } from '../../services/sub-items-pricing';
 import { InvoiceLineOption } from '../../models/invoice.model';
-import { DocBulkAction, DocLineColumn, DocLineErrors, DocLinesConfig, DocLinesContext } from './doc-lines.types';
+import { DocBulkAction, DocLineColumn, DocLineErrors, DocLinesConfig, DocLinesContext } from './models/doc-lines.types';
 
 const blank = (v: any) => v == null || (typeof v === 'string' && v.trim() === '');
 
@@ -49,6 +49,7 @@ const blank = (v: any) => v == null || (typeof v === 'string' && v.trim() === ''
     QtyInputComponent, DragDropModule, TooltipDirective, DropdownMenuBtnComponent, SegmentedToggleComponent,
   ],
   templateUrl: './doc-lines-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './doc-lines-table.component.scss',
 })
 export class DocLinesTableComponent {

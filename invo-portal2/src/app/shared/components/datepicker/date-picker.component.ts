@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UserPreferencesService } from '@core/preferences/user-preferences.service';
+import { UserPreferencesService } from '@core/preferences/services/user-preferences.service';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -26,7 +26,7 @@ import {
   DatePickerView,
   DateDisabledPredicate,
   DatePreset,
-} from './date-picker.types';
+} from './models/date-picker.types';
 import {
   DEFAULT_DAY_NAMES,
   DEFAULT_MONTH_NAMES,
@@ -45,7 +45,7 @@ import {
   isSameMonth,
   rotateDayNames,
   startOfDay,
-} from './date-utils';
+} from './utils/date-utils';
 
 /**
  * DatePickerComponent

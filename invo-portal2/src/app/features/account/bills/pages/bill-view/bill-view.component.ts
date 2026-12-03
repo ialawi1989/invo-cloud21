@@ -1,22 +1,22 @@
 import { railKind } from '@shared/utils/status-tone';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ParamDef, QueryParamsService } from '@shared/services/query-params.service';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import { Bill, BillLine } from '../../../models/bill.model';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
 import { buildExtraJournals } from '../../../services/doc-journal-extras';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import type { DocRailFilterOption } from '../../../components/doc-rail-filter/doc-rail-filter.component';
-import { DocAdditionalDetailsComponent } from '../../../components/doc-additional-details/doc-additional-details.component';
-import { DocAdditionalDetailsConfig, DocBillOfEntryRow, DocJournalResult, DocPaymentRow } from '../../../components/doc-additional-details/doc-additional-details.types';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import { DocAdditionalDetailsConfig, DocBillOfEntryRow, DocJournalResult, DocPaymentRow } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
 import { SupplierCreditsService } from '../../../supplier-credits/services/supplier-credits.service';
-import { DocJournalRow } from '../../../components/doc-journal-tab/doc-journal-tab.component';
+import { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { DocViewAttachmentsComponent } from '../../../components/doc-view-attachments/doc-view-attachments.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { ApplyCreditToBillData, ApplyCreditToBillModalComponent } from '../../components/apply-credit-to-bill-modal/apply-credit-to-bill-modal.component';
@@ -46,7 +46,8 @@ const RAIL_STATUS_PARAM: ParamDef<string | null> = {
   imports: [PartyPeekChipsComponent, CommonModule, TranslateModule, MycurrencyPipe, DocViewShellComponent, DocAdditionalDetailsComponent, DocViewAttachmentsComponent],
   providers: [MycurrencyPipe],
   templateUrl: './bill-view.component.html',
-  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './bill-view.component.scss',
 })
 export class BillViewComponent extends DocumentViewBase {
   private bills = inject(BillsService);

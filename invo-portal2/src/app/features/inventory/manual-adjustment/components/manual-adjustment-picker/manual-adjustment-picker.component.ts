@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 
 import '../../manual-adjustment-i18n';
 import { AdjustmentProduct } from '../../models/manual-adjustment.model';
@@ -33,48 +33,8 @@ const PAGE_SIZE = 30;
   standalone: true,
   imports: [TranslateModule, ModalHeaderComponent, ModalFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="'MANUAL_ADJUSTMENT.PICK_PRODUCTS' | translate"/>
-    <div class="map">
-      <input class="map__search" type="text" [value]="term()" (input)="onSearch($any($event.target).value)"
-        [placeholder]="'MANUAL_ADJUSTMENT.SEARCH_PRODUCTS' | translate" autocomplete="off"/>
-      <ul class="map__list" (scroll)="onScroll($event)">
-        @for (p of rows(); track p.id) {
-          <li class="map__item" (click)="toggle(p)">
-            <input type="checkbox" [checked]="picked().has(p.id)" (click)="$event.stopPropagation()" (change)="toggle(p)"/>
-            <div class="map__name">
-              <strong>{{ p.name }}</strong>
-              <small>{{ p.barcode }}@if (p.UOM) { · {{ p.UOM }} }</small>
-            </div>
-            <span class="map__hand">{{ p.onHand }}</span>
-          </li>
-        } @empty {
-          @if (!loading()) { <li class="map__empty">{{ 'MANUAL_ADJUSTMENT.NO_PRODUCTS' | translate }}</li> }
-        }
-        @if (loading()) { <li class="map__empty">…</li> }
-      </ul>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="map__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="map__btn map__btn--primary" (click)="apply()">
-        {{ 'MANUAL_ADJUSTMENT.ADD_SELECTED' | translate }} ({{ picked().size }})
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .map { padding: 16px 20px; min-width: min(560px, 92vw); display: flex; flex-direction: column; gap: 10px; }
-    .map__search { height: 38px; padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: 8px; font: inherit; font-size: 14px; outline: none; }
-    .map__search:focus { border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.12); }
-    .map__list { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .map__item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--ui-line); border-radius: 8px; cursor: pointer; font-size: 14px; }
-    .map__item:hover { background: var(--ui-surface-2); }
-    .map__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .map__name small { color: var(--ui-muted); }
-    .map__hand { font-weight: 600; color: var(--ui-text); min-width: 48px; text-align: end; }
-    .map__empty { padding: 18px; text-align: center; color: var(--ui-faint); }
-    .map__btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .map__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './manual-adjustment-picker.component.html',
+  styleUrl: './manual-adjustment-picker.component.scss',
 })
 export class ManualAdjustmentPickerComponent implements OnInit, OnDestroy {
   readonly data = inject<AdjustmentPickerData>(MODAL_DATA);

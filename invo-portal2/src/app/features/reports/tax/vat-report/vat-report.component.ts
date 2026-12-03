@@ -1,13 +1,13 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ReportKpiRowComponent } from '../../components/report-kpi-row/report-kpi-row.component';
+import { ReportKpiRowComponent } from '../../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter, ReportKpi } from '../../models/report.model';
-import { VatBox, VatReportData, VatReportService } from './vat-report.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { VatBox, VatReportData, VatReportService } from './services/vat-report.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 /**
  * VAT Report — headline figures, then the sales boxes, the purchase boxes and the net VAT due, as in the legacy page.
@@ -19,6 +19,7 @@ import { ReportSkeletonComponent } from '../../components/report-skeleton/report
   standalone: true,
   imports: [ReportSkeletonComponent, ReportErrorComponent, TranslateModule, RouterLink, MycurrencyPipe, ReportKpiRowComponent],
   templateUrl: './vat-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../../sales/sales-summary/sales-summary.component.scss', './vat-report.component.scss'],
 })
 export class VatReportComponent {

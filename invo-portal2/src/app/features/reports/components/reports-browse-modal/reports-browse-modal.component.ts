@@ -1,13 +1,13 @@
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { CompanyService } from '@core/auth/company.service';
-import { isEmployeeEarningsEnabled } from '@core/auth/employee-earnings';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { isEmployeeEarningsEnabled } from '@core/auth/utils/employee-earnings';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef } from '@shared/modal/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
 import { REPORT_CATALOG } from '../../models/report-catalog';
 import { groupAccent } from '../../models/report-accents';
 import { reportIcon } from '../../models/report-icons';
@@ -27,7 +27,8 @@ export interface ReportsBrowseData { currentSlug: string; }
   standalone: true,
   imports: [TooltipDirective, TranslateModule, SegmentedToggleComponent],
   templateUrl: './reports-browse-modal.component.html',
-  styles: [`:host { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }`],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './reports-browse-modal.component.scss',
 })
 export class ReportsBrowseModalComponent {
   private listBox = viewChild<ElementRef<HTMLElement>>('listBox');

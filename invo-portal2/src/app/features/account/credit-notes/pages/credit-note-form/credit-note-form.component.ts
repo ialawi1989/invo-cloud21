@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,15 +6,15 @@ import { TranslateModule } from '@ngx-translate/core';
 import type { CustomerMini } from '@shared/components/customer-picker/customer-picker.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { CreditNote, CreditNoteLine } from '../../../models/credit-note.model';
 import { Invoice } from '../../../models/invoice.model';
 import { DocFormConfig, DocFormService, DocumentFormBase } from '../../../services/document-form-base';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocPartySectionComponent } from '../../../components/doc-party-section/doc-party-section.component';
 import { DocTotalsComponent } from '../../../components/doc-totals/doc-totals.component';
 import { CreditNoteActions } from '../../services/credit-note-actions';
@@ -38,6 +38,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
     DocFormShellComponent, DocPartySectionComponent, SearchDropdownComponent, DatePickerComponent,
     DocLinesTableComponent, DocAttachmentsCardComponent, DocTotalsComponent, EntityCustomFieldsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './credit-note-form.component.html',
 })
 export class CreditNoteFormComponent extends DocumentFormBase {

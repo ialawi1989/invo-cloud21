@@ -23,7 +23,7 @@ import {
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { DesktopOnlyNoticeComponent } from '@shared/components/desktop-only-notice/desktop-only-notice.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import {
@@ -34,12 +34,12 @@ import { ElementEditorComponent } from './components/element-editor/element-edit
 import { ElementRenderComponent } from './components/element-render/element-render.component';
 import { ElementsListComponent } from './components/elements-list/elements-list.component';
 import { RbfWidgetComponent } from './components/rbf-widget/rbf-widget.component';
-import { RbfWidgetCoordinator } from './components/rbf-widget/rbf-widget-coordinator.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { RbfWidgetCoordinator } from './components/rbf-widget/services/rbf-widget-coordinator.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 import { ReceiptBuilderService } from '../../services/receipt-builder.service';
 import { elementFromWire, elementToWire } from '../../services/receipt-wire';

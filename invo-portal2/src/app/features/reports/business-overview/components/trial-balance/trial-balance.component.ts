@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { findBoReport } from '../../config/business-overview.config';
 import { BusinessOverviewService, StatementData } from '../../services/business-overview.service';
@@ -22,16 +22,8 @@ const SECTIONS: MatrixSection[] = [
   selector: 'app-bo-trial-balance',
   standalone: true,
   imports: [BoMatrixTableComponent, BoStateComponent],
-  template: `
-    <app-bo-state [loading]="loading() && !data()" [error]="error()" [empty]="loaded() && data()!.records.length === 0" (retry)="load()" />
-    @if (data(); as d) {
-      @if (d.records.length) {
-        <div [style.opacity]="loading() ? .55 : 1">
-          <app-bo-matrix-table [data]="d" [sections]="sections" [parens]="true" hintKey="boReports_trialBalance_hint" (open)="drill($event)" />
-        </div>
-      }
-    }
-  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './trial-balance.component.html',
 })
 export class TrialBalanceComponent extends BoReportBase<StatementData> {
   readonly cfg = findBoReport('trial-balance')!;

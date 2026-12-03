@@ -3,19 +3,19 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { SECURITY_DEFINITIONS } from '../../auth/privileges/definitions/registry';
 import { PrivilegeSetting } from '../../auth/privileges/models/privilege-setting.model';
-import { PrivilegeService } from '../../auth/privileges/privilege.service';
-import { FeatureService } from '../../auth/feature.service';
-import { AuthService } from '../../auth/auth.service';
-import { CompanyService } from '../../auth/company.service';
+import { PrivilegeService } from '../../auth/privileges/services/privilege.service';
+import { FeatureService } from '../../auth/services/feature.service';
+import { AuthService } from '../../auth/services/auth.service';
+import { CompanyService } from '../../auth/services/company.service';
 import { LanguageService } from '../../i18n/language.service';
 import { SIDE_MENU, SideMenuItem, sideMenuGateOk, sideMenuIcon } from '../components/sidebar/sidebar.component';
 import { EXTRA_PAGES, I18N_FEATURE_BY_ROOT, NOISE_KEY, PAGE_SEARCH_PREFIXES } from './global-search.pages';
 import { REPORT_CATALOG } from '../../../features/reports/models/report-catalog';
-import { isEmployeeEarningsEnabled } from '../../auth/employee-earnings';
+import { isEmployeeEarningsEnabled } from '../../auth/utils/employee-earnings';
 import { PLUGIN_REGISTRY } from '../../../features/settings/plugins/utils/plugin-registry';
 import { PluginsStore } from '../../../features/settings/plugins/services/plugins.store';
 import { hrGrantFor } from '../../../features/employees/hr-privilege';
-import { SETTINGS_GROUPS, SettingItem } from '../../../features/settings/settings.catalog';
+import { SETTINGS_GROUPS, SettingItem } from '../../../features/settings/utils/settings.catalog';
 
 export interface SearchEntry {
   /** Stable key for `@for` tracking. */

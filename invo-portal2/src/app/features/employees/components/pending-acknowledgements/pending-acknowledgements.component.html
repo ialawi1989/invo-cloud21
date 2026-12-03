@@ -1,0 +1,15 @@
+@if (items().length) {
+  <section class="pending" aria-labelledby="pending-ack-title">
+    <h2 id="pending-ack-title" class="pending__title">{{ 'EMPLOYEES.ASSETS.ACK.PENDING_TITLE' | translate }}</h2>
+    <ul class="pending__list">
+      @for (a of items(); track a.id) {
+        <li class="pending__item">
+          <span class="pending__name">{{ a.assetTag }} - {{ a.description }}</span>
+          <a class="btn btn-primary btn-sm" [routerLink]="['/employees', 'acknowledgements', a.id]">
+            {{ 'EMPLOYEES.ASSETS.ACK.SIGN_NOW' | translate }}
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

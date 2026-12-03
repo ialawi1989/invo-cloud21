@@ -58,7 +58,7 @@
               <label class="ep-label">{{ 'COMMISSION_SETTINGS.PAYMENT_CYCLE' | translate }}</label>
               <app-search-dropdown [items]="cycleChoices()" [displayWith]="$any(cycleLabel)" [compareWith]="$any(sameValue)"
                 [value]="$any(cycleOf(opts.paymentCycle))" [clearable]="false" [searchable]="false"
-                (valueChange)="setCommission({ paymentCycle: $any($event)?.value })"/>
+                (valueChange)="setCommission({ paymentCycle: $safeNavigationMigration($any($event)?.value) })"/>
               <p class="ep-hint">{{ 'COMMISSION_SETTINGS.PAYMENT_CYCLE_HINT' | translate }}</p>
             </div>
 

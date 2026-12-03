@@ -1,11 +1,11 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { AttendanceService, TrendsData } from '../attendance.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { AttendanceService, TrendsData } from '../services/attendance.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Day statuses in legend order. */
@@ -20,6 +20,7 @@ const STATUSES = ['present', 'late', 'adjusted', 'absent', 'leave', 'off', 'not_
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, TranslateModule, ReportEmptyComponent, ReportErrorComponent],
   templateUrl: './attendance-trends.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './attendance-trends.component.scss',
 })
 export class AttendanceTrendsComponent {

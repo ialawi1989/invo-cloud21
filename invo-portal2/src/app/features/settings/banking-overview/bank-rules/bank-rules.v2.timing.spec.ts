@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { findRule, matchLines } from './bank-rules.match';
-import { LIMITS, RuleSubject } from './bank-rules.types';
-import { mkRule } from './bank-rules.test-utils';
+import { findRule, matchLines } from './utils/bank-rules.match';
+import { LIMITS, RuleSubject } from './models/bank-rules.types';
+import { mkRule } from './utils/bank-rules.test-utils';
 
 // Phase 4B: a rule may now have TWO patterns (the description's and the reference's). The time guard must still bound the work.
 const accepted = ['.*.*x', 'a*a*b', '\\w+\\w+!', '[a-z]*[a-z]*1', '.*x.*y', 'a+a+b', '\\D*\\D*9', '.*a.*b'];

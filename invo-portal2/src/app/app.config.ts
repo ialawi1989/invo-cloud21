@@ -6,11 +6,11 @@ import {
 } from '@angular/core';
 import {
   provideRouter, withComponentInputBinding, withInMemoryScrolling,
-  withNavigationErrorHandler,
+  withNavigationErrorHandler, withRouterConfig,
 } from '@angular/router';
 import { DATE_PIPE_DEFAULT_OPTIONS } from '@angular/common';
-import { UserPreferencesService } from './core/preferences/user-preferences.service';
-import { provideHttpClient, HttpClient, withInterceptors } from '@angular/common/http';
+import { UserPreferencesService } from './core/preferences/services/user-preferences.service';
+import { provideHttpClient, HttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { TranslateModule, TranslateLoader, TranslationObject } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -54,6 +54,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      // Angular 22 made 'always' the default. The routes here were written for 'emptyOnly'.
+      withRouterConfig({ paramsInheritanceStrategy: 'emptyOnly' }),
       withInMemoryScrolling({
         scrollPositionRestoration: 'top',
         anchorScrolling: 'enabled',
@@ -77,7 +79,7 @@ export const appConfig: ApplicationConfig = {
         // A successful navigation later clears the guard (see app component).
       }),
     ),
-    provideHttpClient(
+    provideHttpClient(withXhr(), 
       withInterceptors([authInterceptor, featureInterceptor])
     ),
     importProvidersFrom(

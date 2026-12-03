@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { emojiIconFor } from './emoji-icon-set';
+import { emojiIconFor } from './utils/emoji-icon-set';
 
 /**
  * <app-emoji-icon [value]="doc.icon"/> renders the SVG for a persisted emoji
@@ -9,12 +9,8 @@ import { emojiIconFor } from './emoji-icon-set';
   selector: 'app-emoji-icon',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      @for (d of paths(); track $index) { <path [attr.d]="d"/> }
-    </svg>`,
-  styles: [`:host { display: inline-flex; line-height: 1; } svg { display: block; }`],
+  templateUrl: './emoji-icon.component.html',
+  styleUrl: './emoji-icon.component.scss',
 })
 export class EmojiIconComponent {
   readonly value = input<string | null | undefined>('');

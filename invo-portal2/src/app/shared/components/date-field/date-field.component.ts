@@ -24,16 +24,8 @@ import { toDateOnly, toIsoDateOnly } from '@shared/utils';
   imports: [DatePickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DateFieldComponent), multi: true }],
-  template: `
-    <app-date-picker
-      [triggerClass]="triggerClass()"
-      [value]="date()"
-      [min]="minDate()"
-      [max]="maxDate()"
-      [disabled]="disabled() || cvaDisabled()"
-      (valueChange)="onPick($any($event))"/>
-  `,
-  styles: [`:host { display: block; min-width: 0; }`],
+  templateUrl: './date-field.component.html',
+  styleUrl: './date-field.component.scss',
 })
 export class DateFieldComponent implements ControlValueAccessor {
   /** ISO `yyyy-MM-dd`, or null. */

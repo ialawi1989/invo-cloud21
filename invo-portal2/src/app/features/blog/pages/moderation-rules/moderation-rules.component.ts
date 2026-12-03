@@ -13,14 +13,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 import { BLOG_API } from '../../services/blog-api';
 import { BlogModerationRule } from '../../services/blog.types';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 @Component({
   selector: 'app-blog-moderation-rules',
   standalone: true,

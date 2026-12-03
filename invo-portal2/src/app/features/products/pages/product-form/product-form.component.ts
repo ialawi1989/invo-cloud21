@@ -23,11 +23,11 @@ import { Subject, takeUntil } from 'rxjs';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, FormActionExtraDirective } from '@shared/components/form-actions/form-actions.component';
 import { FormErrorSummaryComponent } from '@shared/components/form-error-summary/form-error-summary.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -36,8 +36,8 @@ import {
   LogsDrawerComponent,
   LogsDrawerData,
 } from '@shared/components/logs-drawer/logs-drawer.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ErrorService } from '@core/http/error.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ErrorService } from '@core/http/services/error.service';
 
 import { ProductsService } from '../../services/products.service';
 import { Product } from '../../models/product-form.model';
@@ -70,7 +70,7 @@ import { AltProductComponent }           from './components/alt-product/alt-prod
 import { FoodNutritionComponent }        from './components/food-nutrition/food-nutrition.component';
 import { AllergensComponent }            from './components/allergens/allergens.component';
 import { ShippingOptionsComponent }      from './components/shipping-options/shipping-options.component';
-import { EntityCustomFieldsComponent }   from '../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent }   from '../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 import { ProductOptionsComponent }       from './components/product-options/product-options.component';
 import { AliasBarcodesComponent }        from './components/alias-barcodes/alias-barcodes.component';
 import { ProductMediaCardComponent }     from './components/product-media/product-media.component';

@@ -1,12 +1,12 @@
 import { statusClass as baseStatusClass } from '@shared/utils/status-tone';
-import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -14,8 +14,8 @@ import {
 import { ListQueryParams, MobileCardConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { LogsDrawerComponent, LogsDrawerData } from '@shared/components/logs-drawer/logs-drawer.component';
 
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
@@ -38,6 +38,7 @@ import { ExportRequestsModalComponent, ExportRequestsData } from '../export-requ
     ListRowActionsDirective, DropdownMenuBtnComponent,
   ],
   templateUrl: './inventory-request-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inventory-request-list.component.scss',
 })
 export class InventoryRequestListComponent implements OnInit {

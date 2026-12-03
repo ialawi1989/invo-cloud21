@@ -1,0 +1,48 @@
+<app-modal-header [title]="'CHART_OF_ACCOUNTS.BULK.TITLE' | translate" />
+
+<div class="body">
+  <p class="hint">
+    {{ 'CHART_OF_ACCOUNTS.BULK.HINT' | translate: { count: data.count } }}
+  </p>
+
+  <!-- Type -->
+  <div class="field">
+    <label class="lbl">{{ 'CHART_OF_ACCOUNTS.LIST.TYPE' | translate }}</label>
+    <app-search-dropdown
+      [items]="typeOptions"
+      [displayWith]="typeDisplay"
+      [compareWith]="typeCompare"
+      [value]="selectedType()"
+      [placeholder]="'CHART_OF_ACCOUNTS.BULK.KEEP_UNCHANGED' | translate"
+      (valueChange)="onTypePick($any($event))" />
+    @if (derivedParentType()) {
+      <p class="field-hint">
+        {{ 'CHART_OF_ACCOUNTS.LIST.PARENT_TYPE' | translate }}: <b>{{ derivedParentType() }}</b>
+      </p>
+    }
+  </div>
+
+  <!-- Parent account -->
+  <div class="field">
+    <label class="lbl">{{ 'CHART_OF_ACCOUNTS.BULK.PARENT_ACCOUNT' | translate }}</label>
+    <app-search-dropdown
+      [items]="parentOptions()"
+      [displayWith]="parentDisplay"
+      [compareWith]="parentCompare"
+      [value]="selectedParent()"
+      [disabled]="!effectiveType() || parentLoading()"
+      [placeholder]="(parentLoading()
+        ? 'COMMON.LOADING'
+        : (effectiveType() ? 'CHART_OF_ACCOUNTS.BULK.KEEP_UNCHANGED' : 'CHART_OF_ACCOUNTS.BULK.PARENT_NEED_TYPE')) | translate"
+      (valueChange)="onParentPick($any($event))" />
+  </div>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-cancel" (click)="cancel()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn-save" [disabled]="!canSave()" (click)="save()">
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</app-modal-footer>

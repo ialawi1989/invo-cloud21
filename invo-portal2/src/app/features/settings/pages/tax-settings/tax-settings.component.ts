@@ -5,14 +5,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import type { ListQueryParams, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ErrorService } from '@core/http/error.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ErrorService } from '@core/http/services/error.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { AssignTaxModalComponent } from '@shared/components/assign-tax-modal/assign-tax-modal.component';
 
 import { TaxSettingsService } from '../../services/tax-settings.service';

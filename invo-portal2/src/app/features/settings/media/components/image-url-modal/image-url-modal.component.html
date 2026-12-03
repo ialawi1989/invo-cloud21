@@ -1,0 +1,41 @@
+<app-modal-header [title]="config?.title || 'Add image link (URL)'" />
+
+<div class="body">
+  <label class="label">{{ config?.label || 'Image URL' }}</label>
+  <input
+    type="url"
+    class="input"
+    [placeholder]="config?.placeholder || 'https://example.com/image.jpg'"
+    [(ngModel)]="url"
+    (keydown.enter)="save()"
+    [disabled]="uploading()"
+    autofocus />
+  @if (url() && !isValidUrl()) {
+    <p class="error">Please enter a valid URL</p>
+  }
+  @if (uploadError()) {
+    <p class="error">{{ uploadError() }}</p>
+  }
+
+  <!-- Preview -->
+  @if (url() && isValidUrl() && !uploadError()) {
+    <div class="preview">
+      <img [src]="url()" (error)="onPreviewError()" alt="Preview" />
+    </div>
+  }
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" (click)="ref.dismiss()" [disabled]="uploading()">Cancel</button>
+  <button class="btn-save" [disabled]="!url() || !isValidUrl() || uploading()" (click)="save()">
+    @if (uploading()) {
+      <app-spinner size="xs" />
+      Uploading…
+    } @else {
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M5 13l4 4L19 7"/>
+      </svg>
+      Save
+    }
+  </button>
+</app-modal-footer>

@@ -1,12 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 
 import { SuppliersService } from '../../services/suppliers.service';
@@ -25,71 +25,9 @@ const PAGE = 30;
   selector: 'app-pick-supplier-products-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent, SearchDropdownComponent],
-  template: `
-    <app-modal-header [title]="'SUPPLIERS.ITEMS.PICK_PRODUCTS' | translate"/>
-    <div class="pk">
-      <div class="pk__filters">
-        <input class="pk__input" type="text" [ngModel]="search()" (ngModelChange)="onSearch($event)" [placeholder]="'SUPPLIERS.ITEMS.SEARCH_PRODUCT' | translate"/>
-        <app-search-dropdown class="pk__f" [loadFn]="loadDepartments" [displayWith]="label" [compareWith]="same" [clearable]="true"
-          [placeholder]="'SUPPLIERS.ITEMS.DEPARTMENT' | translate" [value]="department()" (valueChange)="department.set($any($event) ?? null); reload()"/>
-        <app-search-dropdown class="pk__f" [loadFn]="loadCategories" [displayWith]="label" [compareWith]="same" [clearable]="true"
-          [placeholder]="'SUPPLIERS.ITEMS.CATEGORY' | translate" [value]="category()" (valueChange)="category.set($any($event) ?? null); reload()"/>
-        <app-search-dropdown class="pk__f" [items]="types" [displayWith]="label" [compareWith]="same" [clearable]="false" [searchable]="false"
-          [value]="typeOpt()" (valueChange)="type.set($any($event)?.value ?? 'all'); reload()"/>
-      </div>
-
-      <div class="pk__bar">
-        <label class="pk__check"><input type="checkbox" [checked]="allLoadedPicked()" (change)="toggleLoaded()"/> {{ 'SUPPLIERS.ITEMS.SELECT_LOADED' | translate }}</label>
-        @if (total() > items().length) {
-          <button type="button" class="pk__link" [disabled]="selectingAll()" (click)="selectAllMatching()">
-            {{ 'SUPPLIERS.ITEMS.SELECT_ALL_MATCHING' | translate: { count: total() } }}
-          </button>
-        }
-        <span class="pk__count">{{ picked().size }} {{ 'SUPPLIERS.ITEMS.SELECTED' | translate }}</span>
-        @if (picked().size) { <button type="button" class="pk__link" (click)="clear()">{{ 'COMMON.CLEAR' | translate }}</button> }
-      </div>
-
-      <div class="pk__list">
-        @for (p of items(); track p.id) {
-          <label class="pk__row" [class.is-disabled]="p.disabled">
-            <input type="checkbox" [disabled]="!!p.disabled" [checked]="picked().has(p.id)" (change)="toggle(p)"/>
-            <span class="pk__name">{{ p.name }}<small>{{ p.barcode }} · {{ p.type }}</small></span>
-            <span class="pk__meta">{{ p.categoryName }}<small>{{ p.departmentName }}</small></span>
-          </label>
-        } @empty {
-          @if (!loading()) { <p class="pk__empty">{{ 'SUPPLIERS.ITEMS.NO_PRODUCTS' | translate }}</p> }
-        }
-        @if (hasMore()) {
-          <button type="button" class="pk__more" [disabled]="loading()" (click)="loadMore()">{{ 'SUPPLIERS.ITEMS.LOAD_MORE' | translate }}</button>
-        }
-      </div>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="pk__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="pk__btn pk__btn--primary" [disabled]="!picked().size || selectingAll()" (click)="pick()">{{ 'SUPPLIERS.ITEMS.PICK' | translate }} ({{ picked().size }})</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .pk { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 640px; max-width: 100%; }
-    .pk__filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pk__input { flex: 1 1 220px; border: 1px solid var(--ui-line-strong); border-radius: 8px; padding: 8px 12px; font: inherit; }
-    .pk__f { flex: 1 1 160px; min-width: 150px; }
-    .pk__bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--ui-text-4); }
-    .pk__check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-    .pk__count { margin-inline-start: auto; font-weight: 600; }
-    .pk__link { border: 0; background: none; color: var(--ui-brand-text); font-weight: 600; cursor: pointer; padding: 0; }
-    .pk__list { border: 1px solid var(--ui-line); border-radius: 10px; max-height: 380px; overflow-y: auto; }
-    .pk__row { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--ui-surface-2); cursor: pointer; }
-    .pk__row:hover:not(.is-disabled) { background: var(--ui-surface-1); }
-    .pk__row.is-disabled { opacity: .5; cursor: not-allowed; }
-    .pk__name, .pk__meta { display: flex; flex-direction: column; font-size: 13.5px; color: var(--ui-text); }
-    .pk__name small, .pk__meta small { color: var(--ui-faint); font-size: 12px; }
-    .pk__empty { text-align: center; color: var(--ui-faint); padding: 24px; margin: 0; }
-    .pk__more { width: 100%; border: 0; background: var(--ui-surface-1); padding: 10px; cursor: pointer; color: var(--ui-brand-text); font-weight: 600; }
-    .pk__btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; cursor: pointer; }
-    .pk__btn:disabled { opacity: .5; cursor: not-allowed; }
-    .pk__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './pick-supplier-products-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './pick-supplier-products-modal.component.scss',
 })
 export class PickSupplierProductsModalComponent implements OnInit {
   data = inject<PickSupplierProductsData>(MODAL_DATA);

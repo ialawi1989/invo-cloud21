@@ -235,7 +235,7 @@
                 </tr></thead>
                 <tbody>
                   @for (row of r.unmatchedFile1; track $index) {
-                    @let entry = flow?.view()?.[$index];
+                    @let entry = $safeNavigationMigration(flow?.view()?.[$index]);
                     <tr>
                       @if (flow && entry) {
                         <td class="frm-check"><input type="checkbox" [checked]="flow.selected().has(entry.id)" [disabled]="!entry.canCreate" (change)="flow.toggle(entry.id)"/></td>

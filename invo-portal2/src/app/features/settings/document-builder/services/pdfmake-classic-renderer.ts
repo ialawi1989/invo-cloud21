@@ -1,5 +1,5 @@
-import { resolveTokens, readArray, type DocumentRenderData } from '@shared/components/document-paper/token-resolve';
-import { PAPER_LAYOUT, FIELD_TOKEN, type PaperFieldConfig } from '@shared/components/document-paper/paper-config';
+import { resolveTokens, readArray, type DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
+import { PAPER_LAYOUT, FIELD_TOKEN, type PaperFieldConfig } from '@shared/components/document-paper/utils/paper-config';
 import { DocumentTemplate, TextStyle, paperHeightCm, paperWidthCm } from './document-template.types';
 
 /** `documentType` → the field name its table-header style lives under in

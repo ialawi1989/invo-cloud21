@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 /** What a document type contributes to the edit guard. */
 export interface DocEditRule<S> {

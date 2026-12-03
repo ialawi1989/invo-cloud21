@@ -18,14 +18,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { getProductTypeBadgeStyle } from '../../../../products/utils/product-type-badge';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
@@ -41,7 +41,7 @@ import { ImportWizardComponent } from '@shared/components/import-wizard/import-w
 import {
   ImportSummaryCounts,
   ImportWizardConfig,
-} from '@shared/components/import-wizard/import-wizard.types';
+} from '@shared/components/import-wizard/models/import-wizard.types';
 import {
   buildPriceLabelImportConfig,
   buildPriceLabelOptionImportConfig,
@@ -51,7 +51,7 @@ import {
   PickOptionModalData,
   PickOptionResult,
   PickedOption,
-} from '../../../../products/pages/product-form/components/options-tab/pick-option-modal.component';
+} from '../../../../../shared/components/pick-option-modal/pick-option-modal.component';
 
 import { PriceLabelService } from '../../services/price-label.service';
 import {

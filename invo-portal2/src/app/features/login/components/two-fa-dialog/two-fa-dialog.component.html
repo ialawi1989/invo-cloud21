@@ -1,0 +1,119 @@
+<!-- Backdrop -->
+<div class="dialog-backdrop" (click)="dismiss.emit()"></div>
+
+<div class="dialog-panel">
+  <!-- Close button -->
+  <button class="dialog-close" (click)="dismiss.emit()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+
+  <!-- 2FA Pincode Mode -->
+  @if (!isRecoveryCode()) {
+    <form (ngSubmit)="submitPincode()">
+      <div class="dialog-body">
+        <div class="dialog-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+
+        <h2>Two-Factor Authentication</h2>
+
+        <!-- Setup: QR / Manual -->
+        @if (action === 'setup') {
+          <div class="setup-section">
+            @if (codeMode() === 'scan') {
+              <p class="desc">Open your authenticator app and scan the QR code</p>
+              <div class="qr-box">
+                <img [src]="qrCode" width="120" height="120" alt="QR Code" />
+              </div>
+              <a href="javascript:void(0)" (click)="toggleCodeMode()" class="link">Trouble scanning?</a>
+            } @else {
+              <p class="desc">Enter this code manually in your authenticator app</p>
+              <div class="manual-code">{{ codeStr }}</div>
+              <button type="button" class="btn-copy" (click)="copyCode()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                </svg>
+                {{ copied() ? 'Copied!' : 'Copy Code' }}
+              </button>
+              <a href="javascript:void(0)" (click)="toggleCodeMode()" class="link">Scan QR code instead</a>
+            }
+          </div>
+        }
+
+        <p class="desc pin-label">Enter 6-digit code from your authenticator app</p>
+
+        <div class="pincode-row" [class.error]="pinError() === true" [class.success]="pinError() === false">
+          @for (control of pincodeControls.controls; track $index) {
+            <input
+              type="tel"
+              class="pin-input"
+              maxlength="1"
+              pattern="\d*"
+              autocomplete="off"
+              [formControl]="asPinControl($index)"
+              (input)="onPinInput($event, $index)"
+              (keydown)="onPinBackspace($event, $index)"
+              #pinInputs
+            />
+          }
+        </div>
+
+        <button type="submit" class="btn-primary-full" [disabled]="!isPincodeComplete()">
+          Continue
+        </button>
+
+        @if (action !== 'setup') {
+          <a href="javascript:void(0)" (click)="isRecoveryCode.set(true); sendRecoveryEmail()" class="link alt">
+            Try another method
+          </a>
+        }
+      </div>
+    </form>
+  }
+
+  <!-- Recovery / OTP via email mode -->
+  @if (isRecoveryCode()) {
+    <form (ngSubmit)="submitOTP()">
+      <div class="dialog-body">
+        <div class="dialog-icon recovery">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+
+        <h2>Verify Your Identity</h2>
+        <p class="desc">We've sent a code to <strong>{{ maskedEmail }}</strong></p>
+        <p class="desc pin-label">Enter the 6-digit code from your email</p>
+
+        <div class="pincode-row" [class.error]="otpError() === true" [class.success]="otpError() === false">
+          @for (control of otpControls.controls; track $index) {
+            <input
+              type="text"
+              class="pin-input"
+              maxlength="1"
+              autocomplete="off"
+              [formControl]="asOtpControl($index)"
+              (input)="onOtpInput($event, $index)"
+              (keydown)="onOtpBackspace($event, $index)"
+              #otpInputs
+            />
+          }
+        </div>
+
+        <button type="submit" class="btn-primary-full" [disabled]="!isOtpComplete()">
+          Continue
+        </button>
+
+        <a href="javascript:void(0)" (click)="isRecoveryCode.set(false)" class="link alt">
+          Use authenticator app instead
+        </a>
+      </div>
+    </form>
+  }
+</div>

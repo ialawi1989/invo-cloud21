@@ -11,7 +11,7 @@
  */
 
 /** Business categories reports are grouped under in the catalog. */
-import type { EmployeeEarningsFeature } from '@core/auth/employee-earnings';
+import type { EmployeeEarningsFeature } from '@core/auth/utils/employee-earnings';
 
 export type ReportCategoryKey =
   | 'business-overview'

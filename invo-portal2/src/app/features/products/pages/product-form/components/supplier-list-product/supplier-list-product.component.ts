@@ -19,7 +19,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { QtyInputComponent } from '@shared/components/qty-input';
 import type { SupplierMini } from '../../../../../suppliers';
 

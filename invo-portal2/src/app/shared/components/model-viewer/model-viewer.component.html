@@ -1,0 +1,42 @@
+<div class="mv" [style.height]="height()">
+  @if (isUsdz() && usdzFailed()) {
+    <div class="mv__overlay mv__overlay--info">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+      </svg>
+      <p>This USDZ file can't be drawn in the page, but iPhone and iPad open it in AR.</p>
+      @if (arUrl(); as u) {
+        <a class="mv__ar" rel="ar" [attr.href]="u" [attr.download]="name() + '.usdz'">
+          <img width="1" height="1" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
+          Open in AR
+        </a>
+      }
+    </div>
+  } @else if (url(); as u) {
+    <model-viewer
+      [attr.src]="u"
+      [attr.alt]="name()"
+      [attr.ios-src]="isUsdz() ? arUrl() : null"
+      camera-controls
+      auto-rotate
+      shadow-intensity="1"
+      touch-action="pan-y"
+      ar
+      (load)="state.set('ready')"
+      (error)="state.set('error')">
+    </model-viewer>
+  }
+  @if (isUsdz() && usdzFailed()) {
+  } @else if (state() === 'loading') {
+    <div class="mv__overlay"><span class="mv__spin"></span><span>Loading 3D model…</span></div>
+  } @else if (state() === 'error') {
+    <div class="mv__overlay mv__overlay--error">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+      </svg>
+      <p>This 3D model could not be shown. The viewer reads GLB and GLTF files; check that the file opens, or download it.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,66 @@
+<div class="bp">
+
+  <!-- Header -->
+  <div class="bp-header">
+    <h2 class="bp-title">Branches</h2>
+    @if (branchCount > 0) {
+      <span class="bp-badge">{{ branchCount }} connected</span>
+    }
+  </div>
+
+  <!-- Branch list -->
+  <div class="bp-list">
+    @if (!branchesLoaded()) {
+      <div class="bp-state">
+        <span class="spin"></span> Loading branches...
+      </div>
+    } @else if (branchList().length === 0) {
+      <div class="bp-state">No branches found.</div>
+    }
+
+    @for (branch of branchList(); track branch.id) {
+      <div class="bp-card" [class.bp-card--connected]="branch.isConnected">
+        <div class="bp-card-top">
+          <span class="bp-card-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </span>
+          <span class="bp-row-name">{{ branch.name }}</span>
+          <span class="bp-status" [class.bp-status--on]="branch.isConnected">
+            {{ branch.isConnected ? 'Connected' : 'Not connected' }}
+          </span>
+        </div>
+
+        @if (branch.isConnected && branch.terminalName) {
+          <div class="bp-terminal">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <span class="bp-terminal-label">Terminal</span>
+            <span class="bp-terminal-name">
+              {{ branch.terminalName }}@if (branch.terminalType) { · {{ branch.terminalType }} }
+            </span>
+          </div>
+        }
+
+        @if (branch.isConnected) {
+          <button class="bp-btn bp-btn--disconnect"
+                  (click)="openDisconnect(branch)"
+                  [disabled]="busy() === branch.id">
+            @if (busy() === branch.id) { <span class="spin spin--sm"></span> }
+            @else { Disconnect }
+          </button>
+        } @else {
+          <button class="bp-btn bp-btn--connect"
+                  (click)="openConnect(branch)"
+                  [disabled]="busy() === branch.id">
+            @if (busy() === branch.id) { <span class="spin spin--sm"></span> }
+            @else { Connect }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+</div>

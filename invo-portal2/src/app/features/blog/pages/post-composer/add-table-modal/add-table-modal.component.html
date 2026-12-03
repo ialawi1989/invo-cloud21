@@ -1,0 +1,48 @@
+<app-modal-header [title]="'BLOG.COMPOSER.TABLE_MODAL_TITLE' | translate" />
+
+<div class="tm__body">
+  <div class="tm__fields">
+    <label class="tm__field">
+      <span class="tm__label">{{ 'BLOG.COMPOSER.TABLE_COLUMNS' | translate }}</span>
+      <input type="number" min="1" [max]="maxCols" class="tm__input"
+             [ngModel]="cols()" (ngModelChange)="setCols($event)"/>
+    </label>
+    <label class="tm__field">
+      <span class="tm__label">{{ 'BLOG.COMPOSER.TABLE_ROWS' | translate }}</span>
+      <input type="number" min="1" [max]="maxRows" class="tm__input"
+             [ngModel]="rows()" (ngModelChange)="setRows($event)"/>
+    </label>
+  </div>
+
+  <div class="tm__grid" (mouseleave)="hover.set(null)">
+    @for (r of rowsArr; track r) {
+      <div class="tm__gridRow">
+        @for (c of colsArr; track c) {
+          <span class="tm__cell" [class.is-on]="isOn(r, c)"
+                (mouseenter)="hover.set({ r, c })"
+                (click)="commit(r, c)"></span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="tm__presets">
+    <span class="tm__label">{{ 'BLOG.COMPOSER.TABLE_STYLE' | translate }}</span>
+    <div class="tm__presetRow">
+      @for (p of presets; track p.id) {
+        <button type="button" class="tm__preset" [class.is-on]="preset() === p.id"
+                (click)="preset.set(p.id)" [title]="p.name">
+          <span class="tm__thumb tm__thumb--{{ p.id }}">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span class="tm__presetName">{{ p.name }}</span>
+        </button>
+      }
+    </div>
+  </div>
+</div>
+
+<app-modal-footer>
+  <button class="tm__btn tm__btn--ghost" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button class="tm__btn tm__btn--primary" (click)="add()">{{ 'BLOG.COMPOSER.TABLE_ADD' | translate }}</button>
+</app-modal-footer>

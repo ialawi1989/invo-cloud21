@@ -1,0 +1,10 @@
+<label class="dcp">
+  @if (label) {
+    <span class="dcp__label">{{ label }}</span>
+  }
+  <app-color-picker
+    [ngModel]="color"
+    (ngModelChange)="colorChange.emit($event)"
+    [wcagAgainst]="showContrastCheck ? contrastBackground : ''"
+    [showSpectrum]="true" />
+</label>

@@ -8,12 +8,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ReasonRowComponent } from './reason-row.component';
-import { SuggestionChipsComponent } from './suggestion-chips.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ReasonRowComponent } from './reason-row/reason-row.component';
+import { SuggestionChipsComponent } from './suggestion-chips/suggestion-chips.component';
 import {
   MAX_VOID_REASONS, MAX_VOID_REASON_LENGTH, VoidReasonError, VoidReasonItem, newReasonId, normalizeReason, reasonValidator,
-} from './void-reason.validators';
+} from './utils/void-reason.validators';
 
 /** Suggested reasons: translation keys under `SETTINGS.POS_OPTIONS.VOID.SUGGEST_*`, resolved to text when shown. */
 const SUGGESTION_KEYS = ['WRONG_ITEM', 'PRICE_ERROR', 'DAMAGED', 'UNAVAILABLE', 'DUPLICATE'] as const;

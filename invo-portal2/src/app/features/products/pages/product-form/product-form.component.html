@@ -143,7 +143,7 @@
               <app-pf-promotion-settings
                 [settings]="productInfo().promotionSettings!"
                 [form]="productForm"
-                [fields]="fieldsOptions()?.promotionSettings"
+                [fields]="$safeNavigationMigration(fieldsOptions()?.promotionSettings)"
                 [type]="productInfo().type"
               />
             }

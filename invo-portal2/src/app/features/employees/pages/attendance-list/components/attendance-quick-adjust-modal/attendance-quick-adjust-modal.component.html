@@ -1,0 +1,47 @@
+<app-modal-header [title]="data.title" />
+
+<div class="body">
+  <div class="range" [class.range--pair]="data.showIn && data.showOut">
+    @if (data.showIn) {
+      <div class="field">
+        <label class="lbl">{{ 'EMPLOYEES.ATTENDANCE.CLOCKED_IN' | translate }}</label>
+        <app-date-picker
+          mode="single" [showTime]="true" [horizontalTime]="true"
+          [value]="inValue()"
+          [placeholder]="'EMPLOYEES.ATTENDANCE.CLOCKED_IN' | translate"
+          (valueChange)="inValue.set($any($event))" />
+      </div>
+    }
+
+    @if (data.showIn && data.showOut) { <span class="arrow" aria-hidden="true"><span class="ui-icon ui-icon-arrow-right"></span></span> }
+
+    @if (data.showOut) {
+      <div class="field">
+        <label class="lbl">{{ 'EMPLOYEES.ATTENDANCE.CLOCKED_OUT' | translate }}</label>
+        <app-date-picker
+          mode="single" [showTime]="true" [horizontalTime]="true"
+          [min]="inValue()"
+          [value]="outValue()"
+          [placeholder]="'EMPLOYEES.ATTENDANCE.CLOCKED_OUT' | translate"
+          (valueChange)="outValue.set($any($event))" />
+      </div>
+    }
+  </div>
+
+  @if (data.showIn && data.showOut) {
+    <p class="hint">{{ 'EMPLOYEES.ATTENDANCE.BULK_HINT' | translate }}</p>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-ghost" (click)="clearAll()">
+    {{ 'COMMON.CLEAR' | translate }}
+  </button>
+  <span class="spacer"></span>
+  <button type="button" class="btn-cancel" (click)="cancel()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn-save" [disabled]="!canSave()" (click)="save()">
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</app-modal-footer>

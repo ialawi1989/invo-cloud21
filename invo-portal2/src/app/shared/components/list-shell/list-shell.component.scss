@@ -1,0 +1,75 @@
+.ls-page {
+  /* Gutters, width cap and centering belong to the shell layout's page frame, not to the page. */
+  padding: 0 0 40px;
+  position: relative;
+}
+
+.ls-header__actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.ls-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ls-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.ls-pager__range {
+  font-size: 12px;
+  color: var(--ui-muted);
+  margin-inline-end: 4px;
+}
+.ls-pager__btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text-4);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms ease, color 120ms ease;
+}
+.ls-pager__btn:hover:not(:disabled) { background: var(--ui-surface-1); color: var(--ui-text); }
+.ls-pager__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ls-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ls-card--flush { padding: 0; }
+
+.ls-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+.ls-spinner {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--ui-line);
+  border-top-color: var(--color-brand-600, #0891b2);
+  animation: ls-spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes ls-spin { to { transform: rotate(360deg); } }
+
+.ls-empty {
+  text-align: center;
+  padding: 60px 16px;
+  color: var(--ui-faint);
+}
+.ls-empty :where(svg) { color: #cbd5e1; margin-bottom: 8px; }
+.ls-empty :where(p) { margin: 0 0 12px; font-size: 13px; }

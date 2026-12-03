@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -23,6 +23,7 @@ import { BoStateComponent } from '../bo-state/bo-state.component';
   standalone: true,
   imports: [TranslateModule, RouterLink, DatePipe, MycurrencyPipe, BoStateComponent, PaginationComponent],
   templateUrl: './account-journals.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './account-journals.component.scss',
 })
 export class AccountJournalsComponent {

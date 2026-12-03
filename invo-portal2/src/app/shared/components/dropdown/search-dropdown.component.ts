@@ -25,7 +25,7 @@ import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import {
   DropdownLoadFn,
   DropdownLoadResult,
-} from './search-dropdown.types';
+} from './models/search-dropdown.types';
 
 /**
  * SearchDropdownComponent

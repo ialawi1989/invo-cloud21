@@ -18,10 +18,10 @@ import { withTranslations } from '@core/i18n/with-translations';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ListSearchComponent } from '@shared/components/list-search/list-search.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
-import { PickPostModalComponent, PickPostModalData, PickedPost } from './pick-post-modal.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { PickPostModalComponent, PickPostModalData, PickedPost } from './pick-post-modal/pick-post-modal.component';
 
 import { BLOG_API } from '../../services/blog-api';
 import {
@@ -30,12 +30,12 @@ import {
   CommentListResult,
   CommentStatus,
 } from '../../services/blog.types';
-import { StatusBadgeComponent } from '../../components/status-badge.component';
-import { HashtagTextComponent } from '../../components/hashtag-text.component';
-import { EmptyStateComponent } from '../../components/empty-state.component';
+import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
+import { HashtagTextComponent } from '../../components/hashtag-text/hashtag-text.component';
+import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { timeAgo } from '../../utils/blog-utils';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 type StatusTab = CommentStatus | 'all';
 
 @Component({

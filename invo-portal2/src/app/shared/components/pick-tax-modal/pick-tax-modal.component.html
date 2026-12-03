@@ -1,0 +1,87 @@
+<app-modal-header title="Assign Tax" />
+
+<div class="body">
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input
+      class="search-input"
+      type="text"
+      placeholder="Search taxes"
+      [(ngModel)]="searchTerm"
+      (input)="onSearch()"
+    />
+    @if (searchTerm) {
+      <button class="search-clear" type="button" (click)="clearSearch()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    }
+  </div>
+
+  <!-- List -->
+  <div class="list" (scroll)="onScroll($event)">
+    @if (loading()) {
+      <app-list-skeleton [rows]="6" />
+    } @else if (taxes().length === 0) {
+      <div class="state-center">No taxes found</div>
+    } @else {
+      @for (tax of taxes(); track tax.id) {
+        <div
+          class="item"
+          [class.item--selected]="selectedId() === tax.id"
+          (click)="select(tax.id)"
+        >
+          <span class="radio" [class.radio--on]="selectedId() === tax.id">
+            @if (selectedId() === tax.id) {
+              <span class="radio__dot"></span>
+            }
+          </span>
+          <div class="item__info">
+            <span class="item__name">{{ tax.name }}</span>
+            @if (!tax.isGroup && tax.percentage != null) {
+              <span class="item__pct">{{ tax.percentage }}%</span>
+            }
+          </div>
+          <div class="item__badges">
+            @if (tax.isGroup) {
+              <span class="badge badge--secondary">Group</span>
+            }
+            @if (tax.default) {
+              <span class="badge badge--teal">Default</span>
+            }
+          </div>
+        </div>
+      }
+      @if (loadingMore()) {
+        <div class="state-center state-center--sm"><span class="spinner"></span></div>
+      }
+    }
+  </div>
+
+  <div class="footer-bar">
+    @if (selectedId()) {
+      <span class="selected-label">
+        {{ selectedName() }}
+      </span>
+    } @else {
+      <span class="selected-hint">Pick a tax to assign</span>
+    }
+  </div>
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" type="button" (click)="ref.close()">Cancel</button>
+  <button
+    class="btn-submit"
+    type="button"
+    (click)="submit()"
+    [disabled]="!selectedId()"
+  >
+    Assign
+  </button>
+</app-modal-footer>

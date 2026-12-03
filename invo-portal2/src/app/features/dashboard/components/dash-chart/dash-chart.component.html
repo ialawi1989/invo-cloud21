@@ -1,0 +1,26 @@
+@if (type() === 'pie' || type() === 'donut') {
+  <apx-chart
+    [series]="flatSeries()"
+    [chart]="meta()"
+    [labels]="categories()"
+    [colors]="PALETTE"
+    [legend]="pieLegend"
+    [dataLabels]="pieLabels"
+    [plotOptions]="piePlot()"
+    [stroke]="pieStroke"
+    [tooltip]="tooltip()"/>
+} @else {
+  <apx-chart
+    [series]="series()"
+    [chart]="meta()"
+    [xaxis]="xaxis()"
+    [yaxis]="yaxis()"
+    [colors]="PALETTE"
+    [legend]="legend()"
+    [dataLabels]="noLabels"
+    [stroke]="stroke()"
+    [fill]="fill()"
+    [grid]="grid"
+    [plotOptions]="barPlot()"
+    [tooltip]="tooltip()"/>
+}

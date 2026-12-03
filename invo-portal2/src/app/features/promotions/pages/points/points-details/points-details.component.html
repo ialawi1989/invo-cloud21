@@ -104,7 +104,7 @@
                     <td>
                       @if (a.actionName === ActionName.EXTEND) {
                         {{ 'PROMOTIONS.PROMOTIONS_POINTS.ACTIONS.EXTEND' | translate }}
-                        {{ a.changes?.new?.expiryDate | date: 'dd/MM/yyyy' }}
+                        {{ $safeNavigationMigration(a.changes?.new?.expiryDate) | date: 'dd/MM/yyyy' }}
                       } @else {
                         {{ 'PROMOTIONS.PROMOTIONS_POINTS.ACTIONS.' + a.actionName | translate }}
                       }

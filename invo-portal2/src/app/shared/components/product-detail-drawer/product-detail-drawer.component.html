@@ -1,0 +1,346 @@
+@if (loading()) {
+  <!-- ═══ Top-level skeleton (product GET in flight) ═══ -->
+  <div class="drawer-head">
+    <div class="skeleton skeleton--thumb"></div>
+    <div class="head-text" style="flex: 1;">
+      <div class="skeleton skeleton--line w-60"></div>
+      <div class="skeleton skeleton--chip mt"></div>
+    </div>
+    <div class="skeleton skeleton--btn"></div>
+  </div>
+  <nav class="tabs">
+    <div class="skeleton skeleton--tab"></div>
+    <div class="skeleton skeleton--tab"></div>
+    <div class="skeleton skeleton--tab"></div>
+    <div class="skeleton skeleton--tab"></div>
+  </nav>
+  <div class="drawer-body">
+    <div class="skeleton skeleton--line w-40 mb"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div class="skeleton skeleton--line w-30"></div>
+        </div>
+        <div class="card-body">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="info-row">
+              <div class="skeleton skeleton--line w-40"></div>
+              <div class="skeleton skeleton--line w-50"></div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="skeleton skeleton--line w-40"></div>
+        </div>
+        <div class="card-body activity-body">
+          <div class="skeleton skeleton--line w-60"></div>
+          <div class="skeleton skeleton--line w-90 mt"></div>
+          <div class="skeleton skeleton--line w-45 mt"></div>
+          <div class="skeleton skeleton--line w-75 mt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else if (error()) {
+  <div class="state state--error">{{ error() }}</div>
+} @else if (product()) {
+  <!-- ═══ Header ═══ -->
+  <div class="drawer-head">
+    <div class="thumb">
+      @if (productImage() && !imgError()) {
+        <img class="thumb-img"
+          [src]="productImage()"
+          [alt]="product().name"
+          (error)="imgError.set(true)" />
+      } @else {
+        <svg class="thumb-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="9" cy="9" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+      }
+    </div>
+    <div class="head-text">
+      <h3 class="head-title">{{ product().name | titlecase }}</h3>
+      <span class="type-badge">{{ typeLabel() }}</span>
+    </div>
+    @if (data.nav) {
+      <!-- Previous / Next: vertical chevrons follow LIST order (top to bottom) in both directions, so they never
+           flip under RTL; the pair's own order flows with the header's direction. -->
+      <div class="nav-btns" role="group" [attr.aria-label]="'PRODUCTS.DRAWER.NAVIGATE' | translate">
+        <button type="button" class="icon-btn"
+          [disabled]="!hasPrev()"
+          [appTooltip]="'PRODUCTS.DRAWER.PREVIOUS' | translate"
+          [attr.aria-label]="'PRODUCTS.DRAWER.PREVIOUS' | translate"
+          aria-keyshortcuts="Alt+ArrowUp"
+          (click)="go(-1)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <button type="button" class="icon-btn"
+          [disabled]="!hasNext()"
+          [appTooltip]="'PRODUCTS.DRAWER.NEXT' | translate"
+          [attr.aria-label]="'PRODUCTS.DRAWER.NEXT' | translate"
+          aria-keyshortcuts="Alt+ArrowDown"
+          (click)="go(1)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    }
+    <button type="button" class="btn btn--ghost" (click)="onEdit()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+      </svg>
+      {{ 'COMMON.ACTIONS.EDIT' | translate }}
+    </button>
+  </div>
+
+  <!-- ═══ Tabs ═══ -->
+  @if (visibleTabs().length > 1) {
+    <nav class="tabs" role="tablist">
+      @for (tab of visibleTabs(); track tab.slug) {
+        <button type="button"
+          class="tab"
+          role="tab"
+          [class.tab--active]="selectedTab() === tab.slug"
+          [attr.aria-selected]="selectedTab() === tab.slug"
+          (click)="selectedTab.set(tab.slug)">
+          {{ tab.name | translate }}
+        </button>
+      }
+    </nav>
+  }
+
+  <!-- ═══ Body ═══ -->
+  @if (navError()) {
+    <div class="nav-error" role="alert">
+      <span>{{ navError() }}</span>
+      <button type="button" class="link-btn" (click)="retryNav()">{{ 'COMMON.LP_RETRY' | translate }}</button>
+    </div>
+  }
+  <div class="drawer-body" [class.drawer-body--busy]="switching()" [attr.aria-busy]="switching()">
+    @for (pid of [product().id]; track pid) {
+    @switch (selectedTab()) {
+      @case ('productOverview') {
+        <!-- Overview: Basic info + Branch Stock -->
+        <h4 class="section-title">Product details</h4>
+
+        <div class="grid-2">
+          <!-- Basic Info -->
+          <div class="card">
+            <div class="card-head">Basic Info</div>
+            <dl class="card-body info">
+              @for (item of basicInfoRows(); track item.label) {
+                <div class="info-row">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <!-- Product Activity (Last PO / Bill / Sold / Supplier) -->
+          <div class="card">
+            <div class="card-head">Product Activity</div>
+            <div class="card-body">
+              @if (activityLoading()) {
+                <!-- Activity skeleton — 4 info rows -->
+                @for (i of [1,2,3,4]; track i) {
+                  <div class="info-row">
+                    <div class="skeleton skeleton--line w-30"></div>
+                    <div class="skeleton skeleton--line w-60"></div>
+                  </div>
+                }
+              } @else if (!activity()) {
+                <div class="state state--muted">No activity data.</div>
+              } @else {
+                <dl class="info">
+                  <!-- Last PO -->
+                  <div class="info-row">
+                    <dt>Last PO</dt>
+                    <dd>
+                      @if (act()['Last PO']) {
+                        @if (getLink('purchase order', act()['purchaseId'])) {
+                          <a [href]="getLink('purchase order', act()['purchaseId'])"
+                            target="_blank" rel="noopener" class="link">
+                            {{ act()['Last PO'] }}
+                          </a>
+                        } @else {
+                          <span class="link--plain">{{ act()['Last PO'] }}</span>
+                        }
+                        @if (act()['Last PO Date']) {
+                          <span class="muted">({{ act()['Last PO Date'] | date:'MMMM d' }})</span>
+                        }
+                        @if (act()['Last PO Qty'] != null) {
+                          <span class="qty-badge">Qty: {{ act()['Last PO Qty'] }}</span>
+                        }
+                      } @else {
+                        <span class="muted">No purchase order data</span>
+                      }
+                    </dd>
+                  </div>
+
+                  <!-- Last Bill -->
+                  <div class="info-row">
+                    <dt>Last Bill</dt>
+                    <dd>
+                      @if (act()['Last Bill']) {
+                        @if (getLink('Billing', act()['billId'])) {
+                          <a [href]="getLink('Billing', act()['billId'])"
+                            target="_blank" rel="noopener" class="link">
+                            {{ act()['Last Bill'] }}
+                          </a>
+                        } @else {
+                          <span class="link--plain">{{ act()['Last Bill'] }}</span>
+                        }
+                        @if (act()['Last Bill Date']) {
+                          <span class="muted">({{ act()['Last Bill Date'] | date:'MMMM d' }})</span>
+                        }
+                        @if (act()['Last Bill Qty'] != null) {
+                          <span class="qty-badge">Qty: {{ act()['Last Bill Qty'] }}</span>
+                        }
+                      } @else {
+                        <span class="muted">No Bill data</span>
+                      }
+                    </dd>
+                  </div>
+
+                  <!-- Last Sold -->
+                  <div class="info-row">
+                    <dt>Last Sold</dt>
+                    <dd>
+                      @if (act()['Last Sold']) {
+                        @if (getLink('Invoice', act()['invoiceId'])) {
+                          <a [href]="getLink('Invoice', act()['invoiceId'])"
+                            target="_blank" rel="noopener" class="link">
+                            {{ act()['Last Sold'] }}
+                          </a>
+                        } @else {
+                          <span class="link--plain">{{ act()['Last Sold'] }}</span>
+                        }
+                        @if (act()['Last Sold Date']) {
+                          <span class="muted">({{ act()['Last Sold Date'] | date:'MMMM d' }})</span>
+                        }
+                        @if (act()['Last Sold Qty'] != null) {
+                          <span class="qty-badge">Qty: {{ act()['Last Sold Qty'] }}</span>
+                        }
+                      } @else {
+                        <span class="muted">No Sold data</span>
+                      }
+                    </dd>
+                  </div>
+
+                  <!-- Last Supplier -->
+                  <div class="info-row">
+                    <dt>Last Supplier</dt>
+                    <dd>
+                      @if (act()['Last Supplier']) {
+                        <span class="supplier-name">{{ act()['Last Supplier'] }}</span>
+                      } @else {
+                        <span class="muted">—</span>
+                      }
+                    </dd>
+                  </div>
+                </dl>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Units / Variants: children of a parent product or a matrix. Loaded lazily; never summed into the numbers above. -->
+        @if (hasChildren()) {
+          <app-product-children
+            [parentId]="product().id"
+            [parentType]="product().type"
+            (opened)="openChild($event)" />
+        }
+
+        <!-- Branch Stock -->
+        @if (showBranchStock()) {
+          <div class="card">
+            <div class="card-head">Branch Stock</div>
+            <div class="card-body tbl-wrap">
+              @if (stockLoading()) {
+                <div class="state">Loading stock…</div>
+              } @else if (!branchSummary().length) {
+                <div class="state state--muted">No branch stock data available</div>
+              } @else {
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th class="start">Branch</th>
+                      <th class="end">On hand</th>
+                      @if (canViewStockValue) {
+                        <th class="end">Stock value</th>
+                      }
+                      <th class="end">Reorder level</th>
+                      <th class="end">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of branchSummary(); track s.branchId || s.id || s.branch) {
+                      <tr>
+                        <td>{{ s.branch }}</td>
+                        <td class="end mono">{{ s.onHand | mynumber }}</td>
+                        @if (canViewStockValue) {
+                          <td class="end mono">{{ s.stockValue | mycurrency }}</td>
+                        }
+                        <td class="end mono">{{ ($any(s).reorderLevel ?? 0) | mynumber }}</td>
+                        <td class="end">
+                          <span class="status-pill"
+                            [class.status-pill--danger]="$any(s).status === 'Out of Stock'"
+                            [class.status-pill--warn]="$any(s).status === 'Low Stock'"
+                            [class.status-pill--ok]="$any(s).status === 'In Stock'">
+                            {{ $any(s).status || '—' }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th class="start">Total</th>
+                      <th class="end mono">{{ totalOnHand() | mynumber }}</th>
+                      @if (canViewStockValue) {
+                        <th class="end mono">{{ totalStockValue() | mycurrency }}</th>
+                      }
+                      <th class="end mono">{{ totalReorderLevel() | mynumber }}</th>
+                      <th class="end">
+                        <span class="status-pill"
+                          [class.status-pill--danger]="overallStatus() === 'Out Of Stock'"
+                          [class.status-pill--warn]="overallStatus() === 'Low Stock'"
+                          [class.status-pill--ok]="overallStatus() === 'Normal'">
+                          {{ overallStatus() }}
+                        </span>
+                      </th>
+                    </tr>
+                  </tfoot>
+                </table>
+              }
+            </div>
+          </div>
+        }
+      }
+      @case ('purchaseHistory') {
+        <app-purchase-history [productId]="product().id"></app-purchase-history>
+      }
+      @case ('productMovement') {
+        <app-product-movement [productId]="product().id"></app-product-movement>
+      }
+      @case ('productSales') {
+        <div class="sales-stack">
+          <!-- Each widget self-loads via IntersectionObserver (VisibleDirective
+               applied as a host directive). Skeletons reserve real height so
+               widgets below the fold stay below the fold until scrolled to. -->
+          <app-sales-stats         [productId]="product().id"></app-sales-stats>
+          <app-sales-transactions  [productId]="product().id"></app-sales-transactions>
+          <app-sales-last-30-days  [productId]="product().id"></app-sales-last-30-days>
+          <app-sales-last-12-month [productId]="product().id"></app-sales-last-12-month>
+          <app-sales-by-service    [productId]="product().id"></app-sales-by-service>
+        </div>
+      }
+    }
+    }
+  </div>
+}

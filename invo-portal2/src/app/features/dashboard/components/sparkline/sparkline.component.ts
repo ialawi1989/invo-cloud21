@@ -18,19 +18,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (points().length > 1) {
-      <svg class="spark" [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" aria-hidden="true">
-        <path [attr.d]="area()" [attr.fill]="fill()"/>
-        <path [attr.d]="line()" fill="none" [attr.stroke]="stroke()" stroke-width="2"
-              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      </svg>
-    }
-  `,
-  styles: [`
-    :host { display: block; }
-    .spark { display: block; width: 100%; height: 100%; }
-  `],
+  templateUrl: './sparkline.component.html',
+  styleUrl: './sparkline.component.scss',
 })
 export class SparklineComponent {
   readonly data = input<number[]>([]);

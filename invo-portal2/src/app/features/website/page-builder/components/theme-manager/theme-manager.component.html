@@ -1,0 +1,461 @@
+<div class="theme-manager">
+  <!-- Header -->
+  <div class="manager-header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 2a10 10 0 0 0 0 20 4 4 0 0 0 0-8 4 4 0 0 1 0-8"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Theme Manager</h2>
+          <p>Customize your store's appearance</p>
+        </div>
+      </div>
+      @if (appliedTheme()) {
+        <div class="active-theme-badge">
+          <span class="badge-dot"></span>
+          Active: {{ appliedTheme()?.name }}
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <div class="tabs">
+      <button 
+        class="tab" 
+        [class.active]="viewMode() === 'themes'"
+        (click)="setViewMode('themes')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a10 10 0 0 0 0 20 4 4 0 0 0 0-8 4 4 0 0 1 0-8"/>
+        </svg>
+        Themes
+        <span class="tab-count">{{ themes.length }}</span>
+      </button>
+      <button 
+        class="tab" 
+        [class.active]="viewMode() === 'homepages'"
+        (click)="setViewMode('homepages')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        Homepage Templates
+        <span class="tab-count">{{ homepages.length }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-container">
+    <div class="filters">
+      <span class="filter-label">Filter by:</span>
+      @for (category of currentCategories(); track category) {
+        <button 
+          class="filter-btn"
+          [class.active]="activeFilter() === category"
+          (click)="setFilter(category)">
+          {{ category | titlecase }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-container">
+    @if (viewMode() === 'themes') {
+      <div class="cards-grid">
+        @for (theme of filteredThemes(); track theme.id) {
+          <div 
+            class="theme-card"
+            [class.applied]="appliedTheme()?.id === theme.id"
+            [class.selected]="selectedTheme()?.id === theme.id">
+            
+            <!-- Card Image -->
+            <div class="card-image">
+              <img [src]="theme.thumbnail" [alt]="theme.name" loading="lazy">
+              
+              <!-- Overlay Actions -->
+              <div class="card-overlay">
+                <button class="overlay-btn preview-btn" (click)="previewTheme(theme)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  Preview
+                </button>
+                <button 
+                  class="overlay-btn apply-btn"
+                  [class.applied]="appliedTheme()?.id === theme.id"
+                  (click)="confirmApplyTheme(theme)"
+                  [disabled]="appliedTheme()?.id === theme.id">
+                  @if (appliedTheme()?.id === theme.id) {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Applied
+                  } @else {
+                    Apply Theme
+                  }
+                </button>
+              </div>
+
+              <!-- Badges -->
+              @if (theme.isPremium) {
+                <div class="badge badge-premium">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  Premium
+                </div>
+              }
+              @if (appliedTheme()?.id === theme.id) {
+                <div class="badge badge-active">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Active
+                </div>
+              }
+            </div>
+
+            <!-- Card Content -->
+            <div class="card-content">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">{{ theme.name }}</h3>
+                  <p class="card-desc">{{ theme.description }}</p>
+                </div>
+                <span class="category-badge">{{ theme.category }}</span>
+              </div>
+              
+              <!-- Color Swatches -->
+              <div class="color-swatches">
+                <div 
+                  class="swatch" 
+                  [style.background]="theme.colors.primaryColor"
+                  [title]="'Primary: ' + theme.colors.primaryColor">
+                </div>
+                <div 
+                  class="swatch" 
+                  [style.background]="theme.colors.secondaryColor"
+                  [title]="'Secondary: ' + theme.colors.secondaryColor">
+                </div>
+                <div 
+                  class="swatch" 
+                  [style.background]="theme.colors.accentColor"
+                  [title]="'Accent: ' + theme.colors.accentColor">
+                </div>
+                <div 
+                  class="swatch" 
+                  [style.background]="theme.colors.backgroundColor"
+                  [title]="'Background: ' + theme.colors.backgroundColor">
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="cards-grid">
+        @for (homepage of filteredHomepages(); track homepage.id) {
+          <div 
+            class="theme-card"
+            [class.applied]="appliedHomepage()?.id === homepage.id">
+            
+            <!-- Card Image -->
+            <div class="card-image">
+              <img [src]="homepage.thumbnail" [alt]="homepage.name" loading="lazy">
+              
+              <!-- Overlay Actions -->
+              <div class="card-overlay">
+                <button class="overlay-btn preview-btn" (click)="previewHomepage(homepage)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  Preview
+                </button>
+                <button 
+                  class="overlay-btn apply-btn"
+                  [class.applied]="appliedHomepage()?.id === homepage.id"
+                  (click)="confirmApplyHomepage(homepage)"
+                  [disabled]="appliedHomepage()?.id === homepage.id">
+                  @if (appliedHomepage()?.id === homepage.id) {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Applied
+                  } @else {
+                    Apply Layout
+                  }
+                </button>
+              </div>
+
+              @if (appliedHomepage()?.id === homepage.id) {
+                <div class="badge badge-active">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Active
+                </div>
+              }
+            </div>
+
+            <!-- Card Content -->
+            <div class="card-content">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">{{ homepage.name }}</h3>
+                  <p class="card-desc">{{ homepage.description }}</p>
+                </div>
+                <span class="category-badge">{{ homepage.category }}</span>
+              </div>
+              
+              <!-- Sections Preview -->
+              <div class="sections-preview">
+                <span class="sections-label">Sections:</span>
+                <div class="sections-list">
+                  @for (section of homepage.components.slice(0, 4); track section.id) {
+                    <span class="section-tag">{{ getComponentName(section.type) }}</span>
+                  }
+                  @if (homepage.components.length > 4) {
+                    <span class="section-tag more">+{{ homepage.components.length - 4 }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Preview Modal -->
+  @if (showPreviewModal()) {
+    <div class="modal-backdrop" (click)="closePreview()">
+      <div class="modal-content preview-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3>{{ previewingTheme()?.name || previewingHomepage()?.name }}</h3>
+            <p>{{ previewingTheme()?.description || previewingHomepage()?.description }}</p>
+          </div>
+          <div class="modal-actions">
+            @if (previewingTheme()) {
+              <button class="btn btn-primary" (click)="applyTheme(previewingTheme()!)">
+                Apply Theme
+              </button>
+            } @else {
+              <button class="btn btn-primary" (click)="applyHomepage(previewingHomepage()!)">
+                Apply Layout
+              </button>
+            }
+            <button class="btn btn-icon" (click)="closePreview()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body">
+          @if (previewingTheme()) {
+            <div class="preview-grid">
+              <!-- Live Preview -->
+              <div class="preview-section">
+                <h4 class="preview-section-title">Live Preview</h4>
+                <div 
+                  class="live-preview"
+                  [style.background]="previewingTheme()!.colors.backgroundColor">
+                  
+                  <!-- Mini Header -->
+                  <div 
+                    class="preview-header"
+                    [style.background]="previewingTheme()!.header.backgroundColor"
+                    [style.color]="previewingTheme()!.header.textColor"
+                    [style.border-bottom-color]="previewingTheme()!.colors.borderColor">
+                    <span class="preview-logo" [style.font-family]="previewingTheme()!.typography.headingFontFamily">
+                      Store
+                    </span>
+                    <div class="preview-nav">
+                      <span>Home</span>
+                      <span>Shop</span>
+                      <span>About</span>
+                    </div>
+                  </div>
+
+                  <!-- Mini Hero -->
+                  <div 
+                    class="preview-hero"
+                    [style.background]="'linear-gradient(135deg, ' + previewingTheme()!.colors.primaryColor + '15, ' + previewingTheme()!.colors.secondaryColor + '15)'">
+                    <h2 
+                      [style.color]="previewingTheme()!.colors.textPrimary"
+                      [style.font-family]="previewingTheme()!.typography.headingFontFamily">
+                      Welcome
+                    </h2>
+                    <p [style.color]="previewingTheme()!.colors.textSecondary">
+                      Discover amazing products
+                    </p>
+                    <button 
+                      class="preview-btn"
+                      [style.background]="previewingTheme()!.buttons.backgroundColor"
+                      [style.color]="previewingTheme()!.buttons.fontColor"
+                      [style.border-radius.px]="previewingTheme()!.buttons.borderCornerRadius">
+                      Shop Now
+                    </button>
+                  </div>
+
+                  <!-- Mini Products -->
+                  <div class="preview-products">
+                    @for (i of [1,2,3]; track i) {
+                      <div 
+                        class="preview-product"
+                        [style.background]="previewingTheme()!.colors.surfaceColor"
+                        [style.border-color]="previewingTheme()!.colors.borderColor"
+                        [style.border-radius.px]="previewingTheme()!.productCards.borderCornerRadius">
+                        <div 
+                          class="product-image"
+                          [style.background]="'linear-gradient(135deg, ' + previewingTheme()!.colors.primaryColor + '30, ' + previewingTheme()!.colors.secondaryColor + '30)'">
+                        </div>
+                        <div class="product-info">
+                          <span [style.color]="previewingTheme()!.colors.textPrimary">Product {{ i }}</span>
+                          <span [style.color]="previewingTheme()!.colors.primaryColor">$99</span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Mini Footer -->
+                  <div 
+                    class="preview-footer"
+                    [style.background]="previewingTheme()!.footer.backgroundColor"
+                    [style.color]="previewingTheme()!.footer.textColor">
+                    © 2025 Your Store
+                  </div>
+                </div>
+              </div>
+
+              <!-- Theme Details -->
+              <div class="preview-details">
+                <h4 class="preview-section-title">Theme Details</h4>
+                
+                <div class="detail-card">
+                  <h5>Color Palette</h5>
+                  <div class="color-grid">
+                    @for (color of getThemeColors(previewingTheme()!); track color.name) {
+                      <div class="color-item">
+                        <div class="color-box" [style.background]="color.value"></div>
+                        <span class="color-name">{{ color.name }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="detail-card">
+                  <h5>Typography</h5>
+                  <div class="detail-row">
+                    <span>Heading Font</span>
+                    <strong>{{ previewingTheme()!.typography.headingFontFamily }}</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Body Font</span>
+                    <strong>{{ previewingTheme()!.typography.bodyFontFamily }}</strong>
+                  </div>
+                </div>
+
+                <div class="detail-card">
+                  <h5>Components</h5>
+                  <div class="detail-row">
+                    <span>Header Style</span>
+                    <strong>{{ previewingTheme()!.header.style }}</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Card Style</span>
+                    <strong>{{ previewingTheme()!.productCards.style }}</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Button Radius</span>
+                    <strong>{{ previewingTheme()!.buttons.borderCornerRadius }}px</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          } @else if (previewingHomepage()) {
+            <div class="homepage-preview">
+              <div class="sections-timeline">
+                @for (section of previewingHomepage()!.components; track section.id; let i = $index) {
+                  <div class="timeline-item">
+                    <div class="timeline-number">{{ i + 1 }}</div>
+                    <div class="timeline-content">
+                      <h5>{{ getComponentName(section.type) }}</h5>
+                      <p>{{ section.settings['title'] || section.settings['subtitle'] || 'Component section' }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+              
+              <div class="recommended-themes">
+                <h5>Recommended Themes</h5>
+                <div class="theme-suggestions">
+                  @for (themeId of previewingHomepage()!.recommendedThemes; track themeId) {
+                    <div 
+                      class="theme-suggestion"
+                      (click)="selectRecommendedTheme(themeId)">
+                      <div 
+                        class="suggestion-preview"
+                        [style.background]="getThemeById(themeId)?.colors?.primaryColor || '#6366f1'">
+                      </div>
+                      <span>{{ getThemeById(themeId)?.name || 'Theme' }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Confirm Modal -->
+  @if (showConfirmModal()) {
+    <div class="modal-backdrop" (click)="cancelConfirm()">
+      <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+        <div class="confirm-icon">
+          @if (confirmType() === 'theme') {
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a10 10 0 0 0 0 20 4 4 0 0 0 0-8 4 4 0 0 1 0-8"/>
+            </svg>
+          } @else {
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <line x1="3" y1="9" x2="21" y2="9"/>
+            </svg>
+          }
+        </div>
+        <h3>Apply {{ confirmType() === 'theme' ? 'Theme' : 'Template' }}?</h3>
+        <p>
+          @if (confirmType() === 'theme') {
+            This will overwrite your current theme settings including colors, typography, and component styles.
+          } @else {
+            This will replace your current homepage layout with the selected template.
+          }
+        </p>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" (click)="cancelConfirm()">Cancel</button>
+          <button class="btn btn-primary" (click)="executeConfirm()">
+            Apply {{ pendingTheme()?.name || pendingHomepage()?.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -9,10 +9,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 
 import {
   BranchIoBucket,
@@ -20,7 +20,7 @@ import {
   ExportFormat,
   ExportScope,
   columnsFor,
-} from './branch-io.config';
+} from './utils/branch-io.config';
 
 export interface BranchExportData {
   kind: BranchIoKind;
@@ -47,93 +47,8 @@ export interface BranchExportResult {
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="title()"/>
-
-    <div class="bx">
-      <!-- Scope -->
-      <div class="bx__field">
-        <span class="bx__label">{{ 'PRODUCTS.FORM.IO_WHAT_TO_EXPORT' | translate }}</span>
-        @for (opt of scopeOptions(); track opt.value) {
-          <label class="bx__radio" [class.bx__radio--off]="opt.disabled">
-            <input type="radio" name="scope" [value]="opt.value"
-                   [checked]="scope() === opt.value"
-                   [disabled]="opt.disabled"
-                   (change)="scope.set(opt.value)"/>
-            <span>{{ opt.label }}</span>
-            <span class="bx__count">{{ opt.count }}</span>
-          </label>
-        }
-      </div>
-
-      <!-- Format -->
-      <div class="bx__field">
-        <span class="bx__label">{{ 'PRODUCTS.FORM.IO_FORMAT' | translate }}</span>
-        <div class="bx__inline">
-          <label class="bx__radio">
-            <input type="radio" name="fmt" [checked]="format() === 'csv'" (change)="format.set('csv')"/>
-            <span>CSV</span>
-          </label>
-          <label class="bx__radio">
-            <input type="radio" name="fmt" [checked]="format() === 'xlsx'" (change)="format.set('xlsx')"/>
-            <span>Excel (.xlsx)</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Columns -->
-      <div class="bx__field">
-        <span class="bx__label">{{ 'PRODUCTS.FORM.IO_COLUMNS' | translate }}</span>
-        <div class="bx__cols">
-          @for (col of allColumns; track col.key) {
-            <label class="bx__check">
-              <input type="checkbox"
-                     [checked]="isOn(col.key)"
-                     [disabled]="required.includes(col.key)"
-                     (change)="toggle(col.key)"/>
-              <span>{{ col.label | translate }}</span>
-            </label>
-          }
-        </div>
-      </div>
-
-      <p class="bx__note">
-        {{ 'PRODUCTS.FORM.IO_EXPORT_SUMMARY' | translate: { rows: rowCount(), branches: branchCount() } }}
-        @if (kind === 'batches') {
-          <span class="bx__note-strong">{{ 'PRODUCTS.FORM.IO_EXPORT_ID_NOTE' | translate }}</span>
-        } @else {
-          <span class="bx__note-strong">{{ 'PRODUCTS.FORM.IO_EXPORT_SERIAL_NOTE' | translate }}</span>
-        }
-      </p>
-    </div>
-
-    <app-modal-footer>
-      <button type="button" class="btn btn-ghost" (click)="ref.close()">
-        {{ 'COMMON.CANCEL' | translate }}
-      </button>
-      <button type="button" class="btn btn-primary" [disabled]="!rowCount()" (click)="confirm()">
-        {{ 'PRODUCTS.FORM.IO_EXPORT' | translate }}
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .bx { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
-    .bx__field { display: flex; flex-direction: column; gap: 6px; }
-    .bx__label { font-size: 12px; font-weight: 600; color: var(--ui-muted); }
-    .bx__inline { display: flex; gap: 18px; }
-    .bx__radio, .bx__check {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; color: var(--ui-text-3); cursor: pointer; padding: 3px 0;
-    }
-    .bx__radio--off { opacity: .45; cursor: not-allowed; }
-    .bx__count { margin-inline-start: auto; font-size: 12px; color: var(--ui-faint); }
-    .bx__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 14px; }
-    .bx__note {
-      margin: 0; padding: 10px 12px; border-radius: 8px;
-      background: var(--ui-x-eff6ff); color: var(--ui-t-1e40af); font-size: 12px; line-height: 1.6;
-    }
-    .bx__note-strong { display: block; margin-top: 4px; }
-  `],
+  templateUrl: './branch-export-modal.component.html',
+  styleUrl: './branch-export-modal.component.scss',
 })
 export class BranchExportModalComponent {
   data = inject<BranchExportData>(MODAL_DATA);

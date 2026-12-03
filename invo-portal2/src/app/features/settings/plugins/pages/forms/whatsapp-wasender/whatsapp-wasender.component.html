@@ -1,0 +1,43 @@
+<app-plugin-form-shell
+  [title]="'PLUGINS.WHATSAPP.WASENDER_TITLE' | translate"
+  [intro]="'PLUGINS.WHATSAPP.WASENDER_INTRO' | translate"
+  [breadcrumbs]="breadcrumbs()"
+  [loading]="loading()" [saving]="saving()"
+  (save)="save()" (back)="back()">
+
+  <div class="pf-card">
+    <div class="pf-field">
+      <label class="pf-label">{{ 'PLUGINS.WHATSAPP.WASENDER_TOKEN' | translate }}</label>
+      <input class="pf-input" type="password" name="token"
+             [(ngModel)]="plugin.settings.wasender_token"
+             (ngModelChange)="markSecretDirty('wasender_token')"
+             autocomplete="new-password"
+             [placeholder]="isNew ? '' : ('PLUGINS.COMMON.SECRET_KEEP_HINT' | translate)"/>
+      @if (!isNew) { <span class="pf-hint">{{ 'PLUGINS.COMMON.SECRET_KEEP_HINT' | translate }}</span> }
+    </div>
+    <div class="pf-field">
+      <label class="pf-label">{{ 'PLUGINS.SMS.BASE_URL' | translate }}</label>
+      <input class="pf-input" type="text" name="baseUrl"
+             [class.is-invalid]="submitted() && errBaseUrl"
+             [(ngModel)]="plugin.settings.wasender_baseUrl"
+             (ngModelChange)="onChange()" autocomplete="off"/>
+      <span class="pf-hint">{{ 'PLUGINS.WHATSAPP.WASENDER_BASEURL_HINT' | translate }}</span>
+      @if (submitted() && errBaseUrl) {
+        <span class="pf-error">{{ 'PLUGINS.WHATSAPP.ERR_URL' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="pf-card">
+    <div class="pf-toggle-row">
+      <div class="pf-toggle-row__text">
+        <div class="pf-toggle-row__title">{{ 'PLUGINS.COMMON.ENABLE' | translate }}</div>
+        <div class="pf-toggle-row__hint">{{ 'PLUGINS.COMMON.ENABLED_HINT' | translate }}</div>
+      </div>
+      <label class="pf-switch">
+        <input type="checkbox" [(ngModel)]="plugin.settings.enable" (ngModelChange)="markDirty()" name="enable"/>
+        <span class="pf-switch__track"><span class="pf-switch__thumb"></span></span>
+      </label>
+    </div>
+  </div>
+</app-plugin-form-shell>

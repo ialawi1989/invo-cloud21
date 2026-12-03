@@ -1,0 +1,4 @@
+:host { display: block; }
+.pa { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pa__cell { min-width: 150px; }
+.pa__cell--sm { min-width: 110px; }

@@ -1,14 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { FilterConfig, ListQueryParams, MobileCardConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import '../../feedbacks-i18n';
 import { Feedback, RATINGS, ratingColor } from '../../models/feedback.model';
@@ -27,6 +27,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, CommonModule, RouterLink, TranslateModule, ListPageComponent, ListCellTemplateDirective],
   templateUrl: './feedbacks-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './feedbacks-list.component.scss',
 })
 export class FeedbacksListComponent implements OnInit {

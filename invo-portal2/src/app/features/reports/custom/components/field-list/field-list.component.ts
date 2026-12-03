@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -24,6 +24,7 @@ type FieldTypeFilter = 'all' | 'text' | 'number' | 'date';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, CommonModule, FormsModule, NgSelectModule, SearchDropdownComponent],
   templateUrl: './field-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./field-list.component.scss'],
 })
 export class FieldListComponent implements OnChanges {

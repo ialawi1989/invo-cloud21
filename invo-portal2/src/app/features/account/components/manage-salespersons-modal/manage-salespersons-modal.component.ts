@@ -1,15 +1,15 @@
 import '../../account-i18n';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
 
 export interface SalespersonRow { id: string; name: string; email: string; }
 
@@ -24,50 +24,9 @@ const PAGE = 20;
   selector: 'app-manage-salespersons-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, SearchDropdownComponent],
-  template: `
-    <app-modal-header [title]="'DOC_SALES.TITLE' | translate"/>
-    <div class="ms">
-      <div class="ms__bar">
-        <input class="ms__search" type="text" autofocus [placeholder]="'DOC_SALES.SEARCH' | translate"
-          [ngModel]="term()" (ngModelChange)="onTerm($event)"/>
-        <div class="ms__role">
-          <app-search-dropdown [items]="roles()" [displayWith]="roleLabel" [compareWith]="sameRole" [searchable]="false"
-            [value]="role()" (valueChange)="onRole($any($event))" [clearable]="true" [placeholder]="'DOC_SALES.ALL_ROLES' | translate"/>
-        </div>
-        <button type="button" class="ms__new" (click)="createNew()">+ {{ 'DOC_SALES.NEW' | translate }}</button>
-      </div>
-      <div class="ms__scroll" (scroll)="onScroll($event)">
-        <table class="ms__table">
-          <thead><tr><th>{{ 'DOC_SALES.NAME' | translate }}</th><th>{{ 'DOC_SALES.EMAIL' | translate }}</th></tr></thead>
-          <tbody>
-            @for (r of rows(); track r.id) {
-              <tr (click)="ref.close(r)"><td>{{ r.name }}</td><td>{{ r.email }}</td></tr>
-            } @empty {
-              <tr><td colspan="2" class="ms__empty">{{ (loading() ? 'DOC_LINES.LOADING' : 'DOC_SALES.EMPTY') | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
-        @if (loading() && rows().length) { <div class="ms__more">{{ 'DOC_LINES.LOADING' | translate }}</div> }
-      </div>
-    </div>
-  `,
-  styles: [`
-    .ms { width: 100%; box-sizing: border-box; }
-    .ms__bar { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; flex-wrap: wrap; }
-    .ms__search { flex: 1 1 240px; max-width: 360px; border: 1px solid var(--ui-line-strong); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 13.5px; }
-    .ms__search:focus { outline: none; border-color: #2691a4; box-shadow: 0 0 0 3px rgba(38, 145, 164, .12); }
-    .ms__role { flex: 0 1 220px; min-width: 160px; }
-    .ms__new { border: 1px solid #2691a4; background: var(--ui-b-2691a4); color: #fff; border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .ms__new:hover { background: #227d8d; }
-    .ms__scroll { max-height: 52vh; overflow-y: auto; border-top: 1px solid var(--ui-surface-2); }
-    .ms__table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .ms__table th { position: sticky; top: 0; text-align: start; background: var(--ui-x-f8f9fc); color: var(--ui-muted); font-size: 12px; text-transform: uppercase; padding: 10px 20px; }
-    .ms__table td { padding: 12px 20px; border-top: 1px solid var(--ui-surface-2); }
-    .ms__table tbody tr { cursor: pointer; }
-    .ms__table tbody tr:hover td { background: var(--ui-x-f0fafb); }
-    .ms__empty { text-align: center; color: var(--ui-faint); padding: 32px !important; cursor: default; }
-    .ms__more { text-align: center; color: var(--ui-faint); padding: 10px; font-size: 12.5px; }
-  `],
+  templateUrl: './manage-salespersons-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './manage-salespersons-modal.component.scss',
 })
 export class ManageSalespersonsModalComponent implements OnInit {
   ref = inject<ModalRef<SalespersonRow | null>>(MODAL_REF);

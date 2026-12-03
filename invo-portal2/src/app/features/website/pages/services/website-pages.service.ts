@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
-import { PageTypeService } from '../../page-types/page-type.service';
-import { ListingSource } from '../../page-types/page-type.types';
+import { PageTypeService } from '../../page-types/services/page-type.service';
+import { ListingSource } from '../../page-types/models/page-type.types';
 
 /** A storefront page as the dashboard edits it. */
 export interface WebsitePage {

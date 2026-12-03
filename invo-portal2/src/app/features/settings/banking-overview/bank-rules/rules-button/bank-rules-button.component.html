@@ -1,0 +1,7 @@
+<span class="rb">
+  <button type="button" class="btn btn-default" [disabled]="store().inert() || opening()"
+          [appTooltip]="'BANKING_OVERVIEW.BANK_RULES.BUTTON_TIP' | translate" (click)="open()">
+    {{ 'BANKING_OVERVIEW.BANK_RULES.BUTTON' | translate }}
+  </button>
+  @if (store().inert()) { <span class="rb-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.INERT_HINT' | translate }}</span> }
+</span>

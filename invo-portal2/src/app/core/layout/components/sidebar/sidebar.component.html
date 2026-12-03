@@ -1,0 +1,141 @@
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen" [class.settings-mode]="settingsMode.inSettingsMode()">
+
+  @if (settingsMode.inSettingsMode()) {
+    <!-- Settings mode: the app menu is swapped for the settings menu, in the same drawer. -->
+    @defer (on immediate) { <app-settings-nav (navigated)="onSubLinkClick()"/> }
+  } @else {
+
+  <!-- ══ Company identity ══ -->
+  @if (!collapsed) {
+    <div class="company-row" (click)="openSwitcher()">
+      <div class="company-logo">
+        @if (companyLogo()) {
+          <img [src]="companyLogo()" class="company-logo-img" alt="logo" />
+        } @else {
+          <span class="company-logo-initials">{{ companyInitial() }}</span>
+        }
+      </div>
+      <div class="company-info">
+        <p class="company-name">{{ companyService.currentCompanyName() || 'My Company' }}</p>
+        <p class="company-sub">{{ displayName() }}</p>
+      </div>
+      <svg class="company-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </div>
+  } @else {
+    <div class="company-row-collapsed" (click)="openSwitcher()" [appTooltip]="companyService.currentCompanyName()">
+      <div class="company-logo">
+        @if (companyLogo()) {
+          <img [src]="companyLogo()" class="company-logo-img" alt="logo" />
+        } @else {
+          <span class="company-logo-initials">{{ companyInitial() }}</span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ══ Favorites overlay ══ -->
+       <!-- ══ Quick Actions ══ -->
+  @if (qaOpen && !isMobile()) {
+    <app-quick-actions (close)="closeQA()"></app-quick-actions>
+  }
+
+  <!-- ══ Main nav ══ -->
+  <nav class="nav-scroll">
+
+
+    <ul class="menu-list">
+      @for (item of visibleMenuItems(); track item.id) {
+        @if (item.subItems?.length) {
+          <!-- parent with submenu -->
+          <li class="menu-item" [class.divider]="hasDivider(item.id)">
+            <button class="menu-row"
+                    [class.active]="isParentActive(item)"
+                    [class.open]="item.expanded"
+                    (click)="handleParentClick(item, $event)"
+                    [title]="collapsed ? item.label : ''">
+              <span class="menu-icon" [innerHTML]="getIcon(item.icon) | safeHtml"></span>
+              @if (!collapsed) {
+                <span class="menu-label">{{ item.label | translate }}</span>
+                @if (item.badge) {
+                  <span class="badge badge--{{ item.badge.variant }}">{{ item.badge.text }}</span>
+                }
+                <svg class="menu-arrow" [class.open]="item.expanded"
+                     width="14" height="14" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              }
+            </button>
+            @if (!collapsed) {
+              <div class="submenu-wrap" [class.open]="item.expanded" [attr.inert]="item.expanded ? null : ''">
+              <ul class="submenu">
+                @for (sub of item.subItems!; track sub.id) {
+                  @if (subVisible(sub)) {
+                    @if (sub.section) {
+                      <li class="sub-section">{{ sub.section | translate }}</li>
+                    }
+                    <li>
+                      <a [routerLink]="sub.link"
+                         [class.active]="isSubActive(sub)"
+                         class="sub-row"
+                         (click)="onSubLinkClick()">{{ sub.label | translate }}</a>
+                    </li>
+                  }
+                }
+              </ul>
+              </div>
+            }
+          </li>
+        } @else {
+          <!-- leaf item -->
+          <li class="menu-item" [class.divider]="hasDivider(item.id)">
+            <a [routerLink]="item.link"
+               routerLinkActive="active"
+               [routerLinkActiveOptions]="{ exact: item.link === '/dashboard' }"
+               class="menu-row"
+               (click)="handleLeafClick(item)"
+               [title]="collapsed ? item.label : ''">
+              <span class="menu-icon" [innerHTML]="getIcon(item.icon) | safeHtml"></span>
+              @if (!collapsed) {
+                <span class="menu-label">{{ item.label | translate }}</span>
+                @if (item.badge) {
+                  <span class="badge badge--{{ item.badge.variant }}">{{ item.badge.text }}</span>
+                }
+              }
+            </a>
+          </li>
+        }
+      }
+    </ul>
+  </nav>
+
+  <!-- ══ Footer ══ -->
+  @if (!collapsed) {
+    <div class="sidebar-footer">
+      @if (designSiteUrl(); as url) {
+        <!-- The storefront's own theme editor lives on the company's store domain. -->
+        <a [href]="url" target="_blank" rel="noopener" class="design-site-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        {{ 'MENU.DESIGN_SITE' | translate }}
+      </a>
+      } @else {
+        <a routerLink="/page-builder" class="design-site-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        {{ 'MENU.DESIGN_SITE' | translate }}
+      </a>
+      }
+    </div>
+  }
+
+  }
+</aside>
+
+@if (mobileOpen) {
+  <div class="overlay" (click)="closeMobile()"></div>
+}

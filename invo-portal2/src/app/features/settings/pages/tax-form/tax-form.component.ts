@@ -11,13 +11,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { TaxSettingsService } from '../../services/tax-settings.service';

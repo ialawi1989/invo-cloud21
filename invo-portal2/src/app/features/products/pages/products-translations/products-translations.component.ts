@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,9 +6,9 @@ import { map } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ErrorService } from '@core/http/error.service';
+import { ErrorService } from '@core/http/services/error.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
 } from '@shared/components/list-page/directives/list-template.directives';
@@ -28,8 +28,8 @@ import {
   TranslationModalComponent,
   TranslationModalData,
 } from '@shared/components/translation-modal/translation-modal.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -42,7 +42,7 @@ import {
   TranslationEntityDef,
   TranslationFieldDef,
   findTranslationEntity,
-} from './translation-entities';
+} from './utils/translation-entities';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Product types that live in the Products table. Matrix parents are edited on
@@ -78,6 +78,7 @@ type TranslationMap = Record<string, Record<string, string>>;
     TranslateLinkComponent,
   ],
   templateUrl: './products-translations.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './products-translations.component.scss',
 })
 export class ProductsTranslationsComponent implements CanLeaveComponent {

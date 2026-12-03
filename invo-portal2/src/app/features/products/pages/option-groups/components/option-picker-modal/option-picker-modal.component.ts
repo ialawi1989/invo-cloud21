@@ -13,9 +13,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { EntityThumbComponent } from '@shared/components/entity-thumb/entity-thumb.component';
 

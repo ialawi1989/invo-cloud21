@@ -1,0 +1,19 @@
+<app-modal-header [title]="'DOC_LINES.BULK_UPDATE' | translate"/>
+<div class="bu">
+  @if (data.mode === 'account') {
+    <p class="bu__hint">{{ 'DOC_LINES.BULK_ACCOUNT_HINT' | translate }}</p>
+    <label class="bu__label">{{ 'DOC_LINES.CHOOSE_ACCOUNT' | translate }}</label>
+    <app-search-dropdown [items]="data.accounts ?? []" [displayWith]="label" [compareWith]="same"
+      [value]="account()" (valueChange)="account.set($any($event))" [clearable]="false"
+      [placeholder]="'DOC_LINES.SELECT_ACCOUNT' | translate"/>
+  } @else {
+    <p class="bu__hint">{{ 'DOC_LINES.BULK_DISCOUNT_HINT' | translate }}</p>
+    <div class="bu__discount">
+      <app-discount-field [amount]="discount().amount" [percentage]="discount().percentage" (changed)="discount.set($event)"/>
+    </div>
+  }
+</div>
+<app-modal-footer>
+  <button type="button" class="bu__btn bu__btn--primary" [disabled]="!canApply()" (click)="apply()">{{ 'DOC_LINES.UPDATE' | translate }}</button>
+  <button type="button" class="bu__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

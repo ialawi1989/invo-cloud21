@@ -1,11 +1,11 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { ModalService } from '../../shared/modal/modal.service';
-import { QrCodeTwoFaComponent, TwoFaResult, TwoFaModalData } from './components/qr-code-two-fa.component';
-import { TermsAndConditionsComponent, TermsResult, TermsModalData } from './components/terms-and-conditions.component';
+import { AuthService } from '../../core/auth/services/auth.service';
+import { ModalService } from '../../shared/modal/services/modal.service';
+import { QrCodeTwoFaComponent, TwoFaResult, TwoFaModalData } from '../../shared/components/qr-code-two-fa/qr-code-two-fa.component';
+import { TermsAndConditionsComponent, TermsResult, TermsModalData } from './components/terms-and-conditions/terms-and-conditions.component';
 
 type FormMode = 'login' | 'forgetPassword' | 'sendOTP' | 'resetPassword';
 
@@ -23,6 +23,7 @@ function passwordValidator(control: AbstractControl): ValidationErrors | null {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.scss',
 })
 export class LoginComponent implements OnInit {

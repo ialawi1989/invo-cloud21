@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,7 +7,7 @@ import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/d
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 import { CustomFieldsService } from '../../../../settings/services/custom-fields.service';
 
 import { Invoice } from '../../../models/invoice.model';
@@ -15,10 +15,10 @@ import { Bill, BillLine } from '../../../models/bill.model';
 import { DocFormConfig, DocFormService, DocumentFormBase, addDays, ymd } from '../../../services/document-form-base';
 import { DocumentLineEditor } from '../../../services/document-line-editor';
 import { toPurchaseProduct } from '../../../services/purchase-line-editor';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent, SupplierMini } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { SupplierQuickCreateModalComponent } from '../../../suppliers/components/supplier-quick-create-modal/supplier-quick-create-modal.component';
@@ -64,6 +64,7 @@ function mapCustomFieldValues(values: Record<string, any> | null | undefined, fr
     DocFormShellComponent, DocSupplierSectionComponent, SearchDropdownComponent, DatePickerComponent, SegmentedToggleComponent, BillTotalsComponent,
     DocLinesTableComponent, DocAttachmentsCardComponent, EntityCustomFieldsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bill-form.component.html',
 })
 export class BillFormComponent extends DocumentFormBase {

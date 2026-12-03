@@ -8,10 +8,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
 import { ReceiptBuilderService } from '../../../services/receipt-builder.service';
 
@@ -43,96 +43,8 @@ export interface RenameTemplateModalData {
     ModalFooterComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="'RECEIPT_BUILDER.RENAME.TITLE' | translate" />
-
-    <div class="body">
-      <label for="rt-name" class="lbl">{{ 'RECEIPT_BUILDER.NAME' | translate }}</label>
-      <input
-        id="rt-name"
-        type="text"
-        class="input"
-        [class.input--invalid]="error()"
-        [ngModel]="name()"
-        (ngModelChange)="name.set($event); error.set('')"
-        [disabled]="busy()"
-        [placeholder]="'RECEIPT_BUILDER.NAME_PLACEHOLDER' | translate"
-        autofocus
-      />
-
-      @if (error()) {
-        <p class="err">{{ error() }}</p>
-      }
-    </div>
-
-    <app-modal-footer>
-      <button type="button" class="btn-cancel" (click)="ref.dismiss()" [disabled]="busy()">
-        {{ 'COMMON.CANCEL' | translate }}
-      </button>
-      <button type="button" class="btn-confirm" (click)="save()" [disabled]="busy() || !canSave()">
-        @if (busy()) {
-          <span class="spinner"></span>
-        }
-        {{ 'COMMON.SAVE' | translate }}
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .body  { padding: 20px 24px; }
-    .lbl   {
-      display: block;
-      margin: 0 0 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ui-text-4);
-    }
-
-    .input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--ui-line);
-      border-radius: 8px;
-      background: var(--ui-surface);
-      font: inherit;
-      font-size: 14px;
-      color: var(--ui-text);
-      transition: border-color 120ms ease, box-shadow 120ms ease;
-
-      &:focus {
-        outline: none;
-        border-color: var(--color-brand-500);
-        box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.12);
-      }
-      &--invalid { border-color: #ef4444; }
-    }
-
-    .err { margin: 8px 0 0; font-size: 12px; color: var(--ui-red-text); }
-
-    .btn-cancel {
-      padding: 9px 20px; background: var(--ui-surface-2); border: 1px solid var(--ui-line);
-      border-radius: 8px; font-size: 13px; cursor: pointer;
-      &:hover:not(:disabled) { background: var(--ui-line); }
-      &:disabled { opacity: 0.5; cursor: not-allowed; }
-    }
-
-    .btn-confirm {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 9px 24px; background: #32acc1; color: #fff;
-      border: none; border-radius: 8px; font-size: 13px;
-      font-weight: 600; cursor: pointer;
-      &:hover:not(:disabled) { background: #2b95a8; }
-      &:disabled { opacity: 0.5; cursor: not-allowed; }
-    }
-
-    .spinner {
-      width: 14px; height: 14px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.4);
-      border-top-color: var(--ui-surface);
-      animation: rt-spin .8s linear infinite;
-    }
-    @keyframes rt-spin { to { transform: rotate(360deg); } }
-  `],
+  templateUrl: './rename-template-modal.component.html',
+  styleUrl: './rename-template-modal.component.scss',
 })
 export class RenameTemplateModalComponent {
   private service = inject(ReceiptBuilderService);

@@ -1,12 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { ListQueryParams, MobileCardConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import '../../branch-payments-i18n';
 import { BranchRow } from '../../models/branch-payments.model';
@@ -20,6 +20,7 @@ import { BranchPaymentsService } from '../../services/branch-payments.service';
   selector: 'app-branch-payments-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListRowActionsDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './branch-payments-list.component.html',
 })
 export class BranchPaymentsListComponent implements OnInit {

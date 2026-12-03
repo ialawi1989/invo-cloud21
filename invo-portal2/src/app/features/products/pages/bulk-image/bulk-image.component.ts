@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,9 +6,9 @@ import { map } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ErrorService } from '@core/http/error.service';
+import { ErrorService } from '@core/http/services/error.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import {
   FilterConfig,
@@ -16,12 +16,12 @@ import {
   MobileCardConfig,
   TableColumn,
 } from '@shared/components/list-page/interfaces/list-page.types';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   MediaPickerConfig,
   MediaPickerModalComponent,
-} from '@features/settings/media/components/media-picker/media-picker-modal.component';
+} from '@features/../shared/components/media-picker/media-picker-modal.component';
 import { Media } from '@features/settings/media/models/media.model';
 
 import { ProductsService } from '../../services/products.service';
@@ -50,6 +50,7 @@ export interface AssignedImage {
   standalone: true,
   imports: [TooltipDirective, CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective],
   templateUrl: './bulk-image.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bulk-image.component.scss',
 })
 export class BulkImageComponent implements CanLeaveComponent {

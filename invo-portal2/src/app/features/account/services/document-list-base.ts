@@ -3,11 +3,11 @@ import { Router } from '@angular/router';
 import * as XLSX from 'xlsx';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { BulkActionConfig, FilterConfig, ListQueryParams, SearchConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { LogsDrawerComponent, LogsDrawerData } from '@shared/components/logs-drawer/logs-drawer.component';

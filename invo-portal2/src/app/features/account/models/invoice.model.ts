@@ -1,7 +1,7 @@
 import Decimal from 'decimal.js';
 import { MathUtils } from '@core/math/math-helpers';
 import { applySubItemsPricing, hasSubItemsPrice } from '../services/sub-items-pricing';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { CustomerAddress } from '../customers/models/customer.model';
 import { TaxDetails, TaxLineModel } from './tax.model';
 

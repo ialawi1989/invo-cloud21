@@ -1,0 +1,10 @@
+<app-modal-header [title]="'BLOG.COMPOSER.POLL_MODAL_TITLE' | translate"
+                  [subtitle]="'BLOG.COMPOSER.POLL_MODAL_SUB' | translate" />
+<div class="pm__body">
+  @for (t of types; track t.id) {
+    <button type="button" class="pm__tile" (click)="ref.close(t.id)">
+      <span class="pm__thumb" [innerHTML]="t.thumb"></span>
+      <span class="pm__name">{{ t.name | translate }}</span>
+    </button>
+  }
+</div>

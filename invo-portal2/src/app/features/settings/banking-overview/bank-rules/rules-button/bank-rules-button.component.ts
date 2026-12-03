@@ -4,11 +4,11 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
-import { BankRulesStore } from '../bank-rules.store';
-import { RuleLinesSnapshot } from '../rule-lines';
-import { companyDp } from '../bank-rules-scope';
+import { BankRulesStore } from '../utils/bank-rules.store';
+import { RuleLinesSnapshot } from '../utils/rule-lines';
+import { companyDp } from '../utils/bank-rules-scope';
 import type { RulesManagerData } from '../rules-manager/rules-manager-dialog.component';
 
 /**
@@ -19,20 +19,9 @@ import type { RulesManagerData } from '../rules-manager/rules-manager-dialog.com
   selector: 'app-bank-rules-button',
   standalone: true,
   imports: [CommonModule, TranslateModule, TooltipDirective],
-  changeDetection: ChangeDetectionStrategy.Default,
-  template: `
-    <span class="rb">
-      <button type="button" class="btn btn-default" [disabled]="store().inert() || opening()"
-              [appTooltip]="'BANKING_OVERVIEW.BANK_RULES.BUTTON_TIP' | translate" (click)="open()">
-        {{ 'BANKING_OVERVIEW.BANK_RULES.BUTTON' | translate }}
-      </button>
-      @if (store().inert()) { <span class="rb-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.INERT_HINT' | translate }}</span> }
-    </span>
-  `,
-  styles: [`
-    .rb { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .rb-hint { font-size: 12px; color: var(--ui-muted); }
-  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './bank-rules-button.component.html',
+  styleUrl: './bank-rules-button.component.scss',
 })
 export class BankRulesButtonComponent {
   readonly store = input.required<BankRulesStore>();

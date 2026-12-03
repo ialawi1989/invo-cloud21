@@ -3,7 +3,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { DEFAULT_SERVICE_ICON } from '../../models/service-request.model';
 import { EmojiIconComponent } from '@shared/components/emoji-icon/emoji-icon.component';
-import { EMOJI_ICON_CATEGORIES, emojiIconFor } from '@shared/components/emoji-icon/emoji-icon-set';
+import { EMOJI_ICON_CATEGORIES, emojiIconFor } from '@shared/components/emoji-icon/utils/emoji-icon-set';
 
 const PER_PAGE = 48;
 

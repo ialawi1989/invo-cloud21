@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -25,6 +25,7 @@ import { SignaturePadComponent } from '@shared/components/signature-pad/signatur
   standalone: true,
   imports: [CommonModule, TranslateModule, EmptyStateComponent, SegmentedToggleComponent, EInvoicePaperComponent, SignaturePadComponent],
   templateUrl: './e-invoice-signature.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../../e-invoice-public.scss',
 })
 export class EInvoiceSignatureComponent implements OnInit {

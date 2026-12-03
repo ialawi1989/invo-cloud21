@@ -21,30 +21,7 @@ const EMPTY: RefundsVoids = { refundCount: 0, refundTotal: 0, voidCount: 0, void
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.RV_SUB"
-      [loading]="res.loading()"
-      [error]="res.failed()"
-      skeletonHeight="130px"
-      (retry)="res.retry()">
-
-      <div class="rv">
-        <div class="rv__tile rv__tile--refund">
-          <div class="rv__value">{{ d().refundTotal | mycurrency }}</div>
-          <div class="rv__label">{{ 'DASHBOARD.RV_REFUNDS' | translate }}</div>
-          <div class="rv__count">{{ d().refundCount }} {{ 'DASHBOARD.RV_COUNT' | translate }}</div>
-        </div>
-        <div class="rv__tile rv__tile--void">
-          <div class="rv__value">{{ d().voidTotal | mycurrency }}</div>
-          <div class="rv__label">{{ 'DASHBOARD.RV_VOIDS' | translate }}</div>
-          <div class="rv__count">{{ d().voidCount }} {{ 'DASHBOARD.RV_COUNT' | translate }}</div>
-        </div>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './refunds-voids.component.html',
   styleUrl: './refunds-voids.component.scss',
 })
 export class RefundsVoidsWidgetComponent {

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -7,10 +7,10 @@ import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
 import { ReportApiFilter } from '../../models/report.model';
-import { ProductVsServiceData, ProductVsServiceRecord, SalesByProductVsServiceService } from './sales-by-product-vs-service.service';
+import { ProductVsServiceData, ProductVsServiceRecord, SalesByProductVsServiceService } from './services/sales-by-product-vs-service.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
 
@@ -32,6 +32,7 @@ interface Group { serviceId: string; serviceName: string; first: ProductVsServic
   standalone: true,
   imports: [ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-product-vs-service.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-product-vs-service.component.scss',
 })
 export class SalesByProductVsServiceComponent {

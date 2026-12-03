@@ -1,0 +1,74 @@
+<!-- Header -->
+<div class="fm-head">
+  <button class="fm-back" (click)="ref.dismiss()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    All fields
+  </button>
+  <button class="fm-close" (click)="ref.dismiss()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- Body -->
+<div class="fm-body">
+
+  <!-- Select field -->
+  <div>
+    <p class="fm-label">Select field</p>
+    <div class="field-sel-wrap">
+      <button class="field-sel-btn" (click)="fieldDdOpen = !fieldDdOpen">
+        <span class="fsi">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="iconHtml(selectedField().type)"></svg>
+        </span>
+        <span class="fsi-name">{{ selectedField().name }}</span>
+        <svg class="fsi-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      @if (fieldDdOpen) {
+        <div class="field-dd">
+          @for (f of data.fields; track f.id) {
+            <div class="fdd-opt" [class.sel]="filterField === f.key" (click)="selectField(f.key)">
+              <span class="fsi">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="iconHtml(f.type)"></svg>
+              </span>
+              {{ f.name }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Choose a condition -->
+  <div>
+    <p class="fm-label">Choose a condition</p>
+    <select class="cond-sel" [(ngModel)]="filterCond">
+      @for (c of conditions; track c.value) {
+        <option [value]="c.value">{{ c.label }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Enter a value -->
+  @if (filterCond !== 'empty' && filterCond !== 'not-empty') {
+    <div>
+      <p class="fm-label">Enter a value</p>
+      <input class="val-input" [(ngModel)]="filterValue" placeholder=""/>
+    </div>
+  }
+
+  <!-- Note -->
+  <div class="fm-note">
+    <strong>Note:</strong> Collection filters won't apply to the item order on site pages.
+    <a href="#">Learn more about filters</a>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="fm-foot">
+  @if (data.current) {
+    <button class="btn btn-remove" (click)="ref.close(null)">Remove filter</button>
+  }
+  <button class="btn btn-cancel" (click)="ref.dismiss()">Cancel</button>
+  <button class="btn btn-primary" (click)="apply()">Add Filter</button>
+</div>

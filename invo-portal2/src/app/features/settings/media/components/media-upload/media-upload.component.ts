@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 
 import { MediaService } from '../../services/media.service';
 import { FileUploadItem, Media, IMediaUploadConfig } from '../../models/media.model';
 import { UploadToastService } from '../../../../../shared/components/upload-toast';
-import { ModalService } from '../../../../../shared/modal/modal.service';
+import { ModalService } from '../../../../../shared/modal/services/modal.service';
 import { ImageEditorModalComponent, ImageEditorModalData } from '../../../../../shared/components/image-editor';
 
 /**
@@ -24,6 +24,7 @@ import { ImageEditorModalComponent, ImageEditorModalData } from '../../../../../
   standalone: true,
   imports: [CommonModule],
   templateUrl: './media-upload.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./media-upload.component.scss']
 })
 export class MediaUploadComponent implements OnInit, OnDestroy {

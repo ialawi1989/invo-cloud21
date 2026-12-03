@@ -1,0 +1,6 @@
+@if (offer(); as o) {
+  <span class="rc">
+    <span class="rc-badge" [appTooltip]="tip(o)">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.BADGE' | translate }} <bdi dir="auto">{{ o.rule.name }}</bdi></span>
+    <button type="button" class="rc-btn" [disabled]="flow().busy()" (click)="create(o)">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CREATE' | translate }}</button>
+  </span>
+}

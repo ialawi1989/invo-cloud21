@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { ProductsService } from '../../../../services/products.service';
 import { Product } from '../../../../models/product-form.model';
@@ -20,7 +20,7 @@ import {
   PickProductModalComponent,
   PickProductModalData,
   PickProductResult,
-} from '../pick-product-modal/pick-product-modal.component';
+} from '../../../../../../shared/components/pick-product-modal/pick-product-modal.component';
 
 /**
  * alt-product

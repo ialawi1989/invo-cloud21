@@ -1,0 +1,37 @@
+<app-modal-header [title]="'Change the draft language'" />
+
+<div class="cl__body">
+  <p class="cl__hint">
+    This draft is currently set as <strong>{{ currentLabel() }}</strong>.
+    Change the language to:
+  </p>
+  @if (options().length === 0) {
+    <p class="cl__empty">
+      No other languages are configured. Add them in Blog Settings first.
+    </p>
+  } @else {
+    <ul class="cl__list">
+      @for (opt of options(); track opt.code) {
+        <li>
+          <label class="cl__row" [class.is-on]="picked() === opt.code">
+            <input type="radio" name="lang"
+                   [value]="opt.code"
+                   [checked]="picked() === opt.code"
+                   (change)="picked.set(opt.code)"/>
+            <span class="cl__flag">{{ opt.flag }}</span>
+            <span class="cl__label">{{ opt.label }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<app-modal-footer>
+  <button class="cl__btn cl__btn--ghost" (click)="ref.dismiss()">Cancel</button>
+  <button class="cl__btn cl__btn--primary"
+          [disabled]="!picked() || picked() === data.current"
+          (click)="confirm()">
+    Change
+  </button>
+</app-modal-footer>

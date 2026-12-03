@@ -1,0 +1,12 @@
+@if (variant() === 'row') {
+  <div class="sk-rows">
+    @for (_ of rangeArr(); track $index) {
+      <div class="sk sk--block sk--row"></div>
+    }
+  </div>
+} @else {
+  <div [class]="'sk sk--' + variant()"
+       [style.width]="width()"
+       [style.height]="height()"
+       [style.border-radius]="rounded() ? '50%' : null"></div>
+}

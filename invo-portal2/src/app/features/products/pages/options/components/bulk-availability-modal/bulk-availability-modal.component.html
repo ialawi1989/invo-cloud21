@@ -1,0 +1,39 @@
+<app-modal-header [title]="'PRODUCTS.OPTIONS.AVAILABILITY.PERFORM_CHANGE' | translate"/>
+
+<div class="bam__body">
+  <p class="bam__scope">
+    {{ 'COMMON.SELECTED_COUNT' | translate:{ count: data.count } }}
+  </p>
+
+  <div class="bam__field">
+    <div class="bam__label">
+      <span>{{ 'PRODUCTS.OPTIONS.AVAILABILITY.BRANCHES' | translate }}</span>
+      <button type="button" class="bam__link" (click)="toggleAll()">
+        {{ (allPicked() ? 'COMMON.CLEAR_ALL' : 'COMMON.SELECT_ALL') | translate }}
+      </button>
+    </div>
+    <app-search-dropdown
+      [items]="data.branches"
+      [displayWith]="display"
+      [compareWith]="compare"
+      [value]="picked()"
+      [multiple]="true"
+      [searchable]="true"
+      [placeholder]="'PRODUCTS.OPTIONS.AVAILABILITY.PICK_BRANCHES' | translate"
+      (valueChange)="onBranch($event)"/>
+  </div>
+
+  <!-- Deliberately a checkbox, not a toggle: it sets the exact state the
+       grid cells will take, and those cells are checkboxes. Two affordances
+       for one concept in the same flow reads as two different things. -->
+  <label class="bam__check">
+    <input type="checkbox" [checked]="available()"
+           (change)="available.set($any($event.target).checked)"/>
+    <span>{{ 'PRODUCTS.OPTIONS.AVAILABILITY.AVAILABLE' | translate }}</span>
+  </label>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn btn-ghost" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="btn btn-primary" [disabled]="picked().length === 0" (click)="apply()">{{ 'PRODUCTS.OPTIONS.AVAILABILITY.APPLY' | translate }}</button>
+</app-modal-footer>

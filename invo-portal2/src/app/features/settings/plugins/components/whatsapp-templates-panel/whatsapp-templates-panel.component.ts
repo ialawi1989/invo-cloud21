@@ -12,7 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { PluginService } from '../../services/plugin.service';
 
 /** A local (system) notification template that can be synced to the

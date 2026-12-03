@@ -56,28 +56,28 @@ export const BLOG_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'blogSecurity.actions.manageCategories.access' },
     loadComponent: () =>
-      import('./pages/taxonomies/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
+      import('./pages/taxonomies/taxonomy-edit/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
   },
   {
     path: 'categories/:id/edit',
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'blogSecurity.actions.manageCategories.access' },
     loadComponent: () =>
-      import('./pages/taxonomies/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
+      import('./pages/taxonomies/taxonomy-edit/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
   },
   {
     path: 'tags/new',
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'blogSecurity.actions.manageCategories.access' },
     loadComponent: () =>
-      import('./pages/taxonomies/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
+      import('./pages/taxonomies/taxonomy-edit/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
   },
   {
     path: 'tags/:id/edit',
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'blogSecurity.actions.manageCategories.access' },
     loadComponent: () =>
-      import('./pages/taxonomies/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
+      import('./pages/taxonomies/taxonomy-edit/taxonomy-edit.component').then(m => m.TaxonomyEditComponent),
   },
 
   // ── Analytics ─────────────────────────────────────────────────────────
@@ -102,14 +102,14 @@ export const BLOG_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     data: { pageWidth: 'form', permissionPath: 'blogSecurity.actions.moderateComments.access' },
     loadComponent: () =>
-      import('./pages/moderation-rules/moderation-rule-form.component').then(m => m.ModerationRuleFormComponent),
+      import('./pages/moderation-rules/moderation-rule-form/moderation-rule-form.component').then(m => m.ModerationRuleFormComponent),
   },
   {
     path: 'comments/rules/:id/edit',
     canActivate: [translationsLoaded, privilegeGuard],
     data: { pageWidth: 'form', permissionPath: 'blogSecurity.actions.moderateComments.access' },
     loadComponent: () =>
-      import('./pages/moderation-rules/moderation-rule-form.component').then(m => m.ModerationRuleFormComponent),
+      import('./pages/moderation-rules/moderation-rule-form/moderation-rule-form.component').then(m => m.ModerationRuleFormComponent),
   },
 
   // ── Comments ──────────────────────────────────────────────────────────

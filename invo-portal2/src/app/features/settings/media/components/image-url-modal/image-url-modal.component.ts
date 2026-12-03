@@ -1,10 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/modal.tokens';
-import { ModalRef } from '../../../../../shared/modal/modal.service';
-import { ModalHeaderComponent } from '../../../../../shared/modal/modal-header.component';
-import { ModalFooterComponent } from '../../../../../shared/modal/modal-footer.component';
+import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/utils/modal.tokens';
+import { ModalRef } from '../../../../../shared/modal/services/modal.service';
+import { ModalHeaderComponent } from '../../../../../shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '../../../../../shared/modal/modal-footer/modal-footer.component';
 import { SpinnerComponent } from '../../../../../shared/components/spinner';
 import { MediaService } from '../../services/media.service';
 import { Media } from '../../models/media.model';
@@ -26,81 +26,9 @@ export interface UrlModalConfig {
   selector: 'app-image-url-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, ModalHeaderComponent, ModalFooterComponent, SpinnerComponent],
-  template: `
-    <app-modal-header [title]="config?.title || 'Add image link (URL)'" />
-
-    <div class="body">
-      <label class="label">{{ config?.label || 'Image URL' }}</label>
-      <input
-        type="url"
-        class="input"
-        [placeholder]="config?.placeholder || 'https://example.com/image.jpg'"
-        [(ngModel)]="url"
-        (keydown.enter)="save()"
-        [disabled]="uploading()"
-        autofocus />
-      @if (url() && !isValidUrl()) {
-        <p class="error">Please enter a valid URL</p>
-      }
-      @if (uploadError()) {
-        <p class="error">{{ uploadError() }}</p>
-      }
-
-      <!-- Preview -->
-      @if (url() && isValidUrl() && !uploadError()) {
-        <div class="preview">
-          <img [src]="url()" (error)="onPreviewError()" alt="Preview" />
-        </div>
-      }
-    </div>
-
-    <app-modal-footer>
-      <button class="btn-cancel" (click)="ref.dismiss()" [disabled]="uploading()">Cancel</button>
-      <button class="btn-save" [disabled]="!url() || !isValidUrl() || uploading()" (click)="save()">
-        @if (uploading()) {
-          <app-spinner size="xs" />
-          Uploading…
-        } @else {
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path d="M5 13l4 4L19 7"/>
-          </svg>
-          Save
-        }
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .body { padding: 20px 24px; }
-    .label { display: block; font-size: 13px; font-weight: 500; color: var(--ui-text-3); margin-bottom: 6px; }
-    .input {
-      width: 100%; height: 42px; border: 1px solid var(--ui-line); border-radius: 8px;
-      padding: 0 14px; font-size: 14px; font-family: inherit; color: var(--ui-text);
-      background: var(--ui-field); outline: none; box-sizing: border-box;
-    }
-    .input:focus { border-color: var(--color-brand-500); box-shadow: 0 0 0 3px rgba(50,172,193,.12); }
-    .input:disabled { opacity: .6; cursor: not-allowed; }
-    .error { font-size: 12px; color: var(--ui-red-text); margin: 6px 0 0; }
-    .preview {
-      margin-top: 12px; border: 1px solid var(--ui-line); border-radius: 8px;
-      overflow: hidden; max-height: 200px; display: flex;
-      align-items: center; justify-content: center; background: var(--ui-surface-1);
-    }
-    .preview img { max-width: 100%; max-height: 200px; object-fit: contain; }
-    .btn-cancel {
-      padding: 9px 20px; background: var(--ui-surface-2); border: 1px solid var(--ui-line);
-      border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit;
-    }
-    .btn-cancel:hover { background: var(--ui-line); }
-    .btn-cancel:disabled { opacity: .6; cursor: not-allowed; }
-    .btn-save {
-      padding: 9px 24px; background: var(--color-brand-600); color: #fff;
-      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
-      cursor: pointer; font-family: inherit;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .btn-save:hover { background: var(--color-brand-700); }
-    .btn-save:disabled { opacity: .5; cursor: not-allowed; }
-  `]
+  templateUrl: './image-url-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './image-url-modal.component.scss'
 })
 export class ImageUrlModalComponent {
   ref = inject<ModalRef<Media | undefined>>(MODAL_REF);

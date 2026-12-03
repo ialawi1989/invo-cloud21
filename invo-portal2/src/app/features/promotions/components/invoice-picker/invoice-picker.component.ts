@@ -12,18 +12,7 @@ import { InvoiceInfo, PromotionsAccountingService } from '../../services/promoti
   standalone: true,
   imports: [SearchDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-search-dropdown
-      [loadFn]="load"
-      [pageSize]="5"
-      [displayWith]="display"
-      [compareWith]="compare"
-      [clearable]="true"
-      [searchable]="true"
-      [placeholder]="placeholder()"
-      [value]="value()"
-      (valueChange)="onChange($any($event))"/>
-  `,
+  templateUrl: './invoice-picker.component.html',
 })
 export class InvoicePickerComponent {
   private accounting = inject(PromotionsAccountingService);

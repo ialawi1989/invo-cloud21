@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /** What the user picks in the Image Display settings page. */
 export interface ImageDisplaySettings {

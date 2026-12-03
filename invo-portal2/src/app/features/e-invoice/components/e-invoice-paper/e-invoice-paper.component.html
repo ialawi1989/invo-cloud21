@@ -1,0 +1,12 @@
+<div class="eip__zoom">
+  <label>{{ 'EINVOICE.ZOOM' | translate }}</label>
+  <div class="eip__slider">
+    <app-range-slider [range]="false" [floor]="40" [ceiling]="150" [step]="1" unit="%"
+      [value]="zoom()" (valueChange)="onZoom($any($event))"/>
+  </div>
+</div>
+<div class="eip__viewer" #viewer>
+  <div class="eip__scale" [style.zoom]="zoom() / 100">
+    <app-document-paper [template]="template()" [data]="data()"/>
+  </div>
+</div>

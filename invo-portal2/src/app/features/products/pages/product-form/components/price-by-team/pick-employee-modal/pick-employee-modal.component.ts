@@ -13,10 +13,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ApiService } from '@core/http/services/api.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 
 export interface PickedEmployee {
   id:    string;

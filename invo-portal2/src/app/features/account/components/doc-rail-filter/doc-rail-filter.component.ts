@@ -19,54 +19,8 @@ export interface DocRailFilterOption { value: string | null; label: string; }
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, OverlayModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="drf" #wrap>
-      <button type="button" class="drf__trigger" (click)="toggle()">
-        <span class="drf__label">{{ currentLabel() }}</span>
-        <svg class="drf__chev" [class.drf__chev--open]="open()" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-
-      <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="wrap" [cdkConnectedOverlayOpen]="open()"
-        [cdkConnectedOverlayPositions]="positions" (backdropClick)="open.set(false)" [cdkConnectedOverlayHasBackdrop]="true" cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop">
-        <div class="drf__panel" [style.width.px]="wrap.offsetWidth < 220 ? 220 : wrap.offsetWidth">
-          <div class="drf__search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" [(ngModel)]="term" [placeholder]="'COMMON.SEARCH' | translate" autofocus/>
-          </div>
-          <div class="drf__list">
-            @for (o of visible(); track o.value) {
-              <div class="drf__row" [class.is-active]="o.value === value()" (click)="pick(o)">
-                <span>{{ o.label }}</span>
-                <button type="button" class="drf__star" [class.is-fav]="isFav(o.value)" (click)="toggleFav($event, o.value)" [attr.aria-label]="'DOC_VIEW.FAVORITE' | translate">
-                  <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="isFav(o.value) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                </button>
-              </div>
-            } @empty {
-              <div class="drf__empty">{{ 'DOC_VIEW.NO_RECORDS' | translate }}</div>
-            }
-          </div>
-        </div>
-      </ng-template>
-    </div>
-  `,
-  styles: [`
-    .drf { display: inline-block; min-width: 0; }
-    .drf__trigger { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; max-width: 100%; }
-    .drf__label { font-size: 14px; font-weight: 700; color: var(--ui-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .drf__chev { color: var(--ui-muted); transition: transform .15s ease; flex: 0 0 auto; }
-    .drf__chev--open { transform: rotate(180deg); }
-    .drf__panel { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .12); overflow: hidden; }
-    .drf__search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--ui-surface-2); color: var(--ui-faint); }
-    .drf__search input { flex: 1; border: 0; outline: none; font: inherit; font-size: 13.5px; color: var(--ui-text); background-color: var(--ui-bare-bg); }
-    .drf__list { max-height: 320px; overflow-y: auto; padding: 6px 0; }
-    .drf__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; font-size: 13.5px; color: var(--ui-brand-text); cursor: pointer;
-      &:hover { background: var(--ui-surface-1); }
-      &.is-active { background: var(--ui-x-e6f4f6); font-weight: 600; } }
-    .drf__star { border: 0; background: none; padding: 2px; color: #cbd5e1; cursor: pointer; display: inline-flex;
-      &:hover { color: var(--ui-faint); }
-      &.is-fav { color: #f59e0b; } }
-    .drf__empty { padding: 16px; text-align: center; color: var(--ui-faint); font-size: 13px; }
-  `],
+  templateUrl: './doc-rail-filter.component.html',
+  styleUrl: './doc-rail-filter.component.scss',
 })
 export class DocRailFilterComponent {
   private options_ = inject(EmployeeOptionsService);

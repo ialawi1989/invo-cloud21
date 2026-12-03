@@ -14,14 +14,13 @@
     "target": "ES2022",
     "module": "preserve",
 
-    // ✅ ADD THESE LINES:
-    "baseUrl": "./",
     "paths": {
-      "@core/*": ["src/app/core/*"],
-      "@shared/*": ["src/app/shared/*"],
-      "@features/*": ["src/app/features/*"],
-      "@environments/*": ["src/environments/*"],
-      "@store/*": ["src/app/store/*"]
+      "src/*": ["./src/*"],
+      "@core/*": ["./src/app/core/*"],
+      "@shared/*": ["./src/app/shared/*"],
+      "@features/*": ["./src/app/features/*"],
+      "@environments/*": ["./src/environments/*"],
+      "@store/*": ["./src/app/store/*"]
     }
   },
   "angularCompilerOptions": {

@@ -1,0 +1,27 @@
+<app-modal-header [title]="'APPOINTMENTS.STAFF' | translate" />
+
+<div class="sf">
+  <div class="sf__tools">
+    <input class="sf__search" type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+      [placeholder]="'APPOINTMENTS.STAFF_FILTER.SEARCH' | translate" />
+    <button type="button" class="sf__link" (click)="setAll(true)">{{ 'APPOINTMENTS.STAFF_FILTER.SELECT_ALL' | translate }}</button>
+    <button type="button" class="sf__link" (click)="setAll(false)">{{ 'APPOINTMENTS.STAFF_FILTER.CLEAR' | translate }}</button>
+  </div>
+
+  <ul class="sf__list">
+    @for (emp of filtered(); track emp.id) {
+      <li>
+        <label class="sf__row">
+          <input type="checkbox" [checked]="!hidden().has(emp.id)" (change)="toggle(emp.id)" />
+          <span class="sf__dot" [style.background]="color(emp.id)"></span>
+          <span class="sf__name">{{ emp.name }}</span>
+        </label>
+      </li>
+    }
+  </ul>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="sf__btn" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="sf__btn sf__btn--primary" (click)="apply()">{{ 'APPOINTMENTS.STAFF_FILTER.APPLY' | translate }}</button>
+</app-modal-footer>

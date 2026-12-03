@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
-import { ApiErrorException } from '@core/http/api.service';
+import { ApiErrorException } from '@core/http/services/api.service';
 import en from '../i18n/en.json';
 import ar from '../i18n/ar.json';
 import {

@@ -1,0 +1,4 @@
+:host { display: inline-block; }
+.pec-btn { padding: 3px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface-2); font-size: 11px; font-weight: 600; color: var(--ui-text); cursor: pointer; white-space: nowrap; }
+.pec-btn:hover:not(:disabled) { background: var(--ui-line); }
+.pec-btn:disabled { opacity: .5; cursor: not-allowed; }

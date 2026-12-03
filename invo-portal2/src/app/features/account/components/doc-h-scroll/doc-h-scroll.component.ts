@@ -18,19 +18,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   // A custom element is inline by default; the wrapper needs a width to scroll within.
   host: { class: 'block min-w-0 max-w-full' },
-  template: `
-    <div class="relative">
-      <div #scroller style="overflow-x: auto; scrollbar-width: thin;" (scroll)="update()">
-        <ng-content />
-      </div>
-      <div class="pointer-events-none absolute inset-y-0 start-0 w-8 transition-opacity duration-150
-                  bg-gradient-to-r rtl:bg-gradient-to-l from-slate-900/15 to-transparent"
-        [style.opacity]="atStart() ? 0 : 1" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-y-0 end-0 w-8 transition-opacity duration-150
-                  bg-gradient-to-l rtl:bg-gradient-to-r from-slate-900/15 to-transparent"
-        [style.opacity]="atEnd() ? 0 : 1" aria-hidden="true"></div>
-    </div>
-  `,
+  templateUrl: './doc-h-scroll.component.html',
 })
 export class DocHScrollComponent {
   private scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');

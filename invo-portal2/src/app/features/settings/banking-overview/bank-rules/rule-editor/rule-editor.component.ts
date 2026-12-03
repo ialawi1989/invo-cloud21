@@ -8,12 +8,12 @@ import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 
-import type { AccountOption, TaxOption } from '../../create-entry/create-entry.types';
-import { BankRule, LIMITS, RuleEntryType, RuleIssue, RuleMode, RuleSide } from '../bank-rules.types';
-import { parseWords } from '../bank-rules.words';
-import { FormField, RuleFormModel, checkForm, emptyForm, fieldOf, formFromRule, issueKey } from '../rule-form';
-import { RuleLinesSnapshot } from '../rule-lines';
-import { PreviewState, runPreview } from '../rule-preview';
+import type { AccountOption, TaxOption } from '../../create-entry/models/create-entry.types';
+import { BankRule, LIMITS, RuleEntryType, RuleIssue, RuleMode, RuleSide } from '../models/bank-rules.types';
+import { parseWords } from '../utils/bank-rules.words';
+import { FormField, RuleFormModel, checkForm, emptyForm, fieldOf, formFromRule, issueKey } from '../utils/rule-form';
+import { RuleLinesSnapshot } from '../utils/rule-lines';
+import { PreviewState, runPreview } from '../utils/rule-preview';
 
 const KEY = 'BANKING_OVERVIEW.BANK_RULES.';
 

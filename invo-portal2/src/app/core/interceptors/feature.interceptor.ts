@@ -1,8 +1,8 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { throwError } from 'rxjs';
-import { FeatureService } from '../auth/feature.service';
-import { AppFeature } from '../auth/auth.models';
+import { FeatureService } from '../auth/services/feature.service';
+import { AppFeature } from '../auth/models/auth.models';
 
 const API_FEATURE_MAP: Record<string, AppFeature> = {
   '/invoices':              'sales.invoices',

@@ -1,0 +1,13 @@
+@if (visible()) {
+  <div class="ceb">
+    <span class="ceb-count">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BAR.CREATED' | translate: { count: created() } }}</span>
+    @if (unknown() > 0) {
+      <span class="ceb-count ceb-count--warn">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BAR.UNKNOWN' | translate: { count: unknown() } }}</span>
+    }
+    @if (selected() > 0) {
+      <button type="button" class="ceb-btn" [disabled]="busy()" (click)="createSelected.emit()">
+        {{ 'BANKING_OVERVIEW.CREATE_ENTRY.BAR.CREATE_SELECTED' | translate: { count: selected() } }}
+      </button>
+    }
+  </div>
+}

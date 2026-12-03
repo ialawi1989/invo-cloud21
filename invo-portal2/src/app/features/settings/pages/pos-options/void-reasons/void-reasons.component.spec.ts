@@ -3,9 +3,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { VoidReasonsComponent } from './void-reasons.component';
-import { validateReason } from './void-reason.validators';
+import { validateReason } from './utils/void-reason.validators';
 
 const TEXTS = {
   SETTINGS: { POS_OPTIONS: { VOID: {

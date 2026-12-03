@@ -1,9 +1,9 @@
 import { Injector } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
-import { ImportSubmitOptions, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
-import { toImportResult } from '@shared/components/import-wizard/import-result';
+import { CompanyService } from '@core/auth/services/company.service';
+import { ImportSubmitOptions, ImportWizardConfig } from '@shared/components/import-wizard/models/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/utils/import-result';
 
 const K = 'SETTINGS.IMPORT_FROM_INVO';
 

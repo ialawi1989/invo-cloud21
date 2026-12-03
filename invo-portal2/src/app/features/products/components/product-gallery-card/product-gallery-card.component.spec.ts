@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { GalleryProductRow, ProductGalleryCardComponent } from './product-gallery-card.component';
 
 const T = {
@@ -15,6 +15,7 @@ const T = {
   selector: 'app-menu-stub',
   standalone: true,
   template: `<button class="kebab" type="button" [attr.aria-label]="'COMMON.MORE_ACTIONS' | translate">...</button>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslateModule],
 })
 class MenuStub {}
@@ -195,6 +196,7 @@ describe('<app-product-gallery-card>', () => {
 @Component({
   standalone: true,
   imports: [ProductGalleryCardComponent, MenuStub],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <ng-template #menu let-row><app-menu-stub /></ng-template>
     <app-product-gallery-card [row]="{ id: '1', name: 'A' }" [menuTemplate]="menu" (open)="opened = opened + 1" />`,

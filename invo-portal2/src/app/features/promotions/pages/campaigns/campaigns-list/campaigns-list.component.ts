@@ -4,10 +4,10 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { CompanyService } from '@core/auth/company.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { ListQueryParams, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';

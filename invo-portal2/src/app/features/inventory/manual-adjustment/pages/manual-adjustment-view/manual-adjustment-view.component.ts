@@ -1,18 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import '../../manual-adjustment-i18n';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../../account/services/document-view-base';
-import { DocViewShellComponent } from '../../../../account/components/doc-view-shell/doc-view-shell.component';
-import { DocViewSkeletonComponent } from '../../../../account/components/doc-view-skeleton/doc-view-skeleton.component';
-import { DocAdditionalDetailsComponent } from '../../../../account/components/doc-additional-details/doc-additional-details.component';
-import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../../account/components/doc-additional-details/doc-additional-details.types';
-import { DocJournalRow } from '../../../../account/components/doc-journal-tab/doc-journal-tab.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
+import { DocViewSkeletonComponent } from '../../../../../shared/components/doc-view-skeleton/doc-view-skeleton.component';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
+import { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { ManualAdjustment, isUnitCost } from '../../models/manual-adjustment.model';
 import { ManualAdjustmentService } from '../../services/manual-adjustment.service';
 import { ManualAdjustmentPaperComponent } from '../../components/manual-adjustment-paper/manual-adjustment-paper.component';
@@ -28,6 +28,7 @@ import { ManualAdjustmentPaperComponent } from '../../components/manual-adjustme
   imports: [CommonModule, TranslateModule, DocViewShellComponent, DocViewSkeletonComponent, DocAdditionalDetailsComponent, ManualAdjustmentPaperComponent],
   providers: [DatePipe],
   templateUrl: './manual-adjustment-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { style: 'display: contents' },
 })
 export class ManualAdjustmentViewComponent extends DocumentViewBase {

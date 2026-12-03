@@ -1,0 +1,44 @@
+<div
+  class="qi"
+  [class.qi--sm]="size() === 'sm'"
+  [class.qi--disabled]="disabled()"
+>
+  <button
+    type="button"
+    class="qi__btn qi__btn--minus"
+    aria-label="Decrease"
+    [disabled]="disabled() || atMin()"
+    (click)="step_(-1)"
+  >
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  </button>
+
+  <input
+    #field
+    type="text"
+    inputmode="decimal"
+    class="qi__field"
+    [value]="display()"
+    [style.width.ch]="display().length + 1"
+    [disabled]="disabled()"
+    (input)="onInput($any($event.target).value)"
+    (blur)="onBlur()"
+    (keydown.arrowup)="$event.preventDefault(); step_(+1)"
+    (keydown.arrowdown)="$event.preventDefault(); step_(-1)"
+  />
+
+  <button
+    type="button"
+    class="qi__btn qi__btn--plus"
+    aria-label="Increase"
+    [disabled]="disabled() || atMax()"
+    (click)="step_(+1)"
+  >
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  </button>
+</div>

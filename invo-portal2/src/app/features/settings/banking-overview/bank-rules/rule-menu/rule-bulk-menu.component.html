@@ -1,0 +1,13 @@
+<span class="rbm">
+  @if (groups().length) {
+    <app-dropdown-menu-btn [items]="items()" [disabled]="flow().busy()" [appendToBody]="true" triggerClass="btn btn-default">
+      {{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.MENU' | translate }}
+    </app-dropdown-menu-btn>
+  }
+  @if (paused().length) {
+    <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.PAUSED' | translate: { count: (paused().length | mynumber:0) } }}</span>
+  }
+  @if (offers().state().incomplete) {
+    <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CHECKING' | translate: { done: (offers().state().processed | mynumber:0), total: (offers().state().total | mynumber:0) } }}</span>
+  }
+</span>

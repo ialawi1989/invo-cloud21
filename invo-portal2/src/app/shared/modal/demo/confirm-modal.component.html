@@ -1,0 +1,25 @@
+<app-modal-header [title]="data.title" />
+
+<div class="body">
+  <p class="message">{{ data.message }}</p>
+  @if (data.note) {
+    <div class="note" [class.note--danger]="data.danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>{{ data.note }}</span>
+    </div>
+  }
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" (click)="ref.dismiss()">{{ data.cancel ?? 'Cancel' }}</button>
+  <button
+    class="btn-confirm"
+    [class.btn-confirm--danger]="data.danger"
+    (click)="ref.close(true)">
+    {{ data.confirm ?? 'Confirm' }}
+  </button>
+</app-modal-footer>

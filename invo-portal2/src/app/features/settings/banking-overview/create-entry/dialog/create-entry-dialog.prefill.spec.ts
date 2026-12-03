@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { CreateEntryService } from '../create-entry.service';
-import { AccountOption, CreateEntryDialogData, CreateEntryPrefill, EntryPrivileges } from '../create-entry.types';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { CreateEntryService } from '../services/create-entry.service';
+import { AccountOption, CreateEntryDialogData, CreateEntryPrefill, EntryPrivileges } from '../models/create-entry.types';
 import { CreateEntryDialogComponent } from './create-entry-dialog.component';
 
 const BRANCH = { id: 'br-1', name: 'Main' };

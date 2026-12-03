@@ -1,10 +1,10 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -25,6 +25,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   selector: 'app-budget-list',
   standalone: true,
   imports: [TooltipDirective, CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './budget-list.component.html',
 })
 export class BudgetListComponent implements OnInit {

@@ -16,7 +16,7 @@ import {
   ScheduleShift,
   buildEndTimeOptions,
   buildTimeOptions,
-} from '../../employee-schedule.types';
+} from '../../models/employee-schedule.types';
 
 /** What the user did to one day's shifts, as the board persists it. */
 export interface DayShiftsState {

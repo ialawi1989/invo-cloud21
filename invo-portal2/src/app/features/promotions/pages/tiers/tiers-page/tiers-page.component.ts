@@ -5,25 +5,25 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, FormActionExtraDirective } from '@shared/components/form-actions/form-actions.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { DaySpan, TranslatedString, translate } from '../../../models/common.model';
 import { areEqual, clone } from '../../../models/promotions-utils';
 import { ConditionMatch, CustomerTier, CustomerTierSettings } from '../../../models/tiers.model';
 import { TiersService } from '../../../services/tiers.service';
-import { DaySpanControlComponent } from '../../../components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '../../../../../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 import {
   PromoActionData,
   PromoActionModalComponent,

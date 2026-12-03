@@ -1,5 +1,5 @@
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -10,9 +10,9 @@ import { BoTableShellComponent } from '../../business-overview/components/bo-tab
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { GeneralInventoryData, GeneralInventoryRecord, GeneralInventoryService, GeneralInventoryTotal } from './general-inventory.service';
+import { GeneralInventoryData, GeneralInventoryRecord, GeneralInventoryService, GeneralInventoryTotal } from './services/general-inventory.service';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 type K = keyof GeneralInventoryTotal;
@@ -32,6 +32,7 @@ const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : pa
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, RouterLink, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './general-inventory.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './general-inventory.component.scss',
 })
 export class GeneralInventoryComponent {

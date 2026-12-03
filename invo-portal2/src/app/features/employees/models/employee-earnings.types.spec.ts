@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { companySavePayload, isEmployeeEarningsEnabled } from '@core/auth/employee-earnings';
+import { companySavePayload, isEmployeeEarningsEnabled } from '@core/auth/utils/employee-earnings';
 import {
   EmployeeCommissionOptions,
   EmployeeTipOptions,

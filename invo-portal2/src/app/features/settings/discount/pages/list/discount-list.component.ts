@@ -14,8 +14,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import {
@@ -34,9 +34,9 @@ import {
 } from '@shared/services/query-params.service';
 
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import type { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import type { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 import { BranchSettingsService } from '../../../services/branch-settings.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { DiscountMoreInfoComponent, DiscountMoreInfoData } from '../../components/discount-more-info/discount-more-info.component';
 import { DiscountService } from '../../services/discount.service';
 import { Discount } from '../../services/discount.types';

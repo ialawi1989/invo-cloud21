@@ -1,0 +1,67 @@
+<p class="intro">{{ 'PRODUCTS.SALES.STATS_INTRO' | translate }}</p>
+
+@if (loading() || !hasLoaded) {
+  <div class="grid">
+    @for (i of [1,2,3]; track i) {
+      <div class="kpi kpi--skel">
+        <div class="skeleton w-40"></div>
+        <div class="skeleton w-60 lg"></div>
+        <div class="skeleton w-50"></div>
+      </div>
+    }
+  </div>
+} @else if (!stats()) {
+  <div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+    </svg>
+    <p>{{ 'PRODUCTS.SALES.NO_STATS' | translate }}</p>
+  </div>
+} @else {
+  <div class="grid">
+    <!-- Sales Figure -->
+    <div class="kpi" [attr.data-trend]="trend(stats()!.sales_figure_change_pct)">
+      <div class="kpi-label">{{ 'PRODUCTS.SALES.SALES_FIGURE' | translate }}</div>
+      <div class="kpi-value">{{ stats()!.sales_figure | mycurrency }}</div>
+      <div class="kpi-change">
+        @if (stats()!.sales_figure_change_pct == null || stats()!.sales_figure_change_pct === 0) {
+          <span class="muted">{{ 'PRODUCTS.SALES.NO_CHANGE' | translate }}</span>
+        } @else {
+          <span class="arrow ui-icon" [class]="arrow(stats()!.sales_figure_change_pct)"></span>
+          <span>{{ formatPct(stats()!.sales_figure_change_pct) }}</span>
+          <span class="muted">{{ 'PRODUCTS.SALES.FROM_LAST_MONTH' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Total Sales -->
+    <div class="kpi" [attr.data-trend]="trend(stats()!.total_sales_change_pct)">
+      <div class="kpi-label">{{ 'PRODUCTS.SALES.TOTAL_SALES' | translate }}</div>
+      <div class="kpi-value">{{ stats()!.total_sales | mycurrency }}</div>
+      <div class="kpi-change">
+        @if (stats()!.total_sales_change_pct == null || stats()!.total_sales_change_pct === 0) {
+          <span class="muted">{{ 'PRODUCTS.SALES.NO_CHANGE' | translate }}</span>
+        } @else {
+          <span class="arrow ui-icon" [class]="arrow(stats()!.total_sales_change_pct)"></span>
+          <span>{{ formatPct(stats()!.total_sales_change_pct) }}</span>
+          <span class="muted">{{ 'PRODUCTS.SALES.FROM_LAST_MONTH' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Units Sold -->
+    <div class="kpi" [attr.data-trend]="trend(stats()!.units_sold_change_pct)">
+      <div class="kpi-label">{{ 'PRODUCTS.SALES.UNITS_SOLD' | translate }}</div>
+      <div class="kpi-value">{{ stats()!.units_sold | mynumber }}</div>
+      <div class="kpi-change">
+        @if (stats()!.units_sold_change_pct == null || stats()!.units_sold_change_pct === 0) {
+          <span class="muted">{{ 'PRODUCTS.SALES.NO_CHANGE' | translate }}</span>
+        } @else {
+          <span class="arrow ui-icon" [class]="arrow(stats()!.units_sold_change_pct)"></span>
+          <span>{{ formatPct(stats()!.units_sold_change_pct) }}</span>
+          <span class="muted">{{ 'PRODUCTS.SALES.FROM_LAST_MONTH' | translate }}</span>
+        }
+      </div>
+    </div>
+  </div>
+}

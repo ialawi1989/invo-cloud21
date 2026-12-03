@@ -1,0 +1,39 @@
+.body { padding: 20px 24px; }
+
+.btn-cancel {
+  padding: 9px 20px;
+  background: var(--ui-surface-2);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: var(--ui-line); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+.btn-confirm {
+  padding: 9px 24px;
+  background: var(--color-brand-600, #0891b2);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover:not(:disabled) { background: var(--color-brand-700, #0e7490); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: var(--ui-surface);
+  border-radius: 50%;
+  animation: ca-spin 0.7s linear infinite;
+}
+@keyframes ca-spin { to { transform: rotate(360deg); } }

@@ -1,19 +1,19 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { LayoutService } from '@core/layout/services/layout.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import type { DateRange } from '@shared/components/datepicker/date-picker.types';
+import type { DateRange } from '@shared/components/datepicker/models/date-picker.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
-import { DocViewShellComponent } from '../../../../account/components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import type { DocRailItem } from '../../../../account/services/document-view-base';
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { ReportsService } from '../../../../reports/services/reports.service';
@@ -23,7 +23,7 @@ import { Account, AccountJournalsResult } from '../../services/account.types';
 import { accountNature, accountTypeKey } from '../../utils/account-types';
 import { journalLink } from '../../utils/journal-links';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 type Tab = 'overview' | 'journals';
 
 const ymd = (d: Date | null | undefined): string | null => {
@@ -47,6 +47,7 @@ const ymd = (d: Date | null | undefined): string | null => {
   templateUrl: './chart-of-accounts-view.component.html',
   styleUrl: './chart-of-accounts-view.component.scss',
   // The shell must be the effective flex child of the no-padding main area (same as the other views).
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { style: 'display: contents' },
 })
 export class ChartOfAccountsViewComponent implements OnInit, OnDestroy {

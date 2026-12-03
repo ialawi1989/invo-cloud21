@@ -1,0 +1,63 @@
+<section class="card" [attr.aria-label]="title()">
+  <div class="card-head">
+    <span>{{ title() }}</span>
+    @if (total() !== null) { <span class="count">{{ countLabel() }}</span> }
+  </div>
+
+  @if (status() === 'loading') {
+    <div class="rows" aria-busy="true">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="row row--skeleton">
+          <span class="skeleton w-60"></span><span class="skeleton w-30"></span><span class="skeleton w-40"></span>
+          <span class="skeleton w-30"></span><span class="skeleton w-40"></span>
+        </div>
+      }
+    </div>
+  } @else if (status() === 'error') {
+    <div class="inline-state inline-state--error" role="alert">
+      <span>{{ 'COMMON.LP_TREE_LOAD_ERROR' | translate }}</span>
+      <button type="button" class="link-btn" (click)="load(true)">{{ 'COMMON.LP_TREE_RETRY' | translate }}</button>
+    </div>
+  } @else if (!rows().length) {
+    <div class="inline-state">{{ 'COMMON.LP_TREE_NO_CHILDREN' | translate }}</div>
+  } @else {
+    <div class="rows head-row" aria-hidden="true">
+      <div class="row row--head">
+        <span>{{ 'PRODUCTS.FIELDS.NAME' | translate }}</span>
+        <span>{{ 'PRODUCTS.FIELDS.SKU' | translate }}</span>
+        <span>{{ 'PRODUCTS.FIELDS.TYPE' | translate }}</span>
+        <span class="num">{{ 'PRODUCTS.FIELDS.QTY' | translate }}</span>
+        <span class="num">{{ 'PRODUCTS.FIELDS.PRICE' | translate }}</span>
+      </div>
+    </div>
+    <div class="rows">
+      @for (c of rows(); track c.id ?? c._id) {
+        <button type="button" class="row row--item" (click)="opened.emit(c)">
+          <span class="cell-name">{{ c.name | titlecase }}</span>
+          <span>
+            @if (c.SKU) { <span class="app-product-badge app-product-badge--sku">{{ c.SKU }}</span> } @else { <span class="muted">—</span> }
+          </span>
+          <span>
+            @if (c.type) {
+              <span class="type-chip" [ngStyle]="typeStyle(c.type)">{{ typeLabel(c.type) }}</span>
+            } @else { <span class="muted">—</span> }
+          </span>
+          <span class="num">{{ c.qty ?? c.inventorySummary?.qtySum ?? 0 }}</span>
+          <span class="num">{{ c.defaultPrice | mycurrency }}</span>
+        </button>
+      }
+      @if (hasNext()) {
+        @if (moreError()) {
+          <div class="inline-state inline-state--error" role="alert">
+            <span>{{ 'COMMON.LP_TREE_LOAD_ERROR' | translate }}</span>
+            <button type="button" class="link-btn" (click)="loadMore()">{{ 'COMMON.LP_TREE_RETRY' | translate }}</button>
+          </div>
+        } @else {
+          <button type="button" class="more-row" [disabled]="loadingMore()" [attr.aria-busy]="loadingMore()" (click)="loadMore()">
+            {{ 'COMMON.LP_TREE_SHOW_MORE_PLAIN' | translate }}
+          </button>
+        }
+      }
+    </div>
+  }
+</section>

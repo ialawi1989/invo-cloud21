@@ -1,22 +1,22 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
-import { PageSettingsFormComponent } from '../../page-types/page-settings-form.component';
-import { PageTypeService } from '../../page-types/page-type.service';
-import { ListingSourceKind } from '../../page-types/page-type.types';
+import { PageSettingsFormComponent } from '../../page-types/page-settings-form/page-settings-form.component';
+import { PageTypeService } from '../../page-types/services/page-type.service';
+import { ListingSourceKind } from '../../page-types/models/page-type.types';
 import { WebsitePage, WebsitePagesService } from '../services/website-pages.service';
 
 interface Option { id: string; name: string; }
@@ -37,165 +37,9 @@ interface Option { id: string; name: string; }
     LoadingOverlayComponent,
     SearchDropdownComponent, ToggleComponent, PageSettingsFormComponent,
   ],
-  template: `
-    <div class="pf-page">
-      <app-page-header [title]="pageTitle()" [trail]="breadcrumbs()">
-<app-form-actions pageActions>
-        <button formActionSecondary type="button" (click)="cancel()" [disabled]="saving()">
-          {{ 'COMMON.CANCEL' | translate }}
-        </button>
-        <button formActionPrimary type="button" (click)="save()" [disabled]="saving() || !canSave()">
-          {{ 'COMMON.SAVE' | translate }}
-        </button>
-</app-form-actions>
-</app-page-header>
-
-      @if (loading()) {
-        <div class="pf-loading"><span class="spinner spinner--lg"></span></div>
-      } @else {
-        <section class="card">
-          <header class="card__head"><h2 class="card__title">{{ 'WEBSITE.PAGES.BASICS' | translate }}</h2></header>
-          <div class="card__body">
-            <div class="grid grid--2">
-              <div class="field">
-                <label class="field-label" for="wp-name">
-                  {{ 'WEBSITE.PAGES.NAME' | translate }}<span class="required">*</span>
-                </label>
-                <input id="wp-name" type="text" class="input"
-                       [ngModel]="page().name" (ngModelChange)="patch({ name: $event })"/>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="wp-slug">
-                  {{ 'WEBSITE.PAGES.URL' | translate }}<span class="required">*</span>
-                </label>
-                <input id="wp-slug" type="text" class="input" placeholder="menu"
-                       [ngModel]="page().slug" (ngModelChange)="patch({ slug: slugify($event) })"/>
-                <p class="field-hint">/{{ page().slug || '…' }}</p>
-              </div>
-
-              <div class="field">
-                <label class="field-label">{{ 'WEBSITE.PAGE_TYPES.TITLE' | translate }}</label>
-                <app-search-dropdown
-                  [items]="typeOptions()"
-                  [displayWith]="optionName"
-                  [toValue]="optionId"
-                  [compareWith]="optionCompare"
-                  [searchable]="false"
-                  [clearable]="false"
-                  [value]="page().pageType"
-                  (valueChange)="changeType($any($event))"/>
-                @if (typeDescription()) { <p class="field-hint">{{ typeDescription() }}</p> }
-              </div>
-
-              <!-- Only types that declare sources get this. It is the field
-                   that makes /menu and /shop two rows of one type. -->
-              @if (sourceOptions().length) {
-                <div class="field">
-                  <label class="field-label">{{ 'WEBSITE.PAGE_TYPES.SOURCE' | translate }}</label>
-                  <app-search-dropdown
-                    [items]="sourceOptions()"
-                    [displayWith]="optionName"
-                    [toValue]="optionId"
-                    [compareWith]="optionCompare"
-                    [searchable]="false"
-                    [clearable]="false"
-                    [value]="page().source?.kind ?? ''"
-                    (valueChange)="changeSource($any($event))"/>
-                </div>
-              }
-            </div>
-
-            <!-- Status is a page property, not a setting: it decides whether
-                 the page exists for a visitor. It also replaces the old
-                 "Redirect menu to shop" toggle — that answered "this merchant
-                 is retail" by bouncing people out of a page which stayed in the
-                 navigation and in search results. A redirect belongs to the
-                 page, works for any target, and is knowable before render. -->
-            <div class="grid grid--2">
-              <div class="field">
-                <label class="field-label">{{ 'WEBSITE.PAGES.STATUS' | translate }}</label>
-                <app-search-dropdown
-                  [items]="statusOptions()"
-                  [displayWith]="optionName"
-                  [toValue]="optionId"
-                  [compareWith]="optionCompare"
-                  [searchable]="false"
-                  [clearable]="false"
-                  [value]="page().status"
-                  (valueChange)="changeStatus($any($event))"/>
-                <p class="field-hint">{{ statusHint() }}</p>
-              </div>
-
-              @if (page().status === 'redirect') {
-                <div class="field">
-                  <label class="field-label">{{ 'WEBSITE.PAGES.REDIRECT_TO' | translate }}</label>
-                  <app-search-dropdown
-                    [items]="targetOptions()"
-                    [displayWith]="optionName"
-                    [toValue]="optionId"
-                    [compareWith]="optionCompare"
-                    [placeholder]="'WEBSITE.PAGES.REDIRECT_PICK' | translate"
-                    [value]="page().redirectTo"
-                    (valueChange)="patch({ redirectTo: $any($event) ?? '' })"/>
-                </div>
-              }
-            </div>
-
-            @if (page().pageType === 'content') {
-              <div class="field field--inline">
-                <span class="field-label">{{ 'WEBSITE.PAGES.IS_HOME' | translate }}</span>
-                <app-toggle [checked]="page().isHomePage"
-                            (checkedChange)="patch({ isHomePage: $event })"/>
-              </div>
-            }
-
-            <!-- The canvas belongs to dynamic pages. A static page is a system
-                 page whose look comes from the settings below, not from
-                 arranged sections — offering a builder there would be a dead
-                 end. -->
-            @if (canOpenBuilder()) {
-              <div class="field field--inline">
-                <span class="field-label">{{ 'WEBSITE.PAGES.OPEN_BUILDER_HINT' | translate }}</span>
-                <button type="button" class="btn btn-ghost" (click)="openBuilder()">
-                  {{ 'WEBSITE.PAGES.EDIT_CONTENT' | translate }}
-                </button>
-              </div>
-            }
-          </div>
-        </section>
-
-        <section class="card">
-          <header class="card__head"><h2 class="card__title">{{ 'WEBSITE.PAGES.SETTINGS' | translate }}</h2></header>
-          <div class="card__body">
-            <app-page-settings-form
-              [pageType]="page().pageType"
-              [settings]="page().settings"
-              [source]="page().source"
-              (settingsChange)="patch({ settings: $event })"/>
-          </div>
-        </section>
-      }
-
-      <app-loading-overlay [show]="saving()" [message]="'COMMON.SAVING' | translate"/>
-
-      
-    </div>
-  `,
-  styles: [`
-    .pf-loading { display: flex; justify-content: center; padding: 60px 0; }
-    .card { background: var(--ui-surface); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); margin-bottom: 16px; overflow: hidden; }
-    .card__head { padding: 14px 18px; border-bottom: 1px solid var(--ui-surface-2); }
-    .card__title { margin: 0; font-size: 15px; font-weight: 600; color: var(--ui-text); }
-    .card__body { padding: 16px 18px; }
-    .grid--2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field--inline { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 14px; }
-    .field-label { font-size: 12px; color: var(--ui-muted); font-weight: 500; }
-    .field-hint { margin: 0; font-size: 11px; color: var(--ui-faint); }
-    .required { color: var(--ui-red-text); margin-inline-start: 2px; }
-    .input { padding: 8px 10px; font-size: 13px; border: 1px solid var(--ui-x-dbe2ea); border-radius: 8px; background: var(--ui-field); color: var(--ui-text-2); }
-  `],
+  templateUrl: './page-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './page-form.component.scss',
 })
 export class WebsitePageFormComponent implements OnInit, CanLeaveComponent {
   private service   = inject(WebsitePagesService);

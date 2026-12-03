@@ -3,4 +3,4 @@ export type {
   BreadcrumbItem,
   BreadcrumbIcon,
   BreadcrumbSeparator,
-} from './breadcrumbs.types';
+} from './models/breadcrumbs.types';

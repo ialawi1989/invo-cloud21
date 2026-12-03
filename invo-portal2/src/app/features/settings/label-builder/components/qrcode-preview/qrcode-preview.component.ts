@@ -25,11 +25,8 @@ import * as QRCode from 'qrcode';
   selector: 'app-qrcode-preview',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<canvas #canvas></canvas>`,
-  styles: [`
-    :host   { display: inline-block; line-height: 0; }
-    canvas  { display: block; image-rendering: pixelated; }
-  `],
+  templateUrl: './qrcode-preview.component.html',
+  styleUrl: './qrcode-preview.component.scss',
 })
 export class QrcodePreviewComponent implements AfterViewInit, OnChanges {
   @Input({ required: true }) data!: string;

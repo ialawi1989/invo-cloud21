@@ -9,7 +9,7 @@ import {
   COMPONENT_LIBRARY,
   generateId
 } from '../models/settings.model';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
 
 @Injectable({
   providedIn: 'root'

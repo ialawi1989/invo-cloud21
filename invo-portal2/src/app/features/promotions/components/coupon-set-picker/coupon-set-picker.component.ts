@@ -18,17 +18,7 @@ import { CouponsService } from '../../services/coupons.service';
   standalone: true,
   imports: [SearchDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-search-dropdown
-      [loadFn]="load"
-      [pageSize]="10"
-      [displayWith]="display"
-      [compareWith]="compare"
-      [clearable]="false"
-      [searchable]="true"
-      [value]="value() ?? null"
-      (valueChange)="valueChange.emit($any($event) ?? undefined)"/>
-  `,
+  templateUrl: './coupon-set-picker.component.html',
 })
 export class CouponSetPickerComponent {
   private service = inject(CouponsService);

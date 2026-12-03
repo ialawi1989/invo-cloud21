@@ -14,17 +14,17 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { ListShellComponent } from '@shared/components/list-shell/list-shell.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import {
   QueryParamsService,
   StringCodec,
   ParamDef,
 } from '@shared/services/query-params.service';
 
-import { AiService } from '@core/ai/ai.service';
+import { AiService } from '@core/ai/services/ai.service';
 import { PluginsStore } from '../../services/plugins.store';
 import { Plugin } from '../../services/plugin.types';
 import { findPluginByName } from '../../utils/plugin-registry';

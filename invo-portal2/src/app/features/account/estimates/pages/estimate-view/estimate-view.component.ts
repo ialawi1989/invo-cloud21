@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -10,16 +10,16 @@ import * as XLSX from 'xlsx';
 import { downloadPdf, printPdf } from '@core/utils/pdf-download';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { MappedImportWizardComponent } from '@shared/components/mapped-import-wizard/mapped-import-wizard.component';
-import { MappedImportConfig, MappedImportPreview } from '@shared/components/mapped-import-wizard/mapped-import.types';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { MappedImportConfig, MappedImportPreview } from '@shared/components/mapped-import-wizard/models/mapped-import.types';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import { Estimate } from '../../../models/estimate.model';
 import { DocRailBulkAction, DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
 import { DOC_RAIL_ICONS, docSortMenu } from '../../../services/doc-rail-menu';
 import { DocExportModalComponent, DocExportData } from '../../../components/doc-export-modal/doc-export-modal.component';
 import { SendDocumentData, SendDocumentModalComponent } from '../../../components/send-document-modal/send-document-modal.component';
-import { DocViewSkeletonComponent } from '../../../components/doc-view-skeleton/doc-view-skeleton.component';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
+import { DocViewSkeletonComponent } from '../../../../../shared/components/doc-view-skeleton/doc-view-skeleton.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import { EstimatesService } from '../../services/estimates.service';
 import { EstimateActions } from '../../services/estimate-actions';
 import { estimateToRenderData } from '../../services/estimate-render-data';
@@ -45,7 +45,8 @@ const RAIL_STATUS_PARAM: ParamDef<string | null> = {
   templateUrl: './estimate-view.component.html',
   // See invoice-view.component.ts — `display: contents` keeps the fixed-height chain from
   // `.main-content.no-padding` down to `app-doc-view-shell` intact.
-  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './estimate-view.component.scss',
 })
 export class EstimateViewComponent extends DocumentViewBase {
   private estimates = inject(EstimatesService);

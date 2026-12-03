@@ -1,0 +1,28 @@
+
+    @let e = bill();
+    <div class="bf-totals">
+      <div class="bf-notes">
+        <label>{{ 'BILLS.FORM.NOTES' | translate }}</label>
+        <textarea rows="3" [ngModel]="e.note" (ngModelChange)="onNote($event)" [placeholder]="'BILLS.FORM.NOTES_PLACEHOLDER' | translate"></textarea>
+      </div>
+      <div class="bf-sum">
+        <div class="bf-row"><b>{{ 'DOC_FORM.SUB_TOTAL' | translate }}</b><b>{{ e.itemTotalWithoutTax | mycurrency }}</b></div>
+        <div class="bf-row bf-row--field">
+          <span>{{ 'DOC_FORM.DISCOUNT' | translate }}</span>
+          <app-discount-field [amount]="e.discountAmount" [percentage]="e.discountPercentage" (changed)="onDiscount($event)"/>
+          <span>({{ e.billDiscount | mycurrency }})</span>
+        </div>
+        @if (e.discountAmount > 0) {
+          <div class="bf-row bf-row--opts">
+            <app-segmented-toggle [options]="when" [value]="whenValue" (valueChange)="onWhen($event)"/>
+            @if (e.isInclusiveTax) {
+              <label class="bf-check"><input type="checkbox" [checked]="e.discountIncludesTax" (change)="onIncludesTax($any($event.target).checked)"/> {{ 'BILLS.FORM.DISCOUNT_INCLUDES_TAX' | translate }}</label>
+            }
+          </div>
+        }
+        <div class="bf-row"><span>{{ 'DOC_FORM.TAX_TOTAL' | translate }}</span><span>{{ e.invoiceTaxTotal | mycurrency }}</span></div>
+        @if (e.roundingTotal) { <div class="bf-row"><span>{{ 'DOC_FORM.ROUNDING' | translate }}</span><span>{{ e.roundingTotal | mycurrency }}</span></div> }
+        <div class="bf-row bf-row--total"><b>{{ 'DOC_FORM.TOTAL' | translate }}</b><b>{{ e.total | mycurrency }}</b></div>
+      </div>
+    </div>
+  

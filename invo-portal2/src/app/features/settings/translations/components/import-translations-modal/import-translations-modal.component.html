@@ -1,0 +1,53 @@
+<div class="itm">
+  <header class="itm__head">
+    <h2 class="itm__title">{{ 'TRANSLATIONS.IMPORT.TITLE' | translate }}</h2>
+    <p class="itm__sub">{{ 'TRANSLATIONS.IMPORT.SUBTITLE' | translate:{ entity: data.entityLabel } }}</p>
+  </header>
+
+  <div class="itm__body">
+    @if (hasErrors()) {
+      <div class="itm__alert itm__alert--error">
+        <ul>
+          @for (err of data.parsed.errors; track err) {
+            <li>{{ err | translate }}</li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <div class="itm__stat">
+        <span class="itm__stat-num">{{ data.parsed.values.length }}</span>
+        <span class="itm__stat-label">{{ 'TRANSLATIONS.IMPORT.WILL_REPLACE' | translate }}</span>
+      </div>
+
+      <p class="itm__warn-note">{{ 'TRANSLATIONS.IMPORT.REPLACE_HINT' | translate }}</p>
+    }
+
+    @if (unknownIds().length) {
+      <div class="itm__alert itm__alert--warn">
+        <p class="itm__alert-title">
+          {{ 'TRANSLATIONS.IMPORT.SKIPPED' | translate:{ count: unknownIds().length } }}
+        </p>
+        <ul class="itm__id-list">
+          @for (id of unknownIds(); track id) {
+            <li>{{ id }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (blankIdCount()) {
+      <p class="itm__warn-note">
+        {{ 'TRANSLATIONS.IMPORT.BLANK_IDS' | translate:{ count: blankIdCount() } }}
+      </p>
+    }
+  </div>
+
+  <footer class="itm__foot">
+    <button type="button" class="btn btn-default" (click)="cancel()">
+      {{ 'COMMON.CANCEL' | translate }}
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="hasErrors()" (click)="confirm()">
+      {{ 'TRANSLATIONS.IMPORT.CONFIRM' | translate }}
+    </button>
+  </footer>
+</div>

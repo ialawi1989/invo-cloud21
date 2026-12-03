@@ -1,5 +1,5 @@
 import { ErrorHandler, Type, provideZonelessChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -330,7 +330,7 @@ async function render(c: Case, data: Record<string, unknown>): Promise<{
     imports: [c.component, TranslateModule.forRoot()],
     providers: [
       provideZonelessChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       provideRouter([]),
       { provide: ErrorHandler, useValue: handler },
       { provide: c.token, useValue: mock(data) },

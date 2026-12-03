@@ -1,10 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { ListQueryParams, MobileCardConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 
@@ -17,6 +17,7 @@ import { QuestionnaireService } from '../../services/questionnaire.service';
   selector: 'app-questionnaire-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListRowActionsDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './questionnaire-list.component.html',
 })
 export class QuestionnaireListComponent implements OnInit {

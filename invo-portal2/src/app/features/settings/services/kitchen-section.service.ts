@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /** One product entry as the kitchen-section endpoint returns it. */
 export interface KitchenProduct {

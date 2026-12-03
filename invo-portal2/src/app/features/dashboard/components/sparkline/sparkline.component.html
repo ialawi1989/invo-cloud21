@@ -1,0 +1,7 @@
+@if (points().length > 1) {
+  <svg class="spark" [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none" aria-hidden="true">
+    <path [attr.d]="area()" [attr.fill]="fill()"/>
+    <path [attr.d]="line()" fill="none" [attr.stroke]="stroke()" stroke-width="2"
+          stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+}

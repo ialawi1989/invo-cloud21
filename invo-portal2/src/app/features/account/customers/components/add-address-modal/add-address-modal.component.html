@@ -1,0 +1,57 @@
+<app-modal-header [title]="'CUSTOMERS.FORM.ADD_ADDRESS' | translate"/>
+<div class="aa__body">
+  <div class="aa-field">
+    <label>{{ 'CUSTOMERS.FORM.CUSTOMER_TYPE' | translate }}</label>
+    <div class="aa-presets">
+      <button type="button" class="aa-chip" [class.is-on]="type() === 'Individual'" (click)="changeType('Individual')">{{ 'CUSTOMERS.FORM.INDIVIDUAL' | translate }}</button>
+      <button type="button" class="aa-chip" [class.is-on]="type() === 'Business'" (click)="changeType('Business')">{{ 'CUSTOMERS.FORM.BUSINESS' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="aa-field">
+    <label>{{ 'CUSTOMERS.FORM.ADDRESS_TITLE' | translate }}</label>
+    <input type="text" class="aa-input" [class.is-invalid]="submitted() && titleError" [(ngModel)]="address.title"/>
+    @if (submitted() && titleError === 'required') { <p class="aa-error">{{ 'CUSTOMERS.FORM.THIS_VALUE_IS_REQUIRED' | translate }}</p> }
+    @if (submitted() && titleError === 'exists') { <p class="aa-error">{{ 'CUSTOMERS.FORM.NAME_EXISTS' | translate }}</p> }
+    <div class="aa-presets">
+      @for (p of presets; track p.id) {
+        <button type="button" class="aa-chip" [class.is-on]="address.title === p.id" (click)="address.title = p.id">{{ p.key | translate }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="aa-grid">
+    @if (type() !== 'Business') {
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.BLOCK' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.block"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.ROAD' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.road"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.BUILDING' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.building"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.FLAT' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.flat"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.CITY' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.city"/></div>
+    } @else {
+      <div class="aa-field">
+        <label>{{ 'CUSTOMERS.FORM.COUNTRY' | translate }}</label>
+        <app-search-dropdown [items]="countries()" [displayWith]="displayCountry" [compareWith]="compareCountry"
+          [clearable]="true" [searchable]="true" [placeholder]="'CUSTOMERS.FORM.COUNTRY' | translate"
+          [value]="address.country ? { name: address.country } : null"
+          (valueChange)="address.country = $any($event)?.name ?? ''"/>
+      </div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.REGION' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.region"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.ADDRESS_LINE_1' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.addressLine1"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.ADDRESS_LINE_2' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.addressLine2"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.CITY' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.city"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.DISTRICT' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.district"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.POSTAL_CODE' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.postalCode"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.BUILDING' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.building"/></div>
+      <div class="aa-field"><label>{{ 'CUSTOMERS.FORM.OFFICE' | translate }}</label><input type="text" class="aa-input" [(ngModel)]="address.office"/></div>
+    }
+  </div>
+
+  <div class="aa-field">
+    <label>{{ 'CUSTOMERS.FORM.NOTE' | translate }}</label>
+    <input type="text" class="aa-input" [(ngModel)]="address.note"/>
+  </div>
+</div>
+<app-modal-footer>
+  <button type="button" class="aa-btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="aa-btn aa-btn--primary" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+</app-modal-footer>

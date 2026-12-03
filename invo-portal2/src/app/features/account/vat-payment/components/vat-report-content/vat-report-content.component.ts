@@ -7,7 +7,7 @@ import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 
 import { VatPaymentService } from '../../services/vat-payment.service';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /** One numbered box of the GCC VAT return. */
 export interface VatReportRecord {
   boxNo: string;

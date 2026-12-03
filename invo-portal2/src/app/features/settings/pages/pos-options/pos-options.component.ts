@@ -17,16 +17,16 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 
 import { VoidReasonsComponent } from './void-reasons/void-reasons.component';
 import { BusinessSettingsService } from '../../services/business-settings.service';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * One toggle entry — drives the two grids of switches in the template
  * so we don't repeat the markup for every field.

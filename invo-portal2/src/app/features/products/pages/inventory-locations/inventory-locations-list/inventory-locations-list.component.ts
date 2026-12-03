@@ -1,11 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -40,6 +40,7 @@ const arr = (v: any): any[] => (v == null || v === '' ? [] : Array.isArray(v) ? 
     ListRowActionsDirective,
   ],
   templateUrl: './inventory-locations-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inventory-locations-list.component.scss',
 })
 export class InventoryLocationsListComponent implements OnInit {

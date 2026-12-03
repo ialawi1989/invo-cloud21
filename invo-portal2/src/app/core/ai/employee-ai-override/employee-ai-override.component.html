@@ -1,0 +1,34 @@
+<div class="eo">
+  <header class="eo__head">
+    <h2 class="eo__title">{{ 'PLUGINS.AI.EMPLOYEE_TITLE' | translate }}</h2>
+    <button type="button" class="eo__close" (click)="ref.dismiss()" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </header>
+
+  <p class="eo__intro">{{ 'PLUGINS.AI.EMPLOYEE_INTRO' | translate }}</p>
+
+  <div class="eo__body">
+    @if (settings(); as s) {
+      <app-ai-settings-form #form [settings]="s" (dirtyChange)="dirty.set($event)"/>
+    } @else {
+      <p class="pf-hint">…</p>
+    }
+  </div>
+
+  <footer class="eo__foot">
+    <button type="button" class="btn btn-ghost" [disabled]="saving()" (click)="useCompanyDefault()">
+      {{ 'PLUGINS.AI.USE_COMPANY_DEFAULT' | translate }}
+    </button>
+    <span style="flex:1"></span>
+    <button type="button" class="btn btn-ghost" (click)="ref.dismiss()">
+      {{ 'PLUGINS.AI.CANCEL' | translate }}
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+      {{ 'PLUGINS.COMMON.SAVE' | translate }}
+    </button>
+  </footer>
+</div>

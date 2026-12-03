@@ -1,0 +1,60 @@
+
+    @if (open()) {
+      <section class="as-panel" role="dialog" [attr.aria-label]="'ASSISTANT.TITLE' | translate">
+        <header class="as-head">
+          <strong>{{ 'ASSISTANT.TITLE' | translate }}</strong>
+          <span class="as-head__sp"></span>
+          @if (chat.items().length) {
+            <button type="button" class="as-icon" (click)="chat.reset()" [title]="'ASSISTANT.NEW_CHAT' | translate">⟲</button>
+          }
+          <button type="button" class="as-icon" (click)="open.set(false)" [attr.aria-label]="'COMMON.CLOSE' | translate"><span class="ui-icon ui-icon-x"></span></button>
+        </header>
+
+        <div class="as-body" #body>
+          @if (!chat.items().length) {
+            <div class="as-empty">
+              <p>{{ 'ASSISTANT.WELCOME' | translate }}</p>
+              @for (s of suggestions; track s) {
+                <button type="button" class="as-chip" (click)="ask(s)">{{ s | translate }}</button>
+              }
+            </div>
+          }
+          @for (m of chat.items(); track m.id) {
+            <div class="as-msg" [class.as-msg--user]="m.role === 'user'" [class.as-msg--err]="m.error">
+              <div class="as-bubble">{{ m.key ? (m.key | translate) : m.text }}</div>
+              @if (m.links?.length) {
+                <div class="as-links">
+                  @for (l of m.links; track l.url) {
+                    <button type="button" class="as-link" (click)="go(l)">{{ l.label }} <span class="ui-icon ui-icon-chevron-right"></span></button>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @if (chat.busy()) { <div class="as-msg"><div class="as-bubble as-typing">…</div></div> }
+        </div>
+
+        <form class="as-input" (ngSubmit)="submit()">
+          <input type="text" name="q" autocomplete="off" maxlength="2000" [(ngModel)]="draft"
+                 [placeholder]="'ASSISTANT.PLACEHOLDER' | translate"/>
+          @if (chat.busy()) {
+            <button type="button" class="as-send" (click)="chat.stop()">■</button>
+          } @else {
+            <button type="submit" class="as-send" [disabled]="!draft.trim()"><span class="ui-icon ui-icon-send"></span></button>
+          }
+        </form>
+        @if (chat.usagePct(); as pct) {
+          <div class="as-usage" [class.is-hot]="pct >= 80">
+            <span>{{ 'ASSISTANT.USAGE_PCT' | translate: { pct: pct } }}</span>
+            <span class="as-usage__bar"><i [style.width.%]="pct"></i></span>
+          </div>
+        }
+        <small class="as-foot">
+          @if (chat.usageToday(); as u) {
+            {{ 'ASSISTANT.USAGE_TODAY' | translate: { requests: (u.requests | number), tokens: (u.tokens | number) } }} ·
+          }
+          {{ 'ASSISTANT.FOOTNOTE' | translate }}
+        </small>
+      </section>
+    }
+  

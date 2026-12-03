@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
-import { TabTemplate, normaliseTemplates } from '@shared/components/tab-builder/tab-builder.types';
+import { ApiService } from '@core/http/services/api.service';
+import { TabTemplate, normaliseTemplates } from '@shared/components/tab-builder/models/tab-builder.types';
 
 /**
  * Wraps the company-customization endpoints for the `tabBuilder` key

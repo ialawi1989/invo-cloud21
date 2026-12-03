@@ -1,14 +1,14 @@
-import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { AuthService } from '@core/auth/auth.service';
-import { CompanyService } from '@core/auth/company.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { BranchConnectionService } from '@core/layout/services/branch.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/segmented-toggle.component';
@@ -16,7 +16,7 @@ import { DatePickerComponent } from '@shared/components/datepicker/date-picker.c
 import { PhoneInputComponent } from '@shared/components/phone-input/phone-input.component';
 import { CountriesService, Country } from '@shared/services/countries.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { EntityCustomFieldsComponent } from '@features/settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '@features/../shared/components/entity-custom-fields/entity-custom-fields.component';
 import { PriceLabelService } from '@features/settings/price-label/services/price-label.service';
 import { PaymentMethodService } from '@features/settings/payment-methods/services/payment-method.service';
 
@@ -42,6 +42,7 @@ interface Opt { value: string; label: string }
     SegmentedToggleComponent, DatePickerComponent, PhoneInputComponent, EntityCustomFieldsComponent,
   ],
   templateUrl: './customer-form-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './customer-form-details.component.scss',
 })
 export class CustomerFormDetailsComponent implements OnInit {

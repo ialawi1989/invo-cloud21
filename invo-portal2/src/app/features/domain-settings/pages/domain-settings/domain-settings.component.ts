@@ -6,17 +6,17 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import '../../domain-settings-i18n';
 import { CERT_TERMINAL_FAIL, DomainSettings, RegisterDomainPayload, emptyDomainSettings } from '../../models/domain-settings.model';
 import { DomainSettingsService } from '../../services/domain-settings.service';
-import { DNS_PROVIDERS } from './dns-providers';
+import { DNS_PROVIDERS } from './utils/dns-providers';
 
 type Mode = 'subdomain' | 'custom';
 

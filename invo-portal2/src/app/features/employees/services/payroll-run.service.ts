@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /**
  * Company payroll runs — a month's pay from punch attendance, every figure

@@ -14,10 +14,10 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import type {
   TableColumn,
@@ -25,7 +25,7 @@ import type {
   ListResponse,
   FilterConfig,
 } from '@shared/components/list-page/interfaces/list-page.types';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 
 import { journalLink } from '../../../chart-of-accounts/utils/journal-links';
 import { BankingOverviewService } from '../../services/banking-overview.service';

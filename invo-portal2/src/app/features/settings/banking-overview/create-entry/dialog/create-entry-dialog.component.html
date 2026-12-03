@@ -120,7 +120,7 @@
   <!-- Offset is another bank / cash account: this may be one leg of a transfer -->
   @if (offsetKind() === 'bank-like') {
     <section class="ce-alert ce-alert--warn">
-      <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.WARNING' | translate: { account: offset()?.name } }}</p>
+      <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.WARNING' | translate: { account: $safeNavigationMigration(offset()?.name) } }}</p>
       @if (lookalike(); as m) {
         <p><strong>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.LOOKALIKE' | translate: { reference: m.referenceNumber || '—', date: m.date, amount: ((m.Debit || m.Credit || 0) | mycurrency) } }}</strong></p>
       }

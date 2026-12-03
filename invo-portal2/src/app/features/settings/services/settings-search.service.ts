@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { SettingItem } from '../settings.catalog';
+import { SettingItem } from '../utils/settings.catalog';
 
 /**
  * Bounded Levenshtein distance — returns `-1` as soon as the cost exceeds `budget`, which lets

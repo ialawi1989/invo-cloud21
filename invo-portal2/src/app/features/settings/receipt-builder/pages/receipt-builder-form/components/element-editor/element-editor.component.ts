@@ -12,9 +12,9 @@ import { CommonModule } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { MediaPickerModalComponent, MediaPickerConfig } from '@features/settings/media/components/media-picker/media-picker-modal.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { MediaPickerModalComponent, MediaPickerConfig } from '@features/../shared/components/media-picker/media-picker-modal.component';
 import { Media } from '@features/settings/media/models/media.model';
 import { MediaService } from '@features/settings/media/services/media.service';
 import { startWith } from 'rxjs/operators';
@@ -26,8 +26,8 @@ import {
 } from '@angular/cdk/drag-drop';
 
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { CompanyService } from '@core/auth/company.service';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
 
 import {
   PrintElement,

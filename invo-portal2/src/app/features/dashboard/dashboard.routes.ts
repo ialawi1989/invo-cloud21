@@ -16,6 +16,6 @@ export const DASHBOARD_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'dashboardSecurity.access' },
     loadComponent: () =>
-      import('./pages/dashboard.component').then(m => m.DashboardComponent),
+      import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent),
   },
 ];

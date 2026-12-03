@@ -1,4 +1,4 @@
-import { MappedImportConfig, MappedImportField, MappedImportIssue, MappedImportPreview, MappedRow } from '@shared/components/mapped-import-wizard/mapped-import.types';
+import { MappedImportConfig, MappedImportField, MappedImportIssue, MappedImportPreview, MappedRow } from '@shared/components/mapped-import-wizard/models/mapped-import.types';
 
 import { EstimatesService } from './estimates.service';
 

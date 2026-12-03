@@ -1,0 +1,42 @@
+<app-modal-header [title]="'PAYMENT_METHODS.BRANCH_ADVANCE.TITLE' | translate"/>
+
+<div class="body">
+  <p class="sub">{{ 'PAYMENT_METHODS.BRANCH_ADVANCE.SUB' | translate }}</p>
+
+  @if (branches.length === 0) {
+    <div class="empty">
+      <p>{{ 'PAYMENT_METHODS.BRANCH_ADVANCE.NO_BRANCHES' | translate }}</p>
+    </div>
+  } @else {
+    <div class="table">
+      <div class="table__head">
+        <span>{{ 'PAYMENT_METHODS.BRANCH_ADVANCE.BRANCH' | translate }}</span>
+        <span>{{ 'PAYMENT_METHODS.BRANCH_ADVANCE.ACCOUNT' | translate }}</span>
+      </div>
+      @for (b of branches; track b.id) {
+        <div class="row">
+          <span class="row__name">{{ b.name }}</span>
+          <app-search-dropdown
+            class="row__picker"
+            [items]="accounts"
+            [displayWith]="accountDisplay"
+            [compareWith]="accountCompare"
+            [toValue]="accountToValue"
+            [value]="selectedAccountFor(b.id)"
+            [clearable]="true"
+            [placeholder]="'PAYMENT_METHODS.BRANCH_ADVANCE.ACCOUNT_PLACEHOLDER' | translate"
+            (valueChange)="setForBranch(b.id, $event)"/>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-cancel" (click)="ref.dismiss()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn-confirm" (click)="save()">
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</app-modal-footer>

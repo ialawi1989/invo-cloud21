@@ -1,0 +1,87 @@
+
+    <div class="ipd">
+      <header class="ipd__head">
+        <div class="ipd__tabs">
+          <button type="button" class="ipd__tab" [class.is-active]="tab() === 'preferences'" (click)="tab.set('preferences')">{{ 'INVOICES.PREFS.PREFERENCES' | translate }}</button>
+          <button type="button" class="ipd__tab" [class.is-active]="tab() === 'fields'" (click)="openFieldsTab()">{{ 'INVOICES.PREFS.FIELDS' | translate }}</button>
+        </div>
+        <a class="ipd__all" href="/settings/invoice-options" target="_blank" rel="noopener">{{ 'INVOICES.PREFS.ALL_PREFERENCES' | translate }}</a>
+        <button type="button" class="ipd__close" (click)="ref.close()" aria-label="close"><span class="ui-icon ui-icon-x"></span></button>
+      </header>
+
+      <div class="ipd__body">
+        @if (tab() === 'preferences') {
+          @if (loading()) {
+            <app-list-skeleton [rows]="4" [lines]="2" />
+          } @else {
+            <label class="ipd__check">
+              <input type="checkbox" [(ngModel)]="form.enableWaste"/>
+              {{ 'INVOICES.PREFS.ENABLE_WASTE' | translate }}
+            </label>
+            <label class="ipd__check">
+              <input type="checkbox" [(ngModel)]="form.enableVoidReason"/>
+              {{ 'INVOICES.PREFS.ENABLE_VOID_REASON' | translate }}
+            </label>
+            <label class="ipd__check">
+              <input type="checkbox" [(ngModel)]="form.isInvoiceOptionGroupVisible"/>
+              {{ 'INVOICES.PREFS.SHOW_OPTION_GROUP' | translate }}
+            </label>
+
+            <div class="ipd__field">
+              <label>{{ 'INVOICES.PREFS.TERMS_CONDITIONS' | translate }}</label>
+              <textarea rows="4" [(ngModel)]="form.term"></textarea>
+            </div>
+            <div class="ipd__field">
+              <label>{{ 'INVOICES.FORM.CUSTOMER_NOTES' | translate }}</label>
+              <textarea rows="3" [(ngModel)]="form.note"></textarea>
+            </div>
+          }
+        } @else {
+          @if (fieldsLoading()) {
+            <app-list-skeleton [rows]="4" [lines]="2" />
+          } @else {
+            <p class="ipd__fields-text">{{ 'INVOICES.PREFS.FIELDS_TEXT' | translate }}</p>
+
+            <div class="ipd__fields-list">
+              @for (f of fields(); track f.id) {
+                <div class="ipd__field-row" [class.is-editing]="editingId() === f.id">
+                  @if (editingId() === f.id) {
+                    <input class="ipd__field-name" [(ngModel)]="editName" (keydown.enter)="commitEdit()" autofocus/>
+                    <label class="ipd__req"><input type="checkbox" [(ngModel)]="editRequired"/> {{ 'COMMON.REQUIRED' | translate }}</label>
+                    <button type="button" class="ipd__icon-btn" (click)="commitEdit()" [attr.aria-label]="'COMMON.SAVE' | translate"><span class="ui-icon ui-icon-check"></span></button>
+                    <button type="button" class="ipd__icon-btn" (click)="cancelEdit()" [attr.aria-label]="'COMMON.CANCEL' | translate"><span class="ui-icon ui-icon-x"></span></button>
+                  } @else {
+                    <span class="ipd__field-name">{{ f.name || ('INVOICES.PREFS.UNNAMED_FIELD' | translate) }}</span>
+                    <span class="ipd__field-type">{{ typeLabel(f.type) | translate }}</span>
+                    @if (f.required) { <span class="ipd__req-badge">{{ 'COMMON.REQUIRED' | translate }}</span> }
+                    @if (f.system) {
+                      <span class="ipd__system-badge">{{ 'INVOICES.PREFS.SYSTEM_FIELD' | translate }}</span>
+                    } @else {
+                      <button type="button" class="ipd__icon-btn" (click)="startEdit(f)" [attr.aria-label]="'COMMON.EDIT' | translate">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      </button>
+                      <button type="button" class="ipd__icon-btn ipd__icon-btn--danger" (click)="removeField(f)" [attr.aria-label]="'COMMON.DELETE' | translate">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                      </button>
+                    }
+                  }
+                </div>
+              } @empty {
+                <p class="ipd__hint">{{ 'INVOICES.PREFS.NO_FIELDS' | translate }}</p>
+              }
+            </div>
+
+            <button type="button" class="ipd__add-field" (click)="addField()">+ {{ 'INVOICES.PREFS.ADD_FIELD' | translate }}</button>
+            <a class="ipd__manage-all" href="/settings/custom-fields/invoice" target="_blank" rel="noopener">{{ 'INVOICES.PREFS.MANAGE_FIELDS' | translate }}</a>
+          }
+        }
+      </div>
+
+      @if (tab() === 'preferences') {
+        <footer class="ipd__footer">
+          <button type="button" class="ipd__btn" (click)="ref.close()">{{ 'COMMON.CANCEL' | translate }}</button>
+          <button type="button" class="ipd__btn ipd__btn--primary" [disabled]="saving()" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+        </footer>
+      }
+    </div>
+  

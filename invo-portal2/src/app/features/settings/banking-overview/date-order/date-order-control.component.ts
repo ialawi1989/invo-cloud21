@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TranslateModule } from '@ngx-translate/core';
 
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { DateOrderChoice } from './date-order';
-import { DateOrderModel } from './date-order.model';
+import { DateOrderChoice } from './utils/date-order';
+import { DateOrderModel } from './models/date-order.model';
 
 /**
  * "Date order" under the Date column picker: Auto / Day first / Month first. Shows what Auto inferred, warns when the column
@@ -15,28 +15,8 @@ import { DateOrderModel } from './date-order.model';
   standalone: true,
   imports: [TranslateModule, SegmentedToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (!info().hidden) {
-      <div class="doc">
-        <span class="doc-label">{{ 'BANKING_OVERVIEW.DATE_ORDER.LABEL' | translate }}</span>
-        <app-segmented-toggle [options]="options" [value]="model().choice()" (valueChange)="choose($any($event))"/>
-        <span class="doc-hint">{{ 'BANKING_OVERVIEW.DATE_ORDER.INFERRED' | translate: { order: (inferredLabel() | translate) } }}</span>
-        @if (info().needsChoice) {
-          <p class="doc-warn" role="alert">{{ (info().conflict ? 'BANKING_OVERVIEW.DATE_ORDER.CONFLICT' : 'BANKING_OVERVIEW.DATE_ORDER.NEEDS_CHOICE') | translate }}</p>
-        }
-        @if (unreadable() > 0) {
-          <p class="doc-warn">{{ 'BANKING_OVERVIEW.DATE_ORDER.UNREADABLE' | translate: { count: unreadable() } }}</p>
-        }
-      </div>
-    }
-  `,
-  styles: [`
-    :host { display: block; grid-column: 1 / -1; }
-    .doc { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .doc-label { font-size: 12px; font-weight: 600; color: var(--ui-muted); }
-    .doc-hint { font-size: 11px; color: var(--ui-muted); }
-    .doc-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--ui-amber-soft); color: var(--ui-amber-text); font-size: 12px; line-height: 1.5; }
-  `],
+  templateUrl: './date-order-control.component.html',
+  styleUrl: './date-order-control.component.scss',
 })
 export class DateOrderControlComponent {
   model = input.required<DateOrderModel>();

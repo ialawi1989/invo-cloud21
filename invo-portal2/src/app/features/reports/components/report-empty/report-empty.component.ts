@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 /**
@@ -10,6 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslateModule],
   templateUrl: './report-empty.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-empty.component.scss',
 })
 export class ReportEmptyComponent {

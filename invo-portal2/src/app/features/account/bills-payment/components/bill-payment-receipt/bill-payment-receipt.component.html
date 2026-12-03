@@ -1,0 +1,58 @@
+@let p = payment();
+<article class="pr">
+  <header class="pr__head">
+    @if (logo()) { <img class="pr__logo" [src]="logo()" alt=""/> }
+    <div>
+      <h2>{{ companyName() }}</h2>
+      @if (p.branchName) { <div class="pr__muted">{{ p.branchName }}</div> }
+    </div>
+    <div class="pr__title">{{ 'BILLS_PAYMENT.VIEW.RECEIPT' | translate }}</div>
+  </header>
+
+  <div class="pr__grid">
+    <dl class="pr__facts">
+      @if (p.paymentName || p.paymentMethodName) { <div><dt>{{ 'BILLS_PAYMENT.LIST.PAYMENT_METHOD' | translate }}</dt><dd>{{ p.paymentName || p.paymentMethodName }}</dd></div> }
+      @if (p.referenceNumber) { <div><dt>{{ 'BILLS_PAYMENT.LIST.REFERENCE_NUMBER' | translate }}</dt><dd>{{ p.referenceNumber }}</dd></div> }
+      <div><dt>{{ 'BILLS_PAYMENT.LIST.PAYMENT_DATE' | translate }}</dt><dd>{{ p.paymentDate | date: 'dd/MM/yyyy' }}</dd></div>
+      <div><dt>{{ 'BILLS_PAYMENT.VIEW.PAID_TO' | translate }}</dt><dd>{{ p.supplierName }}</dd></div>
+              </dl>
+
+    <div class="pr__amount">
+      <small>{{ 'BILLS_PAYMENT.VIEW.AMOUNT_PAID' | translate }}</small>
+      @if (p.paidAmount > p.tenderAmount) {
+        <strong>{{ p.paidAmount | mycurrency }}</strong>
+      } @else if (p.rate != 1) {
+        <strong>{{ p.tenderAmount }}</strong>
+        <small>{{ 'BILLS_PAYMENT.VIEW.EQUIVALENT_AMOUNT' | translate }} {{ equivalent() | mycurrency }}</small>
+      } @else {
+        <strong>{{ p.tenderAmount | mycurrency }}</strong>
+      }
+    </div>
+  </div>
+
+  <h3 class="pr__sub">{{ 'BILLS_PAYMENT.VIEW.PAYMENT_FOR' | translate }}</h3>
+  <div class="pr__wrap">
+    <table class="pr__table">
+      <thead>
+        <tr>
+          <th>{{ 'BILLS_PAYMENT.VIEW.BILL_NUMBER' | translate }}</th>
+          <th>{{ 'BILLS_PAYMENT.VIEW.PAID_ON' | translate }}</th>
+          <th class="end">{{ 'BILLS_PAYMENT.VIEW.BILL_AMOUNT' | translate }}</th>
+          <th class="end">{{ 'BILLS_PAYMENT.VIEW.PAYMENT_AMOUNT' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of p.lines; track $index) {
+          @if (l.id) {
+            <tr>
+              <td><a [routerLink]="['/account/bills/view', l.billingId]" [queryParams]="{ pageNum: 1 }">{{ l.billingNumber }}</a></td>
+              <td>{{ l.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="end">{{ l.total | mycurrency }}</td>
+              <td class="end">{{ l.amount | mycurrency }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</article>

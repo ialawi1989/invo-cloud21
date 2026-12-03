@@ -1,14 +1,14 @@
 import '../../../account-i18n';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 
 import { BillLine } from '../../../models/bill.model';
@@ -45,94 +45,9 @@ const asDate = (v: any) => (v instanceof Date ? v : new Date(v ?? Date.now()));
   selector: 'app-bill-split-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, DatePickerComponent],
-  template: `
-    <app-modal-header [title]="(serial ? 'BILLS.SPLIT.SERIALS_TITLE' : 'BILLS.SPLIT.BATCHES_TITLE') | translate"/>
-    <div class="bs">
-      <p class="bs__item">{{ data.line.selectedItem?.name }}</p>
-      <div class="bs__add">
-        <input class="bs__input" type="text" [(ngModel)]="newName" (keydown.enter)="add()"
-          [placeholder]="(serial ? 'BILLS.SPLIT.SERIAL_PLACEHOLDER' : 'BILLS.SPLIT.BATCH_PLACEHOLDER') | translate"/>
-        <button type="button" class="bs__btn bs__btn--primary" [disabled]="!canAdd()" (click)="add()">{{ 'BILLS.SPLIT.ADD' | translate }}</button>
-      </div>
-      @if (duplicate()) { <p class="bs__err">{{ 'BILLS.SPLIT.DUPLICATE' | translate }}</p> }
-
-      <div class="bs__scroll">
-        <table class="bs__table">
-          <thead>
-            <tr>
-              <th>{{ (serial ? 'BILLS.SPLIT.SERIAL' : 'BILLS.SPLIT.BATCH') | translate }}</th>
-              @if (!serial) { <th>{{ 'DOC_LINES.COL_QTY' | translate }}</th> }
-              <th>{{ 'PURCHASE_ORDERS.FORM.UNIT_COST' | translate }}</th>
-              @if (!serial) { <th>{{ 'BILLS.SPLIT.PROD_DATE' | translate }}</th><th>{{ 'BILLS.SPLIT.EXPIRE_DATE' | translate }}</th> }
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of rows(); track r) {
-              <tr [class.bs__deleted]="r.isDeleted">
-                <td>{{ r.name }}</td>
-                @if (!serial) {
-                  <td>
-                    <input class="bs__input bs__num" type="number" min="0" step="any" [disabled]="r.isDeleted" [class.bs__bad]="belowSold(r)"
-                      [ngModel]="r.qty" (ngModelChange)="r.qty = +$event || 0; touch()"/>
-                    @if (belowSold(r)) { <small class="bs__err">{{ 'BILLS.SPLIT.BELOW_SOLD' | translate: { sold: r.sold } }}</small> }
-                  </td>
-                }
-                <td><input class="bs__input bs__num" type="number" min="0" step="any" [disabled]="r.isDeleted" [ngModel]="r.unitCost" (ngModelChange)="r.unitCost = +$event || 0; touch()"/></td>
-                @if (!serial) {
-                  <td class="bs__date"><app-date-picker [value]="r.prodDate" (valueChange)="setDate(r, 'prodDate', $event)"/></td>
-                  <td class="bs__date"><app-date-picker [value]="r.expireDate" (valueChange)="setDate(r, 'expireDate', $event)"/></td>
-                }
-                <td class="bs__end">
-                  @if (!r.isDeleted) {
-                    <button type="button" class="bs__x" [disabled]="!r.removable" (click)="remove(r)" aria-label="remove"><span class="ui-icon ui-icon-x"></span></button>
-                  } @else {
-                    <button type="button" class="bs__link" (click)="r.isDeleted = false; touch()">{{ 'BILLS.SPLIT.UNDO' | translate }}</button>
-                  }
-                </td>
-              </tr>
-            } @empty {
-              <tr><td [attr.colspan]="serial ? 3 : 6" class="bs__empty">{{ 'BILLS.SPLIT.EMPTY' | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="bs__sum">
-        <span>{{ 'DOC_LINES.COL_QTY' | translate }}: <b>{{ totalQty() }}</b></span>
-        <span>{{ 'DOC_LINES.COL_AMOUNT' | translate }}: <b>{{ totalCost() | mycurrency }}</b></span>
-      </div>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="bs__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="bs__btn bs__btn--primary" [disabled]="!valid()" (click)="done()">{{ 'BILLS.SPLIT.DONE' | translate }}</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .bs { padding: 16px 20px; min-width: 640px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; }
-    .bs__item { margin: 0; font-weight: 600; color: var(--ui-text); }
-    .bs__add { display: flex; gap: 8px; }
-    .bs__add .bs__input { flex: 1; }
-    .bs__scroll { max-height: 320px; overflow: auto; border: 1px solid var(--ui-line); border-radius: 10px; }
-    .bs__table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .bs__table th { text-align: start; background: var(--ui-surface-1); color: var(--ui-muted); font-size: 12px; padding: 8px 10px; position: sticky; top: 0; }
-    .bs__table td { padding: 6px 10px; border-top: 1px solid var(--ui-surface-2); vertical-align: middle; }
-    .bs__deleted td { opacity: .5; text-decoration: line-through; }
-    .bs__empty { text-align: center; color: var(--ui-faint); padding: 18px; }
-    .bs__input { border: 1px solid var(--ui-line-strong); border-radius: 8px; padding: 8px 10px; font: inherit; min-width: 0; box-sizing: border-box; }
-    .bs__num { width: 110px; }
-    .bs__bad { border-color: #dc2626; }
-    .bs__err { color: var(--ui-red-text); font-size: 12px; margin: 0; }
-    .bs__date { min-width: 150px; }
-    .bs__end { text-align: end; white-space: nowrap; }
-    .bs__x { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ui-red-soft-2); background: var(--ui-surface); color: var(--ui-red-text); cursor: pointer; }
-    .bs__x:disabled { opacity: .35; cursor: not-allowed; }
-    .bs__link { border: 0; background: none; color: var(--ui-brand-text); cursor: pointer; }
-    .bs__sum { display: flex; justify-content: flex-end; gap: 24px; color: var(--ui-text-3); }
-    .bs__btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .bs__btn:disabled { opacity: .5; cursor: not-allowed; }
-    .bs__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './bill-split-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './bill-split-modal.component.scss',
 })
 export class BillSplitModalComponent {
   data = inject<BillSplitData>(MODAL_DATA);

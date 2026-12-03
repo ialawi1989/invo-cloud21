@@ -53,7 +53,7 @@
               <td [class.rt-end]="col.align === 'end'" [class.rt-center]="col.align === 'center'">
                 @if (i === 0) {
                   {{ 'REPORTS.TABLE.TOTAL' | translate }}
-                } @else if (table().totals?.[col.key] !== undefined) {
+                } @else if ($safeNavigationMigration(table().totals?.[col.key]) !== undefined) {
                   @switch (col.type) {
                     @case ('currency') { {{ table().totals![col.key] | mycurrency }} }
                     @case ('percent') { {{ (table().totals![col.key] || 0) | mynumber:2 }}% }

@@ -1,0 +1,60 @@
+@if (!collectionId()) {
+  <!-- No collection configured -->
+  @if (!compact()) {
+    <div class="rp-disabled">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      Select a referenced collection in field settings
+    </div>
+  } @else {
+    <span style="font-size:12px;color:#9ca3af">—</span>
+  }
+} @else {
+  <!-- Tags box -->
+  <div class="rp-box" [class.empty]="selectedItems().length === 0">
+    @for (item of selectedItems(); track item.id) {
+      <span class="tag">
+        @if (item.image) { <img class="tag-img" [src]="item.image" alt=""/> }
+        <span class="tag-name">{{ item.title }}</span>
+        <button class="tag-x" (click)="removeItem(item.id, $event)">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </span>
+    }
+    <button class="rp-add" (click)="openDropdown($event)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      {{ multiple() ? 'Add Reference' : (selectedItems().length ? 'Change' : 'Add Reference') }}
+    </button>
+  </div>
+}
+
+@if (dropdownOpen()) {
+  <div class="rp-dd" [style.top.px]="ddPos.top" [style.left.px]="ddPos.left">
+    <input class="rp-dd-search" placeholder="Search items…"
+           [(ngModel)]="ddSearch" (ngModelChange)="onDdSearch()"
+           (click)="$event.stopPropagation()"/>
+    <div class="rp-dd-header">{{ collectionName() }}</div>
+    <div class="rp-dd-list">
+      @if (loadingItems()) {
+        <div class="rp-dd-loading">Loading…</div>
+      } @else if (filteredItems().length === 0) {
+        <div class="rp-dd-empty">No items found</div>
+      } @else {
+        @for (item of filteredItems(); track item.id) {
+          <div class="rp-dd-item" [class.sel]="isSelected(item.id)" (click)="toggleItem(item, $event)">
+            @if (item.image) {
+              <img class="rp-dd-img" [src]="item.image" alt=""/>
+            } @else {
+              <div class="rp-dd-ph">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+            }
+            <span class="rp-dd-name">{{ item.title }}</span>
+          </div>
+        }
+      }
+    </div>
+    <div class="rp-dd-footer">
+      <button class="rp-dd-open-btn" (click)="openCollection($event)">Open Collection</button>
+    </div>
+  </div>
+}

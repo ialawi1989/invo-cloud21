@@ -1,0 +1,83 @@
+<div class="qa-backdrop" (click)="close.emit()"></div>
+
+<div class="qa-panel" [class.rtl]="langService.isRtl()">
+  <!-- Header -->
+  <div class="qa-header">
+    <div>
+      <h2 class="qa-title">{{ 'QUICK_ACTIONS.TITLE' | translate }}</h2>
+      <p class="qa-subtitle">{{ 'QUICK_ACTIONS.SUBTITLE' | translate }}</p>
+    </div>
+    <button class="qa-close" (click)="close.emit()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Search + filter -->
+  <div class="qa-search-bar">
+    <div class="qa-search-row-top">
+      <span class="qa-search-label">{{ 'QUICK_ACTIONS.SEARCH_LABEL' | translate }}</span>
+      <div class="qa-cat-select" (click)="toggleCat($event)">
+        <span class="qa-cat-label">{{ selectedCatKey() ? (selectedCatKey() | translate) : ('QUICK_ACTIONS.CATEGORY_ALL' | translate) }}</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             [style.transform]="catOpen() ? 'rotate(180deg)' : 'rotate(0deg)'">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+        @if (catOpen()) {
+          <div class="cat-dropdown" (click)="$event.stopPropagation()">
+            <div class="cat-option" [class.selected]="selectedCat() === ''"
+                 (click)="selectCat('')">{{ 'QUICK_ACTIONS.CATEGORY_ALL' | translate }}</div>
+            @for (c of ALL_CATEGORIES; track c.title) {
+              <div class="cat-option" [class.selected]="selectedCat() === c.title"
+                   (click)="selectCat(c.title)">{{ c.titleKey | translate }}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="qa-search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input [ngModel]="query()" (ngModelChange)="query.set($event)" [placeholder]="'QUICK_ACTIONS.SEARCH_PLACEHOLDER' | translate"
+             autofocus />
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="qa-body">
+    @if (visibleCategories().length === 0) {
+      <div class="qa-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <p>{{ 'QUICK_ACTIONS.NO_RESULTS' | translate }} "<strong>{{ query() }}</strong>"</p>
+      </div>
+    }
+
+    @for (cat of visibleCategories(); track cat.title) {
+      <div class="qa-category">
+        <h3 class="qa-cat-title">{{ cat.titleKey | translate }}</h3>
+        <p class="qa-cat-subtitle">{{ cat.subtitleKey | translate }}</p>
+
+        <div class="qa-actions-list">
+          @for (action of cat.actions; track action.label) {
+            <a class="qa-action-row"
+               [routerLink]="action.link"
+               [queryParams]="action.queryParams"
+               (click)="close.emit()">
+              <span class="qa-action-icon" [innerHTML]="getIcon(action.icon) | safeHtml"></span>
+              <span class="qa-action-label">{{ action.labelKey | translate }}</span>
+              <span class="qa-action-plus">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </span>
+            </a>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

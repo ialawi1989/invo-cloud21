@@ -1,11 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -22,6 +22,7 @@ import { CustomersService } from '../../../customers/services/customers.service'
   selector: 'app-customer-segments-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './customer-segments-list.component.html',
 })
 export class CustomerSegmentsListComponent implements OnInit {

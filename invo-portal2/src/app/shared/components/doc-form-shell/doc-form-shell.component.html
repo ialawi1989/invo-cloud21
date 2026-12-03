@@ -1,0 +1,29 @@
+<div class="df-page">
+  <app-page-header [title]="title()" [trail]="breadcrumbs()">
+    <app-form-actions pageActions>
+      <!-- The page's own extra actions (Make recurring, Convert to invoice …) lead the row. -->
+      <ng-content select="[footerExtra]" ngProjectAs="[formActionExtra]"/>
+      @if (canDraft()) {
+        <button type="button" formActionSecondary [disabled]="submitting() || draftDisabled()" [appTooltip]="draftDisabled() ? draftDisabledReason() : ''" (click)="draft.emit()">{{ draftLabel() || ('DOC_FORM.SAVE_AS_DRAFT' | translate) }}</button>
+      }
+      @if (showView()) {
+        <button type="button" formActionSecondary (click)="view.emit()">{{ 'COMMON.VIEW' | translate }}</button>
+      }
+      @if (actionsMenu().length) {
+        <app-dropdown-menu-btn [items]="actionsMenu()" [disabled]="submitting()" [appendToBody]="true" align="start" triggerClass="fa-btn fa-btn--secondary">{{ 'DOC_VIEW.ACTIONS' | translate }}</app-dropdown-menu-btn>
+      }
+      <button type="button" formActionSecondary (click)="cancel.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <app-form-split formActionSplit [items]="saveMenu()" [disabled]="submitting() || saveDisabled()" [disabledReason]="saveDisabled() ? saveDisabledReason() : ''" (action)="save.emit()">{{ saveLabel() || ('DOC_FORM.SAVE_AND_SEND' | translate) }}</app-form-split>
+    </app-form-actions>
+  </app-page-header>
+
+  <ng-content/>
+
+  <!-- Totals only (no buttons): a sticky bar at the bottom so they stay in view while editing long line items. -->
+  <div class="df-totals">
+    <div class="df-sum">
+      <div class="df-sum__total">{{ 'DOC_FORM.TOTAL_AMOUNT' | translate }}: <b>{{ total() | mycurrency }}</b></div>
+      <div class="df-sum__qty">{{ 'DOC_FORM.TOTAL_QUANTITY' | translate }}: {{ totalQty() }}</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="lt">
+  <div class="lt__tabs">
+    @for (l of activeLangs(); track l) {
+      <button type="button"
+              class="lt__tab"
+              [class.is-on]="l === active()"
+              (click)="activeChange.emit(l)">
+        <span class="lt__code">{{ labelFor(l) }}</span>
+        @if (completion()[l] === 'complete') {
+          <svg class="lt__icon lt__icon--ok" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        } @else if (completion()[l] === 'partial') {
+          <svg class="lt__icon lt__icon--warn" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 9v4"/>
+            <circle cx="12" cy="17" r="0.5" fill="currentColor"/>
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          </svg>
+        }
+        @if (l === defaultLang() && showDefaultBadge()) {
+          <span class="lt__pin" [title]="'BLOG.COMPOSER.DEFAULT' | translate"><span class="ui-icon ui-icon-star-fill"></span></span>
+        }
+        @if (canRemove() && l !== defaultLang() && activeLangs().length > 1) {
+          <button type="button"
+                  class="lt__remove"
+                  (click)="$event.stopPropagation(); removeLang.emit(l)"
+                  [attr.aria-label]="'COMMON.DELETE' | translate">×</button>
+        }
+      </button>
+    }
+    @if (addableLangs().length > 0) {
+      <div class="lt__add">
+        <button type="button" class="lt__addBtn" (click)="addOpen.set(!addOpen())">
+          + {{ 'BLOG.COMPOSER.ADD_LANGUAGE' | translate }}
+        </button>
+        @if (addOpen()) {
+          <div class="lt__menu" (click)="$event.stopPropagation()">
+            @for (l of addableLangs(); track l) {
+              <button type="button" class="lt__menuItem" (click)="pickAdd(l)">
+                {{ labelFor(l) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (showDefaultPicker()) {
+    <div class="lt__default">
+      <span class="lt__defaultLabel">{{ 'BLOG.COMPOSER.DEFAULT' | translate }}:</span>
+      <select class="lt__defaultSel" [value]="defaultLang()" (change)="onDefaultChange($any($event.target).value)">
+        @for (l of activeLangs(); track l) {
+          <option [value]="l">{{ labelFor(l) }}</option>
+        }
+      </select>
+    </div>
+  }
+</div>

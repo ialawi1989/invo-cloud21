@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { BreadcrumbsComponent } from '@shared/components/breadcrumbs/breadcrumbs.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -25,7 +25,7 @@ import {
 } from '../../services/employee-leave.service';
 import { portalKey } from '../../hr-labels';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 interface Opt { value: string; label: string }
 
 /** One editable row. The entitlement is flattened so inputs can bind to it. */

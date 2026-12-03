@@ -2,7 +2,7 @@ import { CanDeactivateFn } from '@angular/router';
 import { inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,

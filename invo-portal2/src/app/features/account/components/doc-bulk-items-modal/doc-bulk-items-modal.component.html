@@ -1,0 +1,42 @@
+<app-modal-header [title]="'DOC_LINES.ADD_ITEMS_BULK' | translate"/>
+<div class="bi">
+  <div class="bi__left">
+    <input class="bi__search" type="text" autofocus [placeholder]="'DOC_LINES.SEARCH_OR_SCAN' | translate"
+      [ngModel]="term()" (ngModelChange)="onTerm($event)" (keydown.enter)="onEnter()"/>
+    <ul class="bi__list" (scroll)="onScroll($event)">
+      @for (p of results(); track p.id) {
+        <li [class.on]="isPicked(p)" (click)="toggle(p)">
+          <div>
+            <div class="bi__name">{{ p.name }}</div>
+            <div class="bi__rate">{{ 'DOC_LINES.RATE' | translate }}: {{ p.defaultPrice | mycurrency }}@if (p.barcode) { · {{ 'DOC_LINES.BARCODE' | translate }}: {{ p.barcode }} }</div>
+          </div>
+          <span class="bi__check">@if (isPicked(p)) { <span class="ui-icon ui-icon-check"></span> }</span>
+        </li>
+      } @empty {
+        <li class="bi__empty">{{ (loading() ? 'DOC_LINES.LOADING' : 'DOC_LINES.NO_ITEMS') | translate }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="bi__right">
+    <div class="bi__head">
+      <h3>{{ 'DOC_LINES.SELECTED_ITEMS' | translate }} <span class="bi__count">{{ picks().length }}</span></h3>
+      <span>{{ 'DOC_LINES.TOTAL_QUANTITY' | translate }}: <b>{{ totalQty() }}</b></span>
+    </div>
+    <div class="bi__picked">
+      @for (pk of picks(); track pk.product.id) {
+        <div class="bi__row">
+          <span class="bi__name">{{ pk.product.name }}</span>
+          <app-qty-input size="sm" [allowDecimal]="true" [min]="0.001" [step]="1" [ngModel]="pk.qty" (ngModelChange)="setQty(pk, $event)"/>
+          <button type="button" class="bi__x" (click)="toggle(pk.product)" aria-label="remove"><span class="ui-icon ui-icon-x"></span></button>
+        </div>
+      } @empty {
+        <div class="bi__hint">{{ 'DOC_LINES.CLICK_TO_SELECT' | translate }}</div>
+      }
+    </div>
+    <div class="bi__foot">
+      <button type="button" class="bi__btn bi__btn--primary" [disabled]="!picks().length" (click)="add()">{{ 'DOC_LINES.ADD_ITEMS' | translate }}</button>
+      <button type="button" class="bi__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+    </div>
+  </div>
+</div>

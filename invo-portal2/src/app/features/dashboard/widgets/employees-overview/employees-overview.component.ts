@@ -17,33 +17,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.EO_SUB"
-      [loading]="loading()"
-      [error]="failed()"
-      skeletonHeight="130px"
-      (retry)="load()">
-
-      <div class="eo">
-        <div class="eo__total">
-          <div class="eo__totalValue">{{ total() }}</div>
-          <div class="eo__totalLabel">{{ 'DASHBOARD.EO_TOTAL' | translate }}</div>
-        </div>
-        <div class="eo__grid">
-          <div class="eo__chip"><b>{{ cloudAdmins() }}</b><span>{{ 'DASHBOARD.EO_CLOUD_ADMINS' | translate }}</span></div>
-          <div class="eo__chip"><b>{{ posUsers() }}</b><span>{{ 'DASHBOARD.EO_POS_USERS' | translate }}</span></div>
-          <div class="eo__chip"><b>{{ drivers() }}</b><span>{{ 'DASHBOARD.EO_DRIVERS' | translate }}</span></div>
-          <div class="eo__chip"><b>{{ superAdmins() }}</b><span>{{ 'DASHBOARD.EO_SUPER_ADMINS' | translate }}</span></div>
-          @if (invited()) {
-            <div class="eo__chip eo__chip--muted"><b>{{ invited() }}</b><span>{{ 'DASHBOARD.EO_INVITED' | translate }}</span></div>
-          }
-        </div>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './employees-overview.component.html',
   styleUrl: './employees-overview.component.scss',
 })
 export class EmployeesOverviewWidgetComponent {

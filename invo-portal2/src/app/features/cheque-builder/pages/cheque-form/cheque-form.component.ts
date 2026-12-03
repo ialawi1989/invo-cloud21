@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,7 +11,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { RangeSliderComponent } from '@shared/components/range-slider/range-slider.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import '../../cheque-builder-i18n';
 import {
@@ -20,7 +20,7 @@ import {
 } from '../../models/cheque-template.model';
 import { ChequeBuilderService } from '../../services/cheque-builder.service';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 const HINDI = '٠١٢٣٤٥٦٧٨٩';
 const toHindi = (s: string) => s.replace(/\d/g, d => HINDI[+d]);
 
@@ -38,6 +38,7 @@ const toHindi = (s: string) => s.replace(/\d/g, d => HINDI[+d]);
     RangeSliderComponent, SegmentedToggleComponent, ToggleComponent,
   ],
   templateUrl: './cheque-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cheque-form.component.scss',
 })
 export class ChequeFormComponent implements OnInit, CanLeaveComponent {

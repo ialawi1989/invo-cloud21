@@ -1,0 +1,97 @@
+<div class="filter-bar">
+  <app-search-dropdown
+    class="supplier-dropdown"
+    [loadFn]="loadSuppliers"
+    [displayWith]="supplierLabel"
+    [compareWith]="supplierEquals"
+    [value]="selectedSupplier()"
+    (valueChange)="onSupplierChange($any($event))"
+    [placeholder]="'PRODUCTS.PURCHASE.ALL_SUPPLIERS' | translate"
+    [searchPlaceholder]="'PRODUCTS.PURCHASE.SEARCH_SUPPLIERS' | translate"
+    [noResultsText]="'PRODUCTS.PURCHASE.NO_SUPPLIERS' | translate"
+    [clearable]="true">
+  </app-search-dropdown>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span>
+      {{ 'PRODUCTS.PURCHASE.TITLE' | translate }}
+      @if (selectedSupplierName()) {
+        <span class="title-supplier">— {{ selectedSupplierName() }}</span>
+      }
+    </span>
+
+    @if (!loading() && page() && page()!.list.length) {
+      <div class="pager">
+        <button type="button" class="btn" [disabled]="pageNum() <= 1" (click)="prev()">
+          {{ 'PRODUCTS.SALES.PREV' | translate }}
+        </button>
+        <span class="pager-num">{{ pageNum() }} / {{ page()!.pageCount || 1 }}</span>
+        <button type="button" class="btn" [disabled]="pageNum() >= (page()!.pageCount || 1)" (click)="next()">
+          {{ 'PRODUCTS.SALES.NEXT' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="card-body">
+    @if (loading() || !hasLoaded) {
+      @for (i of [1,2,3,4,5]; track i) {
+        <div class="row-skel">
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-10"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+        </div>
+      }
+    } @else if (!page() || !page()!.list.length) {
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.PURCHASE.NO_DATA' | translate }}</p>
+      </div>
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="start">{{ 'PRODUCTS.PURCHASE.SUPPLIER'    | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.PURCHASE.BILL_NUMBER' | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.PURCHASE.DATE'        | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.QTY'            | translate }}</th>
+              <th class="end">{{   'PRODUCTS.PURCHASE.UNIT_COST'   | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.TAX'            | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.TOTAL'          | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of page()!.list; track $index) {
+              <tr>
+                <td>{{ row.supplierName || '—' }}</td>
+                <td class="nowrap">
+                  @if (linkFor(row)) {
+                    <a [href]="linkFor(row)" target="_blank" rel="noopener" class="link">
+                      {{ row.billingNumber || '—' }}
+                    </a>
+                  } @else {
+                    <span>{{ row.billingNumber || '—' }}</span>
+                  }
+                </td>
+                <td class="mono nowrap">{{ row.billingDate | date:'dd/MM/yyyy' }}</td>
+                <td class="end mono">{{ row.qty       | mynumber }}</td>
+                <td class="end mono">{{ row.unitCost  | mynumber }}</td>
+                <td class="end mono">{{ row.taxTotal  | mycurrency }}</td>
+                <td class="end mono">{{ row.total     | mycurrency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

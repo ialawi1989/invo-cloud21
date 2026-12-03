@@ -17,9 +17,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import {
   QueryParamsService,
   ParamDef,
@@ -34,7 +34,7 @@ import {
   MenuRecipeItem,
 } from '../../services/product-recipe.service';
 import { CategoryService } from '../../services/category.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
@@ -43,14 +43,14 @@ import {
   LogsDrawerComponent,
   LogsDrawerData,
 } from '@shared/components/logs-drawer/logs-drawer.component';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import {
   PickListModalComponent,
   PickListModalData,
   PickListModalResult,
   PickedListItem,
 } from '@shared/components/pick-list-modal/pick-list-modal.component';
-import { categoryLoader } from '@shared/components/pick-list-modal/pick-list.loaders';
+import { categoryLoader } from '@shared/components/pick-list-modal/utils/pick-list.loaders';
 import { PrepRecipePanelComponent } from '../../components/prep-recipe-panel/prep-recipe-panel.component';
 
 const PARAMS = {

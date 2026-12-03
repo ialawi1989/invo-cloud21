@@ -1,0 +1,30 @@
+@if (hasData()) {
+  <div class="rc-card">
+    @if (config().type === 'donut') {
+      <apx-chart
+        [series]="donutSeries()"
+        [chart]="chartMeta()"
+        [labels]="labels()"
+        [colors]="palette"
+        [legend]="legend"
+        [dataLabels]="donutDataLabels"
+        [plotOptions]="donutPlot">
+      </apx-chart>
+    } @else {
+      <apx-chart
+        [series]="xySeries()"
+        [chart]="chartMeta()"
+        [xaxis]="xaxis()"
+        [yaxis]="yaxis"
+        [colors]="palette"
+        [legend]="legend"
+        [dataLabels]="dataLabels"
+        [stroke]="stroke()"
+        [fill]="fill()"
+        [grid]="grid"
+        [tooltip]="tooltip"
+        [plotOptions]="barPlot">
+      </apx-chart>
+    }
+  </div>
+}

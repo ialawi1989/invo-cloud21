@@ -16,14 +16,14 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
@@ -36,12 +36,12 @@ import {
   SaveReconciliationPayload,
 } from '../../services/banking-overview.types';
 import { AccountHeaderComponent } from '../../components/account-header/account-header.component';
-import { withCreatedRow } from '../../create-entry/create-entry-rules';
-import { FileUploads } from '../../reconciliation-files/file-uploads';
+import { withCreatedRow } from '../../create-entry/utils/create-entry-rules';
+import { FileUploads } from '../../reconciliation-files/utils/file-uploads';
 import { ReconciliationFilesPanelComponent } from '../../reconciliation-files/reconciliation-files-panel.component';
-import { ReconciliationFilesService } from '../../reconciliation-files/reconciliation-files.service';
+import { ReconciliationFilesService } from '../../reconciliation-files/services/reconciliation-files.service';
 import type { FileReconcileModalData } from '../../components/file-reconcile-modal/file-reconcile-modal.component';
-import type { MediaPickerModalComponent as MediaPickerType } from '../../../media/components/media-picker/media-picker-modal.component';
+import type { MediaPickerModalComponent as MediaPickerType } from '../../../../../shared/components/media-picker/media-picker-modal.component';
 
 type GridFilter = 'all' | 'reconciled' | 'unreconciled' | 'debit' | 'credit';
 
@@ -549,7 +549,7 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
    *  `saveReconciliation` writes straight onto `Reconciliations.attachment`. */
   async addAttachment(): Promise<void> {
     const { MediaPickerModalComponent } =
-      await import('../../../media/components/media-picker/media-picker-modal.component');
+      await import('../../../../../shared/components/media-picker/media-picker-modal.component');
     const ref = this.modal.open<MediaPickerType, any, any>(
       MediaPickerModalComponent,
       {

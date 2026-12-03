@@ -17,11 +17,11 @@ import { merge } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { AiService } from '@core/ai/ai.service';
-import { CompanyService } from '@core/auth/company.service';
+import { AiService } from '@core/ai/services/ai.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { findTranslationEntity, TranslationEntityConfig } from '../../translations.config';
 import { TranslationsStore } from '../../services/translations.store';
@@ -54,7 +54,7 @@ import {
   ConfirmModalData,
 } from '@shared/modal/demo/confirm-modal.component';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 interface EditEntry {
   recordId: string;
   field: string;

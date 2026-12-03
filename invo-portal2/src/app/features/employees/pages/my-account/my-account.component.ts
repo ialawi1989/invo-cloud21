@@ -22,28 +22,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { MediaPickerModalComponent, MediaPickerConfig } from '@features/settings/media/components/media-picker/media-picker-modal.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MediaPickerModalComponent, MediaPickerConfig } from '@features/../shared/components/media-picker/media-picker-modal.component';
 import { Media } from '@features/settings/media/models/media.model';
 import { LanguageService } from '@core/i18n/language.service';
 import { EmployeePreferences } from '@core/layout/services/employee-options.service';
-import { DATE_FORMATS, UserPreferencesService } from '@core/preferences/user-preferences.service';
+import { DATE_FORMATS, UserPreferencesService } from '@core/preferences/services/user-preferences.service';
 
 import { EmployeeService } from '../../services/employee.service';
 import { EmployeeDetails } from '../../models/employee.types';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 import { NotificationPreferencesComponent } from '../../components/notification-preferences/notification-preferences.component';
 import { DeviceUsageComponent } from '../../components/device-usage/device-usage.component';
-import { QrCodeTwoFaComponent, TwoFaModalData, TwoFaResult } from '@features/login/components/qr-code-two-fa.component';
+import { QrCodeTwoFaComponent, TwoFaModalData, TwoFaResult } from '@features/../shared/components/qr-code-two-fa/qr-code-two-fa.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 /**
  * Employees → My Account (self-service)

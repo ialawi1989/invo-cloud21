@@ -1,13 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import * as XLSX from 'xlsx';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 /** One row of the file: the product's barcode, the supplier's own code, minimum order and unit cost. */
@@ -61,33 +61,9 @@ const TEMPLATE = [
   selector: 'app-supplier-items-import-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent, DropdownMenuBtnComponent],
-  template: `
-    <app-modal-header [title]="'SUPPLIERS.ITEMS.IMPORT_TITLE' | translate"/>
-    <div class="im">
-      <p class="im__hint">{{ 'SUPPLIERS.ITEMS.IMPORT_HINT' | translate }}</p>
-      <div class="im__row">
-        <input class="im__file" type="file" accept=".csv,.xlsx,.xls" (change)="onFile($event)"/>
-        <app-dropdown-menu-btn [items]="templateMenu()" [appendToBody]="true" align="end" triggerClass="im__btn">{{ 'SUPPLIERS.ITEMS.DOWNLOAD_TEMPLATE' | translate }}</app-dropdown-menu-btn>
-      </div>
-      @if (error()) { <p class="im__error">{{ 'SUPPLIERS.ITEMS.FILE_ERROR' | translate }}</p> }
-      @if (rows().length) { <p class="im__ok">{{ rows().length }} {{ 'SUPPLIERS.ITEMS.ROWS_READ' | translate }}</p> }
-    </div>
-    <app-modal-footer>
-      <button type="button" class="im__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="im__btn im__btn--primary" [disabled]="!rows().length" (click)="importRows()">{{ 'SUPPLIERS.ITEMS.IMPORT' | translate }}</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .im { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 460px; max-width: 100%; }
-    .im__hint { margin: 0; color: var(--ui-muted); font-size: 13px; }
-    .im__row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .im__file { flex: 1; font: inherit; }
-    .im__error { margin: 0; color: var(--ui-red-text); font-size: 13px; }
-    .im__ok { margin: 0; color: var(--ui-green-text); font-size: 13px; }
-    .im__btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; cursor: pointer; }
-    .im__btn:disabled { opacity: .5; cursor: not-allowed; }
-    .im__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './supplier-items-import-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './supplier-items-import-modal.component.scss',
 })
 export class SupplierItemsImportModalComponent {
   ref = inject<ModalRef<SupplierImportResult | null>>(MODAL_REF);

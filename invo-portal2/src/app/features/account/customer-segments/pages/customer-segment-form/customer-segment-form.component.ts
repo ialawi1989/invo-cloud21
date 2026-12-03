@@ -17,16 +17,16 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,
 } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { CustomersService } from '../../../customers/services/customers.service';
 import {

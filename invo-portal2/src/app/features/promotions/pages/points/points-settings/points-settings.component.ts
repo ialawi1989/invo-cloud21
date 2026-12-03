@@ -6,17 +6,17 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { DaySpan, PeriodUnit, TranslatedString } from '../../../models/common.model';
 import { PointsSettings } from '../../../models/points.model';
 import { PointsService } from '../../../services/points.service';
-import { DaySpanControlComponent } from '../../../components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '../../../../../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 
 const BASE = '/promotions/promotional-points';
 const K = 'PROMOTIONS.PROMOTIONS_POINTS.';

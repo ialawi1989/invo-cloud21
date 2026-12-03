@@ -1,0 +1,62 @@
+<app-widget-frame
+  skeleton="table"
+  [title]="title()"
+  subtitle="DASHBOARD.CURRENT_STOCK"
+  [loading]="loading()"
+  [error]="failed()"
+  [empty]="isEmpty()"
+  emptyText="DASHBOARD.NO_EXPIRING"
+  skeletonHeight="200px"
+  (retry)="retry()">
+
+  <!-- Pager mirrors the legacy widget: batches are unbounded, so the widget
+       pages rather than growing without limit. -->
+  @if (pageCount() > 1) {
+    <span widgetActions class="iw__pager">
+      <button type="button" (click)="prev()" [disabled]="page() === 1"
+              [attr.aria-label]="'COMMON.PREVIOUS' | translate">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="iw__pageNo">{{ page() }} / {{ pageCount() }}</span>
+      <button type="button" (click)="next()" [disabled]="page() >= pageCount()"
+              [attr.aria-label]="'COMMON.NEXT' | translate">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </span>
+  }
+
+  <div class="iw__wrap">
+    <table class="iw__table">
+      <thead>
+        <tr>
+          <th>{{ 'DASHBOARD.PRODUCT' | translate }}</th>
+          <th>{{ 'DASHBOARD.BATCH' | translate }}</th>
+          <th>{{ 'DASHBOARD.PRODUCTION_DATE' | translate }}</th>
+          <th>{{ 'DASHBOARD.EXPIRES' | translate }}</th>
+          <th class="iw__num">{{ 'DASHBOARD.ON_HAND' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.productName + row.batch) {
+          <tr>
+            <td class="iw__name">{{ row.productName }}</td>
+            <td class="iw__muted">{{ row.batch || '—' }}</td>
+            <td class="iw__muted">{{ row.prodDate ? (row.prodDate | date: 'mediumDate') : '—' }}</td>
+            <td>
+              <!-- Status is icon + text, never colour alone. -->
+              <span class="iw__status" [class.is-expired]="row.status === 'expired'" [class.is-soon]="row.status === 'soon'">
+                @if (row.status !== 'ok') {
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/>
+                  </svg>
+                }
+                {{ row.expireDate | date: 'mediumDate' }}
+              </span>
+            </td>
+            <td class="iw__num">{{ row.onHand }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-widget-frame>

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 
 import '../../transfer-i18n';
 import { TransferProduct } from '../../models/inventory-transfer.model';
@@ -33,50 +33,8 @@ const PAGE_SIZE = 30;
   standalone: true,
   imports: [TranslateModule, ModalHeaderComponent, ModalFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="'INVENTORY_TRANSFER.PICK_PRODUCTS' | translate"/>
-    <div class="tpp">
-      <input class="tpp__search" type="text" [value]="term()" (input)="onSearch($any($event.target).value)"
-        [placeholder]="'INVENTORY_TRANSFER.SEARCH_PRODUCTS' | translate" autocomplete="off"/>
-      <ul class="tpp__list" (scroll)="onScroll($event)">
-        @for (p of rows(); track p.id) {
-          <li class="tpp__item" [class.tpp__item--off]="isDisabled(p)" (click)="toggle(p)">
-            <input type="checkbox" [checked]="picked().has(p.id)" [disabled]="isDisabled(p)" (click)="$event.stopPropagation()" (change)="toggle(p)"/>
-            <div class="tpp__name">
-              <strong>{{ p.name }}</strong>
-              <small>{{ p.barcode }}@if (p.UOM) { · {{ p.UOM }} }</small>
-            </div>
-            <span class="tpp__hand" [class.tpp__hand--none]="p.onHand <= 0">{{ p.onHand }}</span>
-          </li>
-        } @empty {
-          @if (!loading()) { <li class="tpp__empty">{{ 'INVENTORY_TRANSFER.NO_PRODUCTS' | translate }}</li> }
-        }
-        @if (loading()) { <li class="tpp__empty">…</li> }
-      </ul>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="tpp__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="tpp__btn tpp__btn--primary" (click)="apply()">
-        {{ 'INVENTORY_TRANSFER.ADD_SELECTED' | translate }} ({{ picked().size }})
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .tpp { padding: 16px 20px; min-width: min(560px, 92vw); display: flex; flex-direction: column; gap: 10px; }
-    .tpp__search { height: 38px; padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: 8px; font: inherit; font-size: 14px; outline: none; }
-    .tpp__search:focus { border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.12); }
-    .tpp__list { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .tpp__item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--ui-line); border-radius: 8px; cursor: pointer; font-size: 14px; }
-    .tpp__item:hover:not(.tpp__item--off) { background: var(--ui-surface-2); }
-    .tpp__item--off { opacity: .45; cursor: not-allowed; }
-    .tpp__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .tpp__name small { color: var(--ui-muted); }
-    .tpp__hand { font-weight: 600; color: var(--ui-text); min-width: 48px; text-align: end; }
-    .tpp__hand--none { color: var(--ui-red-text); }
-    .tpp__empty { padding: 18px; text-align: center; color: var(--ui-faint); }
-    .tpp__btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .tpp__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './transfer-product-picker.component.html',
+  styleUrl: './transfer-product-picker.component.scss',
 })
 export class TransferProductPickerComponent implements OnInit, OnDestroy {
   readonly data = inject<TransferProductPickerData>(MODAL_DATA);

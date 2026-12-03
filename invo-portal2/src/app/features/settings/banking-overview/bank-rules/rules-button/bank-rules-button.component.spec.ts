@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { BankRulesStore, RulesScope } from '../bank-rules.store';
-import { MemoryStorage } from '../bank-rules.test-utils';
-import { RuleLinesSnapshot } from '../rule-lines';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { BankRulesStore, RulesScope } from '../utils/bank-rules.store';
+import { MemoryStorage } from '../utils/bank-rules.test-utils';
+import { RuleLinesSnapshot } from '../utils/rule-lines';
 import { BankRulesButtonComponent } from './bank-rules-button.component';
 
 const LINES: RuleLinesSnapshot = { subjects: [{ description: 'x', minor: 1, side: 'debit' }], notInBooks: [true] };

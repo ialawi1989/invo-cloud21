@@ -1,7 +1,7 @@
-import { Component, Input, Output, EventEmitter, signal, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Media } from '../../models/media.model';
-import { ModalService } from '../../../../../shared/modal/modal.service';
+import { ModalService } from '../../../../../shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '../../../../../shared/modal/demo/confirm-modal.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
@@ -14,6 +14,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, CommonModule],
   templateUrl: './media-gallery.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./media-gallery.component.scss']
 })
 export class MediaGalleryComponent {

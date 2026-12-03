@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { CreateEntryService } from '../create-entry.service';
-import { CheckContext, CreateEntryDialogData, CreateOutcome } from '../create-entry.types';
+import { CreateEntryService } from '../services/create-entry.service';
+import { CheckContext, CreateEntryDialogData, CreateOutcome } from '../models/create-entry.types';
 import { CreateEntryDialogComponent } from './create-entry-dialog.component';
 
 const BRANCH = { id: 'br-1', name: 'Main' };

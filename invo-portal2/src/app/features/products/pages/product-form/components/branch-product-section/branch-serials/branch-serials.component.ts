@@ -18,7 +18,7 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,

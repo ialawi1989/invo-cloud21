@@ -19,12 +19,12 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
@@ -51,11 +51,11 @@ import {
   PickListModalData,
   PickListModalResult,
 } from '@shared/components/pick-list-modal/pick-list-modal.component';
-import { categoryLoader } from '@shared/components/pick-list-modal/pick-list.loaders';
+import { categoryLoader } from '@shared/components/pick-list-modal/utils/pick-list.loaders';
 import type {
   DropdownLoadFn,
   DropdownLoadResult,
-} from '@shared/components/dropdown/search-dropdown.types';
+} from '@shared/components/dropdown/models/search-dropdown.types';
 
 import { DiscountService } from '../../services/discount.service';
 import { Discount, DiscountApplyTo, DiscountType, emptyDiscount } from '../../services/discount.types';

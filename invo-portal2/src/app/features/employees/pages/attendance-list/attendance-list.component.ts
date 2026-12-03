@@ -1,10 +1,10 @@
-import { Component, OnInit, inject, viewChild } from '@angular/core';
+import { Component, OnInit, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -14,8 +14,8 @@ import {
   ListQueryParams,
   BulkActionConfig,
 } from '@shared/components/list-page/interfaces/list-page.types';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { EmployeeAttendanceService } from '../../services/employee-attendance.service';
 import { AttendanceSummary } from '../../models/employee.types';
@@ -23,7 +23,7 @@ import {
   AttendanceQuickAdjustModalComponent,
   QuickAdjustData,
   QuickAdjustResult,
-} from './components/attendance-quick-adjust-modal.component';
+} from './components/attendance-quick-adjust-modal/attendance-quick-adjust-modal.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** The two adjustable columns. */
@@ -45,6 +45,7 @@ type AdjField = 'adjClockedIn' | 'adjClockedOut';
     ListRowActionsDirective,
   ],
   templateUrl: './attendance-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './attendance-list.component.scss',
 })
 export class AttendanceListComponent implements OnInit {

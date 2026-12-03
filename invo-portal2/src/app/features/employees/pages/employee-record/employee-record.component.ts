@@ -12,7 +12,7 @@ import { filter, map, startWith } from 'rxjs';
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BreadcrumbsComponent } from '@shared/components/breadcrumbs/breadcrumbs.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { EmployeeService } from '../../services/employee.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { EmployeeLeaveService } from '../../services/employee-leave.service';
@@ -21,9 +21,9 @@ import { EmployeeEosService } from '../../services/employee-eos.service';
 import type { EmployeeDetails } from '../../models/employee.types';
 import type { EosRecord } from '../../services/employee-eos.types';
 import { GuidedTourService } from '@shared/services/guided-tour.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from '../employee-form/employee-form.tour';
-import { AuthService } from '@core/auth/auth.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from '../employee-form/utils/employee-form.tour';
+import { AuthService } from '@core/auth/services/auth.service';
 
 import { injectHrVisibility } from '../../hr-visibility';
 import {

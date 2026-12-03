@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -35,6 +35,7 @@ const LABEL_CAPABLE_CHART_TYPES = new Set<string>([
   standalone: true,
   imports: [TranslateModule, FormsModule, NgSelectModule],
   templateUrl: './marks-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./marks-card.component.scss'],
 })
 export class MarksCardComponent {

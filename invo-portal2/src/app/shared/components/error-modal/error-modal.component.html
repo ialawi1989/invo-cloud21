@@ -1,0 +1,103 @@
+<app-modal-header
+  [title]="data.title"
+  icon="<circle cx='12' cy='12' r='10'/><line x1='12' y1='8' x2='12' y2='12'/><line x1='12' y1='16' x2='12.01' y2='16'/>"
+/>
+
+<div class="body">
+  @if (grouped.validation.length) {
+    <div class="error-group">
+      <h4 class="error-group__title">Validation Errors ({{ grouped.validation.length }})</h4>
+      <ul class="error-list">
+        @for (err of (grouped.validation | slice:0:5); track $index) {
+          <li class="error-item error-item--validation">
+            @if (err.field) {
+              <strong class="error-field">{{ err.field }}</strong>
+            }
+            {{ err.message }}
+          </li>
+        }
+        @if (grouped.validation.length > 5) {
+          <li class="error-item error-item--validation error-item--more">
+            ... and {{ grouped.validation.length - 5 }} more validation error(s)
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (grouped.business.length) {
+    <div class="error-group">
+      <h4 class="error-group__title">Business Logic ({{ grouped.business.length }})</h4>
+      <ul class="error-list">
+        @for (err of (grouped.business | slice:0:5); track $index) {
+          <li class="error-item error-item--business">
+            {{ err.message }}
+          </li>
+        }
+        @if (grouped.business.length > 5) {
+          <li class="error-item error-item--business error-item--more">
+            ... and {{ grouped.business.length - 5 }} more error(s)
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (grouped.auth.length) {
+    <div class="error-group">
+      <h4 class="error-group__title">Authentication ({{ grouped.auth.length }})</h4>
+      <ul class="error-list">
+        @for (err of (grouped.auth | slice:0:5); track $index) {
+          <li class="error-item error-item--auth">
+            {{ err.message }}
+          </li>
+        }
+        @if (grouped.auth.length > 5) {
+          <li class="error-item error-item--auth error-item--more">
+            ... and {{ grouped.auth.length - 5 }} more error(s)
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (grouped.server.length) {
+    <div class="error-group">
+      <h4 class="error-group__title">Server Error ({{ grouped.server.length }})</h4>
+      <ul class="error-list">
+        @for (err of (grouped.server | slice:0:5); track $index) {
+          <li class="error-item error-item--server">
+            {{ err.message }}
+          </li>
+        }
+        @if (grouped.server.length > 5) {
+          <li class="error-item error-item--server error-item--more">
+            ... and {{ grouped.server.length - 5 }} more error(s)
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (grouped.general.length) {
+    <div class="error-group">
+      <h4 class="error-group__title">Messages ({{ grouped.general.length }})</h4>
+      <ul class="error-list">
+        @for (err of (grouped.general | slice:0:5); track $index) {
+          <li class="error-item error-item--general">
+            {{ err.message }}
+          </li>
+        }
+        @if (grouped.general.length > 5) {
+          <li class="error-item error-item--general error-item--more">
+            ... and {{ grouped.general.length - 5 }} more message(s)
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+<app-modal-footer>
+  <button class="btn-close" (click)="ref.close()">Close</button>
+</app-modal-footer>

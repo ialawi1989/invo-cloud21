@@ -10,14 +10,14 @@ import { CommonModule } from '@angular/common';
 import { FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '../../../../../settings/media/components/media-picker/media-picker-modal.component';
+} from '../../../../../../shared/components/media-picker/media-picker-modal.component';
 import type { Media } from '../../../../../settings/media/models/media.model';
 
-import { ModelViewerComponent } from '../../../../../settings/media/components/model-viewer/model-viewer.component';
+import { ModelViewerComponent } from '../../../../../../shared/components/model-viewer/model-viewer.component';
 import { Product, ProductImage as ProductImageModel } from '../../../../models/product-form.model';
 import { Fields } from '../../../../models/product-fields.model';
 

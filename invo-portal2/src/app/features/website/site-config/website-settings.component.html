@@ -1,0 +1,54 @@
+    <div class="ws-page">
+      <app-page-header [title]="'WEBSITE.SETTINGS.TITLE' | translate" [trail]="breadcrumbs()">
+<app-form-actions pageActions>
+        <button formActionSecondary type="button" (click)="reload()" [disabled]="saving() || !dirty()">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button formActionPrimary type="button" (click)="save()" [disabled]="saving() || !dirty()">
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+</app-form-actions>
+</app-page-header>
+
+      @if (loading()) {
+        <app-form-skeleton />
+      } @else {
+        @for (section of schema().sections; track section.key) {
+          <section class="card">
+            <header class="card__head">
+              <h2 class="card__title">{{ section.title }}</h2>
+              <p class="card__sub">{{ section.description }}</p>
+            </header>
+            <div class="card__body">
+              <app-settings-fields
+                [groups]="section.groups"
+                [values]="valuesFor(section.key)"
+                [optionSources]="optionSources()"
+                (valuesChange)="onChange(section.key, $event)"/>
+            </div>
+          </section>
+        }
+
+        <!-- Settings that live elsewhere. Linking out beats an empty panel or,
+             worse, a second half-working editor. -->
+        @if (schema().external.length) {
+          <section class="card">
+            <header class="card__head">
+              <h2 class="card__title">{{ 'WEBSITE.SETTINGS.ELSEWHERE' | translate }}</h2>
+            </header>
+            <div class="card__body ws-links">
+              @for (item of schema().external; track item.key) {
+                <button type="button" class="ws-link" (click)="open(item.editor)">
+                  <span class="ws-link__title">{{ item.title }}</span>
+                  <span class="ws-link__reason">{{ item.reason }}</span>
+                </button>
+              }
+            </div>
+          </section>
+        }
+      }
+
+      <app-loading-overlay [show]="saving()" [message]="'COMMON.SAVING' | translate"/>
+
+      
+    </div>

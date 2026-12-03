@@ -1,0 +1,54 @@
+<div class="card">
+  <div class="card-head">{{ 'PRODUCTS.SALES.LAST_30_DAYS' | translate }}</div>
+  <div class="card-body">
+    @if (loading() || !hasLoaded) {
+      @for (i of [1,2,3,4,5]; track i) {
+        <div class="row-skel">
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-20"></div>
+        </div>
+      }
+    } @else if (!rows().length) {
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.SALES.NO_LAST_30' | translate }}</p>
+      </div>
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="start">{{ 'PRODUCTS.SALES.DAY'               | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.SALES_QTY'          | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.SALES_AMOUNT_TAX'   | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.RETURN_QTY'         | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.RETURN_AMOUNT_TAX'  | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_QTY'            | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_AMOUNT'         | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.day) {
+              <tr>
+                <td class="mono">{{ row.day | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="end mono">{{ row.sales_qty               | mynumber }}</td>
+                <td class="end mono">{{ row.sales_amount_with_tax   | mycurrency }}</td>
+                <td class="end mono">{{ row.return_qty              | mynumber }}</td>
+                <td class="end mono">{{ row.return_amount_with_tax  | mycurrency }}</td>
+                <td class="end mono">{{ row.net_qty                 | mynumber }}</td>
+                <td class="end mono">{{ row.net_amount              | mycurrency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

@@ -16,7 +16,7 @@ import {
   AttachmentSlotDef,
   filesForSlot,
   slotAttachmentAccess,
-} from './slot-attachment-access';
+} from './utils/slot-attachment-access';
 
 /**
  * Attachments for an employee-level entity (`employeePersonal`,

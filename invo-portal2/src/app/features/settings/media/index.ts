@@ -7,12 +7,12 @@ export * from './components/media-upload';
 export * from './components/media-preview';
 export * from './components/attach-media';
 export * from './components/detach-media';
-export * from './components/media-picker';
+export * from '../../../shared/components/media-picker';
 export * from './components/upload-modal';
 export * from './components/image-url-modal';
 
 // Pages
-export * from './pages/media-manager.component';
+export * from './pages/media-manager/media-manager.component';
 
 // Services
 export * from './services/media.service';

@@ -1,16 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { LogsDrawerComponent, LogsDrawerData } from '@shared/components/logs-drawer/logs-drawer.component';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { AuthService } from '@core/auth/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { hrGrantFor } from '../../hr-privilege';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -41,6 +41,7 @@ import { EmployeeSummary } from '../../models/employee.types';
     ListRowActionsDirective,
   ],
   templateUrl: './employees-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './employees-list.component.scss',
 })
 export class EmployeesListComponent implements OnInit {

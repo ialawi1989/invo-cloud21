@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { CreditNote } from '../../models/credit-note.model';
 import { fmtDate, invoiceToRenderData } from '../../invoices/services/invoice-render-data';
 

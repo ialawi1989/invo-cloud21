@@ -3,18 +3,18 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import * as XLSX from 'xlsx';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
 import { WizardStepsComponent } from '@shared/components/wizard-steps/wizard-steps.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
-import { parseCsvTable } from '../import-wizard/csv-parser';
-import { buildXlsxBlob } from '../import-wizard/xlsx-writer';
+import { parseCsvTable } from '../import-wizard/utils/csv-parser';
+import { buildXlsxBlob } from '../import-wizard/utils/xlsx-writer';
 import {
   MappedImportConfig, MappedImportField, MappedImportIssue, MappedImportPreview, MappedImportStep, MappedRow,
-} from './mapped-import.types';
+} from './models/mapped-import.types';
 
 export const MAPPED_IMPORT_DATE_FORMATS = ['yyyy-MM-dd', 'dd/MM/yyyy', 'MM/dd/yyyy', 'dd-MM-yyyy', 'dd MMM yyyy'];
 const ENCODINGS = [

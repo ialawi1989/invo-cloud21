@@ -8,17 +8,17 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { resolveLocalizedName } from '@shared/utils/localized-name';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { DocFormShellComponent } from '../../../../account/components/doc-form-shell/doc-form-shell.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { SearchDropdownComponent, DropdownLoadParams } from '@shared/components/dropdown';
 import { QtyInputComponent } from '@shared/components/qty-input';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { SupplierMini, SupplierService } from '../../../../suppliers/services/supplier.service';
@@ -31,11 +31,11 @@ import {
   LinkedDoc,
   RequestProduct,
 } from '../../../services/inventory-request.service';
-import { DocItemSearchComponent } from '../../../../account/components/doc-item-search/doc-item-search.component';
+import { DocItemSearchComponent } from '../../../../../shared/components/doc-item-search/doc-item-search.component';
 import { LanguageService } from '@core/i18n/language.service';
 import { InventoryRequestPaperComponent } from '../inventory-request-paper/inventory-request-paper.component';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 interface Option { id: string; name: string; translation?: any }
 interface Priority { value: string; labelKey: string }
 

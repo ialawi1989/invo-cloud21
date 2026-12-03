@@ -1,0 +1,17 @@
+<div class="re__figTbNum">
+  <input type="number"
+         class="re__figTbInput re__figTbInput--num"
+         [attr.min]="min"
+         [attr.max]="max"
+         [ngModel]="value"
+         (ngModelChange)="onChange($event)"/>
+  @if (unit) { <span class="re__figTbUnit">{{ unit }}</span> }
+</div>
+<input type="range"
+       class="re__figSlider"
+       [attr.min]="min"
+       [attr.max]="max"
+       [attr.step]="step"
+       [ngModel]="value"
+       (ngModelChange)="onChange($event)"
+       [attr.aria-label]="label || null"/>

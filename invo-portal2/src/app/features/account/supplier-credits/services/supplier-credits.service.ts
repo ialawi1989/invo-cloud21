@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 import { Bill } from '../../models/bill.model';
 import { SupplierCredit, SupplierCreditLine } from '../../models/supplier-credit.model';

@@ -6,11 +6,11 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { AuthService, isTransientRefreshError } from '../auth/auth.service';
-import { AuthTabSyncService } from '../auth/auth-tab-sync.service';
-import { CrossTabRefreshLockService } from '../auth/cross-tab-refresh-lock.service';
-import { ModalService } from '../../shared/modal/modal.service';
-import { SessionExpiredModalComponent } from '../auth/session-expired-modal.component';
+import { AuthService, isTransientRefreshError } from '../auth/services/auth.service';
+import { AuthTabSyncService } from '../auth/services/auth-tab-sync.service';
+import { CrossTabRefreshLockService } from '../auth/services/cross-tab-refresh-lock.service';
+import { ModalService } from '../../shared/modal/services/modal.service';
+import { SessionExpiredModalComponent } from '../auth/session-expired-modal/session-expired-modal.component';
 
 // ─── Module-level singletons (shared across all interceptor calls) ────────────
 // Using module scope instead of service state keeps the functional interceptor

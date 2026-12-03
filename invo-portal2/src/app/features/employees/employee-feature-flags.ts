@@ -18,7 +18,7 @@
 
 import { Signal, computed, inject } from '@angular/core';
 
-import { FeatureService } from '@core/auth/feature.service';
+import { FeatureService } from '@core/auth/services/feature.service';
 import { environment } from '../../../environments/environment';
 
 /**

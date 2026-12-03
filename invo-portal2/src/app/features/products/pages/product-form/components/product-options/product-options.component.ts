@@ -20,7 +20,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { AccountService, AccountMini } from '@core/layout/services/account.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn } from '@shared/components/dropdown/models/search-dropdown.types';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { ProductsService } from '../../../../services/products.service';

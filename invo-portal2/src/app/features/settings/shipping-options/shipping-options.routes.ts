@@ -15,6 +15,6 @@ export const SHIPPING_OPTIONS_ROUTES: Routes = [
     canActivate:   [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/shipping-options.component').then(m => m.ShippingOptionsPageComponent),
+      import('./pages/shipping-options/shipping-options.component').then(m => m.ShippingOptionsPageComponent),
   },
 ];

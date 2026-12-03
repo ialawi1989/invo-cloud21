@@ -1,0 +1,16 @@
+@switch (status()) {
+  @case ('done') {
+    <svg class="esi" width="14" height="14" viewBox="0 0 24 24" fill="none" role="img"
+         [attr.aria-label]="doneLabel() | translate">
+      <circle cx="12" cy="12" r="10" fill="#22c55e"/>
+      <path d="M7 12.5l3 3 6.5-7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  }
+  @case ('partial') {
+    <svg class="esi" width="14" height="14" viewBox="0 0 24 24" role="img"
+         [attr.aria-label]="partialLabel() | translate">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <path d="M12 3a9 9 0 0 1 0 18z" fill="#f59e0b"/>
+    </svg>
+  }
+}

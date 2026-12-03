@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { fmtDate } from '../../account/invoices/services/invoice-render-data';
 import type { InventoryRequest, InventoryRequestLine } from './inventory-request.service';
 

@@ -1,0 +1,8 @@
+<div class="cc">
+  @for (item of items(); track item.id) {
+    <label class="cc__item">
+      <input type="checkbox" [checked]="selected().includes(item.id)" (change)="toggle(item.id, $any($event.target).checked)"/>
+      <span>{{ item.name }}</span>
+    </label>
+  }
+</div>

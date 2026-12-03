@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { customReportsEditPrivilegeFullKey } from '../../custom-reports.privileges';
 import {
@@ -34,6 +34,7 @@ type TokenStatus = 'active' | 'expired' | 'revoked';
   standalone: true,
   imports: [TooltipDirective, CommonModule, FormsModule, TranslateModule, SearchDropdownComponent],
   templateUrl: './mcp-tokens.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mcp-tokens.component.scss'],
 })
 export class McpTokensComponent implements OnInit {

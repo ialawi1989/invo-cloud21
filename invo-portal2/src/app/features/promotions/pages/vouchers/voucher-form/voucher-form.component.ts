@@ -6,19 +6,19 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { CustomerMini, CustomerPickerComponent } from '@shared/components/customer-picker/customer-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { fromDate, TranslatedString } from '../../../models/common.model';
 import { clone, getToday, withCurrentTime } from '../../../models/promotions-utils';
 import { Voucher, VouchersSettings, VouchersStatues } from '../../../models/vouchers.model';
 import { VouchersService } from '../../../services/vouchers.service';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 
 /**
  * Give gift vouchers (`/new`) and edit one (`/:id/edit`) — the legacy

@@ -10,10 +10,10 @@ import { Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -31,7 +31,7 @@ import type {
 
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { BankAccountOverviewRow } from '../../services/banking-overview.types';
-import { LatestPeriods } from '../../reconcile-entry/latest-periods';
+import { LatestPeriods } from '../../reconcile-entry/utils/latest-periods';
 
 /**
  * Banking Overview — landing page.

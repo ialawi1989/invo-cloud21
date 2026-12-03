@@ -8,14 +8,14 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { DaySpan, PeriodUnit, TranslatedString } from '../../../models/common.model';
 import { VouchersSettings } from '../../../models/vouchers.model';
 import { VouchersService } from '../../../services/vouchers.service';
-import { DaySpanControlComponent } from '../../../components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '../../../../../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 
 /**
  * Gift vouchers → settings form (name + default active / expiry / expiry-soon

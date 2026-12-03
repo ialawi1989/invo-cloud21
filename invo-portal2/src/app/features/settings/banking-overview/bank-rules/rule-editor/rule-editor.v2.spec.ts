@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { RuleLinesSnapshot } from '../rule-lines';
+import { RuleLinesSnapshot } from '../utils/rule-lines';
 import { PREVIEW_DELAY_MS, RuleEditorComponent } from './rule-editor.component';
 
 const LINES: RuleLinesSnapshot = {

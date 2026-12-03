@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { Expense, ExpenseLine } from '../../models/expense.model';
 import { fmtDate } from '../../invoices/services/invoice-render-data';
 

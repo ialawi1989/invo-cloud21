@@ -1,0 +1,19 @@
+<app-list-page
+  [pageTitle]="'PROMOTIONS.PROMOTIONS_POINTS.PROMOTIONS_POINTS_CHANGES' | translate"
+  [breadcrumbs]="breadcrumbs"
+  [columns]="columns"
+  [dataSource]="load"
+  [pagination]="pagination"
+  [search]="{ enabled: false }"
+  [sorting]="sorting"
+  [filters]="[]"
+  [headerActions]="[]"
+  [selectable]="false"
+  [fitContent]="true"
+  [emptyState]="emptyState">
+  <ng-template listCellTemplate="actionName" let-row>
+    {{ 'PROMOTIONS.PROMOTIONS_POINTS.ACTIONS.' + row.actionName | translate }}
+  </ng-template>
+  <ng-template listCellTemplate="actionDate" let-row>{{ row.actionDate | date: 'dd/MM/yyyy HH:mm:ss' }}</ng-template>
+  <ng-template listCellTemplate="reason" let-row>{{ translate(row.reason, currentLang()) }}</ng-template>
+</app-list-page>

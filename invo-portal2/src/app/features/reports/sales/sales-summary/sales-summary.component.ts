@@ -1,14 +1,14 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import { ReportKpiRowComponent } from '../../components/report-kpi-row/report-kpi-row.component';
+import { ReportKpiRowComponent } from '../../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { ReportApiFilter, ReportKpi } from '../../models/report.model';
-import { SalesSummaryData, SalesSummaryService } from './sales-summary.service';
+import { SalesSummaryData, SalesSummaryService } from './services/sales-summary.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 /** Colours of the category / service dots (the legacy palette). */
 const PALETTE = [
@@ -30,6 +30,7 @@ const sum = (rows: any[], key: string): number =>
   standalone: true,
   imports: [ReportSkeletonComponent, ReportErrorComponent, TranslateModule, RouterLink, MycurrencyPipe, MynumberPipe, ReportKpiRowComponent],
   templateUrl: './sales-summary.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-summary.component.scss',
 })
 export class SalesSummaryComponent {

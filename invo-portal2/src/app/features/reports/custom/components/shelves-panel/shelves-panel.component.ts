@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -19,6 +19,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, CommonModule, FormsModule, NgSelectModule],
   templateUrl: './shelves-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./shelves-panel.component.scss'],
 })
 export class ShelvesPanelComponent {

@@ -5,13 +5,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { BranchSettingsService } from '../../../settings/services/branch-settings.service';
 
@@ -63,9 +63,9 @@ import {
   mayDecideRequest,
   mayDeleteRequest,
   mayEditRequest,
-} from './leave-permissions';
+} from './utils/leave-permissions';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /**
  * The leave tab — entitlement, balance and requests.
  *

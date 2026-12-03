@@ -1,0 +1,39 @@
+<app-modal-header title="Sort items" icon="<line x1='12' y1='5' x2='12' y2='19'/><polyline points='19 12 12 5 5 12'/>"/>
+
+<div class="body">
+  <div class="section-label">Sort by field</div>
+  @for (field of data.fields; track field.id) {
+    <button class="field-opt" [class.on]="sortField === field.key" (click)="sortField = field.key">
+      <span class="field-ico">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="fieldIcon(field.type)"></svg>
+      </span>
+      {{ field.name }}
+    </button>
+  }
+
+  <div class="sep"></div>
+  <div class="section-label">Order</div>
+
+  <button class="dir-row" [class.on]="sortDir === 'asc'" (click)="sortDir = 'asc'">
+    <div class="dir-radio"><div class="dir-dot" [style.opacity]="sortDir==='asc'?1:0"></div></div>
+    <div class="dir-info">
+      <div class="dir-name">A to Z (Ascending)</div>
+      <div class="dir-sub">Smallest or earliest first</div>
+    </div>
+  </button>
+  <button class="dir-row" [class.on]="sortDir === 'desc'" (click)="sortDir = 'desc'">
+    <div class="dir-radio"><div class="dir-dot" [style.opacity]="sortDir==='desc'?1:0"></div></div>
+    <div class="dir-info">
+      <div class="dir-name">Z to A (Descending)</div>
+      <div class="dir-sub">Largest or most recent first</div>
+    </div>
+  </button>
+</div>
+
+<app-modal-footer>
+  @if (data.current) {
+    <button class="btn-remove" (click)="ref.close(null)">Remove sort</button>
+  }
+  <button class="btn-cancel" (click)="ref.dismiss()">Cancel</button>
+  <button class="btn-apply" (click)="apply()">Apply Sort</button>
+</app-modal-footer>

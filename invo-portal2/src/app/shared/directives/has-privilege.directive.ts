@@ -2,7 +2,7 @@ import {
   Directive, Input, OnInit, OnDestroy,
   TemplateRef, ViewContainerRef, inject
 } from '@angular/core';
-import { PrivilegeService } from '../../core/auth/privileges/privilege.service';
+import { PrivilegeService } from '../../core/auth/privileges/services/privilege.service';
 
 /**
  * Structural directive — shows/hides elements based on privilege path.

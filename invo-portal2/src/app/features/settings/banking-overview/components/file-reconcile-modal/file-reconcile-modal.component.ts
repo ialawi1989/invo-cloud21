@@ -3,53 +3,53 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import { ModalRef, ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef, ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
 import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
-import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell.component';
-import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
-import { entryPrivileges } from '../../create-entry/create-entry-privileges';
-import { lineFromModalRow } from '../../create-entry/create-entry-rules';
-import { DateOrderModel } from '../../date-order/date-order.model';
+import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell/payment-entry-cell.component';
+import { CreateEntryFlow } from '../../create-entry/utils/create-entry-flow';
+import { entryPrivileges } from '../../create-entry/utils/create-entry-privileges';
+import { lineFromModalRow } from '../../create-entry/utils/create-entry-rules';
+import { DateOrderModel } from '../../date-order/models/date-order.model';
 import { DateOrderControlComponent } from '../../date-order/date-order-control.component';
-import { MatchOverlay } from '../../match-overlay/match-overlay';
-import { ledgerLines, modalStatementLines } from '../../match-overlay/match-overlay.adapters';
-import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
-import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions.component';
-import { MatchExportComponent } from '../../match-overlay/match-export.component';
+import { MatchOverlay } from '../../match-overlay/utils/match-overlay';
+import { ledgerLines, modalStatementLines } from '../../match-overlay/utils/match-overlay.adapters';
+import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar/match-overlay-bar.component';
+import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions/match-suggestions.component';
+import { MatchExportComponent } from '../../match-overlay/match-export/match-export.component';
 import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
-import { DuplicateWatch } from '../../duplicate-warning/duplicate-watch';
-import { statementRange } from '../../duplicate-warning/duplicate-warning.rules';
+import { DuplicateWatch } from '../../duplicate-warning/utils/duplicate-watch';
+import { statementRange } from '../../duplicate-warning/utils/duplicate-warning.rules';
 import { BankRulesButtonComponent } from '../../bank-rules/rules-button/bank-rules-button.component';
-import { BankRulesStore } from '../../bank-rules/bank-rules.store';
-import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/bank-rules-scope';
-import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/rule-lines';
-import { RuleOffers } from '../../bank-rules/rule-offers';
+import { BankRulesStore } from '../../bank-rules/utils/bank-rules.store';
+import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/utils/bank-rules-scope';
+import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/utils/rule-lines';
+import { RuleOffers } from '../../bank-rules/utils/rule-offers';
 import { RuleCellComponent } from '../../bank-rules/rule-cell/rule-cell.component';
 import { RuleBulkMenuComponent } from '../../bank-rules/rule-menu/rule-bulk-menu.component';
 import { BankingOverviewService } from '../../services/banking-overview.service';
-import { ExportMeta } from '../../match-overlay/match-overlay.export';
-import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
-import type { OverlayInput } from '../../match-overlay/match-overlay.types';
-import type { FeeRow } from '../../match-overlay/match-overlay.fee';
+import { ExportMeta } from '../../match-overlay/utils/match-overlay.export';
+import { MatchRowActionComponent } from '../../match-overlay/match-row-action/match-row-action.component';
+import type { OverlayInput } from '../../match-overlay/models/match-overlay.types';
+import type { FeeRow } from '../../match-overlay/utils/match-overlay.fee';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/file-reconciliation-csv';
-import { MT940_COLUMNS } from '../../pages/file-reconciliation/file-reconciliation-mt940';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from '../../pages/file-reconciliation/utils/file-reconciliation-csv';
+import { MT940_COLUMNS } from '../../pages/file-reconciliation/utils/file-reconciliation-mt940';
 import {
   ColumnMapping,
   CsvRow,
@@ -59,7 +59,7 @@ import {
   normalizeAmount,
   normalizeDate,
   reconcile,
-} from '../../pages/file-reconciliation/file-reconciliation-engine';
+} from '../../pages/file-reconciliation/utils/file-reconciliation-engine';
 
 export interface FileReconcileModalData {
   /** The sheet's own rows (the reconciliation form's grid) — the statement is compared against these. */

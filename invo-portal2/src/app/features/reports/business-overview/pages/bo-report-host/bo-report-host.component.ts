@@ -1,21 +1,21 @@
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, computed, effect, inject, input, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ReportBackTrail } from '../../../utils/report-back-trail';
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { LanguageService } from '@core/i18n/language.service';
 import { LayoutService } from '@core/layout/services/layout.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ReportsBrowseData, ReportsBrowseModalComponent,
 } from '../../../components/reports-browse-modal/reports-browse-modal.component';
 import {
   ExportFormat, ReportExportButtonComponent,
-} from '../../../components/report-export-button/report-export-button.component';
-import { ReportCrumb, ReportPageShellComponent } from '../../../components/report-page-shell/report-page-shell.component';
+} from '../../../../../shared/components/report-export-button/report-export-button.component';
+import { ReportCrumb, ReportPageShellComponent } from '../../../../../shared/components/report-page-shell/report-page-shell.component';
 import { findReport } from '../../../models/report-catalog';
 import { reportIcon } from '../../../models/report-icons';
 import { ReportsFavoritesService } from '../../../services/reports-favorites.service';
@@ -49,6 +49,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
     TrialBalanceComponent, GeneralLedgerComponent, JournalEntriesComponent, AccountJournalsComponent,
   ],
   templateUrl: './bo-report-host.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bo-report-host.component.scss',
 })
 export class BoReportHostComponent implements OnInit, OnDestroy {

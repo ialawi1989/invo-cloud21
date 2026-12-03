@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ParsedCsv } from '../pages/file-reconciliation/file-reconciliation-csv';
-import { EXTRACTED_COLUMN } from '../pages/file-reconciliation/reference-extraction-plan';
+import { ParsedCsv } from '../pages/file-reconciliation/utils/file-reconciliation-csv';
+import { EXTRACTED_COLUMN } from '../pages/file-reconciliation/utils/reference-extraction-plan';
 import { ExtractReferencePanelComponent } from './extract-reference-panel.component';
 
 const mk = (desc: string, ref = '') => ({ Date: '2026-11-01', Description: desc, Reference: ref, Amount: '5.000' });

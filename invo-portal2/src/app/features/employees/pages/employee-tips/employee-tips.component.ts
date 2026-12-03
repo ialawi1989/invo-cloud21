@@ -1,19 +1,19 @@
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { SalesLookupsService } from '../../../account/services/sales-lookups.service';
@@ -41,6 +41,7 @@ const ymd = (d: Date) => {
     SearchDropdownComponent, DateFieldComponent, LoadingOverlayComponent,
   ],
   templateUrl: './employee-tips.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../earnings-pages.scss',
 })
 export class EmployeeTipsComponent implements OnInit {

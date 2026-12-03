@@ -1,0 +1,58 @@
+@if (loading() || !hasLoaded) {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.BY_SERVICE' | translate }}</div>
+    <div class="card-body">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="row-skel">
+          <div class="skeleton skeleton--line w-40"></div>
+          <div class="skeleton skeleton--line w-15"></div>
+          <div class="skeleton skeleton--line w-15"></div>
+          <div class="skeleton skeleton--line w-15"></div>
+          <div class="skeleton skeleton--line w-15"></div>
+        </div>
+      }
+    </div>
+  </div>
+} @else if (rows().length) {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.BY_SERVICE' | translate }}</div>
+    <div class="card-body">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="start">{{ 'PRODUCTS.SALES.SERVICE_NAME' | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_UNITS' | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_UNITS_PCT' | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_REVENUE' | translate }}</th>
+              <th class="end">{{ 'PRODUCTS.SALES.NET_REVENUE_PCT' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.serviceName) {
+              <tr>
+                <td>{{ row.serviceName }}</td>
+                <td class="end mono">{{ row.net_units | mynumber }}</td>
+                <td class="end mono">{{ row.net_units_pct }} %</td>
+                <td class="end mono">{{ row.net_revenue | mynumber }}</td>
+                <td class="end mono">{{ row.net_revenue_pct }} %</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.BY_SERVICE' | translate }}</div>
+    <div class="card-body">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.SALES.NO_BY_SERVICE' | translate }}</p>
+      </div>
+    </div>
+  </div>
+}

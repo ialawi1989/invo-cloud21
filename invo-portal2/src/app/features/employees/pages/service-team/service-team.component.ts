@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { EmployeeService } from '../../services/employee.service';
 import { ServiceCapabilityService } from '../../../appointments/services/service-capability.service';
 import { ServiceCapabilityRow } from '../../../appointments/models/appointment.types';

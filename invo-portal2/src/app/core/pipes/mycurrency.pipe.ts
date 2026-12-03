@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import Decimal from 'decimal.js';
-import { CompanyService } from '../auth/company.service';
+import { CompanyService } from '../auth/services/company.service';
 
 export interface MycurrencyArgs {
   /** Override the currency symbol (defaults to company settings). */

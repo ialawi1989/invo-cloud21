@@ -1,0 +1,13 @@
+
+    <app-modal-header [title]="'INVOICES.WASTE.TITLE' | translate"/>
+    <div class="wp">
+      <label for="wp-reason">{{ 'INVOICES.WASTE.VOID_REASON' | translate }} @if (data.enableVoidReason) { <span class="wp__req">*</span> }</label>
+      <textarea id="wp-reason" rows="3" class="wp__text" [class.wp__text--bad]="missing()"
+        [placeholder]="'INVOICES.WASTE.VOID_REASON' | translate" [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea>
+      @if (missing()) { <p class="wp__error">{{ 'INVOICES.WASTE.REQUIRED' | translate }}</p> }
+    </div>
+    <app-modal-footer>
+      <button type="button" class="wp__btn" (click)="ref.close(null)">{{ 'INVOICES.WASTE.NO' | translate }}</button>
+      <button type="button" class="wp__btn wp__btn--primary" [disabled]="missing()" (click)="yes()">{{ 'INVOICES.WASTE.YES' | translate }}</button>
+    </app-modal-footer>
+  

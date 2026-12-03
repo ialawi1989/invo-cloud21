@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -13,10 +13,10 @@ import { ReportApiFilter } from '../../models/report.model';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportSelectPromptComponent } from '../../components/report-select-prompt/report-select-prompt.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 import {
   ItemTransactionRecord, ItemTransactionsData, ListSort, SalesByItemTransactionsService,
-} from './sales-by-item-transactions.service';
+} from './services/sales-by-item-transactions.service';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 const SORTABLE = ['transactionNumber', 'transactionType', 'transactionDate', 'customerName', 'branchName', 'employeeName',
@@ -37,6 +37,7 @@ const toNum = (v: unknown): number => {
   standalone: true,
   imports: [TooltipDirective, ReportSelectPromptComponent, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-item-transactions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-item-transactions.component.scss',
 })
 export class SalesByItemTransactionsComponent {

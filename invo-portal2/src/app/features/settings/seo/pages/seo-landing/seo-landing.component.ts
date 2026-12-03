@@ -13,15 +13,15 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '@features/settings/media/components/media-picker/media-picker-modal.component';
+} from '@features/../shared/components/media-picker/media-picker-modal.component';
 import type { Media } from '@features/settings/media/models/media.model';
 
 import { SEO_PAGE_TYPES } from '../../services/seo.config';

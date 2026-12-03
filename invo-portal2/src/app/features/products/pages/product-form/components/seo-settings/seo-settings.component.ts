@@ -12,14 +12,14 @@ import { CommonModule } from '@angular/common';
 import { FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { withTranslations } from '@core/i18n/with-translations';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
 import {
   SeoPageEditorModalComponent,
   SeoPageEditorData,
-} from '@features/settings/seo/components/seo-page-editor-modal/seo-page-editor-modal.component';
+} from '@features/../shared/components/seo-page-editor-modal/seo-page-editor-modal.component';
 import {
   evaluateAssistant,
   SeoSeverity,

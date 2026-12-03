@@ -8,10 +8,10 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { DaySpan, PeriodUnit, TranslatedString, translate } from '../../../models/common.model';
@@ -28,8 +28,8 @@ import { CampaignsService } from '../../../services/campaigns.service';
 import { CouponsService } from '../../../services/coupons.service';
 import { PointsService } from '../../../services/points.service';
 import { TiersService } from '../../../services/tiers.service';
-import { DaySpanControlComponent } from '../../../components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '../../../../../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 import { PromoProductPickerComponent } from '../../../components/product-picker/product-picker.component';
 import { CouponSetPickerComponent } from '../../../components/coupon-set-picker/coupon-set-picker.component';
 

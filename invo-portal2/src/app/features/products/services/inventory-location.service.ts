@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /** Per-language overrides — `{ name: { en, ar, … } }`. */
 export interface InventoryLocationTranslation {

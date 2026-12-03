@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { ToastService } from '@shared/components/toast/toast.service';
-import { CompanyService } from '@core/auth/company.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 import { PaymentMethodService } from './payment-method.service';
 import {

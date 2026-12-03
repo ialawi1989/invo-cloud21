@@ -1,10 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
@@ -25,6 +25,7 @@ import { BillActions } from '../../services/bill-actions';
   selector: 'app-bills-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe, TooltipDirective, DocBoardViewComponent, DocCalendarViewComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bills-list.component.html',
 })
 export class BillsListComponent extends DocumentListBase implements OnInit {

@@ -4,7 +4,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import {
   BranchSettingsService,
   BranchSummary,
@@ -37,74 +37,7 @@ interface BranchSubRow {
   standalone: true,
   imports: [CommonModule, TranslateModule, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="table"
-      [title]="title()"
-      subtitle="DASHBOARD.W.COMPANY_OVERVIEW_SUB"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      emptyText="DASHBOARD.AO_NO_BRANCHES"
-      skeletonHeight="240px"
-      (retry)="load()">
-
-      <div class="ao">
-        <div class="ao__company">
-          <div class="ao__logo">
-            @if (logo()) { <img [src]="logo()" alt="" /> }
-            @else { <span>{{ initial() }}</span> }
-          </div>
-          <div class="ao__id">
-            <div class="ao__name">{{ companyName() || ('DASHBOARD.AO_COMPANY' | translate) }}</div>
-            <div class="ao__meta">
-              <span>{{ 'DASHBOARD.AO_BRANCHES' | translate }}: <b>{{ rows().length }}</b></span>
-              @if (expiringCount() > 0) {
-                <span class="ao__chip ao__chip--warn">
-                  {{ 'DASHBOARD.AO_EXPIRING_N' | translate:{ count: expiringCount() } }}
-                </span>
-              }
-              @if (expiredCount() > 0) {
-                <span class="ao__chip ao__chip--danger">
-                  {{ 'DASHBOARD.AO_EXPIRED_N' | translate:{ count: expiredCount() } }}
-                </span>
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="ao__wrap">
-          <table class="ao__table">
-            <thead>
-              <tr>
-                <th>{{ 'DASHBOARD.AO_BRANCH' | translate }}</th>
-                <th>{{ 'DASHBOARD.AO_ENDS' | translate }}</th>
-                <th class="ao__status-col">{{ 'DASHBOARD.AO_STATUS' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (b of rows(); track b.id) {
-                <tr>
-                  <td class="ao__bname">{{ b.name || '—' }}</td>
-                  <td class="ao__muted">{{ b.endDate ? (b.endDate | date:'mediumDate') : '—' }}</td>
-                  <td>
-                    <span class="ao__badge" [class]="'ao__badge--' + b.status">
-                      @switch (b.status) {
-                        @case ('active')   { {{ 'DASHBOARD.AO_ACTIVE' | translate }} }
-                        @case ('expiring') { {{ 'DASHBOARD.AO_EXPIRING_IN' | translate:{ days: b.daysLeft } }} }
-                        @case ('expired')  { {{ 'DASHBOARD.AO_EXPIRED' | translate }} }
-                        @default           { {{ 'DASHBOARD.AO_NO_SUB' | translate }} }
-                      }
-                    </span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './admin-overview.component.html',
   styleUrl: './admin-overview.component.scss',
 })
 export class AdminOverviewWidgetComponent {

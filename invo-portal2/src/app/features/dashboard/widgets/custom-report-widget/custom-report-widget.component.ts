@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 
-import { ChartPreviewComponent } from '../../../reports/custom/components/chart-preview/chart-preview.component';
-import { PaginationComponent } from '../../../reports/custom/components/pagination/pagination.component';
+import { ChartPreviewComponent } from '../../../../shared/components/chart-preview/chart-preview.component';
+import { PaginationComponent } from '../../../../shared/components/reports-pagination/pagination.component';
 import { ReportV2Service } from '../../../reports/custom/services/report-v2.service';
 import { SavedReportsService } from '../../../reports/custom/services/saved-reports.service';
 import {
@@ -23,7 +23,7 @@ import {
 } from '../../../reports/custom/shared/v2/catalog-fields';
 import { coerceByRunColumns, sheetToSpec } from '../../../reports/custom/shared/v2/spec-adapter';
 
-import { StatsSkeletonComponent } from '@shared/components/skeleton/stats-skeleton.component';
+import { StatsSkeletonComponent } from '@shared/components/skeleton/stats-skeleton/stats-skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**
  * Renders a saved custom report (by module id) as a dashboard widget, using the
@@ -38,6 +38,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, StatsSkeletonComponent, ChartPreviewComponent, PaginationComponent],
   templateUrl: './custom-report-widget.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./custom-report-widget.component.scss'],
 })
 export class CustomReportWidgetComponent implements OnChanges {

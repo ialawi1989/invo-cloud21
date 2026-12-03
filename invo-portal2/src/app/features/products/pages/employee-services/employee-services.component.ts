@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } fro
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ErrorService } from '@core/http/error.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ErrorService } from '@core/http/services/error.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { EmployeeService } from '../../../employees/services/employee.service';
 import { ServiceCapabilityService } from '../../../appointments/services/service-capability.service';
 import { EmployeeServiceRow, EmployeeServicesService } from '../../services/employee-services.service';
-import { PickProductModalComponent, PickProductResult } from '../product-form/components/pick-product-modal/pick-product-modal.component';
+import { PickProductModalComponent, PickProductResult } from '../../../../shared/components/pick-product-modal/pick-product-modal.component';
 
 const MIN_SERVICE_TIME = 10;
 

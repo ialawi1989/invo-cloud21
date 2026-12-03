@@ -23,6 +23,6 @@ export const COVERED_ZONE_ROUTES: Routes = [
     canActivate:   [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/covered-zone.component').then(m => m.CoveredZoneComponent),
+      import('./pages/covered-zone/covered-zone.component').then(m => m.CoveredZoneComponent),
   },
 ];

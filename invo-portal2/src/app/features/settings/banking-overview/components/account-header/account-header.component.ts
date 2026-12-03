@@ -15,39 +15,8 @@ import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="bah">
-      <div class="bah__name">{{ name() || '—' }}</div>
-      @if (type()) { <span class="bah__type">{{ type() }}</span> }
-      @if (balance() != null) {
-        <span class="bah__balance">
-          {{ 'BANKING_OVERVIEW.ACCOUNT_BALANCE' | translate }}:
-          <strong>{{ balance() | mycurrency }}</strong>
-        </span>
-      }
-    </div>
-  `,
-  styles: [`
-    .bah {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--ui-text-4);
-      margin-bottom: 8px;
-    }
-    .bah__name { font-size: 16px; font-weight: 700; color: var(--ui-text); }
-    .bah__type {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--ui-surface-2);
-      color: var(--ui-text-4);
-      font-weight: 600;
-      font-size: 12px;
-    }
-    .bah__balance strong { color: var(--ui-text); }
-  `],
+  templateUrl: './account-header.component.html',
+  styleUrl: './account-header.component.scss',
 })
 export class AccountHeaderComponent {
   name    = input<string | null>('');

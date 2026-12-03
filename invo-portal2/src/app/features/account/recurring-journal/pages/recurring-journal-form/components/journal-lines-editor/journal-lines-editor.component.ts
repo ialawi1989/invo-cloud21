@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -40,6 +40,7 @@ import { JournalLine, emptyJournalLine } from '../../../../models/recurring-jour
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, SearchDropdownComponent, MycurrencyPipe],
   templateUrl: './journal-lines-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './journal-lines-editor.component.scss',
 })
 export class JournalLinesEditorComponent implements OnChanges {

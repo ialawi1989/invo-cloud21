@@ -1,6 +1,6 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,8 +8,8 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { Supplier } from '../../models/supplier.model';
 import { SuppliersService } from '../../services/suppliers.service';
@@ -27,6 +27,7 @@ import { SupplierFormDetailsComponent } from '../../components/supplier-form-det
   standalone: true,
   imports: [FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, PageHeaderComponent, CommonModule, ReactiveFormsModule, TranslateModule, SupplierFormDetailsComponent],
   templateUrl: './supplier-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './supplier-form.component.scss',
 })
 export class SupplierFormComponent implements OnInit, CanLeaveComponent {

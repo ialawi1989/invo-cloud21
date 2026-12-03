@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, comput
 import { TranslateModule } from '@ngx-translate/core';
 
 import { DocumentPaperComponent } from '@shared/components/document-paper/document-paper.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { RangeSliderComponent } from '@shared/components/range-slider/range-slider.component';
 import { DocumentTemplate, paperWidthCm } from '@features/settings/document-builder/services/document-template.types';
 
@@ -20,28 +20,8 @@ import { EInvoiceCompany } from '../../models/e-invoice.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslateModule, DocumentPaperComponent, RangeSliderComponent],
-  template: `
-    <div class="eip__zoom">
-      <label>{{ 'EINVOICE.ZOOM' | translate }}</label>
-      <div class="eip__slider">
-        <app-range-slider [range]="false" [floor]="40" [ceiling]="150" [step]="1" unit="%"
-          [value]="zoom()" (valueChange)="onZoom($any($event))"/>
-      </div>
-    </div>
-    <div class="eip__viewer" #viewer>
-      <div class="eip__scale" [style.zoom]="zoom() / 100">
-        <app-document-paper [template]="template()" [data]="data()"/>
-      </div>
-    </div>
-  `,
-  styles: [`
-    :host { display: block; }
-    .eip__zoom { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
-    .eip__zoom label { font-size: 13px; color: var(--ui-text-4); }
-    .eip__slider { width: 260px; max-width: 100%; }
-    .eip__viewer { overflow: auto; background: var(--ui-surface-2); border: 1px solid var(--ui-line); border-radius: 12px; padding: 16px; }
-    .eip__scale { width: max-content; margin-inline: auto; }
-  `],
+  templateUrl: './e-invoice-paper.component.html',
+  styleUrl: './e-invoice-paper.component.scss',
 })
 export class EInvoicePaperComponent {
   invoice = input.required<Invoice>();

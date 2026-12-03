@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 /**
  * Single home of "may this button show?" for suppliers: the list, the form and (later) the dashboard all

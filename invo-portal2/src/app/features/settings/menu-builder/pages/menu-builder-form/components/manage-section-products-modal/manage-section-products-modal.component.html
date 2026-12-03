@@ -1,0 +1,50 @@
+<app-modal-header [title]="'MENU_BUILDER.MANAGE.TITLE' | translate: { name: data.section.name || '—' }"/>
+
+<div class="body">
+  <div class="head">
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="'COMMON.SEARCH' | translate"/>
+    </label>
+    <button
+      type="button"
+      class="auto-btn"
+      [disabled]="uncolouredCount() === 0"
+      (click)="autoColor()"
+      [attr.title]="'MENU_BUILDER.MANAGE.AUTO_COLOR_HINT' | translate">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9c4.97 0 9 4.03 9 9 0 1.66-1.34 3-3 3h-2a2 2 0 1 0 0 4 1 1 0 0 1-1 1 9 9 0 0 1-12-8z"/>
+        <circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>
+      </svg>
+      {{ 'MENU_BUILDER.MANAGE.AUTO_COLOR' | translate: { n: uncolouredCount() } }}
+    </button>
+  </div>
+
+  <div class="scroll">
+    @if (pages().length === 0) {
+      <p class="empty">{{ 'MENU_BUILDER.MANAGE.EMPTY' | translate }}</p>
+    } @else {
+      @for (pg of pages(); track pg.page) {
+        <h4 class="page-heading">{{ 'MENU_BUILDER.MANAGE.PAGE' | translate: { n: pg.page } }}</h4>
+        <ul class="list">
+          @for (p of pg.products; track idOf(p)) {
+            <li class="row">
+              <span class="row__dot" [style.background]="effectiveColor(p)" [attr.aria-label]="effectiveColor(p)"></span>
+              <span class="row__name">{{ p.productName || '—' }}</span>
+              <button type="button" class="row__edit" (click)="editColor(p)">
+                {{ 'COMMON.EDIT' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button class="btn-confirm" (click)="confirm()">{{ 'COMMON.DONE' | translate }}</button>
+</app-modal-footer>

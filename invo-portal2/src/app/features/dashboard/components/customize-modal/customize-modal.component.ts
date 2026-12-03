@@ -9,10 +9,10 @@ import {
 } from '@angular/cdk/drag-drop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 
 import { WIDGETS, WidgetDef, WidgetGroup, WidgetView } from '../../models/widget-registry';
 

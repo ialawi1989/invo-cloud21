@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -10,7 +10,7 @@ import {
   FILTER_OPERATORS,
   FlatField,
 } from '../../shared/models/custom-report.model';
-import { ChartPreviewComponent } from '../chart-preview/chart-preview.component';
+import { ChartPreviewComponent } from '../../../../../shared/components/chart-preview/chart-preview.component';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
@@ -19,6 +19,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, CommonModule, FormsModule, NgSelectModule, ChartPreviewComponent],
   templateUrl: './dashboard-canvas.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dashboard-canvas.component.scss'],
 })
 export class DashboardCanvasComponent {

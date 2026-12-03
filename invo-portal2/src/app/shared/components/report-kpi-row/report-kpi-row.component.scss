@@ -1,0 +1,81 @@
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kpi-row.kpi-row--cols { grid-template-columns: repeat(var(--kpi-cols), minmax(0, 1fr)); }
+@media (max-width: 900px) { .kpi-row.kpi-row--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .kpi-row.kpi-row--cols { grid-template-columns: minmax(0, 1fr); } }
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .04);
+  transition: transform .15s, box-shadow .15s;
+}
+.kpi-tile:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, .10); }
+@media (prefers-reduced-motion: reduce) { .kpi-tile { transition: none; } .kpi-tile:hover { transform: none; } }
+.kpi-tile[data-tone="income"]    { --kpi-accent: #059669; --kpi-soft: var(--ui-green-soft); }
+.kpi-tile[data-tone="expense"]   { --kpi-accent: var(--ui-red-text); --kpi-soft: var(--ui-red-soft); }
+.kpi-tile[data-tone="profit"]    { --kpi-accent: #0891b2; --kpi-soft: var(--ui-brand-soft); }
+.kpi-tile[data-tone="asset"]     { --kpi-accent: #2563eb; --kpi-soft: var(--ui-x-eff6ff); }
+.kpi-tile[data-tone="liability"] { --kpi-accent: var(--ui-orange-text); --kpi-soft: var(--ui-amber-soft); }
+.kpi-tile[data-tone="equity"]    { --kpi-accent: #7c3aed; --kpi-soft: var(--ui-x-f5f3ff); }
+.kpi-tile[data-tone] .kpi-value:not(.neg) { color: var(--kpi-accent); }
+.kpi-value.neg { color: var(--ui-red-text); }
+.kpi-suffix { margin-inline-start: 4px; font-size: 14px; font-weight: 500; color: var(--ui-muted); }
+.kpi-label::before {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 8px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--kpi-accent, #32acc1);
+  vertical-align: 1px;
+}
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text-4);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  line-height: 1.1;
+}
+/* Label on the left, trend icon on the right — one row, so a long amount below never runs under the icon. */
+.kpi-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.kpi-icon {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 9px;
+  color: var(--kpi-accent, #0891b2);
+  background: color-mix(in srgb, var(--kpi-accent, #0891b2) 14%, var(--ui-surface));
+  svg { width: 17px; height: 17px; }
+}
+.kpi-delta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px 3px 8px;
+  border-radius: 20px;
+  svg { width: 13px; height: 13px; }
+  .kpi-delta-note { font-weight: 500; color: var(--ui-muted); }
+  &.up   { color: #059669; background: rgba(5, 150, 105, .12); }
+  &.down { color: var(--ui-red-text); background: rgba(220, 38, 38, .12); }
+  &.none { color: var(--ui-muted); font-weight: 500; background: rgba(100, 116, 139, .12); }
+}

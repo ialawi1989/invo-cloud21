@@ -21,42 +21,7 @@ const EMPTY: AttendanceToday = { present: 0, onShift: 0, absent: 0, total: 0 };
   standalone: true,
   imports: [CommonModule, TranslateModule, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.AT_SUB"
-      [loading]="res.loading()"
-      [error]="res.failed()"
-      skeletonHeight="150px"
-      (retry)="res.retry()">
-
-      <div class="at">
-        <div class="at__tile at__tile--present">
-          <div class="at__value">{{ d().present }}</div>
-          <div class="at__label">{{ 'DASHBOARD.AT_PRESENT' | translate }}</div>
-        </div>
-        <div class="at__tile at__tile--onshift">
-          <div class="at__value">{{ d().onShift }}</div>
-          <div class="at__label">{{ 'DASHBOARD.AT_ON_SHIFT' | translate }}</div>
-        </div>
-        <div class="at__tile at__tile--absent">
-          <div class="at__value">{{ d().absent }}</div>
-          <div class="at__label">{{ 'DASHBOARD.AT_ABSENT' | translate }}</div>
-        </div>
-        <div class="at__tile">
-          <div class="at__value">{{ d().total }}</div>
-          <div class="at__label">{{ 'DASHBOARD.AT_TOTAL' | translate }}</div>
-        </div>
-      </div>
-
-      @if (d().total > 0) {
-        <div class="at__bar" [attr.aria-label]="'DASHBOARD.AT_PRESENT' | translate">
-          <span class="at__barFill" [style.width.%]="pct()"></span>
-        </div>
-      }
-    </app-widget-frame>
-  `,
+  templateUrl: './attendance-today.component.html',
   styleUrl: './attendance-today.component.scss',
 })
 export class AttendanceTodayWidgetComponent {

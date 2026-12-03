@@ -1,16 +1,16 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { LayoutService } from '@core/layout/services/layout.service';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 import { DocRailItem } from '../../../../account/services/document-view-base';
-import { DocViewShellComponent } from '../../../../account/components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { InventoryRequestActions } from '../../../services/inventory-request-actions';
 import { InventoryRequest, InventoryRequestService } from '../../../services/inventory-request.service';
@@ -33,6 +33,7 @@ const ZOOM_KEY = 'inventoryRequestZoomLevel';
   templateUrl: './inventory-request-view.component.html',
   styleUrl: './inventory-request-view.component.scss',
   // Keeps the fixed-height chain from `.main-content.no-padding` down to the shell intact.
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { style: 'display: contents' },
 })
 export class InventoryRequestViewComponent implements OnInit, OnDestroy {

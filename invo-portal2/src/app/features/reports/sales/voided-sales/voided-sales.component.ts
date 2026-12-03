@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -12,10 +12,10 @@ import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/s
 import { ReportApiFilter } from '../../models/report.model';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 import {
   ListSort, VoidedItemRecord, VoidedSalesData, VoidedSalesRecord, VoidedSalesService, VoidedSalesTotal,
-} from './voided-sales.service';
+} from './services/voided-sales.service';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 const SORTABLE = ['invoiceNumber', 'invoiceDate', 'voidDate', 'customerName', 'itemsCount', 'voidedQty', 'saleAmount',
@@ -39,6 +39,7 @@ interface RowDetails { loading: boolean; error: string | null; rows: ItemRow[]; 
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './voided-sales.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './voided-sales.component.scss',
 })
 export class VoidedSalesComponent {

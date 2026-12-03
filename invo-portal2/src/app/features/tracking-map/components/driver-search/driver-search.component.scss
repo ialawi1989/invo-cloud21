@@ -1,0 +1,28 @@
+.driver-search { position: relative; display: flex; align-items: center; }
+.driver-search__icon { position: absolute; left: 10px; color: var(--ui-faint); pointer-events: none; }
+.driver-search__input {
+  width: 100%;
+  padding: 8px 30px 8px 32px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--ui-surface-1);
+  color: var(--ui-text-2);
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.driver-search__input:focus { border-color: #2691a4; background: var(--ui-field); }
+.driver-search__clear {
+  position: absolute;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-faint);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.driver-search__clear:hover { background: var(--ui-line); color: var(--ui-text-4); }

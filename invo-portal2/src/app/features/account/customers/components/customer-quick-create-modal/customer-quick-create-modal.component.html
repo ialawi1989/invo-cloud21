@@ -1,0 +1,11 @@
+<app-modal-header [title]="'CUSTOMERS.FORM.NEW_CUSTOMER' | translate"/>
+@if (customerForm) {
+  <form [formGroup]="customerForm" class="cqc__body" (keydown.enter)="$event.preventDefault()">
+    <app-customer-form-details [customerData]="customerData" [customerForm]="customerForm"
+      formStatus="new" [allowCreateParent]="false"/>
+  </form>
+}
+<app-modal-footer>
+  <button type="button" class="cqc-btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="cqc-btn cqc-btn--primary" [disabled]="!canSave || saving" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+</app-modal-footer>

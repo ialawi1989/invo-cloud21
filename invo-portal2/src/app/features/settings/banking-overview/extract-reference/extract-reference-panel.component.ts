@@ -7,11 +7,11 @@ import { withTranslations } from '@core/i18n/with-translations';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 
-import { ParsedCsv } from '../pages/file-reconciliation/file-reconciliation-csv';
-import { REFERENCE_PRESETS, PickRule } from '../pages/file-reconciliation/reference-extraction';
+import { ParsedCsv } from '../pages/file-reconciliation/utils/file-reconciliation-csv';
+import { REFERENCE_PRESETS, PickRule } from '../pages/file-reconciliation/utils/reference-extraction';
 import {
   DEFAULT_CONFIG, DEFAULT_KEYWORDS, EXTRACTED_COLUMN, ExtractConfig, ExtractMode, applyExtraction, guessTextColumn, planExtraction, previewRows,
-} from '../pages/file-reconciliation/reference-extraction-plan';
+} from '../pages/file-reconciliation/utils/reference-extraction-plan';
 
 /** What the panel hands to the screen after "Apply": the file copy with the new column, and which column is the reference. */
 export interface ExtractionApplied { file: ParsedCsv; referenceCol: string }

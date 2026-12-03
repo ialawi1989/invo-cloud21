@@ -1,12 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { ListQueryParams, SearchConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 
@@ -22,36 +22,8 @@ import { RefundsService } from '../../services/refunds.service';
   selector: 'app-refunds-list',
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective, MycurrencyPipe],
-  template: `
-    <app-list-page
-      [pageTitle]="'CREDIT_NOTES.REFUNDS.TITLE' | translate"
-      [breadcrumbs]="breadcrumbs"
-      [columns]="columns"
-      [dataSource]="load"
-      [pagination]="paginationConfig"
-      [search]="searchConfig"
-      [sorting]="{ enabled: false }"
-      [filters]="[]"
-      [headerActions]="[]"
-      [bulkActions]="[]"
-      [selectable]="false"
-      [fitContent]="true"
-      [emptyState]="emptyState"
-      (rowClicked)="onRowClick($event)">
-      <ng-template listCellTemplate="refundDate" let-row>{{ row.refundDate | date: 'yyyy-MM-dd' }}</ng-template>
-      <ng-template listCellTemplate="total" let-row><span class="tabular-nums font-semibold">{{ row.total | mycurrency }}</span></ng-template>
-      <ng-template listRowActions let-row>
-        @if (canRefund) {
-          <div class="inline-flex items-center justify-end gap-2" (click)="$event.stopPropagation()">
-            <button type="button" (click)="edit(row)"
-              class="px-3 h-9 inline-flex items-center rounded-full border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">
-              {{ 'COMMON.EDIT' | translate }}
-            </button>
-          </div>
-        }
-      </ng-template>
-    </app-list-page>
-  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './refunds-list.component.html',
 })
 export class RefundsListComponent implements OnInit {
   private router = inject(Router);

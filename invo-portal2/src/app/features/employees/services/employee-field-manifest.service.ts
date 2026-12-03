@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 import { EMPLOYEE_FIELD_MANIFEST } from '../models/employee-field-manifest';
 import { FieldManifest } from '../models/field-manifest.types';

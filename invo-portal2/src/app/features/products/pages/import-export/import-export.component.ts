@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ImportWizardComponent } from '@shared/components/import-wizard/import-wizard.component';
 import {
   ImportSummaryCounts,
   ImportWizardConfig,
-} from '@shared/components/import-wizard/import-wizard.types';
+} from '@shared/components/import-wizard/models/import-wizard.types';
 
 import { ProductCrudService } from '../../services/product-crud.service';
-import { buildProductImportConfig } from './product-import.config';
+import { buildProductImportConfig } from './utils/product-import.config';
 import { ImportShopifyModalComponent } from '../../components/import-shopify-modal/import-shopify-modal.component';
 import { ExportCatalogModalComponent } from '../../components/export-catalog-modal/export-catalog-modal.component';
 import { ProductSheetComponent } from '../product-sheet/product-sheet.component';

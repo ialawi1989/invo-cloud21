@@ -1,0 +1,730 @@
+/* Custom elements have no display rule in the UA stylesheet — without this,
+   <app-list-page> defaults to inline and its card can render narrower than
+   sibling block content (a title row, a toolbar) instead of matching its
+   parent's width. Consumers opting into [fitContent] override this to
+   flex via the :host(.lp-host-fullbleed) rule below; this is just the
+   base case every other consumer relies on implicitly. */
+:host {
+  display: block;
+  width: 100%;
+  /* A flex child (the routed host, the full-bleed shell) must be allowed to be narrower than its content,
+     otherwise a wide table widens the whole page instead of scrolling inside its card. */
+  min-width: 0;
+  max-width: 100%;
+  /* Density tokens - Comfortable by default; the root attribute data-density (My Account > Preferences)
+     switches them for every list. Colours come from the global --ui-* tokens so dark mode needs no change. */
+  --lp-control-h: 36px;
+  --lp-row-py: 14px;
+  --lp-pad-x: 16px;
+  --lp-gap: 8px;
+  --lp-page-px: 24px;      /* page side padding */
+  --lp-page-pb: var(--lp-page-px);   /* page bottom padding = the side padding */
+  --lp-foot-py: 10px;      /* footer vertical padding */
+  --lp-head-pt: 14px;      /* space above the page header block */
+  --lp-head-pb: 12px;      /* space below it */
+  --lp-th-h: 44px;         /* table header row height */
+  --lp-toolbar-py: 12px;   /* toolbar vertical padding */
+  --lp-row-ctl: 36px;      /* row "Edit" pill height */
+  --lp-row-btn: 32px;      /* row kebab size */
+  --lp-accent: var(--ui-brand-t700, #207484);
+  --lp-on-accent: var(--ui-on-accent, #fff);
+  --lp-accent-soft: var(--ui-brand-soft, #ecfeff);
+  --lp-focus: var(--ui-brand-t700, #207484);
+}
+:host-context([data-density="compact"]) {
+  --lp-control-h: 32px;
+  --lp-row-py: 6px;
+  --lp-pad-x: 12px;
+  --lp-gap: 6px;
+  --lp-page-px: 12px;
+  --lp-foot-py: 8px;
+  --lp-head-pt: 10px;
+  --lp-head-pb: 10px;
+  --lp-th-h: 36px;
+  --lp-toolbar-py: 8px;
+  --lp-row-ctl: 28px;
+  --lp-row-btn: 28px;
+}
+
+/* ── Sticky columns (checkbox + primary on the start edge, actions
+   on the end edge) ─────────────────────────────────────────────────
+   Keep the sticky cells opaque so rows underneath don't bleed through
+   when the user scrolls horizontally, and match the row hover colour
+   so the sticky cells don't look out of place on hover. */
+/* ONE opaque colour per row, in every state: --lp-row-bg. The row, the frozen cells (start + Actions) and the end of
+   the edge fades all read it, so they can never disagree. It is always an opaque colour (a tint mixed with the
+   surface), never a translucent one: scrolling content must not show through a frozen cell. */
+tr { --lp-row-bg: var(--ui-surface); }
+tr.list-row:hover { --lp-row-bg: var(--ui-x-f4fbfb); }
+tr.list-row-expanded { --lp-row-bg: var(--ui-x-ecfafd); }
+tr.list-child-row { --lp-row-bg: var(--ui-x-f5fdfd); }
+/* The row a screen has open elsewhere (e.g. a details drawer), set through [rowClass]. A tint, never an edge stripe. */
+tr.lp-row--active, tr.lp-row--active:hover { --lp-row-bg: var(--ui-selected); }
+tr.lp-row--active > td { background-color: var(--lp-row-bg); }
+tr.list-child-row:hover { --lp-row-bg: var(--ui-x-ecfafd); }
+tr.lp-intree { --lp-row-bg: var(--lp-tint); }
+tr.lp-intree.list-row:hover { --lp-row-bg: color-mix(in srgb, var(--lp-accent) 18%, var(--ui-surface)); }
+.list-sticky-cell,
+.list-floating-actions {
+  background-color: var(--lp-row-bg);
+  transition: background-color 150ms ease;
+}
+
+/* Drop shadow CAST BY the frozen start (primary) column ONTO the scrolling
+   content to its right — sits just outside the cell's end edge
+   (translateX 100%), darkest at the seam, fading away. The frozen column
+   keeps overflow:visible so this isn't clipped. A pseudo-element (not
+   box-shadow) because Tailwind's collapsed table borders suppress cell
+   box-shadows. Revealed only once scrolled (.list-has-scroll-start). */
+.list-sticky-col::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: 0;
+  /* Wider + gentler multi-stop falloff so the edge reads as a soft shadow
+     (Wix-style) rather than a hard line. */
+  width: 30px;
+  transform: translateX(100%);
+  background: linear-gradient(to right, rgba(15, 23, 42, 0.13), rgba(15, 23, 42, 0.04) 45%, rgba(15, 23, 42, 0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 4;
+}
+.list-has-scroll-start .list-sticky-col::after { opacity: 1; }
+:host-context([dir="rtl"]) .list-sticky-col::after {
+  transform: translateX(-100%);
+  background: linear-gradient(to left, rgba(15, 23, 42, 0.13), rgba(15, 23, 42, 0.04) 45%, rgba(15, 23, 42, 0));
+}
+
+/* Pinned Actions. The CELL is solid (the row's own colour, --lp-row-bg), so the kebab and the hover "Edit" pill
+   always sit on an opaque surface and the reserved --lp-actions-w never changes. Content that scrolls under it does
+   not stop at a hard edge: a gradient just OUTSIDE the cell's inline-start edge fades from transparent into the
+   row colour. It only shows while something is actually hidden under the column (.lp-overflow-end), so a table
+   that fits has no fade over its last column. pointer-events: none: it never blocks a click or covers a focus ring
+   (scroll-padding below also keeps focused cells clear of it). */
+.list-floating-actions,
+.list-actions-th { --lp-fade-w: 40px; --lp-fade-dir: to right; }
+:host-context([dir="rtl"]) .list-floating-actions,
+:host-context([dir="rtl"]) .list-actions-th { --lp-fade-dir: to left; }
+.list-floating-actions::before,
+.list-actions-th::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(-1 * var(--lp-fade-w));
+  inline-size: var(--lp-fade-w);
+  background: linear-gradient(var(--lp-fade-dir), transparent, var(--lp-row-bg));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+/* The header cell fades into the header colour, not the row colour. */
+.list-actions-th::before { background: linear-gradient(var(--lp-fade-dir), transparent, var(--ui-surface-1)); }
+.lp-overflow-end .list-floating-actions::before,
+.lp-overflow-end .list-actions-th::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .list-floating-actions::before, .list-actions-th::before, .list-sticky-cell, .list-floating-actions { transition: none; }
+}
+
+/* The table body scrolls INSIDE this host (both axes). Its height is capped
+   to the viewport by the component (recomputeScrollMaxHeight, bound inline
+   as max-height) so the page itself doesn't scroll past the header — that's
+   what lets the thead stay stuck to the top on vertical scroll while the
+   frozen start/actions columns stay put on the horizontal axis. The native
+   HORIZONTAL bar stays hidden (the fixed phantom below is its control); the
+   VERTICAL bar is shown for the inner scroll. */
+.list-page-container .overflow-x-auto {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-line-strong) transparent;
+}
+/* WebKit/Blink: slim vertical bar, no horizontal bar (phantom drives it). */
+.list-page-container .overflow-x-auto::-webkit-scrollbar { width: 10px; height: 0; }
+.list-page-container .overflow-x-auto::-webkit-scrollbar:horizontal { display: none; }
+.list-page-container .overflow-x-auto::-webkit-scrollbar-thumb {
+  background: var(--ui-line-strong);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Sticky column header — freezes to the top of the scroll host on vertical
+   scroll. No z-index here on purpose: the frozen corner cells keep their
+   higher (z-20) stacking from the sticky-column classes so they win at the
+   start/end edges, while middle header cells are positioned (sticky) and
+   therefore already paint above the scrolling body rows. The themed teal
+   fill is opaque, so rows scroll cleanly underneath. */
+.list-page-container .overflow-x-auto thead th {
+  position: sticky;
+  /* -1px (not 0) closes the sub-pixel gap where a scrolling row peeks above
+     the header on some zoom/DPR levels. The 1px is absorbed by the header's
+     vertical padding, so the label doesn't visibly shift. */
+  top: -1px;
+}
+
+/* ── Full-bleed (edge-to-edge) layout — opt-in via [fullBleed] ──────────
+   Fills the viewport as a flex column: page header + toolbar + pagination
+   keep their height, only the table scroll host flexes and scrolls. Pairs
+   with the host page setting main-content to no-padding (a fixed-height
+   flex column). All rules are scoped to .lp-fullbleed / the host class so
+   padded list pages are unaffected. */
+:host(.lp-host-fullbleed) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-page-container.lp-fullbleed {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Fill the viewport HEIGHT. The gutters (top, sides, bottom) belong to the page frame of the shell layout —
+     the list page sets none of its own, or a list would sit 48px from the edge instead of 24px. */
+  padding: 0;
+  /* Comfortable, Wix-like row rhythm — roomy but not airy. */
+}
+/* Let the primary (frozen) column absorb horizontal slack so wide screens
+   give the long product name room instead of spreading the middle columns
+   into sparse gaps. Its var stays the MIN width; it only grows when the
+   table fits the viewport — once columns overflow, max-content pins the min
+   and horizontal scroll takes over as before. Higher specificity than the
+   base width-lock so this wins in full-bleed only. */
+/* The frozen primary column keeps its fixed default width (the base
+   list-sticky-col rule) — a balanced, predictable layout. Users who want
+   it wider/narrower drag the header resize handle (persisted per user). */
+/* Page header (H1) — small extra inset on top of the container gutters. */
+.list-page-container.lp-fullbleed > .lp-head {
+  flex: 0 0 auto;
+}
+/* Card edge: the same border and shadow as the form cards (employee form,
+   Customers), so lists and forms match. Full-bleed mode below removes it. */
+.list-card { border-radius: 12px; box-shadow: none; }
+/* !important so no utility class (or the full-bleed reset below) can win:
+   every list card, full-width or not, carries the form-card border. */
+.list-page-container .list-card { border: 1px solid var(--ui-line) !important; }
+/* Card fills the rest, stripped of its rounded/border/shadow chrome. */
+.lp-fullbleed .list-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Toolbar + pagination keep their height; only the active body view flexes.
+   The body view differs per breakpoint/mode: .relative (desktop table),
+   .lp-mcards (mobile cards), or .grid (grid view). */
+.lp-fullbleed .list-card > :not(.relative):not(.lp-mcards):not(.grid):not(.lp-gallery):not([listCustomView]) {
+  flex: 0 0 auto;
+}
+/* Consumer-provided custom views (e.g. the Chart-of-Accounts tree) also
+   fill and scroll internally in full-bleed. */
+.lp-fullbleed .list-card > [listCustomView] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+/* Pagination is the pinned bottom row — pad it past the iPhone home
+   indicator so the controls aren't under the gesture bar. */
+.lp-fullbleed .list-card > .lp-foot {
+  padding-bottom: max(var(--lp-foot-py), env(safe-area-inset-bottom));
+}
+.lp-fullbleed .list-card > .relative,
+.lp-fullbleed .list-card > .lp-mcards,
+.lp-fullbleed .list-card > .grid,
+.lp-fullbleed .list-card > .lp-gallery {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lp-fullbleed .list-card > .relative {
+  display: flex;
+  flex-direction: column;
+}
+/* The table host scrolls itself; the card/grid views need their own
+   vertical scroll (the table's #scrollHost already has overflow-y). */
+.lp-fullbleed .list-card > .lp-mcards,
+.lp-fullbleed .list-card > .grid,
+.lp-fullbleed .list-card > .lp-gallery {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.lp-fullbleed .overflow-x-auto {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Non-sticky lists ([stickyColumns]="false") have no overflow-x-auto class
+   on the host — make whatever the table wrapper's scroller is fill + scroll
+   vertically so the sticky header still works. (The phantom bar is fixed /
+   out of flow, so exclude it.) */
+.lp-fullbleed .list-card > .relative > :not(.lp-hscroll) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Ensure the header sticks in full-bleed regardless of sticky-columns.
+   -1px closes the sub-pixel peek gap (see the note above). */
+.lp-fullbleed thead th {
+  position: sticky;
+  top: -1px;
+  /* Must outrank body cells: without this both sides resolve to auto and
+     tbody (later in the DOM) paints over the header as rows scroll under
+     it. Stays below the frozen header columns, which use z-20. */
+  z-index: 5;
+}
+/* The blanket rule above (specificity beats the z-20 utility) would drop the
+   frozen start/actions HEADER cells to z-5 — below the frozen body cells
+   (.list-sticky-cell / .list-floating-actions, z-10) and the column resizer
+   (z-25) — so scrolling body cells and the row's Edit pill paint over the
+   frozen column header on vertical scroll. Lift them above the entire body
+   layer (>25) and keep an opaque fill so rows can't ghost through. Higher
+   specificity (0,2,2) than the blanket rule so this wins. */
+.lp-fullbleed thead th.list-sticky-col,
+.lp-fullbleed thead th.list-actions-th,
+.lp-fullbleed thead th.start-0 {
+  z-index: 30;
+  background: var(--ui-surface-1);
+}
+
+/* ── Fit-to-content height (opt-in via [fitContent]) ─────────────────
+   In full-bleed the card normally flexes to fill the viewport, so a
+   5-row table shows a tall empty area below it. With .lp-fit the card
+   (and its inner table/card/grid views) size to their content instead;
+   the scroll host keeps its max-height cap (re-applied inline in
+   full-bleed for this mode) so a long table still stops at the viewport
+   height and scrolls internally — same as before for many rows. */
+.list-page-container.lp-fullbleed.lp-fit { justify-content: flex-start; }
+.lp-fullbleed.lp-fit .list-card { flex: 0 1 auto; }
+.lp-fullbleed.lp-fit .list-card > .relative,
+.lp-fullbleed.lp-fit .list-card > .lp-mcards,
+.lp-fullbleed.lp-fit .list-card > .grid,
+.lp-fullbleed.lp-fit .list-card > .lp-gallery { flex: 0 1 auto; min-height: 0; }
+.lp-fullbleed.lp-fit .overflow-x-auto { flex: 0 1 auto; }
+
+/* ── Column resize handle ───────────────────────────────────────────────
+   A grab strip on each header cell's end edge. Header cells are already
+   positioned (sticky), so this anchors to each th. Sits above neighbouring
+   cells so it stays grabbable at the frozen-column seam. */
+.lp-col-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-end: -4px;
+  width: 9px;
+  cursor: col-resize;
+  z-index: 25;
+  touch-action: none;
+}
+.lp-col-resizer::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  inset-inline-end: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+.lp-col-resizer:hover::after,
+.lp-col-resizer:active::after { background: var(--lp-accent); }
+
+/* Fixed phantom scrollbar — pinned to the real viewport bottom while
+   the table is in view. NOTE: position: sticky cannot work here because
+   .list-card has overflow: hidden (for its rounded corners), which makes
+   the card the sticky context — the track would stick to the card's
+   bottom, i.e. exactly where the useless native bar already was. So the
+   track is position: fixed and its left / width / bottom are set inline
+   from the scroll host's bounding rect (see updatePhantomGeometry()).
+   z-index stays below the bulk-selection bar (z-50). */
+.lp-hscroll {
+  position: fixed;
+  z-index: 40;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 14px;
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-x-e6e8ee);
+  scrollbar-width: thin;
+  scrollbar-color: #9fbfc2 var(--ui-surface-2);
+}
+.lp-hscroll::-webkit-scrollbar { height: 10px; }
+.lp-hscroll::-webkit-scrollbar-track {
+  background: var(--ui-surface-2);
+  border-radius: 5px;
+}
+.lp-hscroll::-webkit-scrollbar-thumb {
+  background: #9fbfc2;
+  border-radius: 5px;
+  border: 2px solid var(--ui-surface-2);
+}
+.lp-hscroll::-webkit-scrollbar-thumb:hover { background: #7fa9ad; }
+/* Inner spacer just needs width (mirrors the table's scrollWidth);
+   1px tall so the track height comes from .lp-hscroll itself. */
+.lp-hscroll > div { height: 1px; }
+
+/* ── Themed table (thead + tbody) ───────────────────────────────────
+   Neutral header, roomy cells, subtle dividers, teal accent. Applies
+   to every list page since the table lives in this shared component.
+
+   The header is deliberately NOT brand-tinted. Column labels are
+   metadata you read once, so they should recede; and teal is the app's
+   action signal (interactive cells, checkbox accent, primary button) —
+   spending it on an inert band both out-shouts the data and weakens
+   that signal. Keeping the header neutral leaves row hover and the
+   expanded-row highlight as the strongest teal on the page, which is
+   the way round it should be.
+
+   Must stay opaque: the header is position: sticky, so rows would
+   ghost through a transparent fill as they scroll under it. */
+.list-page-container thead th {
+  background: var(--ui-surface-1) !important;
+  color: var(--ui-t-4a5163);
+  font-size: 13px;
+  font-weight: 500;
+  height: var(--lp-th-h);
+  padding: 0 var(--lp-pad-x) !important;
+  white-space: nowrap;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--ui-line) !important;
+}
+/* Disclosure (row-detail chevron) column — opts out of the themed 18px
+   side padding above, which would otherwise push the first data column
+   ~36px further in for a cell holding a single 28px button. Sized to the
+   button plus a hair, so the chevron sits close to the column it opens. */
+.list-page-container th.list-disclosure-cell,
+.list-page-container td.list-disclosure-cell {
+  width: 34px; min-width: 34px; max-width: 34px;
+  padding-inline: 6px 0 !important;
+  text-align: center;
+}
+
+/* Body cells. --row-pad-y tunes vertical density in one place. */
+.list-page-container tbody td {
+  padding: var(--lp-row-py) var(--lp-pad-x) !important;
+  font-size: 14px;
+  color: var(--ui-t-4a5163);
+  white-space: nowrap;
+}
+/* When a column is narrower than its content (resized, or a narrow window),
+   clip it with an ellipsis instead of overflowing into the next column.
+   Excluded: the Actions column (floating button has its own shadow), the
+   selection checkbox column (.start-0 — a checkbox, not text), and the
+   frozen primary column (.list-sticky-col — its name wraps rather than
+   overflows, and it keeps overflow:visible so its cast edge-shadow shows).
+   Also excluded: the disclosure cell (.list-disclosure-cell) — it holds a
+   28px button in a 28px content box, so sub-pixel rounding counts as
+   overflow and paints a stray "…" next to the chevron. */
+.list-page-container tbody td:not(.list-floating-actions):not(.start-0):not(.list-sticky-col):not(.list-disclosure-cell):not(.lp-col-num),
+.list-page-container thead th:not(.list-actions-th):not(.start-0):not(.list-sticky-col):not(.list-disclosure-cell):not(.lp-col-num) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: var(--lp-text-max, 260px);
+}
+/* Numbers (qty, stock value, price, tax): never clipped, end-aligned, readable inside Arabic text. */
+.list-page-container .lp-col-num {
+  min-width: 112px;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.list-page-container td.lp-col-num > span { unicode-bidi: isolate; }
+/* Stacked rows inside one cell (name + barcode + image toggles): space only the rows that have content,
+   so an empty toggle-only template never adds height (and density tokens stay in charge of row height). */
+.lp-grow:empty { display: none; }
+.list-page-container td > .lp-grow:not(:empty):not(:first-child) { margin-top: 4px; }
+.lp-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-sort-idle { width: 14px; height: 14px; flex: 0 0 auto; color: var(--ui-faint); }
+/* Keep focused cells clear of the sticky header / first column / actions column (WCAG 2.2 focus not obscured). */
+.list-page-container .overflow-x-auto {
+  scroll-padding-top: var(--lp-th-h);
+  scroll-padding-inline-start: calc(var(--lp-sticky-col-w, 300px) + 48px);
+  scroll-padding-inline-end: calc(var(--lp-actions-w, 184px) + 40px);   /* + the Actions fade (--lp-fade-w) */
+}
+/* Subtle row dividers (recolour the Tailwind divide-y borders) */
+.list-page-container tbody tr { border-top-color: var(--ui-x-e6e8ee) !important; }
+/* Row hover (override Tailwind hover:bg-slate-50) */
+.list-page-container tbody tr.list-row:hover { background-color: var(--ui-x-f4fbfb) !important; }
+/* Teal accent — checkboxes + link-styled values */
+.list-page-container input[type="checkbox"] { accent-color: var(--lp-accent); }
+.list-page-container .list-interactive-cell { color: var(--lp-accent); }
+
+/* Card container — clean rounded corners (clip the inner square-cornered
+   scroll area). */
+.list-card {
+  border-radius: 14px !important;
+  overflow: hidden;
+  /* Borderless, flat: the white card reads against the light-gray app
+     canvas (.main-content) — no border, no shadow. */
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Force the table to its natural (nowrap) width so it overflows the
+   scroll container when there are many columns — without this the
+   w-full table just shrinks to fit and the sticky-column shadows
+   never trigger (scrollWidth === clientWidth). Only wanted when the
+   sticky/scroll machinery is on; pages with [stickyColumns]="false"
+   keep the plain w-full table. */
+.list-page-container .overflow-x-auto table { min-width: max-content; }
+
+/* Lock the frozen columns to a constant width (min = max) so they can't
+   reflow narrower/wider during horizontal scroll. Widths are exposed as
+   CSS variables so individual pages can tighten them (e.g. a page whose
+   actions cell is a single "…" button sets --lp-actions-w: 72px on the
+   <app-list-page> host) without another !important override. */
+.list-page-container th.start-0,
+.list-page-container td.start-0 {
+  width: 48px; min-width: 48px; max-width: 48px;
+  padding-inline: var(--lp-pad-x) 0 !important;
+}
+.list-page-container th.list-sticky-col,
+.list-page-container td.list-sticky-col {
+  width: var(--lp-sticky-col-w, 300px);
+  min-width: var(--lp-sticky-col-w, 300px);
+  max-width: var(--lp-sticky-col-w, 300px);
+}
+/* [flexFirstColumn]: the first column takes the slack (and truncates with an ellipsis) instead of a fixed width;
+   its --lp-sticky-col-w is the minimum. Other columns size to their content. */
+.list-page-container.lp-flex-first th.list-sticky-col,
+.list-page-container.lp-flex-first td.list-sticky-col {
+  width: auto;
+  min-width: var(--lp-sticky-col-w, 300px);
+  max-width: 0;   /* content never widens it: it truncates, and it is the only auto-width column so it takes the slack */
+}
+/* Every other data column shrinks to its content (no percentages: they inflate a max-content table). */
+.list-page-container.lp-flex-first thead th:not(.list-sticky-col):not(.start-0):not(.list-actions-th):not(.list-disclosure-cell),
+.list-page-container.lp-flex-first tbody tr:not(.lp-node-row) > td:not(.list-sticky-col):not(.start-0):not(.list-floating-actions):not(.list-disclosure-cell) {
+  width: 1px;
+}
+.list-page-container td.list-floating-actions,
+.list-page-container th.list-actions-th {
+  width: var(--lp-actions-w, 184px);
+  min-width: var(--lp-actions-w, 184px);
+  max-width: var(--lp-actions-w, 184px);
+}
+
+/* ── Compact mobile card list (opt-in via [mobileCardConfig]) ──
+   One row per card (~60px). RTL-safe (logical props). Reuses the
+   shared brand/hover tokens. */
+.lp-mcards { display: flex; flex-direction: column; }
+.lp-mcard {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; min-height: 60px;
+  border-bottom: 1px solid var(--ui-surface-2); cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.lp-mcard:last-child { border-bottom: 0; }
+.lp-mcard:hover { background-color: var(--ui-x-f4fbfb); }
+.lp-mcard__thumb {
+  flex: 0 0 auto; width: 38px; height: 31px; border-radius: 7px;
+  overflow: hidden; background: var(--ui-surface-2); border: 1px solid var(--ui-line);
+  display: flex; align-items: center; justify-content: center;
+}
+.lp-mcard__thumb :is(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lp-mcard__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lp-mcard__line1 {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 14px; font-weight: 600; color: var(--ui-text);
+}
+/* Title text truncates; the badge/star stay visible. */
+.lp-mcard__line1 .lp-mcard__title,
+.lp-mcard__line1 > :first-child { min-width: 0; }
+.lp-mcard__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-mcard__line2 {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-width: 0;
+}
+.lp-mcard__metrics {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  overflow: hidden; font-size: 12.5px; color: var(--ui-muted);
+}
+.lp-mcard__secondary { flex: 0 0 auto; font-size: 12px; color: var(--ui-faint); white-space: nowrap; }
+.lp-mcard__actions { flex: 0 0 auto; margin-inline-start: 2px; }
+.lp-mcard__chevron {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ui-faint); transition: color 120ms ease, background-color 120ms ease;
+}
+.lp-mcard__chevron:hover { color: var(--ui-brand-text); background: var(--ui-brand-soft); }
+.lp-mcard-detail { border-bottom: 1px solid var(--ui-surface-2); background: var(--ui-surface-1); }
+.lp-skel { background: var(--ui-surface-2); animation: lp-skel-pulse 1.2s ease-in-out infinite; }
+.lp-mcard--skel { cursor: default; }
+.lp-mcard--skel:hover { background: transparent; }
+@keyframes lp-skel-pulse { 50% { opacity: .55; } }
+
+/* ── Redesign: header / toolbar / bulk bar / footer ─────────────────────── */
+/* The header itself is <app-page-header> (title, breadcrumb, description, rhythm); only the projected bits live here. */
+.lp-head__count { display: contents; }
+.lp-count {
+  flex: 0 0 auto; font-size: 13px; line-height: 1.4; padding: 2px 10px; border-radius: 999px;
+  color: var(--ui-muted); border: 1px solid var(--ui-line-strong); font-variant-numeric: tabular-nums; unicode-bidi: isolate;
+}
+/* On-demand total: "Count" (dashed) and "Retry" (danger) pills are buttons. */
+.lp-count--btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border-style: dashed; font-family: inherit; cursor: pointer; }
+.lp-count--btn:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.lp-count--btn:focus-visible { outline: 2px solid var(--ui-brand-t700); outline-offset: 2px; }
+.lp-count--danger { color: var(--ui-red-text); border-color: var(--ui-red-text); border-style: solid; }
+.lp-count--danger:hover { background: var(--ui-red-soft); color: var(--ui-red-text); }
+.lp-count__icon { inline-size: 14px; block-size: 14px; flex: 0 0 auto; }
+@media (pointer: coarse) { .lp-count--btn { min-block-size: 44px; min-inline-size: 44px; justify-content: center; } }
+.lp-head__actions { display: flex; align-items: center; gap: var(--lp-gap); }
+
+.lp-toolbar, .lp-bulk {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--lp-gap); padding: var(--lp-toolbar-py) var(--lp-pad-x); background: var(--ui-surface);
+}
+.lp-toolbar__start, .lp-toolbar__end { display: flex; align-items: center; flex-wrap: wrap; gap: var(--lp-gap); min-width: 0; }
+.lp-toolbar__start { flex: 1 1 auto; }
+
+.lp-search { position: relative; display: flex; align-items: center; flex: 1 1 180px; min-width: 180px; max-width: 300px; }
+.lp-search__input {
+  width: 100%; height: var(--lp-control-h); padding-inline: 36px 32px; font-size: 14px;
+  color: var(--ui-text); background: var(--ui-field, var(--ui-surface)); border: 1px solid var(--ui-field-border, var(--ui-line-strong)); border-radius: 8px;
+}
+.lp-search__input::placeholder { color: var(--ui-placeholder, var(--ui-muted)); }
+.lp-search__input:hover { border-color: var(--ui-field-border-hover, var(--ui-faint)); }
+.lp-search__input:focus-visible { outline: none; border-color: var(--lp-focus); box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.14); }
+.lp-search__go, .lp-search__clear {
+  position: absolute; top: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ui-muted); background: transparent; border-radius: 8px; cursor: pointer;
+}
+.lp-search__go { inset-inline-start: 0; width: 36px; }
+.lp-search__clear { inset-inline-end: 0; width: 32px; }
+.lp-search__go:hover, .lp-search__clear:hover { color: var(--ui-text); }
+.lp-search__go:focus-visible, .lp-search__clear:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: -2px; }
+.lp-search svg { width: 16px; height: 16px; }
+
+.lp-ico { width: 18px; height: 18px; flex: 0 0 auto; }
+.lp-spin { animation: lp-spin 900ms linear infinite; }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.lp-btn.is-active { background: var(--lp-accent-soft); border-color: var(--lp-accent); }
+.lp-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px;
+  font-size: 12px; font-weight: 600; line-height: 1; border-radius: 999px; color: var(--lp-on-accent); background: var(--lp-accent);
+}
+
+.lp-seg { display: inline-flex; align-items: center; gap: 2px; height: var(--lp-control-h); padding: 2px; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: var(--ui-surface); }
+.lp-seg__btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 100%; aspect-ratio: 1; min-width: 28px;
+  color: var(--ui-muted); background: transparent; border-radius: 6px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+}
+.lp-seg__btn:hover { background: var(--ui-hover); color: var(--ui-text); }
+.lp-seg__btn.is-on { background: var(--lp-accent-soft); color: var(--lp-accent); }
+.lp-seg__btn:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: 1px; }
+.lp-seg__btn svg { width: 18px; height: 18px; }
+@media (pointer: coarse) { .lp-seg__btn { min-width: 44px; min-height: 44px; } }
+
+.lp-bulk { background: color-mix(in srgb, var(--lp-accent) 10%, var(--ui-surface)); border-bottom: 1px solid var(--ui-line); justify-content: flex-start; }
+.lp-bulk__count { font-size: 14px; font-weight: 600; color: var(--ui-text); }
+.lp-bulk__actions { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: var(--lp-gap); }
+
+.lp-foot { padding: var(--lp-foot-py) var(--lp-pad-x); border-top: 1px solid var(--ui-line); background: var(--ui-surface); }
+/* ── Gallery view (opt-in): auto-fill grid, card height follows its content ─────────────────────────────
+   Comfortable 12px gap/padding, 180px min column; Compact 8px / 150px. 2 columns at narrow widths. */
+.lp-gallery {
+  --lp-gal-gap: 12px;
+  --lp-gal-min: 180px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--lp-gal-min), 1fr));
+  align-items: start;
+  align-content: start;
+  gap: var(--lp-gal-gap);
+  padding: var(--lp-gal-gap);
+  min-inline-size: 0;
+}
+:host-context([data-density="compact"]) .lp-gallery { --lp-gal-gap: 8px; --lp-gal-min: 150px; }
+@media (max-width: 420px) { .lp-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-gallery__cell { min-inline-size: 0; }
+.lp-gallery__skel { border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); overflow: hidden; padding-block-end: 10px; }
+.lp-gallery__skel-img { aspect-ratio: 4 / 3; background: var(--ui-surface-2); }
+:host-context([data-density="compact"]) .lp-gallery__skel-img { aspect-ratio: 3 / 2; }
+.lp-gallery__skel-line { block-size: 10px; margin: 10px 12px 0; border-radius: 4px; background: var(--ui-surface-2); }
+.lp-gallery__skel-img, .lp-gallery__skel-line { animation: lp-gal-pulse 1.4s ease-in-out infinite; }
+@keyframes lp-gal-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .lp-gallery__skel-img, .lp-gallery__skel-line { animation: none; } }
+
+
+/* ── Row tree ───────────────────────────────────────────────────────────────
+   Every logical property, so indentation, connector, bar and chevron mirror in RTL. 24px per level; the
+   structure also reads without colour (indent + connector). */
+.lp-tn { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding-inline-start: calc(min(var(--lp-level, 0), 3) * 24px);
+  container: lp-tn / inline-size; }
+.lp-tn__body { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.lp-tn__body .lp-grow { min-width: 0; flex-wrap: nowrap; }
+.lp-tslot { flex: 0 0 20px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+.lp-tbtn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  color: var(--ui-muted); background: transparent; border-radius: 6px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+}
+.lp-tbtn:hover { background: var(--ui-hover); color: var(--ui-text); }
+.lp-tbtn:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: 1px; }
+.lp-tbtn svg { width: 14px; height: 14px; transition: transform 150ms ease; }
+.lp-tbtn.is-open svg { transform: rotate(90deg); }
+:host-context([dir="rtl"]) .lp-tbtn svg { transform: scaleX(-1); }
+:host-context([dir="rtl"]) .lp-tbtn.is-open svg { transform: scaleX(-1) rotate(90deg); }
+@media (pointer: coarse) { .lp-tbtn::before { content: ''; position: absolute; inset: -12px; } }
+.lp-tbtn--card { flex: 0 0 auto; width: 28px; height: 28px; }
+
+/* The children pill never truncates ("U..."): it keeps its size, and when the cell is short it shows only its icon
+   (the label lives in the tooltip + aria-label). The name cell is a size container, so this follows the COLUMN width. */
+.lp-pill {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; line-height: 1.4; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  color: var(--ui-muted); border: 1px solid var(--ui-line-strong);
+}
+.lp-pill__icon { inline-size: 12px; block-size: 12px; flex: 0 0 auto; }
+@container lp-tn (max-width: 290px) {
+  .lp-pill { padding-inline: 5px; }
+  .lp-pill__label { display: none; }
+}
+/* Compact keeps name + unit + SKU chip on ONE line, so the label needs more room before it gives way. */
+@container lp-tn (max-width: 470px) {
+  :host-context([data-density="compact"]) .lp-pill { padding-inline: 5px; }
+  :host-context([data-density="compact"]) .lp-pill__label { display: none; }
+}
+/* Connector: an L from the parent's slot down to this row (logical borders + radius, so it mirrors). */
+.lp-conn {
+  position: absolute; pointer-events: none;
+  inset-inline-start: calc((min(var(--lp-level, 1), 3) - 1) * 24px + 9px);
+  top: calc(-1 * var(--lp-row-py)); width: 14px; height: calc(50% + var(--lp-row-py));
+  border-inline-start: 1.5px solid var(--ui-line-strong); border-bottom: 1.5px solid var(--ui-line-strong); border-end-start-radius: 6px;
+}
+
+/* Tree tint steps up per level (about 6 / 11 / 16%); opaque (mixed with the surface) so sticky cells stay solid. */
+.list-page-container tr.lp-intree[data-level="0"] { --lp-tint: color-mix(in srgb, var(--lp-accent) 6%, var(--ui-surface)); }
+.list-page-container tr.lp-intree[data-level="1"] { --lp-tint: color-mix(in srgb, var(--lp-accent) 11%, var(--ui-surface)); }
+.list-page-container tr.lp-intree[data-level="2"],
+.list-page-container tr.lp-intree[data-level="3"] { --lp-tint: color-mix(in srgb, var(--lp-accent) 16%, var(--ui-surface)); }
+.list-page-container tr.lp-intree > td { background-color: var(--lp-tint); }
+.list-page-container tr.lp-intree.list-row:hover > td { background-color: color-mix(in srgb, var(--lp-accent) 18%, var(--ui-surface)); }
+/* One 2px accent bar on the inline-start edge of the whole tree. */
+.list-page-container tr.lp-intree > td:first-child { position: relative; }
+.list-page-container tr.lp-intree > td:first-child.sticky { position: sticky; }
+.list-page-container tr.lp-intree > td:first-child::before {
+  content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 2px; background: var(--lp-accent); pointer-events: none;
+}
+.list-page-container tr.lp-tr:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: -2px; }
+
+.list-page-container tr.lp-node-row > td { padding-block: 4px !important; white-space: normal; }
+.lp-tn--status { gap: 8px; min-height: 28px; }
+.lp-node-msg { font-size: 13px; color: var(--ui-muted); }
+.lp-skel--bar { display: inline-block; height: 12px; border-radius: 6px; }
+.lp-count--skel { display: inline-flex; align-items: center; min-width: 52px; }
+.lp-count--skel .lp-skel--bar { width: 32px; }
+.lp-mnode { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-block: 6px; padding-inline-end: 14px; border-bottom: 1px solid var(--ui-surface-2); background: color-mix(in srgb, var(--lp-accent) 8%, var(--ui-surface)); }
+.lp-mcard.lp-intree { background-color: color-mix(in srgb, var(--lp-accent) 8%, var(--ui-surface)); }
+@media (prefers-reduced-motion: reduce) { .lp-tbtn, .lp-tbtn svg { transition: none; } }
+
+/* Motion: opacity + transform only, 150-200ms; exits are instant (faster than enters) and never block state. */
+.lp-enter { animation: lp-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-enter, .animate-pulse, .lp-skel { animation: none; }
+  .lp-seg__btn { transition: none; }
+}

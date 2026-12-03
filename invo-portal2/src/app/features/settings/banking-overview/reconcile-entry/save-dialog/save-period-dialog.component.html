@@ -60,7 +60,7 @@
     </div>
   }
   @if (coverageMissing()) {
-    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.COVERAGE' | translate: { from: data.loadedRange?.from, to: data.loadedRange?.to } }}</p>
+    <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.COVERAGE' | translate: { from: $safeNavigationMigration(data.loadedRange?.from), to: $safeNavigationMigration(data.loadedRange?.to) } }}</p>
   }
   @if (data.unresolved > 0) {
     <p class="sp-alert sp-alert--warn">{{ 'BANKING_OVERVIEW.SAVE_PERIOD.WARN.UNRESOLVED' | translate: { count: data.unresolved } }}</p>

@@ -1,0 +1,17 @@
+.translate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-brand-700, var(--ui-brand-text));
+  cursor: pointer;
+  transition: color 120ms ease;
+
+  &:hover { color: var(--ui-brand-t800); }
+  svg { flex-shrink: 0; }
+}

@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 import { ImportWizardComponent } from './import-wizard.component';
-import { ImportWizardConfig } from './import-wizard.types';
+import { ImportWizardConfig } from './models/import-wizard.types';
 
 const counts = { total: 2, created: 1, updated: 1, successful: 2, failed: 1, skipped: 0 };
 

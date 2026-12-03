@@ -1,0 +1,26 @@
+@if (summary()) {
+  <div class="pp">
+    <div class="pp__balance">
+      {{ 'PROMOTIONS.PROMOTIONS_POINTS.INVOICE_BALANCE' | translate }} ({{ balance() | mycurrency }})
+    </div>
+
+    <label class="pp__label">{{ 'PROMOTIONS.PROMOTIONS_POINTS.CURRENCY_VALUE' | translate }}</label>
+    <div class="pp__points">
+      <input class="pp__input" type="number" min="0" step="any" [max]="maxMoney()"
+        [ngModel]="moneyAmount()" (ngModelChange)="moneyAmount.set(+$event || 0)"/>
+      <span>/ {{ maxMoney() | mycurrency }}</span>
+    </div>
+
+    @if (errorKey(); as key) { <div class="pp__error">{{ key | translate }}</div> }
+
+    <label class="pp__label">{{ 'PROMOTIONS.PROMOTIONS_POINTS.POINTS' | translate }}</label>
+    <div class="pp__points">
+      <input class="pp__input" type="number" disabled [ngModel]="pointAmount()"/>
+      <span>/ {{ summary()!.activePoints }}</span>
+    </div>
+
+    @if (pointAmount() > 0 && pointsValue() !== moneyAmount()) {
+      <small class="pp__hint">{{ pointsValue() | mycurrency }}</small>
+    }
+  </div>
+}

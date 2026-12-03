@@ -1,0 +1,7 @@
+.mra { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mra-badge { font-size: 11px; padding: 1px 6px; border: 1px solid var(--ui-line); border-radius: 6px; color: var(--ui-muted); white-space: nowrap; }
+.mra-badge--bad { color: var(--ui-red-text); border-color: var(--ui-red-text); }
+.mra-badge--ok { color: var(--ui-text); }
+.mra-diff { font-size: 11px; color: var(--ui-red-text); }
+.mra-btn { font-size: 12px; padding: 3px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface-1); color: inherit; cursor: pointer; }
+.mra-btn:disabled { opacity: .5; cursor: not-allowed; }

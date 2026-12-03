@@ -1,0 +1,252 @@
+<div class="modal">
+
+  <!-- ═══ STEP 1: Upload ═══ -->
+  @if (step() === 'upload') {
+    <div class="hero">
+      <div class="hero-actions">
+        <button class="hero-btn" title="Help">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="hero-btn" (click)="ref.dismiss()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="hero-title">Import content from a file</p>
+      <p class="hero-sub">Import content from a CSV file into your content collection.</p>
+    </div>
+
+    <div class="body">
+      <!-- Upload illustration -->
+      <div class="upload-illus">
+        <svg width="180" height="100" viewBox="0 0 180 100" fill="none">
+          <rect x="40" y="10" width="100" height="75" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"/>
+          <rect x="50" y="22" width="80" height="10" rx="2" fill="#bfdbfe"/>
+          <rect x="50" y="38" width="80" height="10" rx="2" fill="#bfdbfe"/>
+          <rect x="50" y="54" width="60" height="10" rx="2" fill="#bfdbfe"/>
+          <line x1="70" y1="22" x2="70" y2="64" stroke="#93c5fd" stroke-width="1"/>
+          <line x1="100" y1="22" x2="100" y2="64" stroke="#93c5fd" stroke-width="1"/>
+          <circle cx="25" cy="60" r="14" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1"/>
+          <text x="18" y="64" font-size="10" fill="#60a5fa" font-weight="600">Ab</text>
+          <circle cx="155" cy="30" r="12" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1"/>
+          <text x="150" y="34" font-size="9" fill="#60a5fa">o+</text>
+          <circle cx="155" cy="65" r="14" fill="#ccfbf1" stroke="#5eead4" stroke-width="1"/>
+          <path d="M150 65l3 3 7-7" stroke="#14b8a6" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+
+      <p class="upload-text">
+        Upload a CSV file that contains items you want to import into your content collection.
+        To learn more about importing content, visit the <a href="#">Help Center</a>.
+      </p>
+
+      <div class="upload-zone"
+           (click)="fileInput.click()"
+           (dragover)="onDragOver($event)"
+           (dragleave)="dragOverZone=false"
+           (drop)="onFileDrop($event)"
+           [class.drag-over]="dragOverZone">
+        <button class="choose-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Choose a File
+        </button>
+        <span class="upload-hint">or drag and drop a CSV file here</span>
+      </div>
+      <input #fileInput type="file" accept=".csv" style="display:none" (change)="onFileSelected($event)"/>
+
+      @if (fileName) {
+        <p class="file-info">Selected: <strong>{{ fileName }}</strong> ({{ rowCount }} rows, {{ csvHeaders.length }} columns)</p>
+      }
+    </div>
+
+    <div class="mf">
+      <div class="mf-left"></div>
+      <div class="mf-right">
+        <button class="btn btn-primary" (click)="goToConfigure()" [disabled]="!fileName">
+          Next
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP 2: Configure ═══ -->
+  @if (step() === 'configure') {
+    <div class="hero">
+      <div class="hero-actions">
+        <button class="hero-btn" title="Help">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="hero-btn" (click)="ref.dismiss()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="hero-title">Configure Columns to Import</p>
+      <p class="hero-sub">Select and configure the columns to import into your content collection.</p>
+    </div>
+
+    <div class="cfg-layout">
+      <!-- Column list -->
+      <div class="cfg-left">
+        @for (col of columns; track col.csvHeader; let i = $index) {
+          <div class="col-item" [class.active]="activeCol === i" (click)="activeCol = i">
+            <div>
+              <div class="col-name">{{ col.csvHeader }}</div>
+              <div class="col-sub">
+                @if (col.mapTo === 'existing') { Import as {{ getFieldName(col.existingFieldKey) }} field }
+                @else { Import as {{ col.newFieldName }} field… }
+              </div>
+            </div>
+            <label class="cfg-chk-wrap col-chk" (click)="$event.stopPropagation()">
+              <input type="checkbox" [(ngModel)]="col.enabled"/>
+              <div class="cfg-chk-box"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="2 6 5 9 10 3"/></svg></div>
+            </label>
+          </div>
+        }
+      </div>
+
+      <!-- Config panel -->
+      <div class="cfg-right">
+        @if (columns[activeCol]; as col) {
+          <div class="cfg-group">
+            <label class="cfg-label">Configure Column</label>
+            <select class="cfg-select" [(ngModel)]="col.mapTo" (ngModelChange)="onMapToChange(col)">
+              <option value="existing">Existing field</option>
+              <option value="new">New field</option>
+            </select>
+          </div>
+
+          @if (col.mapTo === 'existing') {
+            <div class="cfg-group">
+              <label class="cfg-label">Map to field</label>
+              <select class="cfg-select" [(ngModel)]="col.existingFieldKey">
+                @for (f of data.fields; track f.key) {
+                  <option [value]="f.key">{{ f.name }} ({{ f.type }})</option>
+                }
+              </select>
+            </div>
+          }
+
+          @if (col.mapTo === 'new') {
+            <div class="cfg-group">
+              <label class="cfg-label">Field Name</label>
+              <input class="cfg-input" [(ngModel)]="col.newFieldName"/>
+            </div>
+            <div class="cfg-group">
+              <label class="cfg-label">Field Type</label>
+              <select class="cfg-select" [(ngModel)]="col.newFieldType">
+                @for (ft of fieldTypes; track ft.value) {
+                  <option [value]="ft.value">{{ ft.label }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          @if (col.preview.length > 0) {
+            <p class="cfg-preview-label">Examples after Import</p>
+            <div class="cfg-preview-vals">
+              @for (v of col.preview; track $index) {
+                <div>{{ v || '—' }}</div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="mf">
+      <div class="mf-left">
+        <button class="btn btn-back" (click)="step.set('upload')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+      </div>
+      <span class="mf-info">{{ enabledCount }} columns are selected for import</span>
+      <div class="mf-right">
+        <button class="btn btn-primary" (click)="goToReview()">
+          Next
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP 3: Review ═══ -->
+  @if (step() === 'review') {
+    <div class="hero">
+      <div class="hero-actions">
+        <button class="hero-btn" title="Help">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="hero-btn" (click)="ref.dismiss()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="hero-title">Review File Import</p>
+      <p class="hero-sub">Review your configuration selections and start the import process.</p>
+    </div>
+
+    <div class="body">
+      <p class="review-info"><strong>{{ enabledCount }} columns</strong> out of {{ columns.length }} will be imported.</p>
+      <p class="review-note">Some items may not be imported if there are problems. Check your collection after import to ensure the content is correct.</p>
+      <p class="review-note" style="margin-bottom:16px">This table shows the columns from your file mapped to fields in your collection.</p>
+
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th>File Columns</th>
+            <th></th>
+            <th>Collection Fields</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (col of enabledColumns; track col.csvHeader) {
+            <tr>
+              <td>{{ col.csvHeader }}</td>
+              <td class="review-arrow" style="text-align:center">→</td>
+              <td>
+                <div class="review-field-name">{{ col.mapTo === 'existing' ? getFieldName(col.existingFieldKey) : col.newFieldName }}</div>
+                <div class="review-field-type">
+                  @if (col.mapTo === 'new') { {{ col.newFieldType }} field (new) }
+                  @else { {{ getFieldType(col.existingFieldKey) }} }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mf">
+      <div class="mf-left">
+        <button class="btn btn-back" (click)="step.set('configure')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+      </div>
+      <div class="mf-right">
+        <button class="btn btn-primary" (click)="startImport()">Import</button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP 4: Importing ═══ -->
+  @if (step() === 'importing') {
+    <div class="hero">
+      <div class="hero-actions">
+        <button class="hero-btn" title="Help">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+      </div>
+      <p class="hero-title">Import in progress...</p>
+      <p class="hero-sub">Wait until the import is completed before closing this window.</p>
+    </div>
+
+    <div class="body">
+      <div class="importing-body">
+        <div class="spinner-lg"></div>
+        <p class="importing-msg">{{ importMsg }}</p>
+      </div>
+    </div>
+  }
+
+</div>

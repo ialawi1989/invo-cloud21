@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { BranchSettingsService } from '../../../services/branch-settings.service';
 import { MenuBuilderService } from '../../services/menu-builder.service';
 import type { Menu, MenuSection, MenuSectionProduct } from '../../services/menu-builder.types';

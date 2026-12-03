@@ -10,20 +10,8 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <span class="csb" [class]="'csb--' + status().toLowerCase()">
-      {{ (kind() === 'set' ? 'PROMOTIONS.COUPONS.STATUS.' : 'PROMOTIONS.COUPONS.COUPON_STATUS.') + status() | translate }}
-    </span>
-  `,
-  styles: [`
-    .csb { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #fff; white-space: nowrap; background: var(--ui-b-74788d); }
-    .csb--active { background: #32acc1; }
-    .csb--inactive { background: #74788d; }
-    .csb--consumed, .csb--canceled { background: #f46a6a; }
-    .csb--expired { background: #495057; }
-    .csb--used { background: #74b72e; }
-    .csb--claimable { background: #f1b44c; }
-  `],
+  templateUrl: './coupon-status-badge.component.html',
+  styleUrl: './coupon-status-badge.component.scss',
 })
 export class CouponStatusBadgeComponent {
   status = input<string>('');

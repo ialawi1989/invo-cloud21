@@ -9,7 +9,7 @@ export const OPENING_BALANCES_ROUTES: Routes = [
     canDeactivate: [unsavedChangesGuard],
     data: { pageWidth: 'form', permissionPath: 'openingBalances.actions.view.access' },
     loadComponent: () =>
-      import('./pages/opening-balances.component')
+      import('./pages/opening-balances/opening-balances.component')
         .then(m => m.OpeningBalancesComponent),
   },
 ];

@@ -1,0 +1,48 @@
+.forbidden {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 24px; background: var(--ui-surface-1);
+}
+.forbidden__card {
+  width: 100%; max-width: 440px; background: var(--ui-surface);
+  border: 1px solid var(--ui-line); border-radius: 16px; padding: 32px 28px;
+  text-align: center; box-shadow: 0 8px 30px rgba(15,23,42,.06);
+}
+.forbidden__icon {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--color-brand-50, var(--ui-brand-soft)); color: var(--color-brand-500, #32acc1);
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+}
+.forbidden__title { font-size: 20px; font-weight: 700; color: var(--ui-text); margin: 0 0 6px; }
+.forbidden__desc  { font-size: 14px; color: var(--ui-muted); margin: 0 0 20px; line-height: 1.5; }
+
+.forbidden__facts {
+  text-align: start; background: var(--ui-surface-1); border: 1px solid var(--ui-surface-2);
+  border-radius: 10px; padding: 6px 14px; margin: 0 0 20px;
+}
+.forbidden__facts > div {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--ui-surface-2);
+}
+.forbidden__facts > div:last-child { border-bottom: none; }
+.forbidden__facts dt { font-size: 13px; color: var(--ui-muted); margin: 0; }
+.forbidden__facts dd { font-size: 13px; font-weight: 600; color: var(--ui-text); margin: 0; text-align: end; }
+.forbidden__role {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  background: var(--color-brand-50, var(--ui-brand-soft)); color: var(--ui-brand-t700); font-size: 12px; font-weight: 600;
+}
+
+.forbidden__actions { display: flex; gap: 10px; }
+.btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  cursor: pointer; text-decoration: none; border: 1px solid transparent;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.btn--ghost   { background: var(--ui-surface); color: var(--ui-text-4); border-color: var(--ui-line); }
+.btn--ghost:hover { background: var(--ui-surface-1); color: var(--ui-text); }
+.btn--primary { background: var(--color-brand-500, #32acc1); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--color-brand-600, #2691a4); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.forbidden__hint { font-size: 12px; color: var(--ui-faint); margin: 16px 0 0; }

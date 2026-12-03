@@ -34,7 +34,7 @@ import {
   rgbToXyz,
   wcagLevel,
   type WcagLevel,
-} from './color-conversions';
+} from './utils/color-conversions';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**

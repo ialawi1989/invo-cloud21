@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { ColorPickerComponent } from '@shared/components/color-picker/color-picker.component';
 
 import { COLOR_SCHEMES, MenuSectionColor, DEFAULT_COLOR_SCHEME } from '../../../../services/menu-builder.types';
@@ -33,116 +33,8 @@ export interface ColorPickerModalData {
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent, ColorPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="'MENU_BUILDER.COLOR.TITLE' | translate"/>
-
-    <div class="body">
-      <div
-        class="preview"
-        [style.background]="'linear-gradient(to bottom,' + colorStart() + ',' + colorEnd() + ')'"
-        [style.border-color]="borderColor()"
-      >{{ colorName() }}</div>
-
-      <h5 class="heading">{{ 'MENU_BUILDER.COLOR.PRESETS' | translate }}</h5>
-      <div class="grid">
-        @for (s of presets; track s.colorName) {
-          <button
-            type="button"
-            class="swatch"
-            [class.swatch--active]="colorName() === s.colorName"
-            [style.background]="'linear-gradient(to bottom,' + s.colorStart + ',' + s.colorEnd + ')'"
-            [style.border-color]="s.borderColor"
-            (click)="pickPreset(s)"
-            [attr.aria-label]="s.colorName"
-          ></button>
-        }
-      </div>
-
-      <h5 class="heading">{{ 'MENU_BUILDER.COLOR.CUSTOM' | translate }}</h5>
-      <!-- Project's custom color picker (HSV panel + hex/RGB inputs).
-           CVA value is a #RRGGBB hex; we round-trip via toHex/hexToRgba
-           so the modal's signals stay in the legacy rgba(…) shape. -->
-      <div class="custom">
-        <label class="custom__field">
-          <span>{{ 'MENU_BUILDER.COLOR.START' | translate }}</span>
-          <app-color-picker
-            [ngModel]="toHex(colorStart())"
-            (ngModelChange)="onCustom('colorStart', $event)"
-            [ngModelOptions]="{ standalone: true }"
-            [showSpectrum]="true"
-            [showRainbowPresets]="true"
-          />
-        </label>
-        <label class="custom__field">
-          <span>{{ 'MENU_BUILDER.COLOR.END' | translate }}</span>
-          <app-color-picker
-            [ngModel]="toHex(colorEnd())"
-            (ngModelChange)="onCustom('colorEnd', $event)"
-            [ngModelOptions]="{ standalone: true }"
-            [showSpectrum]="true"
-            [showRainbowPresets]="true"
-          />
-        </label>
-        <label class="custom__field">
-          <span>{{ 'MENU_BUILDER.COLOR.BORDER' | translate }}</span>
-          <app-color-picker
-            [ngModel]="toHex(borderColor())"
-            (ngModelChange)="onCustom('borderColor', $event)"
-            [ngModelOptions]="{ standalone: true }"
-            [showSpectrum]="true"
-            [showRainbowPresets]="true"
-          />
-        </label>
-      </div>
-    </div>
-
-    <app-modal-footer>
-      <button class="btn-cancel" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button class="btn-confirm" (click)="confirm()">{{ 'COMMON.SAVE' | translate }}</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .body { padding: 14px 24px 4px; display: flex; flex-direction: column; gap: 12px; }
-    .preview {
-      display: flex; align-items: center; justify-content: center;
-      height: 64px; border-radius: 12px;
-      border: 3px solid;
-      color: #fff; font-weight: 700; font-size: 14px;
-      letter-spacing: 0.02em;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10);
-    }
-    .heading { margin: 8px 0 4px; font-size: 11px; font-weight: 600; color: var(--ui-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 6px;
-    }
-    .swatch {
-      aspect-ratio: 1 / 1;
-      border: 3px solid transparent;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: transform 120ms ease;
-      &:hover { transform: scale(1.05); }
-      &--active { box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.25); }
-    }
-    .custom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .custom__field {
-      display: flex; flex-direction: column; gap: 4px;
-      font-size: 11px; font-weight: 600; color: var(--ui-muted); text-transform: uppercase; letter-spacing: 0.04em;
-      app-color-picker { display: block; }
-    }
-    .btn-cancel {
-      padding: 9px 20px; background: var(--ui-surface-2); border: 1px solid var(--ui-line);
-      border-radius: 8px; font-size: 13px; cursor: pointer;
-      &:hover { background: var(--ui-line); }
-    }
-    .btn-confirm {
-      padding: 9px 24px; background: var(--color-brand-600); color: #fff;
-      border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
-      &:hover { background: var(--color-brand-700); }
-    }
-  `]
+  templateUrl: './color-picker-modal.component.html',
+  styleUrl: './color-picker-modal.component.scss'
 })
 export class ColorPickerModalComponent {
   data = inject<ColorPickerModalData>(MODAL_DATA);

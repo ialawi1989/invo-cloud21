@@ -1,0 +1,17 @@
+<app-modal-header [title]="'APPOINTMENTS.BRANCH' | translate" />
+
+<div class="bf">
+  <input class="bf__search" type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+    [placeholder]="'APPOINTMENTS.BRANCH_SEARCH' | translate" />
+
+  <ul class="bf__list">
+    @for (o of filtered(); track o.value) {
+      <li>
+        <button type="button" class="bf__row" [class.is-on]="o.value === data.selected" (click)="pick(o.value)">
+          <span class="bf__radio"></span>
+          <span>{{ o.label }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</div>

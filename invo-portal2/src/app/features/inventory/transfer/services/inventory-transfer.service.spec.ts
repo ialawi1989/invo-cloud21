@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 import { ProductsService } from '../../../products/services/products.service';
 import { InventoryTransfer, TransferLine, TransferSubLine, lineTotal, lineUnitCost, pickedQty } from '../models/inventory-transfer.model';

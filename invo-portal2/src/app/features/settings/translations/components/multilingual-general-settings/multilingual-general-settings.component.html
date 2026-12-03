@@ -1,0 +1,140 @@
+<div class="mgs">
+  <header class="mgs-head">
+    <a class="mgs-back" routerLink="/settings/translations"
+       [attr.aria-label]="'TRANSLATIONS.BACK' | translate">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="rtl:rotate-180">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </a>
+    <div class="mgs-head__titles">
+      <h1 class="mgs-title">{{ 'TRANSLATIONS.GENERAL.TITLE' | translate }}</h1>
+      <p class="mgs-sub">{{ 'TRANSLATIONS.GENERAL.SUBTITLE' | translate }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="mgs-loading"><span class="mgs-spinner"></span></div>
+  } @else {
+    <!-- ── 1. Language auto-switch ─────────────────────────────── -->
+    <section class="mgs-card">
+      <div class="mgs-row">
+        <div class="mgs-row__text">
+          <h2 class="mgs-card__title">{{ 'TRANSLATIONS.GENERAL.AUTO_SWITCH' | translate }}</h2>
+          <p class="mgs-card__desc">{{ 'TRANSLATIONS.GENERAL.AUTO_SWITCH_DESC' | translate }}</p>
+        </div>
+        <button type="button" class="mgs-switch" role="switch"
+                [class.on]="autoSwitch()" [attr.aria-checked]="autoSwitch()"
+                [disabled]="saving()" (click)="toggleAutoSwitch()">
+          <span class="mgs-switch__knob"></span>
+        </button>
+      </div>
+      @if (autoSwitch()) {
+        <div class="mgs-warn">{{ 'TRANSLATIONS.GENERAL.AUTO_SWITCH_WARN' | translate }}</div>
+      }
+    </section>
+
+    <!-- ── 2. Default visitor language ─────────────────────────── -->
+    <section class="mgs-card">
+      <div class="mgs-row">
+        <div class="mgs-row__text">
+          <h2 class="mgs-card__title">
+            {{ 'TRANSLATIONS.GENERAL.DEFAULT_LANG' | translate }}
+            <span class="mgs-chip">{{ label(defaultLanguage()) }}</span>
+          </h2>
+          <p class="mgs-card__desc">{{ 'TRANSLATIONS.GENERAL.DEFAULT_LANG_DESC' | translate }}</p>
+        </div>
+        <button type="button" class="mgs-btn mgs-btn--ghost" (click)="toggleEdit('lang')">
+          {{ (editing() === 'lang' ? 'COMMON.CLOSE' : 'COMMON.EDIT') | translate }}
+        </button>
+      </div>
+
+      @if (editing() === 'lang') {
+        <div class="mgs-edit">
+          @for (l of siteLanguages(); track l.code) {
+            <label class="mgs-opt">
+              <input type="radio" name="deflang" [value]="l.code"
+                     [checked]="draftLang() === l.code" (change)="draftLang.set(l.code)"/>
+              <span class="mgs-opt__label">{{ l.label }}</span>
+              @if (l.original) { <span class="mgs-tag">{{ 'TRANSLATIONS.GENERAL.ORIGINAL' | translate }}</span> }
+            </label>
+          }
+          <div class="mgs-actions">
+            <button type="button" class="mgs-btn mgs-btn--ghost" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="button" class="mgs-btn mgs-btn--primary"
+                    [disabled]="saving() || draftLang() === defaultLanguage()" (click)="saveLang()">
+              {{ 'COMMON.SAVE' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- ── 3. URL structure ────────────────────────────────────── -->
+    <section class="mgs-card">
+      <div class="mgs-row">
+        <div class="mgs-row__text">
+          <h2 class="mgs-card__title">
+            {{ 'TRANSLATIONS.GENERAL.URL_STRUCTURE' | translate }}
+            <span class="mgs-chip">{{ urlExample(urlStructure()) }}</span>
+          </h2>
+          <p class="mgs-card__desc">{{ 'TRANSLATIONS.GENERAL.URL_STRUCTURE_DESC' | translate }}</p>
+        </div>
+        <button type="button" class="mgs-btn mgs-btn--ghost" (click)="toggleEdit('url')">
+          {{ (editing() === 'url' ? 'COMMON.CLOSE' : 'COMMON.EDIT') | translate }}
+        </button>
+      </div>
+
+      @if (editing() === 'url') {
+        <div class="mgs-edit">
+          @for (o of urlOptions; track o.value) {
+            <label class="mgs-opt mgs-opt--stack">
+              <span class="mgs-opt__row">
+                <input type="radio" name="urlstruct" [value]="o.value"
+                       [checked]="draftUrl() === o.value" (change)="draftUrl.set(o.value)"/>
+                <span class="mgs-opt__label">
+                  {{ ('TRANSLATIONS.GENERAL.URL_' + o.value) | translate }}
+                  @if (o.value === 'subdirectory') {
+                    <span class="mgs-tag">{{ 'TRANSLATIONS.GENERAL.RECOMMENDED' | translate }}</span>
+                  }
+                </span>
+              </span>
+              <span class="mgs-opt__ex">{{ 'TRANSLATIONS.GENERAL.EG' | translate }} {{ o.example }}</span>
+            </label>
+          }
+          <div class="mgs-note">{{ 'TRANSLATIONS.GENERAL.URL_NOTE' | translate }}</div>
+          <div class="mgs-actions">
+            <button type="button" class="mgs-btn mgs-btn--ghost" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="button" class="mgs-btn mgs-btn--primary"
+                    [disabled]="saving() || draftUrl() === urlStructure()" (click)="saveUrl()">
+              {{ 'COMMON.SAVE' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- ── 4. Text direction per language ──────────────────────── -->
+    <section class="mgs-card">
+      <div class="mgs-row__text mgs-dir-head">
+        <h2 class="mgs-card__title">{{ 'TRANSLATIONS.GENERAL.DIRECTION' | translate }}</h2>
+        <p class="mgs-card__desc">{{ 'TRANSLATIONS.GENERAL.DIRECTION_DESC' | translate }}</p>
+      </div>
+      <div class="mgs-dirs">
+        @for (l of siteLanguages(); track l.code) {
+          <div class="mgs-dir">
+            <span class="mgs-dir__lang">
+              {{ l.label }}
+              <span class="mgs-code">{{ l.code }}</span>
+              @if (l.original) { <span class="mgs-tag">{{ 'TRANSLATIONS.GENERAL.ORIGINAL' | translate }}</span> }
+            </span>
+            <div class="mgs-seg">
+              <button type="button" [class.on]="!isRtl(l.code)" [disabled]="saving()" (click)="setDir(l.code, 'ltr')">{{ 'TRANSLATIONS.GENERAL.LTR' | translate }}</button>
+              <button type="button" [class.on]="isRtl(l.code)" [disabled]="saving()" (click)="setDir(l.code, 'rtl')">{{ 'TRANSLATIONS.GENERAL.RTL' | translate }}</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

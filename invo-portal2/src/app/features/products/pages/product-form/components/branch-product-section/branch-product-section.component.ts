@@ -24,10 +24,10 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { BranchConnectionService } from '@core/layout/services/branch.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { ModalService } from '@shared/modal';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import {
@@ -39,7 +39,7 @@ import {
   ImportRow,
   ImportSummaryCounts,
   ImportWizardConfig,
-} from '@shared/components/import-wizard/import-wizard.types';
+} from '@shared/components/import-wizard/models/import-wizard.types';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ExactToggleComponent } from '@shared/components/exact-toggle/exact-toggle.component';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
@@ -49,18 +49,18 @@ import {
   StockAdjustModalComponent,
   StockAdjustData,
   StockAdjustResult,
-} from './stock-adjust-modal.component';
+} from './stock-adjust-modal/stock-adjust-modal.component';
 import {
   UnitCostAdjustModalComponent,
   UnitCostAdjustData,
   UnitCostAdjustResult,
-} from '../product-pricing/unit-cost-adjust-modal.component';
+} from '../product-pricing/unit-cost-adjust-modal/unit-cost-adjust-modal.component';
 import {
   BranchBulkEditModalComponent,
   BulkEditData,
   BulkEditField,
   BulkEditResult,
-} from './branch-bulk-edit-modal.component';
+} from './branch-bulk-edit-modal/branch-bulk-edit-modal.component';
 import {
   BranchExportModalComponent,
   BranchExportData,
@@ -74,7 +74,7 @@ import {
   buildBranchImportConfig,
   columnsFor,
   exportBranchData,
-} from './branch-io/branch-io.config';
+} from './branch-io/utils/branch-io.config';
 
 import { Product, BranchProduct } from '../../../../models/product-form.model';
 import { Fields } from '../../../../models/product-fields.model';

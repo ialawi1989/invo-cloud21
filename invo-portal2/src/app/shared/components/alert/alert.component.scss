@@ -1,0 +1,29 @@
+:host {
+  --alert-bg: var(--ui-amber-soft);
+  --alert-border: var(--ui-amber-soft-2);
+  --alert-fg: var(--ui-amber-text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--alert-border);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+:host(.alert--info) {
+  --alert-bg: var(--color-brand-50);
+  --alert-border: var(--color-brand-200);
+  --alert-fg: var(--ui-brand-t800);
+}
+:host(.alert--danger) {
+  --alert-bg: var(--ui-red-soft);
+  --alert-border: var(--ui-red-soft-2);
+  --alert-fg: var(--ui-red-text);
+}
+.alert__icon { flex-shrink: 0; }
+.alert__body { flex: 1; min-width: 0; }
+.alert__action { flex-shrink: 0; display: flex; gap: 8px; }
+.alert__action:empty { display: none; }

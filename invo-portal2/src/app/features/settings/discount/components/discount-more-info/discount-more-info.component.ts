@@ -1,10 +1,10 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { MODAL_DATA } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { MODAL_DATA } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
 
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { DiscountService } from '../../services/discount.service';
@@ -22,6 +22,7 @@ export interface DiscountMoreInfoData { discount: Discount; }
   standalone: true,
   imports: [CommonModule, TranslateModule, ModalHeaderComponent],
   templateUrl: './discount-more-info.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './discount-more-info.component.scss',
 })
 export class DiscountMoreInfoComponent implements OnInit {

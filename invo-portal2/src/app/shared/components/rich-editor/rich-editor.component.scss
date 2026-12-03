@@ -1,0 +1,3556 @@
+:host { display: block; }
+
+/* ── Ricos-style outer shell ─────────────────────────────────────
+   Wraps the existing .re box with three structural layers:
+     .re-editor-host     — the new outer (also has the old .re class)
+     .re-static-toolbar  — pins the toolbar to the top of the host
+       .re-toolbar-rail  — flex row that holds the existing .re__toolbar
+     .re-editor-page     — vertical scroll container for the canvas
+       .re-editor-column — max-940px reading column (centered)
+         .re-editor-title   — optional <textarea> title slot
+         .re-editor-content — wraps existing .re__slot + .re__surfaceWrap
+   The previous one-flat-box layout stayed visually similar in
+   step 1 — these wrappers exist mainly so step 2+ (banner DOM,
+   toolbar reorder, fullscreen, etc.) have stable anchor points. */
+.re-editor-host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  /* ── Ricos theme variables ─────────────────────────────────────
+     These are the Ricos --ricos-custom-* entry points the parent
+     app can override to re-theme the editor (settings-action-color
+     is the primary accent, p-color is the body text colour, etc.).
+     Defaults match the editor's existing hardcoded palette so
+     pages without overrides render identically.
+
+     Add new theme overrides via:
+       .my-app-shell { --ricos-custom-settings-action-color: #ff5722; }
+     and the matching CSS rules below will pick them up.
+
+     The legacy --re-banner-* vars are NOT renamed — those describe
+     internal banner state, not theme overrides. They keep being
+     driven by applyBannerStyles() via the --ricos-internal-layout-*
+     aliases declared in the banner section block. */
+  --ricos-custom-settings-action-color: #32acc1;     /* primary accent (selection / focus ring) */
+  --ricos-custom-action-color:          var(--color-brand-600, var(--ui-brand-text));     /* primary accent (add-plugin, AI button) */
+  --ricos-custom-settings-icons-color:  var(--ui-text);     /* toolbar icon colour */
+  --ricos-custom-p-color:               var(--ui-text);     /* body text colour */
+  --ricos-custom-bg-color:              var(--ui-surface);     /* canvas background */
+  --ricos-custom-border-color:          var(--ui-line);     /* divider / chip border */
+  --ricos-custom-muted-color:           var(--ui-muted);     /* secondary text / placeholder */
+}
+.re-static-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ui-surface-1);
+  border-bottom: 1px solid var(--ui-line);
+}
+.re-toolbar-rail {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+/* The editor flows with the document — no internal scroll
+   container. Scrolling happens on body/window so the page-level
+   scrollbar is the only one the user sees. The sticky toolbar
+   above still works because position:sticky tracks the nearest
+   scrolling ancestor (the viewport). */
+.re-editor-page {
+  display: flex;
+  justify-content: center;
+}
+.re-editor-column {
+  width: 100%;
+  max-width: 940px;
+  display: flex;
+  flex-direction: column;
+}
+.re-editor-content {
+  display: flex;
+  flex-direction: column;
+}
+/* Title slot — opt-in via showTitle(). Auto-grows via the rows
+   attribute (driven by titleRows()) plus field-sizing as a
+   progressive enhancement where supported. */
+.re-editor-title {
+  position: relative;
+  padding: 16px 24px 4px;
+}
+.re-editor-title__input {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font: 600 32px/1.2 inherit;
+  color: var(--ui-text);
+  letter-spacing: -0.01em;
+  field-sizing: content;
+  padding: 0;
+}
+.re-editor-title__input::placeholder { color: var(--ui-faint); font-weight: 600; }
+.re-editor-title__counter {
+  position: absolute;
+  right: 24px;
+  bottom: 8px;
+  font-size: 11px;
+  color: var(--ui-faint);
+  pointer-events: none;
+}
+.re-editor-title__counter.is-near-limit { color: var(--ui-red-text); }
+/* When the editor sits inside a composer-style bare composer, the
+   outer .re class strips its own border so the host shell flows
+   into the surrounding page. */
+.re--bare.re-editor-host { background: transparent; }
+.re--bare .re-static-toolbar { background: var(--ui-surface); }
+
+/* Fullscreen toggle button — the toolbar's trailing end-cap. It
+   takes its own space in the flex row (never overlapping a
+   button) and stays put while the rail above it wraps. 28×28
+   square with the expand/collapse glyph. */
+.re-fullscreen-toggle {
+  flex: none;
+  align-self: center;
+  margin-inline-start: 4px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--ricos-custom-bg-color, var(--ui-surface));
+  color: var(--ricos-custom-settings-icons-color, var(--ui-text));
+  border: 1px solid var(--ricos-custom-border-color, var(--ui-line));
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.re-fullscreen-toggle:hover {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 8%, var(--ricos-custom-bg-color, var(--ui-surface)));
+  border-color: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 30%, var(--ricos-custom-border-color, var(--ui-line)));
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+}
+.re-fullscreen-toggle:active { transform: scale(.95); }
+
+/* Fullscreen mode — pin the host to the viewport. The toolbar's
+   sticky-top works against the new scroll container (the page
+   div) so it keeps tracking the top of the visible area. */
+.re-editor-host.re--fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  background: var(--ricos-custom-bg-color, var(--ui-surface));
+}
+/* Body scroll lock — the host fills the viewport so we don't want
+   the background page also scrolling. Targets the :host element
+   so consumer-supplied wrappers don't fight the layout. */
+:host:has(.re-editor-host.re--fullscreen) {
+  position: relative;
+  z-index: 9999;
+}
+
+.re {
+  border: 1px solid var(--ricos-custom-border-color, var(--ui-line-strong));
+  border-radius: 8px;
+  background: var(--ricos-custom-bg-color, var(--ui-surface));
+  overflow: hidden;
+  transition: border-color .12s, box-shadow .12s;
+}
+.re:focus-within {
+  border-color: var(--ricos-custom-settings-action-color, #32acc1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 15%, transparent);
+}
+.re--disabled { opacity: .65; pointer-events: none; }
+
+.re__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--ui-surface-1);
+  border-bottom: 1px solid var(--ui-line);
+  position: relative;
+}
+/* Wraps onto multiple rows when the toolbar runs out of space.
+   Dropdown menus are portaled to body via CDK overlay, so the
+   rail can wrap freely without clipping any popovers. The HTML
+   toggle stays pinned outside this rail so it's always reachable. */
+.re__rail {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.re__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.re__btn:hover {
+  background: var(--ui-x-e6f7fa);
+  color: var(--ui-text);
+  border-color: var(--ui-x-cfeef3);
+}
+.re__btn:active { background: var(--ui-x-d4f0f5); }
+.re__btn.is-on {
+  background: var(--ui-x-eff9fb);
+  border-color: var(--ui-x-a6d8df);
+  color: var(--ui-text);
+}
+
+.re__btn-text { font-size: 12px; font-weight: 500; }
+.re__btn--dd { padding: 0 6px 0 8px; }
+.re__btn--size .re__btn-text { font-variant-numeric: tabular-nums; min-width: 18px; text-align: end; }
+
+.re__btn-label {
+  font-weight: 600;
+  font-family: system-ui, sans-serif;
+}
+.re__btn-label sub { font-size: 10px; vertical-align: sub; }
+
+.re__btn-label--color {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 1px;
+}
+.re__swatch-bar {
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 1px;
+  border: 1px solid var(--ui-line-strong);
+}
+
+.re__sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--ricos-custom-border-color, var(--ui-line));
+  margin: 2px 4px;
+  flex-shrink: 0;
+}
+
+.re__btn--toggle { flex-shrink: 0; margin-inline-start: 4px; }
+
+/* Content AI button — slightly larger touch target, brand colour
+   to mark it as the entry point to AI features. */
+.re__btn.re__btn--ai {
+  color: var(--ricos-custom-action-color, #116DFF);
+}
+.re__btn.re__btn--ai:hover {
+  background: color-mix(in srgb, var(--ricos-custom-action-color, #116DFF) 8%, transparent);
+}
+
+/* Font-size field — Ricos pattern: a number input with an inline
+   chevron that opens the preset overlay. Typing a number commits
+   on Enter / blur via commitSizeFromInput(). */
+.re__sizeField {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  height: 28px;
+  padding: 0 2px 0 6px;
+  gap: 2px;
+  transition: background-color .12s, border-color .12s;
+}
+.re__sizeField:hover { background: var(--ui-surface-2); }
+.re__sizeField:focus-within {
+  background: var(--ui-surface);
+  border-color: var(--ui-line-strong);
+}
+.re__sizeInput {
+  width: 30px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: 13px/1 inherit;
+  color: var(--ui-text);
+  text-align: center;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+.re__sizeInput::-webkit-outer-spin-button,
+.re__sizeInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.re__sizeChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  border: none;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0;
+}
+.re__sizeChevron:hover { background: var(--ui-line); color: var(--ui-text); }
+
+/* ── Dropdowns ─────────────────────────────────────────────── */
+/* Menu styling — rendered inside the CDK overlay container, so
+   no inline absolute positioning here; CDK handles placement
+   relative to the trigger button. */
+.re__menu {
+  min-width: 140px;
+  padding: 4px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(15,23,42,.12);
+}
+.re__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ui-text-2);
+  cursor: pointer;
+  text-align: start;
+}
+.re__menu-item:hover { background: var(--ui-surface-2); }
+.re__menu-item--icon svg { color: var(--ui-muted); }
+
+.re__menu--block .re-block-p   { font-size: 14px; }
+.re__menu--block .re-block-h1  { font-size: 20px; font-weight: 600; }
+.re__menu--block .re-block-h2  { font-size: 18px; font-weight: 600; }
+.re__menu--block .re-block-h3  { font-size: 16px; font-weight: 600; }
+.re__menu--block .re-block-h4  { font-size: 14px; font-weight: 600; }
+.re__menu--block .re-block-h5  { font-size: 13px; font-weight: 600; }
+.re__menu--block .re-block-h6  { font-size: 12px; font-weight: 600; color: var(--ui-muted); }
+.re__menu--block .re-block-q   { font-style: italic; color: var(--ui-muted); }
+.re__menu--block .re-block-pre { font-family: ui-monospace, monospace; font-size: 12px; }
+
+.re__menu--size { min-width: 72px; max-height: 240px; overflow-y: auto; }
+.re__menu--size .re__menu-item { justify-content: center; font-variant-numeric: tabular-nums; }
+
+.re__menu--palette {
+  display: grid;
+  grid-template-columns: repeat(6, 22px);
+  gap: 4px;
+  min-width: auto;
+  padding: 8px;
+}
+.re__swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 4px;
+  padding: 0;
+  cursor: pointer;
+}
+.re__swatch:hover { transform: scale(1.08); }
+.re__swatch--none {
+  background-image: linear-gradient(45deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%);
+}
+
+.re__menu--align { min-width: 130px; }
+
+.re__menu--info { min-width: 220px; padding: 10px 12px; }
+.re__menu--info h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ui-text-2); }
+.re__menu--info dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+.re__menu--info dt { color: var(--ui-muted); font-family: ui-monospace, monospace; }
+.re__menu--info dd { margin: 0; color: var(--ui-text-2); }
+
+/* ── HTML toggle ──────────────────────────────────────────── */
+.re__btn--toggle {
+  padding: 0 8px;
+  gap: 6px;
+  color: var(--ui-text-4);
+  border-color: var(--ui-line);
+}
+.re__btn--toggle-on {
+  background: var(--ui-x-eff9fb);
+  border-color: var(--ui-x-a6d8df);
+  color: var(--ui-text);
+}
+.re__btn-label--text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+
+/* ── Source textarea (HTML mode) ──────────────────────────── */
+.re__source {
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ui-text);
+  background: var(--ui-surface-1);
+}
+.re__source:focus { background: var(--ui-surface); }
+.re__source:disabled { opacity: .7; background: var(--ui-surface-2); }
+
+.re__slot:empty { display: none; }
+.re__slot { background: inherit; }
+
+/* Wraps the editable surface so the floating "+" button is
+   absolutely positioned against the surface only — guarantees it
+   can never overlap the sticky toolbar above. */
+/* Surface wrap — flow with content (no flex grow). Page-level
+   scrolling is preferred so the editor doesn't carry its own
+   internal scrollbar. */
+.re__surfaceWrap { position: relative; display: flex; flex-direction: column; }
+
+/* Floating "+" button — Ricos floating-add-plugin shell. The
+   horizontal position is composed in the template via
+     calc(<line-left>px + var(--ricos-custom-editor-add-plugin-button-position-inline-start, -36px))
+   so callers can re-theme the offset by overriding the CSS var
+   at any ancestor (default -36px parks the button outside the
+   line's left edge with a small gap). Plus-icon colour uses the
+   brand blue #116DFF. */
+.re-editor-host {
+  --ricos-custom-editor-add-plugin-button-position-inline-start: -36px;
+}
+.re__addBtn {
+  position: absolute;
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ricos-custom-bg-color, var(--ui-surface));
+  color: var(--ricos-custom-action-color, #116DFF);
+  border: 1px solid var(--ricos-custom-border-color, var(--ui-line));
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transition: transform 120ms ease, background 120ms ease, color 120ms ease, border-color 120ms ease;
+  z-index: 5;
+}
+.re__addBtn:hover {
+  background: color-mix(in srgb, var(--ricos-custom-action-color, #116DFF) 6%, var(--ricos-custom-bg-color, var(--ui-surface)));
+  border-color: color-mix(in srgb, var(--ricos-custom-action-color, #116DFF) 25%, var(--ricos-custom-border-color, var(--ui-line)));
+  transform: scale(1.05);
+}
+.re__addBtn:active { transform: scale(0.95); }
+.re__tableMoveBtn { cursor: grab; }
+.re__tableMoveBtn:active { cursor: grabbing; }
+
+/* Wix-style hover insert line between block widgets. */
+.re__insertLine {
+  position: absolute; height: 0; z-index: 6; cursor: pointer;
+  transform: translateY(-1px); display: flex; align-items: center;
+  border-top: 2px solid var(--ricos-custom-action-color, #32acc1);
+}
+.re__insertLine::after {
+  content: ''; position: absolute; inset: -9px 0; /* fat hover target */
+}
+.re__insertLine-btn {
+  position: absolute; left: -13px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ricos-custom-action-color, #32acc1); color: #fff;
+  display: grid; place-items: center; box-shadow: 0 1px 4px rgba(15, 23, 42, .2);
+}
+
+/* "/" slash menu — caret-anchored insert list. */
+.re__slash {
+  position: absolute;
+  z-index: 40;
+  min-width: 240px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+.re__slashHead {
+  padding: 6px 10px 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ui-faint);
+}
+.re__slashItem {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 8px 10px;
+  border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: 14px; color: var(--ui-text); text-align: left; cursor: pointer;
+}
+.re__slashItem.is-active, .re__slashItem:hover { background: var(--ui-surface-2); }
+.re__slashIcon { display: inline-flex; width: 18px; height: 18px; color: var(--ui-text-4); flex-shrink: 0; }
+.re__slashIcon :where(svg) { width: 18px; height: 18px; }
+.re__slashLabel { flex: 1; min-width: 0; }
+
+/* ── Expandable list block ── */
+:host ::ng-deep .re__surface .re-expand-group {
+  border: 1px solid var(--ui-line); border-radius: 10px; overflow: hidden; margin: 14px 0;
+}
+:host ::ng-deep .re__surface .re-expand + .re-expand { border-top: 1px solid var(--ui-surface-2); }
+:host ::ng-deep .re__surface .re-expand__head {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+}
+:host ::ng-deep .re__surface .re-expand-group[data-dir="right"] .re-expand__head { flex-direction: row-reverse; }
+:host ::ng-deep .re__surface .re-expand-group[data-dir="right"] .re-expand__title { text-align: right; }
+:host ::ng-deep .re__surface .re-expand__drag { color: #cbd5e1; cursor: grab; display: inline-flex; flex-shrink: 0; }
+:host ::ng-deep .re__surface .re-expand__chev {
+  border: 0; background: transparent; padding: 0; color: var(--ui-muted); cursor: pointer;
+  display: inline-flex; flex-shrink: 0; transition: transform .15s ease;
+}
+:host ::ng-deep .re__surface .re-expand[data-open="false"] .re-expand__chev { transform: rotate(-90deg); }
+:host ::ng-deep .re__surface .re-expand__title { flex: 1; min-width: 0; font-weight: 600; outline: none; }
+:host ::ng-deep .re__surface .re-expand__body { padding: 0 12px 12px 40px; outline: none; }
+:host ::ng-deep .re__surface .re-expand[data-open="false"] .re-expand__body { display: none; }
+:host ::ng-deep .re__surface .re-expand__title:empty::before,
+:host ::ng-deep .re__surface .re-expand__body:empty::before {
+  content: attr(data-placeholder); color: var(--ui-faint); pointer-events: none;
+}
+:host ::ng-deep .re__surface .re-expand__add {
+  padding: 10px 12px; border-top: 1px solid var(--ui-surface-2); cursor: pointer;
+  font-weight: 600; color: var(--ui-brand-t600); user-select: none;
+}
+:host ::ng-deep .re__surface .re-expand__add:hover { background: var(--ui-surface-1); }
+
+/* Expandable floating toolbar. */
+.re__expandTb {
+  position: absolute; z-index: 35; display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.re__expandTb__btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: transparent; padding: 6px 10px; border-radius: 7px;
+  font: inherit; font-size: 13px; color: var(--ui-text-3); cursor: pointer;
+}
+.re__expandTb__btn:hover { background: var(--ui-surface-2); }
+.re__expandTb__btn--danger { color: var(--ui-red-text); }
+.re__expandTb__sep { width: 1px; height: 20px; background: var(--ui-line); }
+
+/* Expandable settings popover. */
+.re__expandPanel {
+  position: absolute; z-index: 40; width: 260px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+.re__expandPanel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 1px solid var(--ui-surface-2); font-weight: 700; color: var(--ui-text);
+}
+.re__expandPanel__close { border: 0; background: transparent; color: var(--ui-muted); cursor: pointer; padding: 2px; }
+.re__expandPanel__body { padding: 12px 14px; }
+.re__expandPanel__label { font-size: 12px; font-weight: 700; color: var(--ui-text-4); margin: 10px 0 6px; }
+.re__expandPanel__label:first-child { margin-top: 0; }
+.re__expandRadio { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ui-text-3); padding: 4px 0; cursor: pointer; }
+.re__expandRow { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ui-text-3); margin: 8px 0; }
+.re__expandDir { display: flex; gap: 8px; }
+.re__expandDir button {
+  flex: 1; padding: 7px 10px; border: 1px solid var(--ui-line); border-radius: 8px;
+  background: var(--ui-surface); color: var(--ui-text-4); font: inherit; font-size: 13px; cursor: pointer;
+}
+.re__expandDir button.is-on { border-color: var(--color-brand-600, #2691a4); color: var(--ui-brand-t700); font-weight: 600; }
+
+/* ── HTML embed block ── */
+:host ::ng-deep .re__surface .re-embed {
+  max-width: 100%; margin: 14px auto; box-sizing: border-box;
+}
+:host ::ng-deep .re__surface .re-embed[data-align="left"]   { margin-left: 0; margin-right: auto; }
+:host ::ng-deep .re__surface .re-embed[data-align="right"]  { margin-left: auto; margin-right: 0; }
+:host ::ng-deep .re__surface .re-embed[data-align="center"] { margin-left: auto; margin-right: auto; }
+:host ::ng-deep .re__surface .re-embed[data-wrap="true"][data-align="left"]  { float: left;  margin: 4px 16px 12px 0; }
+:host ::ng-deep .re__surface .re-embed[data-wrap="true"][data-align="right"] { float: right; margin: 4px 0 12px 16px; }
+:host ::ng-deep .re__surface .re-embed__frame { width: 100%; overflow: hidden; }
+:host ::ng-deep .re__surface .re-embed__frame > iframe { display: block; width: 100%; }
+/* Empty placeholder is a small 100px box — it grows to fit the
+   content once HTML/an embed is added (or via the Height handle). */
+:host ::ng-deep .re__surface .re-embed--empty .re-embed__frame {
+  height: 100px; background: var(--ui-surface-2); border-radius: 4px;
+}
+:host ::ng-deep .re__surface .re-embed.is-selected { outline: 2px solid var(--color-brand-500, #32acc1); outline-offset: 2px; }
+
+/* Embed toolbar + popovers. */
+.re__embedTb {
+  position: absolute; z-index: 35; display: inline-flex; align-items: center; gap: 2px;
+  padding: 4px 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.re__embedTb__btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
+  padding: 6px 8px; border-radius: 7px; font: inherit; font-size: 13px; color: var(--ui-text-3); cursor: pointer;
+}
+.re__embedTb__btn:hover { background: var(--ui-surface-2); }
+.re__embedTb__btn--danger { color: var(--ui-red-text); }
+.re__embedTb__sep { width: 1px; height: 20px; background: var(--ui-line); margin: 0 2px; }
+.re__embedAlignMenu, .re__embedSize {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 180px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 10px; padding: 6px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+}
+.re__embedAlignMenu button {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 13px; color: var(--ui-text-3); cursor: pointer;
+}
+.re__embedAlignMenu button:hover, .re__embedAlignMenu button.is-on { background: var(--ui-surface-2); }
+.re__embedWrap { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; font-size: 13px; color: var(--ui-text-3); border-top: 1px solid var(--ui-surface-2); margin-top: 4px; }
+.re__embedSize { min-width: 240px; }
+.re__embedSize__head { font-weight: 700; color: var(--ui-text); padding: 4px 6px 8px; }
+.re__embedSize__row { display: flex; align-items: center; gap: 10px; padding: 0 6px 4px; }
+.re__embedSize__row input[type="range"] { flex: 1; }
+.re__embedSize__num { width: 64px; padding: 5px 8px; border: 1px solid var(--ui-line); border-radius: 6px; font: inherit; text-align: center; }
+
+.re__embedPanel {
+  position: absolute; z-index: 40; width: 320px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); padding: 14px;
+}
+.re__panelDragHead { cursor: move; user-select: none; }
+.re__embedPanel__head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--ui-text); margin-bottom: 10px; }
+.re__embedPanel__close { border: 0; background: transparent; color: var(--ui-muted); cursor: pointer; padding: 2px; }
+.re__embedTabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.re__embedTabs button {
+  flex: 1; padding: 7px 10px; border: 1px solid var(--ui-line); border-radius: 8px;
+  background: var(--ui-surface); color: var(--ui-text-4); font: inherit; font-size: 13px; cursor: pointer;
+}
+.re__embedTabs button.is-on { border-color: var(--color-brand-600, #2691a4); color: var(--ui-brand-t700); font-weight: 600; }
+.re__embedCode, .re__embedUrl {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--ui-line-strong);
+  border-radius: 8px; font: inherit; font-size: 13px; resize: vertical;
+}
+.re__embedCode { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.re__embedErr { color: var(--ui-red-text); font-size: 12px; margin-top: 6px; }
+.re__embedPanel__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* ── Poll block ── */
+:host ::ng-deep .re__surface .re-poll {
+  margin: 14px 0; padding: 28px 24px; border-radius: 0; color: #fff;
+  background-color: var(--ui-ink); background-size: cover; background-position: center;
+  --poll-ans-radius: 0px;
+}
+:host ::ng-deep .re__surface .re-poll.is-selected { outline: 2px solid var(--color-brand-500, #32acc1); outline-offset: 2px; }
+:host ::ng-deep .re__surface .re-poll__inner { max-width: 680px; margin: 0 auto; }
+:host ::ng-deep .re__surface .re-poll[data-dir="right"] .re-poll__inner { text-align: right; }
+:host ::ng-deep .re__surface .re-poll__qimg { margin: 0 0 16px; border-radius: 6px; overflow: hidden; }
+:host ::ng-deep .re__surface .re-poll__q { font-size: 24px; font-weight: 600; text-align: center; outline: none; margin-bottom: 18px; }
+:host ::ng-deep .re__surface .re-poll__q:empty::before,
+:host ::ng-deep .re__surface .re-poll__ans-text:empty::before {
+  content: attr(data-placeholder); color: rgba(255,255,255,.5); pointer-events: none;
+}
+:host ::ng-deep .re__surface .re-poll__answers { display: flex; flex-direction: column; gap: 10px; }
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__answers {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+:host ::ng-deep .re__surface .re-poll__ans {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.14); border-radius: var(--poll-ans-radius, 0px); padding: 14px 16px;
+}
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__ans { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; }
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__ans-text { padding: 12px 14px; }
+:host ::ng-deep .re__surface .re-poll__aimg { background: rgba(255,255,255,.08); }
+:host ::ng-deep .re__surface .re-poll[data-layout="list"] .re-poll__aimg { width: 56px; height: 56px; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__aimg { width: 100%; height: 130px; }
+:host ::ng-deep .re__surface .re-poll__ans-text { flex: 1; outline: none; }
+:host ::ng-deep .re__surface .re-poll__ans-remove {
+  background: transparent; border: 0; color: rgba(255,255,255,.7); cursor: pointer; padding: 2px;
+  display: inline-flex; flex-shrink: 0;
+}
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__ans-remove { position: absolute; top: 6px; right: 6px; }
+:host ::ng-deep .re__surface .re-poll__ans-remove:hover { color: #fff; }
+:host ::ng-deep .re__surface .re-poll__add {
+  margin-top: 4px; padding: 14px 16px; border: 1px dashed rgba(255,255,255,.4);
+  border-radius: var(--poll-ans-radius, 0px); background: transparent; color: rgba(255,255,255,.85);
+  cursor: pointer; font: inherit; text-align: center;
+}
+:host ::ng-deep .re__surface .re-poll[data-layout="grid"] .re-poll__add { grid-column: 1 / -1; }
+:host ::ng-deep .re__surface .re-poll__add:hover { background: rgba(255,255,255,.08); }
+
+/* Poll toolbar + dropdown + panel. */
+.re__pollTb {
+  position: absolute; z-index: 35; display: inline-flex; align-items: center; gap: 2px;
+  padding: 4px 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.re__pollTb__btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 6px 8px; border-radius: 7px; font: inherit; font-size: 13px; color: var(--ui-text-3); cursor: pointer; }
+.re__pollTb__btn:hover { background: var(--ui-surface-2); }
+.re__pollTb__btn--danger { color: var(--ui-red-text); }
+.re__pollTb__sep { width: 1px; height: 20px; background: var(--ui-line); margin: 0 2px; }
+.re__pollLayoutMenu {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 160px; padding: 6px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: 0 8px 22px rgba(15,23,42,.14);
+}
+.re__pollLayoutMenu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 13px; color: var(--ui-text-3); cursor: pointer; }
+.re__pollLayoutMenu button:hover, .re__pollLayoutMenu button.is-on { background: var(--ui-surface-2); }
+.re__pollLayoutMenu__sep { display: block; height: 1px; background: var(--ui-surface-2); margin: 4px 0; }
+
+.re__pollPanel {
+  position: absolute; z-index: 40; width: 300px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,.16);
+}
+.re__pollPanel__head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--ui-surface-2); font-weight: 700; color: var(--ui-text); }
+.re__pollPanel__close { border: 0; background: transparent; color: var(--ui-muted); cursor: pointer; padding: 2px; }
+.re__pollTabs { display: flex; gap: 4px; padding: 8px 10px 0; }
+.re__pollTabs button { flex: 1; padding: 7px 6px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-size: 13px; color: var(--ui-muted); cursor: pointer; }
+.re__pollTabs button.is-on { color: var(--ui-brand-t700); border-bottom-color: var(--color-brand-600, #2691a4); font-weight: 600; }
+.re__pollBody { padding: 12px 14px; }
+.re__pollLabel { font-size: 12px; font-weight: 700; color: var(--ui-text-4); margin: 12px 0 6px; }
+.re__pollLabel:first-child { margin-top: 0; }
+.re__pollRow { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ui-text-3); margin: 8px 0; gap: 12px; }
+.re__pollRadio { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ui-text-3); padding: 4px 0; cursor: pointer; }
+.re__pollSeg { display: flex; gap: 8px; }
+.re__pollSeg button { flex: 1; padding: 7px 10px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-surface); font: inherit; font-size: 13px; color: var(--ui-text-4); cursor: pointer; }
+.re__pollSeg button.is-on { border-color: var(--color-brand-600, #2691a4); color: var(--ui-brand-t700); font-weight: 600; }
+.re__pollColor { width: 100%; height: 36px; border: 1px solid var(--ui-line); border-radius: 8px; cursor: pointer; }
+/* Stacked slider row (label above) — the narrow poll panel can't fit
+   the figure-panel's inline label+slider+number on one line. */
+.re__pollSlider { display: flex; align-items: center; gap: 10px; }
+.re__pollSlider .re__figSlider { flex: 1; min-width: 0; }
+.re__pollNum { width: 84px; flex-shrink: 0; }
+.re__pollBgImage { position: relative; border: 1px solid var(--ui-line); border-radius: 8px; overflow: hidden; }
+.re__pollBgImage img { display: block; width: 100%; height: 110px; object-fit: cover; }
+.re__pollBgImageActions { display: flex; gap: 6px; padding: 6px; }
+.re__pollBgImageActions button { flex: 1; padding: 6px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface); font: inherit; font-size: 12px; color: var(--ui-text-4); cursor: pointer; }
+.re__pollBgImageActions button:hover { background: var(--ui-surface-1); }
+.re__pollBgImageEmpty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 96px; border: 0; background: var(--ui-surface-1); color: var(--ui-muted); cursor: pointer; font: inherit; font-size: 13px;
+}
+.re__pollBgImageEmpty:hover { background: var(--ui-surface-2); }
+
+/* ── Product element chrome (toolbar / preset popover / panel) ── */
+.re__prodTb {
+  position: absolute; z-index: 35; display: inline-flex; align-items: center; gap: 2px;
+  padding: 4px 6px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.re__prodPresetMenu {
+  position: absolute; top: calc(100% + 6px); left: 0; width: 230px; padding: 10px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15,23,42,.16);
+}
+.re__prodPresetGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.re__prodPresetTile {
+  padding: 6px; border: 1.5px solid var(--ui-line); border-radius: 8px; background: var(--ui-surface);
+  cursor: pointer; transition: border-color .1s, background .1s;
+}
+.re__prodPresetTile:hover { border-color: var(--color-brand-600, #2691a4); background: var(--ui-x-f0fafc); }
+.re__prodPresetThumb { display: block; width: 100%; height: 46px; }
+.re__prodPanel {
+  position: absolute; z-index: 40; width: 300px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15,23,42,.16);
+}
+.re__prodInput {
+  width: 100%; padding: 8px 10px; font: inherit; font-size: 13px;
+  border: 1px solid var(--ui-line); border-radius: 8px; color: var(--ui-text);
+}
+.re__prodInput:focus { outline: none; border-color: var(--color-brand-600, #2691a4); box-shadow: 0 0 0 3px rgba(38,145,164,.15); }
+.re__prodReset {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+  border: 0; background: transparent; padding: 6px 0; font: inherit; font-size: 13px;
+  color: var(--ui-brand-t700); cursor: pointer;
+}
+.re__prodReset:hover { text-decoration: underline; }
+
+/* ── Product card (in-surface render) ── */
+:host ::ng-deep .re__surface .re-product {
+  margin: 14px 0; background: var(--ui-surface);
+}
+:host ::ng-deep .re__surface .re-product.is-selected {
+  outline: 2px solid var(--color-brand-500, #32acc1); outline-offset: 2px;
+}
+/* Width presets — mirror the figure size control. */
+:host ::ng-deep .re__surface .re-product.re-size-compact  { max-width: 50%;  width: 50%;  }
+:host ::ng-deep .re__surface .re-product.re-size-standard { max-width: 100%; width: 100%; }
+:host ::ng-deep .re__surface .re-product.re-size-extended {
+  max-width: none; width: calc(100% + 64px); margin-left: -32px; margin-right: -32px;
+}
+:host ::ng-deep .re__surface .re-product.re-size-original { width: fit-content; max-width: 100%; }
+.re__prodSizeMenu { min-width: 150px; }
+:host ::ng-deep .re__surface .re-product__card {
+  display: flex; align-items: stretch; gap: 18px; padding: 16px;
+}
+:host ::ng-deep .re__surface .re-product[data-pad="false"] .re-product__card { padding: 0; }
+:host ::ng-deep .re__surface .re-product[data-img-pos="left"]  .re-product__card { flex-direction: row; }
+:host ::ng-deep .re__surface .re-product[data-img-pos="right"] .re-product__card { flex-direction: row-reverse; }
+:host ::ng-deep .re__surface .re-product[data-img-pos="top"]   .re-product__card { flex-direction: column; }
+:host ::ng-deep .re__surface .re-product__media {
+  position: relative; flex: 0 0 42%; overflow: hidden; border-radius: 6px; background: var(--ui-surface-2);
+}
+:host ::ng-deep .re__surface .re-product[data-img-pos="top"] .re-product__media { flex: 0 0 auto; width: 100%; }
+:host ::ng-deep .re__surface .re-product[data-img-ratio="square"]    .re-product__media { aspect-ratio: 1 / 1; }
+:host ::ng-deep .re__surface .re-product[data-img-ratio="landscape"] .re-product__media { aspect-ratio: 16 / 10; }
+:host ::ng-deep .re__surface .re-product__media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+:host ::ng-deep .re__surface .re-product[data-img-fit="fit"] .re-product__media img { object-fit: contain; }
+:host ::ng-deep .re__surface .re-product__noimg {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #cbd5e1;
+}
+:host ::ng-deep .re__surface .re-product[data-show-image="false"] .re-product__media { display: none; }
+:host ::ng-deep .re__surface .re-product__info {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; justify-content: center;
+}
+:host ::ng-deep .re__surface .re-product[data-align="left"]   .re-product__info { text-align: left;   align-items: flex-start; }
+:host ::ng-deep .re__surface .re-product[data-align="center"] .re-product__info { text-align: center; align-items: center; }
+:host ::ng-deep .re__surface .re-product[data-align="right"]  .re-product__info { text-align: right;  align-items: flex-end; }
+:host ::ng-deep .re__surface .re-product[data-tp-layout="inline"] .re-product__info {
+  flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+}
+:host ::ng-deep .re__surface .re-product__title {
+  font-size: 16px; font-weight: 700; color: var(--rp-primary, var(--ui-text)); line-height: 1.3;
+}
+:host ::ng-deep .re__surface .re-product__price {
+  font-size: 15px; font-weight: 600; color: var(--rp-secondary, var(--ui-text-4));
+}
+:host ::ng-deep .re__surface .re-product[data-show-price="false"] .re-product__price { display: none; }
+:host ::ng-deep .re__surface .re-product__btn {
+  display: inline-block; margin-top: 4px; padding: 9px 18px; border-radius: 4px;
+  background: var(--rp-primary, var(--ui-ink)); color: #fff; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer; width: fit-content;
+}
+:host ::ng-deep .re__surface .re-product[data-tp-layout="inline"] .re-product__btn { flex-basis: 100%; }
+:host ::ng-deep .re__surface .re-product[data-show-button="false"] .re-product__btn { display: none; }
+:host ::ng-deep .re__surface .re-product__ribbon {
+  position: absolute; top: 10px; left: 10px; z-index: 1;
+  padding: 3px 10px; border-radius: 3px; font-size: 12px; font-weight: 700;
+  background: var(--rp-primary, var(--ui-ink)); color: #fff;
+}
+:host ::ng-deep .re__surface .re-product__ribbon--info {
+  position: static; align-self: flex-start;
+}
+:host ::ng-deep .re__surface .re-product[data-show-ribbon="false"] .re-product__ribbon { display: none; }
+:host ::ng-deep .re__surface .re-product[data-ribbon-place="info"]  .re-product__ribbon--img  { display: none; }
+:host ::ng-deep .re__surface .re-product[data-ribbon-place="image"] .re-product__ribbon--info { display: none; }
+
+/* Focused-empty-line placeholder. Non-interactive overlay aligned to
+   the line (matches the surface body font) — purely visual, never
+   part of the saved content. */
+.re__linePh {
+  position: absolute;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* Floating selection toolbar for embed blocks (videos). Mirrors
+   the project's pill-button look so it slots into the same
+   visual vocabulary as the ConfirmModal / VideoModal buttons. */
+.re__figTb {
+  position: absolute;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15,23,42,.12);
+  z-index: 8;
+  white-space: nowrap;
+}
+.re__figTbBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+.re__figTbBtn:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__figTbBtn--danger:hover { background: var(--ui-red-soft); color: var(--ui-red-text); }
+/* Labelled variant — primary actions (Settings, Banner) show the
+   label text next to the icon. Slightly more horizontal padding so
+   the chip reads as a button rather than a bare icon. */
+.re__figTbBtn--labelled { padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.re__figTbBtn--labelled.is-on {
+  background: var(--ui-x-e6f7fa);
+  color: var(--ui-brand-text);
+}
+.re__figTb--banner { padding: 6px 12px; }
+
+/* Per-element contextual mini-toolbar — same chrome family as the
+   figure / column toolbars but smaller. Shows the element type
+   as a small label, then the type-specific actions. */
+.re__cellElemTb {
+  position: absolute;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  z-index: 11;
+  white-space: nowrap;
+}
+.re__cellElemTbLabel {
+  font: 600 11px/1 inherit;
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+}
+/* Button-settings popover — pops out of the cell-element
+   toolbar's gear icon when a button is picked. Small in-place
+   panel with the essential button-design controls. */
+.re__btnSettings {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 240px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  z-index: 12;
+}
+.re__btnSettingsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ui-line);
+  cursor: grab;
+  user-select: none;
+}
+.re__btnSettingsHead:active { cursor: grabbing; }
+.re__btnSettingsHead h4 { margin: 0; font: 600 14px/1 inherit; color: var(--ui-text); }
+.re__btnSettingsClose {
+  width: 24px; height: 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ui-text-4);
+  cursor: pointer;
+}
+.re__btnSettingsClose:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+/* Top-level tabs across the popover head — Settings | Design.
+   Underline on the active tab matches the intended layout. */
+.re__btnTabs {
+  display: flex;
+  border-bottom: 1px solid var(--ui-line);
+  padding: 0 12px;
+}
+.re__btnTab {
+  flex: 1;
+  padding: 10px 0;
+  background: transparent;
+  border: none;
+  font: 500 13px/1 inherit;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  position: relative;
+  transition: color .12s;
+}
+.re__btnTab:hover { color: var(--ui-text); }
+.re__btnTab.is-on { color: var(--ricos-custom-settings-action-color, #32acc1); }
+.re__btnTab.is-on::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--ricos-custom-settings-action-color, #32acc1);
+}
+/* Normal / Hover sub-toggle — segmented pill at the top of the
+   Design tab. */
+.re__btnStateGroup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+.re__btnStateGroup button {
+  padding: 7px 0;
+  background: transparent;
+  border: none;
+  font: 500 12px/1 inherit;
+  color: var(--ui-text-4);
+  cursor: pointer;
+}
+.re__btnStateGroup button.is-on {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 6%, var(--ui-surface));
+  border: 1px solid var(--ricos-custom-settings-action-color, #32acc1);
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+  border-radius: 5px;
+}
+.re__btnSettingsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.re__btnField {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font: 500 12px/1 inherit;
+  color: var(--ui-text);
+}
+.re__btnField > span { color: var(--ui-text-4); }
+.re__btnField--row { align-items: center; }
+.re__btnField input[type="text"],
+.re__btnField input[type="number"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+.re__btnField input[type="text"]:focus,
+.re__btnField input[type="number"]:focus {
+  border-color: var(--ricos-custom-settings-action-color, #32acc1);
+}
+.re__btnField input[type="color"] {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+/* Per-element popovers (button settings, link panel) live inside
+   the surface-wrap and anchor to surface-relative coords coming
+   out of cellElementToolbar(). Override the base .re__figPanel's
+   position:fixed (which expects viewport-relative coords) so the
+   popover sits exactly where the math points. Also narrow the
+   width since these panels have fewer fields than the Layout
+   section. */
+.re__figPanel.re__figPanel--btn,
+.re__figPanel.re__figPanel--link {
+  position: absolute !important;
+  width: 260px;
+  transform: translateX(-50%);
+}
+
+/* When a native <input type="color"> sits INSIDE a swatch label,
+   it just provides the picker UX — visually hide it so only the
+   swatch button shows. Clicking the label opens the picker. */
+.re__figColorTrigger > .re__figColorNative {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.re__figColorTrigger { position: relative; overflow: hidden; }
+
+/* Link panel — stacked rows (label above input) + a footer row
+   with Cancel/Save. */
+.re__figRow--stack {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px;
+}
+/* Section picker list. */
+.re__figLinkSectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  padding: 4px;
+}
+.re__figLinkSectionList button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+.re__figLinkSectionList button:hover { background: var(--ui-surface-2); }
+.re__figLinkSectionList button.is-on {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 12%, var(--ui-surface));
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+}
+.re__figLinkSectionTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  background: var(--ui-surface-2);
+  color: var(--ui-text-4);
+  font: 700 10px/1 inherit;
+  text-transform: uppercase;
+}
+.re__figLinkSectionLabel { font: 500 13px/1.2 inherit; color: var(--ui-text); }
+.re__figLinkEmpty {
+  padding: 12px;
+  border: 1px dashed var(--ui-line);
+  border-radius: 6px;
+  font: 400 12px/1.4 inherit;
+  color: var(--ui-muted);
+  background: var(--ui-surface-1);
+}
+.re__figLinkUrl {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  font: 400 13px/1 inherit;
+  color: var(--ui-text);
+  outline: none;
+}
+.re__figLinkUrl:focus { border-color: var(--ricos-custom-settings-action-color, #32acc1); }
+.re__figPanelFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+}
+.re__figFootBtn {
+  padding: 6px 16px;
+  border: 1px solid var(--ricos-custom-settings-action-color, #32acc1);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  font: 600 13px/1 inherit;
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+  cursor: pointer;
+}
+.re__figFootBtn:hover {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 6%, var(--ui-surface));
+}
+.re__figFootBtn.re__figFootBtn--primary {
+  background: var(--ricos-custom-settings-action-color, #32acc1);
+  color: #ffffff;
+}
+.re__figFootBtn.re__figFootBtn--primary:hover {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 85%, #000);
+}
+/* Button-size selector — 3 icon toggles (rectangles of
+   increasing size). Matches the design-tab layout. */
+.re__btnSizeGroup {
+  display: inline-flex;
+  gap: 4px;
+}
+.re__btnSizeGroup button {
+  width: 32px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  position: relative;
+  transition: border-color .12s, background-color .12s, color .12s;
+}
+.re__btnSizeGroup button:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__btnSizeGroup button.is-on {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 8%, var(--ui-surface));
+  border-color: var(--ricos-custom-settings-action-color, #32acc1);
+  color: var(--ricos-custom-settings-action-color, #32acc1);
+}
+/* Tiny brand checkmark on the active size — matches the design. */
+.re__btnSizeGroup button.is-on::after {
+  content: '';
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 12px; height: 12px;
+  background: var(--ricos-custom-settings-action-color, #32acc1);
+  border-radius: 50%;
+  border: 2px solid var(--ui-surface);
+}
+
+/* Alignment dropdown — sibling of the link/settings buttons in
+   the cell-element toolbar. Menu opens below the trigger. */
+.re__btnAlignDd { position: relative; display: inline-flex; }
+.re__btnAlignMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 140px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.15);
+  padding: 4px;
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.re__btnAlignMenu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font: 500 12px/1 inherit;
+  color: var(--ui-text);
+  text-align: left;
+  cursor: pointer;
+}
+.re__btnAlignMenu button:hover { background: var(--ui-surface-2); }
+.re__btnAlignMenu button.is-on {
+  background: var(--ricos-custom-settings-action-color, #32acc1);
+  color: #ffffff;
+}
+.re__btnAlignMenu button.is-danger { color: var(--ui-red-text); }
+/* Table toolbar menus (background / borders). */
+.re__tableMenu--pad { padding: 10px !important; gap: 8px !important; min-width: 180px; }
+.re__tableSwatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.re__btnAlignMenu .re__tableSwatch {
+  width: 24px !important; height: 24px !important; padding: 0 !important;
+  border: 1px solid var(--ui-line-strong); border-radius: 4px; cursor: pointer;
+}
+.re__btnAlignMenu .re__tableSwatch.is-none { position: relative; background: var(--ui-surface) !important; }
+.re__btnAlignMenu .re__tableSwatch.is-none::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top right, transparent 46%, #ef4444 47%, #ef4444 53%, transparent 54%);
+}
+/* Custom-colour trigger row in the background menu. */
+.re__btnAlignMenu .re__tableCustomColor {
+  display: flex !important; align-items: center; gap: 8px; width: 100% !important;
+  padding: 7px 8px; border: 1px solid var(--ui-line) !important; border-radius: 6px; background: var(--ui-surface); cursor: pointer;
+  font: 500 12px/1 inherit; color: var(--ui-text-4); text-align: left !important;
+}
+.re__btnAlignMenu .re__tableCustomColor:hover { background: var(--ui-surface-1); }
+.re__tableCustomDot { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--ui-line-strong); background: var(--swatch-color, #000); }
+/* 3×3 border-side configuration grid. */
+.re__bdGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.re__btnAlignMenu .re__bdBtn {
+  display: flex !important; align-items: center; justify-content: center; width: auto !important;
+  padding: 5px !important; border: 1px solid var(--ui-line) !important; border-radius: 6px; background: var(--ui-surface); cursor: pointer;
+}
+.re__btnAlignMenu .re__bdBtn:hover { background: var(--ui-surface-2); }
+.re__btnAlignMenu .re__bdBtn.is-on { border-color: #2563eb !important; background: var(--ui-x-eef2ff); color: var(--ui-t-2563eb); }
+/* WIX-style "Borders" popover. */
+.re__bordersPop { min-width: 230px !important; gap: 12px !important; }
+.re__bordersHead { display: flex; align-items: center; justify-content: space-between; }
+.re__bordersTitle { font-size: 15px; font-weight: 700; color: var(--ui-text); }
+.re__bordersClose {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border: 1px solid var(--ui-line); border-radius: 999px;
+  background: var(--ui-surface); color: var(--ui-muted); cursor: pointer; padding: 0;
+}
+.re__bordersClose:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__bordersPop .re__bdGrid { gap: 8px; }
+.re__bordersPop .re__bdBtn { padding: 8px !important; border-radius: 8px; }
+.re__tableBorderField { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ui-text-4); }
+/* Label takes the slack; the controls sit flush-right (WIX layout). */
+.re__tableBorderField > span:first-child { flex: 1; min-width: 0; white-space: nowrap; }
+.re__tableBorderField .re__bdUnit { color: var(--ui-faint); flex-shrink: 0; }
+.re__tableBorderField input[type="color"] { width: 36px; height: 26px; border: 1px solid var(--ui-line); border-radius: 4px; padding: 1px; cursor: pointer; }
+.re__tableBorderField input[type="number"] { width: 54px; padding: 6px 8px; border: 1px solid var(--ui-line); border-radius: 8px; font: inherit; text-align: center; }
+.re__tableBorderField .re__bdOpacity { width: 56px; }
+/* Table edge +-handles. */
+.re__tableAdd {
+  position: absolute; z-index: 12; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ui-x-c7dcf7); background: var(--ui-surface); color: var(--ui-t-4475c5); cursor: pointer;
+  font-size: 18px; line-height: 1; box-shadow: 0 1px 4px rgba(15,23,42,.1);
+}
+.re__tableAdd:hover { background: var(--ui-x-eef4ff); border-color: #9bbcf0; }
+.re__tableAdd--col { width: 22px; height: 36px; border-radius: 999px; }
+.re__tableAdd--row { width: 36px; height: 22px; border-radius: 999px; }
+/* Table row/column header tabs. */
+.re__tableHandle {
+  position: absolute; z-index: 12; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ui-x-c7dcf7); background: var(--ui-surface); color: var(--ui-t-6b7b90); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(15,23,42,.1);
+}
+.re__tableHandle:hover { background: var(--ui-x-eef4ff); border-color: #9bbcf0; color: var(--ui-t-4475c5); }
+.re__tableHandle--row { width: 16px; height: 24px; border-radius: 6px; }
+.re__tableHandle--col { width: 24px; height: 16px; border-radius: 6px; }
+.re__btnAlignMenuDivider {
+  height: 1px;
+  background: var(--ui-line);
+  margin: 4px -4px;
+}
+.re__btnAlignMenuToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font: 500 12px/1 inherit;
+  color: var(--ui-text);
+}
+
+/* Selection ring on the picked cell-element — uses the editor's
+   primary brand teal (settings-action-color) so it sits in the
+   same colour family as the banner / column / handle chrome
+   instead of competing with the blue action-color. */
+:host ::ng-deep .re__surface .re-cell-elem-active {
+  outline: 2px solid var(--ricos-custom-settings-action-color, #32acc1) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 15%, transparent) !important;
+  border-radius: inherit;
+}
+/* Picked element while being dragged — fade it out so the user
+   can see the drop indicator and target blocks underneath. */
+:host ::ng-deep .re__surface .re-cell-elem-dragging {
+  opacity: 0.4 !important;
+  cursor: grabbing !important;
+}
+
+/* Drag-handle grip — small dots column at the start of any
+   floating toolbar. Lets the user pull the toolbar out of the
+   way when it covers content. Cursor flips to grabbing while
+   the drag is active (set by the JS handler on body). */
+.re__tbDrag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 24px;
+  color: var(--ui-faint);
+  cursor: grab;
+  border-radius: 4px;
+  transition: background-color .12s, color .12s;
+  flex-shrink: 0;
+}
+.re__tbDrag:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__tbDrag:active { cursor: grabbing; }
+.re__figTbSep { width: 1px; height: 18px; background: var(--ui-line); margin: 0 4px; }
+.re__figTbDd { position: relative; display: inline-flex; }
+/* Right-click actions menu (cursor-positioned). */
+.re__ctxBackdrop { position: fixed; inset: 0; z-index: 1000; }
+.re__ctxMenu {
+  position: fixed; z-index: 1001; min-width: 220px; padding: 6px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15,23,42,.18);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.re__figTbMenu {
+  position: absolute;
+  /* Open upward — the toolbar sits below the figure and often
+     lands near the viewport bottom; opening downward (top:100%)
+     clipped the last option ("Extended" / "Wrap text") on
+     shorter viewports. The figure above the toolbar always has
+     enough space upward to fit a 3-item menu. */
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 180px;
+  padding: 6px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15,23,42,.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 9;
+}
+.re__figTbItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ui-text-2);
+  cursor: pointer;
+  text-align: start;
+}
+.re__figTbItem:hover { background: var(--ui-surface-2); }
+.re__figTbItem.is-on { background: var(--ui-b-32acc1); color: #fff; }
+.re__figTbItem.is-danger { color: var(--ui-red-text); }
+.re__figTbItem.is-danger:hover { background: var(--ui-red-soft); }
+.re__figTbKbd {
+  font-size: 11px;
+  color: var(--ui-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.re__figTbMenu--more { min-width: 220px; }
+.re__figTbDivider { height: 1px; background: var(--ui-line); margin: 4px 6px; }
+.re__figTbToggle {
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  background: var(--ui-line-strong);
+  border-radius: 999px;
+  position: relative;
+  transition: background 120ms;
+}
+.re__figTbToggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 12px; height: 12px;
+  background: var(--ui-surface);
+  border-radius: 50%;
+  transition: transform 120ms;
+}
+.re__figTbToggle.is-on { background: #32acc1; }
+.re__figTbToggle.is-on::after { transform: translateX(12px); }
+.re__figTbItem.is-on .re__figTbToggle { background: rgba(255,255,255,.4); }
+
+/* Larger popover used for Link / Settings / Design panels.
+   Floats above the toolbar, anchored to the parent dropdown. */
+.re__figTbPanel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 240px;
+  padding: 12px 14px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15,23,42,.14);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 9;
+}
+.re__figTbPanel--lg { min-width: 280px; }
+/* Bare variant — the panel hosts a self-chromed child component
+   (e.g. <app-re-link-panel>) that brings its own padding/header/
+   footer, so strip the wrapper's padding + gap to avoid doubling. */
+.re__figTbPanel--bare { padding: 0; gap: 0; overflow: hidden; }
+.re__figTbPanelHead {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2px;
+}
+.re__figTbPanelHead h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ui-text); }
+.re__figTbPanelClose {
+  width: 22px; height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 50%; color: var(--ui-muted); cursor: pointer;
+}
+.re__figTbPanelClose:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__figTbLabel { font-size: 12px; font-weight: 500; color: var(--ui-text-4); }
+.re__figTbInput {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  color: var(--ui-text);
+}
+.re__figTbInput:focus { outline: none; border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.15); }
+.re__figTbInput:disabled { background: var(--ui-surface-2); color: var(--ui-faint); cursor: not-allowed; opacity: .8; }
+.re__figTbRow { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ui-text-2); padding: 2px 0; }
+.re__figTbRow--grid { gap: 12px; }
+.re__figTbRow .re__figTbToggle { cursor: pointer; }
+/* Number + unit combined into a single rounded chip — number input
+   in the middle, "px"/"%" suffix on the right, with an optional
+   prefix icon (.re__figTbNumIcon) on the left. Same 118px 
+   Input width regardless of whether a prefix icon is present, so
+   chips line up vertically across every row in the panel. */
+.re__figTbNum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 28px;
+  width: 118px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.re__figTbNum:focus-within { border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.15); }
+.re__figTbInput--num {
+  flex: 1;
+  width: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font: inherit;
+  font-size: 13px;
+  text-align: end;
+  color: var(--ui-text);
+}
+.re__figTbInput--num:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
+/* Hide the native number spinner buttons — the slider popover
+   and direct typing cover the same UX without the visual noise. */
+.re__figTbInput--num::-webkit-outer-spin-button,
+.re__figTbInput--num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.re__figTbInput--num[type=number] { -moz-appearance: textfield; }
+.re__figTbUnit { font-size: 12px; color: var(--ui-faint); flex-shrink: 0; }
+.re__figTbActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.re__figTbBtnGhost {
+  padding: 6px 14px;
+  background: var(--ui-surface-2);
+  border: none;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text-4);
+  cursor: pointer;
+}
+.re__figTbBtnGhost:hover { background: var(--ui-line); color: var(--ui-text); }
+.re__figTbBtnPrimary {
+  padding: 6px 14px;
+  background: var(--ui-b-32acc1);
+  border: none;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+.re__figTbBtnPrimary:hover { background: #2a93a6; }
+.re__figTbBtn.is-on { background: var(--ui-x-e6f7fa); color: var(--ui-brand-text); }
+
+/* Column toolbar — same pill chrome as the figure toolbar, sits
+   above the selected column inside a banner. */
+.re__colTb {
+  position: absolute;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15,23,42,.12);
+  z-index: 9;
+  white-space: nowrap;
+}
+/* ─── Banner interaction states (style) ─────────────────────
+   Layered on top of the existing selection / column outlines:
+
+   1. Unfocused          — clean, no decoration
+   2. Hover (not picked) — 1px brand outline at 45% alpha
+   3. Selected banner    — 1.5px brand outline at 70% alpha
+                           + e/w resize handles via .re__resizer
+   4. Hover column       — dashed brand outline inside selected banner
+   5. Selected column    — solid 2px brand outline + soft brand fill
+                           + pill drag handles at top and bottom
+   6. Active drag        — slightly heavier outline + ring shadow */
+:host ::ng-deep .re__surface .re-banner:hover:not(.is-selected) {
+  outline: 1px solid rgba(50,172,193,.45) !important;
+  outline-offset: 2px !important;
+}
+:host ::ng-deep .re__surface .re-banner.is-selected {
+  outline: 1.5px solid rgba(50,172,193,.7) !important;
+  outline-offset: 2px !important;
+}
+:host ::ng-deep .re__surface .re-banner.is-selected .re-banner-col:hover:not(.is-selected-col) {
+  outline: 1.5px dashed rgba(50,172,193,.6) !important;
+  outline-offset: 0 !important;
+}
+:host ::ng-deep .re__surface .re-banner-col.is-selected-col {
+  /* we intentionally don't draw a solid outline on the selected column —
+     it relies on the top/bottom pill handles + a soft brand tint
+     to mark the selection. An outline that spans the full banner
+     width reads as a divider stripe, especially in 1-column
+     layouts, which is why we ditched it. */
+  outline: none !important;
+  background-color: rgba(50,172,193,.06) !important;
+}
+/* Pill drag-handles on a selected column. These are real DOM
+   elements (.re-banner-col-handle) added on selection because
+   the column's ::before / ::after pseudos are already used for
+   the image background and overlay layers — we can't stack a
+   third use on the same pseudo. */
+:host ::ng-deep .re__surface .re-banner-col-handle {
+  position: absolute !important;
+  left: 50% !important;
+  width: 28px !important;
+  height: 8px !important;
+  margin-left: -14px !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+:host ::ng-deep .re__surface .re-banner-col-handle--top {
+  top: -10px !important;
+  background: #32acc1 !important;
+  box-shadow: 0 1px 4px rgba(50,172,193,.4) !important;
+}
+:host ::ng-deep .re__surface .re-banner-col-handle--bottom {
+  bottom: -10px !important;
+  background: var(--ui-surface) !important;
+  border: 1px solid #32acc1 !important;
+}
+/* Active drag state — applied while a resize handle is being
+   dragged. Heavier outline + soft ring so the live feedback reads
+   distinctly from the static "selected" outline. */
+:host ::ng-deep .re__surface .re-banner.is-resizing,
+:host ::ng-deep .re__surface .re-banner-col.is-resizing {
+  outline: 2px solid #32acc1 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(50,172,193,.18) !important;
+}
+/* Focused resize handle — emphasised when keyboard-focused or
+   hovered, so the user can see which axis the next drag will
+   move along. */
+:host ::ng-deep .re__surface .re__resizer:hover,
+:host ::ng-deep .re__surface .re__resizer:focus-visible {
+  transform: scale(1.2);
+  box-shadow: 0 2px 6px rgba(50,172,193,.4) !important;
+}
+
+/* Floating, draggable Image panel — the right-side "Image"
+   window with Settings + Design tabs. The whole panel is
+   positioned absolutely against the surface wrap so it floats
+   on top of the canvas without disturbing the contenteditable
+   text flow underneath. */
+
+.re__figPanel {
+  /* Viewport-pinned so the panel can be dragged anywhere on the
+     page. Capped at min(640px, viewport-32px) so it never grows
+     taller than that — content scrolls inside the body instead. */
+  position: fixed;
+  width: 320px;
+  max-height: min(640px, calc(100vh - 32px));
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15,23,42,.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+}
+.re__figPanelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 10px;
+  cursor: grab;
+  user-select: none;
+}
+.re__figPanelHead:active { cursor: grabbing; }
+.re__figPanelHead h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ui-text); }
+.re__figPanelClose {
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 50%; color: var(--ui-muted); cursor: pointer;
+}
+.re__figPanelClose:hover { background: var(--ui-surface-2); color: var(--ui-text); }
+.re__figPanelTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--ui-line);
+}
+.re__figPanelTab {
+  padding: 10px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.re__figPanelTab:hover { color: var(--ui-text); }
+.re__figPanelTab.is-on { color: #32acc1; border-bottom-color: #32acc1; }
+.re__figPanelBody {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  /* flex:1 + min-height:0 lets the body fill the remaining
+     vertical space inside the capped panel and actually scroll
+     when the content exceeds that space (without these, the
+     body grows beyond the panel's max-height and overflows). */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Sub-section hint paragraph — small grey copy beneath a section
+   heading, like the reference's "Choose how your content behaves
+   when the screen size changes." text under Responsive behavior. */
+.re__figPanelHint { margin: -8px 0 4px; font-size: 12px; color: var(--ui-muted); line-height: 1.4; }
+.re__figPanelSection { margin: 6px 0 2px; font-size: 13px; font-weight: 700; color: var(--ui-text); }
+
+/* Segmented selector used inside the Layout-section panel
+   (Color/Image, One/Two column). Pill-style with the active
+   segment in teal. */
+.re__figSegment { display: flex; gap: 6px; padding: 4px; background: var(--ui-surface-2); border-radius: 10px; }
+.re__figSegBtn {
+  flex: 1;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.re__figSegBtn:hover { color: var(--ui-text); }
+.re__figSegBtn.is-on { background: var(--ui-surface); color: #32acc1; border-color: #32acc1; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.re__figSegBtn--icon { padding: 8px; }
+
+/* Section-background image picker tile. Big "+" when empty,
+   compact thumbnail + Replace button once filled. */
+.re__figBgImage { display: flex; flex-direction: column; gap: 6px; }
+/* Image preview tile — shorter aspect (16/9) so the panel doesn't
+   balloon vertically when an image is set. */
+.re__figBgImage img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; border: 1px solid var(--ui-line); }
+.re__figBgImageActions { display: flex; gap: 6px; }
+.re__figBgImageActions .re__figTbBtnGhost { flex: 1; }
+.re__figBgImageEmpty {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: var(--ui-surface-1);
+  border: 2px dashed var(--ui-line-strong);
+  border-radius: 8px;
+  color: var(--ui-faint);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.re__figBgImageEmpty:hover { border-color: #32acc1; color: #32acc1; }
+/* Swatch chip that triggers the floating Colors panel — shows the
+   current colour or gradient as its background. Subtle border so a
+   white-on-white fill is still discoverable. The "is-active" state
+   (i.e. this swatch's colour/gradient is what's being painted, vs an
+   image taking over) gets a teal ring to make the precedence clear. */
+.re__figBgTrigger {
+  width: 56px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(15,23,42,.18);
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--ui-surface);
+}
+.re__figBgTrigger.is-active { border-color: #32acc1; box-shadow: 0 0 0 2px rgba(50,172,193,.18); }
+.re__figBgTrigger:hover { border-color: #94a3b8; }
+/* Compact 28×28 swatch trigger — drop-in replacement for the inline
+   app-color-picker in column-fill / column-border / overlay /
+   design-border rows. Opens the ColorsPanel in colour-only mode. */
+.re__figColorTrigger {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(15,23,42,.18);
+  border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(15,23,42,.06);
+  cursor: pointer;
+  flex-shrink: 0;
+  /* Two-layer paint: the chosen colour (--swatch-color) painted
+     as a flat gradient ON TOP, with a checkerboard underneath.
+     When the colour is fully opaque it hides the checkers; as
+     opacity drops the checkers show through, giving the user
+     direct visual feedback of the alpha value. The colour is
+     carried via a custom property so callers can bind to it
+     without a background-image clobbering the checkerboard. */
+  background-image:
+    linear-gradient(var(--swatch-color, transparent), var(--swatch-color, transparent)),
+    repeating-conic-gradient(var(--ui-line-strong) 0% 25%, var(--ui-surface-2) 0% 50%);
+  background-size: auto, 8px 8px;
+}
+.re__figColorTrigger:hover { border-color: #94a3b8; }
+/* Icon toggle pair — used for the Column-layout selector. Each
+   toggle is a 36×36 outlined button; the active one gets a brand
+   border + a tiny blue checkmark badge in the top-right corner. */
+.re__figCtrl--toggles { gap: 6px; }
+.re__figIconToggle {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.re__figIconToggle:hover { color: var(--ui-text); border-color: var(--ui-line-strong); }
+.re__figIconToggle.is-on {
+  border-color: #32acc1;
+  color: #32acc1;
+  box-shadow: 0 0 0 1px #32acc1 inset;
+}
+.re__figIconToggleCheck {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  background: var(--ui-b-32acc1);
+  border: 1.5px solid var(--ui-surface);
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Container slot for the SearchDropdown that replaced the
+   native <select>. Width matches the panel's other right-side
+   chips so labels and controls line up. No background/chevron
+   styling — the dropdown component owns its own chrome. */
+.re__figSelect { display: inline-flex; min-width: 140px; }
+
+/* 3x3 image-position grid. Each cell is a button with a small
+   dot — clicking sets the picked position. */
+.re__figPosGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-template-rows: repeat(3, 24px);
+  gap: 3px;
+}
+.re__figPosCell {
+  width: 24px; height: 24px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+/* The position row is a 2-column CSS grid: label auto-sized on the
+   left, position-grid pinned to a fixed-width right column. The
+   double-class selector boosts specificity above the base
+   .re__figRow display:flex rule (which is defined later in this
+   stylesheet) so the grid display actually applies — without it
+   the row falls back to flex and the position grid bleeds into
+   the scaling row above. */
+.re__figRow.re__figRow--posrow {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 12px;
+  align-items: center;
+  /* Ensure the row is tall enough for the 78px (3×24+gaps) position
+     grid; without this the row's flex/min-height inheritance lets
+     the grid bleed into the next row. */
+  min-height: 84px;
+}
+.re__figPosCell:hover { border-color: var(--ui-line-strong); }
+.re__figPosCell.is-on { background: #32acc1; border-color: #32acc1; }
+.re__figPosDot { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; opacity: 0; transition: opacity 100ms; }
+.re__figPosCell.is-on .re__figPosDot { background: var(--ui-surface); opacity: 1; }
+
+/* Variants used by the new Layout-tab rows. */
+.re__figRow--stack { flex-direction: column; align-items: stretch; gap: 4px; }
+/* Label row above the Column-padding chip grid — label text on the
+   left, link button pushed to the right edge so it lines up with
+   the rightmost chip below. Mirrors the .__labelRow rule. */
+.re__figLabelLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.re__figLabelLine .re__figTbLabel { flex: 0 0 auto; }
+.re__figLinkBtn {
+  width: 30px; height: 30px;
+  padding: 4px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  color: var(--ui-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.re__figLinkBtn:hover { color: var(--ui-text); border-color: var(--ui-line-strong); }
+.re__figLinkBtn.is-on { background: var(--ui-x-e6f7fa); color: var(--ui-brand-text); border-color: #32acc1; }
+/* Column-padding chip layout. Default is 2 chips side-by-side
+   (legacy X/Y mode); the --quad modifier opens it into a 2×2
+   grid for the 4-edge view (top/right/bottom/left chips). */
+.re__figPadPair {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: center;
+}
+/* 2×2 chip grid for Column padding — chips span the full row
+   width (two equal columns, stretched) and the grid itself runs
+   edge-to-edge, so the rightmost chip lines up with the right
+   edge of the single-chip rows (Column gap, Vertical margins). */
+.re__figPadPair--quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: auto;
+  gap: 10px 6px;
+  width: 100%;
+}
+.re__figPadPair--quad .re__figTbNum { width: 100%; min-width: 0; }
+/* Each padding cell stacks its number input + slider vertically.
+   The slider hides until the cell is focused so the 2×2 grid
+   stays compact when nothing is being edited. */
+.re__figPadCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+/* Padding sliders — the 4 padding cells live inside the same
+   .re__figRow, so the general .re__figRow:focus-within rule
+   would reveal ALL four sliders when ANY chip is focused. Hide
+   padding sliders by default (overriding the broader rule) and
+   only reveal the one inside the focused cell. */
+.re__figRow:focus-within .re__figSlider.re__figSlider--pad {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateX(-4px) scale(.96) !important;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms !important;
+}
+.re__figRow:focus-within .re__figPadCell:focus-within .re__figSlider.re__figSlider--pad {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateX(0) scale(1) !important;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s !important;
+}
+.re__figCtrl--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+}
+.re__figTbNum--wide { width: 96px; }
+.re__figTbNumIcon { color: var(--ui-faint); flex-shrink: 0; }
+.re__figSegment--icon { padding: 4px; gap: 4px; }
+.re__figTbLabel--info { display: inline-flex; align-items: center; gap: 4px; }
+/* Section header that doubles as a collapsible toggle. */
+.re__figPanelSection--toggle {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+}
+.re__figPanelSection--toggle svg { color: var(--ui-muted); transition: transform 120ms; }
+
+/* Small "no color" button — red diagonal slash inside a white
+   square. Shown next to every colour picker; clicking sets the
+   corresponding opacity to 0 so the colour is effectively cleared. */
+.re__figNoColor {
+  width: 28px; height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.re__figNoColor:hover { border-color: var(--ui-line-strong); }
+.re__figNoColor.is-on { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,.15); }
+/* Compact labeled slider row — label · chip · slider, all
+   inline and vertically centred. Generous gap between the
+   three elements. The label keeps natural width on the left,
+   the input chip is narrow (~80px) in the middle, the slider
+   expands to fill the remaining space. */
+.re__figRow { display: flex; align-items: center; gap: 14px; min-height: 32px; position: relative; }
+/* Labels are width-capped so longer copy (e.g. "Background overlay")
+   truncates with ellipsis. Hovering shows the full text via the
+   appTooltip directive on the label itself. Without the cap the
+   label would grow into the control column and push the chip/
+   dropdown off the right edge. */
+.re__figRow > .re__figTbLabel {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--ui-t-4a4a55);
+  font-weight: 500;
+  min-width: 88px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.re__figCtrl { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; justify-content: flex-end; }
+/* Gradient picker fills the panel width — its own card chrome
+   (border + padding) provides the visual frame, so no row wrapper. */
+.re__figGradient { display: block; width: 100%; }
+/* Squash the shared <app-color-picker> down to just its swatch.
+   Keep the swatch's native size + inline-style background so the
+   picked colour stays visible — only the hex text and chevron
+   are hidden. The picker's popover still opens normally on click. */
+.re__figSwatch { flex-shrink: 0; display: inline-flex; }
+.re__figSwatch ::ng-deep button {
+  width: auto !important;
+  padding: 3px !important;
+  border-color: var(--ui-line) !important;
+  border-radius: 6px !important;
+}
+/* Hide the hex text wrapper (anything that isn't the swatch
+   inside the inner group) and the chevron icon. */
+.re__figSwatch ::ng-deep button > span > span:nth-child(2),
+.re__figSwatch ::ng-deep button > svg { display: none !important; }
+/* Make the colour square a touch larger so it reads as a single
+   chip rather than a tiny dot. Crisper border so even a
+   pure-white fill is distinguishable against the white panel —
+   earlier I tried an inset white box-shadow for the same
+   reason but it covered the actual colour. Border alone is
+   enough. The cp-checker "empty" pattern is also disabled so
+   the picker's Clear all action is the single source of truth
+   for transparent. */
+.re__figSwatch ::ng-deep button > span > span:first-child {
+  width: 22px !important;
+  height: 22px !important;
+  border: 1px solid rgba(15,23,42,.25) !important;
+  border-radius: 4px !important;
+  background-image: none !important;
+}
+/* Pop-out slider — resting state hides it entirely, focus-within
+   reveals a floating pill anchored to the right of the input
+   chip. Track is thin (3px) with primary-coloured fill and a
+   circular primary thumb; opacity variant uses a checkerboard
+   backdrop. Sub-200px panel-friendly: tucks under the row so it
+   can't escape the panel edge. */
+/* Slider popover — fixed-positioned so it escapes any clipping
+   container. Repositioned by positionFigSlider() to sit to the
+   RIGHT of the focused chip (composer-style "popover to the side"),
+   not below it. Narrow (88px) and wrapped in a white pill chrome
+   so it reads as a proper floating popover. */
+/* ::ng-deep on these rules so they also style the slider input
+   rendered inside the shared <app-re-slider> component (whose
+   host attribute differs from RichEditorComponent's). */
+:host ::ng-deep .re__figSlider {
+  position: fixed;
+  width: 88px;
+  padding: 8px 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(15,23,42,.12);
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-4px) scale(.96);
+  transform-origin: center left;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+  z-index: 9999;
+}
+/* Reveal the slider only when the input chip OR the slider itself
+   has focus — NOT when a sibling color-swatch button does. The
+   slider is position:fixed and overlays the area to the right
+   of the chip, so an unconditional :focus-within would steal
+   clicks on the swatch trigger.
+   The is-active class is added by JS (onHostFocusIn) so it
+   works through the app-re-slider wrapper too — relying on
+   a sibling selector across the wrapper proved unreliable
+   under Angular view encapsulation. */
+:host ::ng-deep .re__figRow .re__figTbNum:focus-within ~ .re__figSlider,
+:host ::ng-deep .re__figRow .re__figSlider:focus,
+:host ::ng-deep .re__figRow .re__figSlider:focus-within,
+:host ::ng-deep .re__figSlider.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0) scale(1);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s;
+}
+:host ::ng-deep .re__figSlider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ui-line);
+}
+:host ::ng-deep .re__figSlider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ui-line);
+}
+:host ::ng-deep .re__figSlider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px;
+  background: #32acc1;
+  border: 2px solid var(--ui-surface);
+  border-radius: 50%;
+  margin-top: -6px;
+  box-shadow: 0 1px 3px rgba(15,23,42,.2);
+}
+:host ::ng-deep .re__figSlider::-moz-range-thumb {
+  width: 16px; height: 16px;
+  background: #32acc1;
+  border: 2px solid var(--ui-surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(15,23,42,.2);
+}
+/* Opacity variant — checkerboard backdrop overlaid with the active
+   colour fading in from transparent. The thumb is dark so it stays
+   visible against the patterned track. */
+.re__figSlider--opacity::-webkit-slider-runnable-track,
+.re__figSlider--opacity::-moz-range-track {
+  height: 8px;
+  background:
+    linear-gradient(to right, rgba(0,0,0,0), var(--c, #000)),
+    repeating-conic-gradient(var(--ui-line-strong) 0% 25%, var(--ui-surface-2) 0% 50%) 0 0 / 8px 8px;
+}
+.re__figSlider--opacity::-webkit-slider-thumb,
+.re__figSlider--opacity::-moz-range-thumb {
+  background: var(--ui-ink);
+}
+.re__figSlider--opacity::-webkit-slider-thumb { margin-top: -4px; }
+/* Label + info-icon pair used in the Settings rows. The (i)
+   carries an appTooltip that explains the toggle, mirroring the
+   help affordance the user flagged. */
+.re__figLabelGroup { display: inline-flex; align-items: center; gap: 4px; }
+.re__figInfo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px; height: 16px;
+  color: var(--ui-faint);
+  cursor: help;
+}
+.re__figInfo:hover { color: #32acc1; }
+
+/* Selected-figure highlight + size/align variants applied to
+   inserted <figure.re-embed-figure> blocks. The classes are
+   added by the rich-editor's selection toolbar; consumers
+   rendering the post outside the editor get the same look. */
+/* Selected outline — the CSS outline property follows the
+   figure's border-radius in modern browsers, so we leave the
+   radius alone and let any user-set rounding show through. */
+:host ::ng-deep .re__surface figure.re-embed-figure.is-selected {
+  outline: 2px solid #32acc1 !important;
+  outline-offset: 4px !important;
+}
+/* Drag-to-resize handles — 8 dots positioned by JS to wrap the
+   inner <img> (or <iframe> for video), NOT the figure's outer
+   box. The figure also contains the caption underneath, so
+   positioning the handles against the figure edge would put the
+   south handles in the caption area. JS reads the img's offset
+   rect each refresh and sets each handle's top/left in px. */
+:host ::ng-deep .re__surface .re__resizer {
+  position: absolute !important;
+  width: 12px !important;
+  height: 12px !important;
+  background: var(--ui-surface) !important;
+  border: 2px solid #32acc1 !important;
+  border-radius: 50% !important;
+  z-index: 6 !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.15) !important;
+  margin: -6px 0 0 -6px !important;
+}
+:host ::ng-deep .re__surface .re__resizer--n,
+:host ::ng-deep .re__surface .re__resizer--s  { cursor: ns-resize; }
+:host ::ng-deep .re__surface .re__resizer--e,
+:host ::ng-deep .re__surface .re__resizer--w  { cursor: ew-resize; }
+:host ::ng-deep .re__surface .re__resizer--ne,
+:host ::ng-deep .re__surface .re__resizer--sw { cursor: nesw-resize; }
+:host ::ng-deep .re__surface .re__resizer--nw,
+:host ::ng-deep .re__surface .re__resizer--se { cursor: nwse-resize; }
+
+/* The .re-has-radius class is a hook for any consumer that
+   wants to react when the image has rounded corners (e.g. to
+   tighten the caption's gap). The figure box itself stays
+   rectangular — only the inner img is rounded. */
+
+/* Inline radius drag-grip — small square handle that sits on the
+   rounded corner curve. Dragging diagonally inward / outward
+   adjusts the corner radius live, exposing it inline. */
+:host ::ng-deep .re__surface .re__radiusGrip {
+  position: absolute !important;
+  width: 10px !important;
+  height: 10px !important;
+  margin: -5px 0 0 -5px !important;
+  background: var(--ui-surface) !important;
+  border: 2px solid #32acc1 !important;
+  border-radius: 3px !important;
+  cursor: nwse-resize !important;
+  z-index: 6 !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,.2) !important;
+}
+:host ::ng-deep .re__surface .re__radiusGrip:hover { background: var(--ui-x-e6f7fa) !important; }
+
+/* Transient "Radius N" feedback chip — same visual language as
+   the size indicator that appears on the media blocks while
+   you tweak the corner radius. Auto-removed by JS after 900ms. */
+:host ::ng-deep .re__surface .re__radiusChip {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  padding: 4px 10px !important;
+  background: var(--ui-x-e6f7fa) !important;
+  color: var(--ui-brand-text) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,.1) !important;
+  pointer-events: none !important;
+  z-index: 7 !important;
+  animation: re__chipPop .15s ease-out !important;
+}
+@keyframes re__chipPop { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+/* Size + align rules use COMPOUND class selectors so they beat
+   the single-class base rule's specificity. Without the second
+   class anchor the base rule (declared later in source order)
+   wins because of its width/max-width !important pair, and the
+   Compact / Extended variants would become no-ops. */
+:host ::ng-deep .re__surface figure.re-embed-figure.re-size-compact  { max-width: 50% !important; width: 50% !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-size-standard { max-width: 100% !important; width: 100% !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-size-extended {
+  max-width: none !important;
+  width: calc(100% + 64px) !important;
+  margin-left: -32px !important;
+  margin-right: -32px !important;
+}
+/* Render at the image's intrinsic size — let the <img> own its
+   dimensions. Useful for small assets (icons, illustrations,
+   screenshots) where stretching to 100% looks blurry. */
+:host ::ng-deep .re__surface figure.re-embed-figure.re-size-original {
+  width: auto !important;
+  max-width: 100% !important;
+}
+/* Descendant selector (no direct-child combinator) so the rule
+   still matches when the img is wrapped in an anchor from the
+   Link popover. */
+:host ::ng-deep .re__surface figure.re-embed-figure.re-size-original img {
+  width: auto !important;
+  max-width: 100% !important;
+}
+:host ::ng-deep .re__surface figure.re-embed-figure.re-align-left   { margin-inline-start: 0    !important; margin-inline-end: auto !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-align-center { margin-inline-start: auto !important; margin-inline-end: auto !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-align-right  { margin-inline-start: auto !important; margin-inline-end: 0    !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-wrap-text.re-align-left  { float: left  !important; margin: 0 16px 8px 0 !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-wrap-text.re-align-right { float: right !important; margin: 0 0 8px 16px !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BANNER — 5-level nested structure (matches the rich editor)
+   ═══════════════════════════════════════════════════════════════
+   Markup contract:
+     section.re-banner                wrapper (CSS vars only)
+       └ .re-banner-backdrop          outer image layer + T/B padding
+         └ .re-banner-resizer        positions resize handles
+           └ .re-banner-inner       inner grid + stripe layer
+             ├ .re-banner-cell      one per column, editable content
+             └ .re-banner-handle--* left/right/top/bottom (siblings)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Level 1: wrapper ─────────────────────────────────────────── */
+:host ::ng-deep .re__surface section.re-banner {
+  position: relative !important;
+  /* Flex column so a vertical resize (which writes height to the
+     section) gets passed down to .re-banner-backdrop via flex 1.
+     Without this the backdrop stays at its content height and the
+     section grows around it, leaving white space below the colored
+     area and parking the left/right handles at the wrong y. */
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  margin-block: var(--re-banner-margin, 50px) !important;
+  /* Establish a containment context so the per-banner @container
+     rule (emitted inline by bannerStackRule) can query *this*
+     banner's width — without this, the rule would resolve against
+     the nearest container ancestor (likely the editor surface)
+     and never fire on small banners inside a wide editor. */
+  container-type: inline-size !important;
+
+  /* Variable aliases — applyBannerStyles() writes the canonical
+     --ricos-internal-layout-* vars (matching the editor's data
+     contract). The legacy --re-banner-* names are kept as
+     aliases so existing CSS rules in this file continue to work
+     while the rest of the migration happens. Default-fall-throughs
+     match the empty-state values. */
+
+  /* Backdrop (carried on the data-layout-wrapper) */
+  --re-banner-backdrop-color:          var(--ricos-internal-layout-backdrop-color, #00000000);
+  --re-banner-backdrop-image:          var(--ricos-internal-layout-backdrop-image-src, none);
+  --re-banner-backdrop-image-opacity:  var(--ricos-internal-layout-backdrop-image-opacity, 1);
+  --re-banner-backdrop-image-scaling:  var(--ricos-internal-layout-backdrop-image-scaling, cover);
+  --re-banner-backdrop-image-position: var(--ricos-internal-layout-backdrop-image-position, center);
+  --re-banner-backdrop-pad-top:        var(--ricos-internal-layout-backdrop-padding-top, 0px);
+  --re-banner-backdrop-pad-bottom:     var(--ricos-internal-layout-backdrop-padding-bottom, 0px);
+
+  /* Cell padding (carried on the wrapper, applied to each
+     data-layout-cell) */
+  --re-banner-cell-pad-top:    var(--ricos-internal-layout-cell-padding-top, 18px);
+  --re-banner-cell-pad-right:  var(--ricos-internal-layout-cell-padding-right, 0px);
+  --re-banner-cell-pad-bottom: var(--ricos-internal-layout-cell-padding-bottom, 18px);
+  --re-banner-cell-pad-left:   var(--ricos-internal-layout-cell-padding-left, 0px);
+
+  /* Side gutter for the inner container (data-breakout="normal" equivalent) */
+  --re-banner-breakout-pad: 0px;
+}
+
+/* Inner container vars live on [data-layout-container] per the
+   Ricos contract. The legacy aliases here cover any rule that
+   still reads --re-banner-inner-* from the inner element. */
+:host ::ng-deep .re__surface .re-banner-inner,
+:host ::ng-deep .re__surface [data-layout-container] {
+  --re-banner-inner-color:          var(--ricos-internal-layout-background-color, #00000000);
+  --re-banner-inner-image:          var(--ricos-internal-layout-background-image-src, none);
+  --re-banner-inner-image-opacity:  var(--ricos-internal-layout-background-image-opacity, 1);
+  --re-banner-inner-image-scaling:  var(--ricos-internal-layout-background-image-scaling, cover);
+  --re-banner-inner-image-position: var(--ricos-internal-layout-background-image-position, center);
+  --re-banner-inner-cols:           var(--ricos-internal-layout-column-template, minmax(0, 1fr));
+  --re-banner-inner-gap:            var(--ricos-internal-layout-gap, 20px);
+}
+
+/* Cell internal structure — the data-layout-cell DOM has two
+   children: a contenteditable=false handle wrapper and an
+   editable content wrapper. The wrapper is positioned absolutely
+   (pointer-events:none) so it doesn't interfere with the cell's
+   padding/flow; only the button inside re-enables pointer events
+   on itself. */
+:host ::ng-deep .re__surface .re-banner-cell-handle-wrap {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+}
+:host ::ng-deep .re__surface .re-banner-cell-handle-wrap > .re-banner-cell-handle {
+  pointer-events: auto !important;
+}
+:host ::ng-deep .re__surface .re-banner-cell-content,
+:host ::ng-deep .re__surface [data-layout-cell-content] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  position: relative !important;
+  /* Kill the browser's default contenteditable focus ring — it
+     paints a thick black rectangle around the editable wrapper
+     and reads as a competing border vs. the banner's own outline. */
+  outline: none !important;
+}
+/* Also suppress focus rings on the editable layout container
+   and the inner grid so nothing inside a banner shows a stacked
+   black box on focus. */
+:host ::ng-deep .re__surface .re-banner-inner:focus,
+:host ::ng-deep .re__surface [data-layout-container]:focus,
+:host ::ng-deep .re__surface .re-banner-cell-content:focus,
+:host ::ng-deep .re__surface [data-layout-cell-content]:focus {
+  outline: none !important;
+}
+
+/* Selection + hover states */
+:host ::ng-deep .re__surface section.re-banner:hover:not(.is-selected) {
+  outline: 1px solid rgba(50, 172, 193, 0.45) !important;
+  outline-offset: 2px !important;
+}
+:host ::ng-deep .re__surface section.re-banner.is-selected {
+  outline: 1.5px solid rgba(50, 172, 193, 0.7) !important;
+  outline-offset: 2px !important;
+}
+:host ::ng-deep .re__surface section.re-banner.is-resizing {
+  outline: 2px solid #32acc1 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(50, 172, 193, 0.18) !important;
+}
+
+/* ── Level 2: backdrop ────────────────────────────────────────── */
+:host ::ng-deep .re__surface .re-banner-backdrop {
+  position: relative !important;
+  clear: both !important;
+  background-color: var(--re-banner-backdrop-color) !important;
+  padding-top: var(--re-banner-backdrop-pad-top) !important;
+  padding-bottom: var(--re-banner-backdrop-pad-bottom) !important;
+  /* breakout=normal horizontal padding — caps the column at
+     --ricos-content-max-width (740px default) and centres it.
+     max(0, …) clamps to 0 when the banner is narrower than the
+     cap so the column doesn't get negative padding. The two var
+     names below match the contract exactly so a theme override
+     flows through. */
+  --ricos-breakout-normal-padding-start: max(0px, calc((100% - var(--ricos-content-max-width, 740px)) / 2)) !important;
+  --ricos-breakout-normal-padding-end:   max(0px, calc((100% - var(--ricos-content-max-width, 740px)) / 2)) !important;
+  padding-inline-start: var(--ricos-breakout-normal-padding-start) !important;
+  padding-inline-end:   var(--ricos-breakout-normal-padding-end) !important;
+  box-sizing: border-box !important;
+  /* Flex container — when the user drags the bottom handle shorter
+     than the cell content's natural height, the inner overflows
+     symmetrically above and below (as intended). Vertical-align
+     classes on the section toggle align-items so the user can
+     anchor the overflow to top / middle / bottom. */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  /* No overflow:hidden — cells need to be visible past the
+     backdrop's edges when it's shorter than their content. The
+     ::before that paints the background image is itself inset:0
+     so it stays clipped to the backdrop box. */
+}
+/* Vertical-alignment classes: switch where the inner sits when the
+   backdrop is taller than content, AND which way it overflows when
+   the backdrop is shorter. */
+:host ::ng-deep .re__surface section.re-banner.re-banner-vtop > .re-banner-backdrop { justify-content: flex-start !important; }
+:host ::ng-deep .re__surface section.re-banner.re-banner-vmid > .re-banner-backdrop { justify-content: center     !important; }
+:host ::ng-deep .re__surface section.re-banner.re-banner-vbot > .re-banner-backdrop { justify-content: flex-end   !important; }
+/* Resizer sizes naturally to its content — NO flex:1 so it does
+   NOT stretch to fill the backdrop. When the backdrop is shorter
+   than the resizer, the resizer overflows symmetrically (the
+   backdrop's justify-content rules above decide which way). */
+:host ::ng-deep .re__surface .re-banner-backdrop > .re-banner-resizer {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+/* Full-height mode — the column stretches to fill the banner's
+   full vertical extent edge-to-edge. */
+/* 1. Zero out the backdrop's top/bottom padding wells so the
+      column reaches all the way to the section's edges instead
+      of stopping at the vertical-margin wells. */
+:host ::ng-deep .re__surface section.re-banner.is-full-height > .re-banner-backdrop {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* 2. Resizer fills the backdrop. */
+:host ::ng-deep .re__surface section.re-banner.is-full-height > .re-banner-backdrop > .re-banner-resizer {
+  flex: 1 1 auto !important;
+  align-self: stretch !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100% !important;
+}
+/* 3. Inner grid fills the resizer. */
+:host ::ng-deep .re__surface section.re-banner.is-full-height .re-banner-inner {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  align-content: stretch !important;
+  grid-auto-rows: 1fr !important;
+}
+/* 4. Cells use 100% height so their bg/border/radius reach edges. */
+:host ::ng-deep .re__surface section.re-banner.is-full-height .re-banner-cell {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+:host ::ng-deep .re__surface .re-banner-backdrop::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-image: var(--re-banner-backdrop-image) !important;
+  background-position: var(--re-banner-backdrop-image-position) !important;
+  background-repeat: no-repeat !important;
+  background-size: var(--re-banner-backdrop-image-scaling) !important;
+  opacity: var(--re-banner-backdrop-image-opacity) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+/* Background overlay — painted via ::after on the backdrop so it
+   sits ABOVE the background image (::before) but BELOW the cell
+   content (which gets z-index:2). Colour + alpha composed by
+   applyBannerStyles() into --re-banner-overlay-color (rgba). */
+:host ::ng-deep .re__surface .re-banner-backdrop::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-color: var(--re-banner-overlay-color, transparent) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+/* Hide inline media (img / iframe) — banner mode uses the layer system */
+:host ::ng-deep .re__surface section.re-banner > img,
+:host ::ng-deep .re__surface section.re-banner > .re-embed-video {
+  display: none !important;
+}
+
+/* ── Level 3: resizer (the [data-resize-container]) ─────────────
+   Width comes from --ricos-internal-layout-width (written inline
+   by the column markers on horizontal drag). Centred within the
+   backdrop's content box via margin-inline:auto so shrinking
+   pulls equally from both sides. The horizontal breakout padding
+   lives on the backdrop now (the data-breakout=normal pattern),
+   so the resizer itself has no padding-inline. */
+:host ::ng-deep .re__surface .re-banner-resizer {
+  position: relative !important;
+  z-index: 1 !important;
+  max-width: var(--ricos-internal-layout-width, 100%) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* ── Level 4: inner grid container ────────────────────────────── */
+:host ::ng-deep .re__surface .re-banner-inner {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: var(--re-banner-inner-cols) !important;
+  gap: var(--re-banner-inner-gap) !important;
+  width: 100% !important;
+  background-color: var(--re-banner-inner-color) !important;
+  margin: 0 auto !important;
+  align-content: start !important;
+}
+:host ::ng-deep .re__surface .re-banner-inner::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-image: var(--re-banner-inner-image) !important;
+  background-position: var(--re-banner-inner-image-position) !important;
+  background-repeat: no-repeat !important;
+  background-size: var(--re-banner-inner-image-scaling) !important;
+  opacity: var(--re-banner-inner-image-opacity) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+/* Vertical alignment variants drive the inner grid */
+:host ::ng-deep .re__surface .re-banner.re-banner-vtop .re-banner-inner { align-content: start  !important; }
+:host ::ng-deep .re__surface .re-banner.re-banner-vmid .re-banner-inner { align-content: center !important; }
+:host ::ng-deep .re__surface .re-banner.re-banner-vbot .re-banner-inner { align-content: end    !important; }
+
+/* ── Level 5: cell ──────────────────────────────────────────────
+   Cells are direct grid items of .re-banner-inner. The flex
+   wrapper inside (display: flex; column) lets vertical alignment
+   of cell content work without leaking onto siblings via the
+   grid's align-content. */
+:host ::ng-deep .re__surface .re-banner-cell {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  padding:
+    var(--re-banner-cell-pad-top)
+    var(--re-banner-cell-pad-right)
+    var(--re-banner-cell-pad-bottom)
+    var(--re-banner-cell-pad-left) !important;
+  /* Background + border + radius all driven by the column-bg
+     panel. The bg lives on the cell itself (NOT the inner grid)
+     so the cell's border-radius clips the fill correctly — no
+     square fill bleeding past the rounded corners. */
+  background-color: var(--re-cell-bg-color, transparent) !important;
+  border: var(--re-cell-border-width, 0px) solid var(--re-cell-border-color, transparent) !important;
+  border-radius: var(--re-cell-radius, 0px) !important;
+  overflow: hidden !important;
+  /* border-box so the column-padding (e.g. 27px each side) stays
+     INSIDE the cell's grid-track width. Without this, in a 2-col
+     layout each cell's outer box = track + padding, which makes
+     neighbouring cells visually overlap when the columns are
+     narrow. */
+  box-sizing: border-box !important;
+  z-index: 2 !important;
+}
+/* Image-fill layer — painted via ::before so it can carry its own
+   opacity / scaling / position without affecting the cell's bg
+   color. Inset:0 clips to the cell's padding-box; the cell's
+   overflow:hidden + border-radius rounds the image too. */
+:host ::ng-deep .re__surface .re-banner-cell::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-image: var(--re-cell-bg-image, none) !important;
+  background-size: var(--re-cell-bg-image-scaling, cover) !important;
+  background-position: var(--re-cell-bg-image-position, center) !important;
+  background-repeat: no-repeat !important;
+  opacity: var(--re-cell-bg-image-opacity, 1) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+:host ::ng-deep .re__surface .re-banner-cell > * { position: relative; z-index: 1; }
+:host ::ng-deep .re__surface .re-banner-cell > * { position: relative !important; z-index: 1 !important; }
+
+/* Cell hover + selected states (inside selected banner). The
+   dashed hover outline was removed — the inner-grid's solid
+   border (top + bottom + vertical guide lines via markers)
+   already shows the column's extent, so a dashed hover ring on
+   top would just look noisy. */
+:host ::ng-deep .re__surface .re-banner-cell.is-selected-col {
+  outline: none !important;
+  background-color: rgba(50, 172, 193, 0.06) !important;
+}
+
+/* ── Resize handles (siblings of .re-banner-inner inside .re-banner-resizer)
+   SOLID teal pills — the standard "resize this thing" affordance.
+   Distinct from the cell-handle (white pill with grab dots) so the
+   user can tell at a glance which is for the banner and which is
+   for a column. */
+:host ::ng-deep .re__surface .re-banner-handle {
+  position: absolute !important;
+  background: #32acc1 !important;
+  border: 1.5px solid var(--ui-surface) !important;
+  border-radius: 4px !important;
+  z-index: 5 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2) !important;
+  opacity: 0 !important;
+  transition: opacity 120ms ease, transform 120ms ease !important;
+}
+:host ::ng-deep .re__surface .re-banner-handle:hover { transform: scale(1.12); }
+:host ::ng-deep .re__surface section.re-banner.is-selected .re-banner-handle {
+  opacity: 1 !important;
+}
+/* Bottom resize handle — the ONLY resize affordance on a banner.
+   layout model: banners are resizable vertically only. Dragging this
+   pill writes height to the .re-banner-backdrop so the colored
+   area shrinks / grows with the cursor; the section auto-sizes
+   around the backdrop, so this pill always sits on the visual
+   bottom edge regardless of how short/tall the user dragged.
+   Visual style matches the rich editor: a small white pill with a
+   brand-coloured fill on the inner bar and a soft drop shadow. */
+:host ::ng-deep .re__surface section.re-banner > .re-banner-handle--bottom {
+  bottom: -7px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 36px !important;
+  height: 14px !important;
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ricos-custom-settings-action-color, #32acc1) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  cursor: ns-resize !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:host ::ng-deep .re__surface section.re-banner > .re-banner-handle--bottom::after {
+  content: '' !important;
+  display: block !important;
+  width: 18px !important;
+  height: 4px !important;
+  background: var(--ricos-custom-settings-action-color, #32acc1) !important;
+  border-radius: 2px !important;
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+}
+/* Inner bar appears only on hover or during an active drag —
+   resting state shows just the white pill. */
+:host ::ng-deep .re__surface section.re-banner > .re-banner-handle--bottom:hover::after,
+:host ::ng-deep .re__surface section.re-banner.is-resizing > .re-banner-handle--bottom::after {
+  opacity: 1 !important;
+}
+:host ::ng-deep .re__surface section.re-banner > .re-banner-handle--bottom:hover {
+  transform: translateX(-50%) scale(1.04) !important;
+}
+
+/* Column selection markers — vertical guide lines on the column's
+   left/right edges, with a small circle at vertical centre. The
+   markers are children of the inner-grid ([data-layout-container]),
+   so top:0/bottom:0 makes them track the GRID's height (= the
+   column's height), and left:0/right:0 hugs the column edges
+   (not the section's outer edges). Decorative only (no drag). */
+:host ::ng-deep .re__surface .re-banner-marker {
+  position: absolute !important;
+  top: 50% !important;
+  bottom: auto !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+  cursor: ew-resize !important;
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+  z-index: 7 !important;
+}
+/* No vertical guide line — the inner-grid's single solid outline
+   already provides the column's edges. Markers are just the
+   drag-affordance circle painted via ::after. */
+:host ::ng-deep .re__surface .re-banner-marker::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 10px !important;
+  height: 10px !important;
+  background: var(--ui-surface) !important;
+  border: 1.5px solid var(--ricos-custom-settings-action-color, #32acc1) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+  transform: translate(-50%, -50%) !important;
+}
+/* Visibility is gated by banner-selected (markers live in the
+   inner-grid now, so the ancestor selector reaches up to the
+   wrapping section). */
+:host ::ng-deep .re__surface section.re-banner.is-selected .re-banner-marker {
+  opacity: 1 !important;
+}
+/* Column-width resize (edge markers + divider) only applies to a
+   2-column ratio split. 1-col and 3-col (equal) have no resize. */
+:host ::ng-deep .re__surface section.re-banner[data-cols="1"] .re-banner-marker,
+:host ::ng-deep .re__surface section.re-banner[data-cols="3"] .re-banner-marker,
+:host ::ng-deep .re__surface section.re-banner[data-cols="4"] .re-banner-marker,
+:host ::ng-deep .re__surface section.re-banner[data-cols="1"] .re-banner-col-divider,
+:host ::ng-deep .re__surface section.re-banner[data-cols="3"] .re-banner-col-divider,
+:host ::ng-deep .re__surface section.re-banner[data-cols="4"] .re-banner-col-divider {
+  display: none !important;
+}
+/* Per-side transform — the marker's CENTRE must sit on the
+   column edge. Left uses translate(-50%) so its centre lands on
+   left:0; right uses translate(50%) so its centre lands on
+   right:0. Without these explicit transforms, the right marker
+   drifts inward by half its width. */
+:host ::ng-deep .re__surface .re-banner-marker--left  {
+  left: 0 !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+}
+:host ::ng-deep .re__surface .re-banner-marker--right {
+  right: 0 !important;
+  left: auto !important;
+  transform: translate(50%, -50%) !important;
+}
+/* Inner-grid needs position:relative so the markers anchor to it. */
+:host ::ng-deep .re__surface .re-banner-inner,
+:host ::ng-deep .re__surface [data-layout-container] {
+  position: relative !important;
+}
+/* Column borders — each individual cell gets its own outline so
+   a 2-col banner shows two separately-bordered boxes with the
+   grid gap between them. Matches the selection chrome where
+   every column reads as its own bordered card. */
+:host ::ng-deep .re__surface section.re-banner.is-selected .re-banner-cell,
+:host ::ng-deep .re__surface section.re-banner.is-selected [data-layout-cell] {
+  outline: 1px solid color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 50%, transparent) !important;
+  outline-offset: 0 !important;
+}
+
+/* Pill cell handle — sits ABOVE the cell as a "drag column"
+   affordance. Three visual states:
+     1. Default / banner-selected, cell not hovered:
+          white pill, brand-coloured border + dots, soft shadow.
+     2. Cell hover (inside selected banner):
+          white pill with light brand tint + brand border + dots.
+     3. Selected column (.is-selected-col):
+          SOLID brand-coloured pill with WHITE dots — matches
+          the editor's "focused column" state. */
+:host ::ng-deep .re__surface .re-banner-cell-handle {
+  position: absolute !important;
+  /* Full pill, sits with its bottom edge resting on the column
+     outline (top: -height) so it visually "lifts off" the column
+     top — half pill above, half pill clipped by the outline line
+     from the user's perspective. */
+  top: -14px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 36px !important;
+  height: 14px !important;
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ricos-custom-settings-action-color, #32acc1) !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: grab !important;
+  z-index: 6 !important;
+  color: var(--ricos-custom-settings-action-color, #32acc1) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  opacity: 0 !important;
+  transition: opacity 120ms ease, transform 120ms ease,
+              background-color 120ms ease, color 120ms ease !important;
+}
+/* Hover state — light tint of the primary color, dots stay brand.
+   :not(.is-selected-col) means hovering an already-selected column
+   does NOT change the handle's appearance; the solid focused
+   state below stays put. */
+:host ::ng-deep .re__surface .re-banner.is-selected .re-banner-cell:not(.is-selected-col):hover .re-banner-cell-handle {
+  background: color-mix(in srgb, var(--ricos-custom-settings-action-color, #32acc1) 8%, var(--ui-surface)) !important;
+  transform: translateX(-50%) scale(1.05) !important;
+}
+/* Focused state — solid primary color with white dots. */
+:host ::ng-deep .re__surface .re-banner-cell.is-selected-col .re-banner-cell-handle {
+  background: var(--ricos-custom-settings-action-color, #32acc1) !important;
+  color: #ffffff !important;
+  border-color: var(--ricos-custom-settings-action-color, #32acc1) !important;
+}
+
+/* ── Column divider — sits between the two cells inside
+   .re-banner-inner. A thin, full-height invisible hit-zone that
+   reveals a teal grab-pill on hover/drag. The divider's left%
+   comes from --re-banner-col-divider-left (written on drag) and
+   on initial paint from the .re-banner-inner ratio. */
+:host ::ng-deep .re__surface .re-banner-col-divider {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 14px !important;
+  transform: translateX(-50%) !important;
+  z-index: 4 !important;
+  cursor: ew-resize !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0 !important;
+  transition: opacity 120ms ease !important;
+  left: var(--re-banner-col-divider-left, 50%) !important;
+}
+:host ::ng-deep .re__surface .re-banner-col-divider::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 4px !important;
+  height: 40px !important;
+  background: #32acc1 !important;
+  border: 1.5px solid var(--ui-surface) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2) !important;
+  transform: translate(-50%, -50%) !important;
+  transition: transform 120ms ease !important;
+}
+:host ::ng-deep .re__surface .re-banner-col-divider:hover::before {
+  transform: translate(-50%, -50%) scaleY(1.15) !important;
+}
+:host ::ng-deep .re__surface section.re-banner.is-selected .re-banner-col-divider {
+  opacity: 1 !important;
+}
+:host ::ng-deep .re__surface .re-banner-col-divider.is-dragging::before {
+  transform: translate(-50%, -50%) scaleY(1.2) !important;
+}
+/* Snap-highlight — when the cursor lands on a smart-guide ratio
+   (1/4, 1/3, 1/2, 2/3, 3/4), the inner bar pops to the primary
+   brand color so the user knows the snap fired. */
+:host ::ng-deep .re__surface .re-banner-col-divider.is-snapped::before {
+  background: var(--ricos-custom-action-color, #116DFF) !important;
+  transform: translate(-50%, -50%) scaleY(1.25) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ricos-custom-action-color, #116DFF) 25%, transparent) !important;
+}
+/* Ratio-label chip — shows the current column percentages while
+   dragging. Sits just above the divider so it doesn't overlap
+   the dragged bar; styled to match the Ricos dark tooltip look. */
+:host ::ng-deep .re__surface .re-banner-col-divider-label {
+  position: absolute !important;
+  bottom: calc(100% + 8px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  padding: 4px 8px !important;
+  background: #162D3D !important;
+  color: #ffffff !important;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  white-space: nowrap !important;
+  border-radius: 4px !important;
+  pointer-events: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2) !important;
+  z-index: 10 !important;
+}
+
+:host ::ng-deep .re__surface .re-banner-cell-handle:hover { transform: translateX(-50%) scale(1.08); }
+:host ::ng-deep .re__surface .re-banner-cell-handle:active { cursor: grabbing !important; }
+:host ::ng-deep .re__surface .re-banner-cell.is-selected-col .re-banner-cell-handle,
+:host ::ng-deep .re__surface .re-banner.is-selected .re-banner-cell:hover .re-banner-cell-handle,
+:host ::ng-deep .re__surface section.re-banner.is-selected .re-banner-cell-handle {
+  opacity: 1 !important;
+}
+
+/* ── Legacy compat shim — keeps figure.re-banner +
+   .re-banner-overlay / .re-banner-col content rendering until
+   it's re-saved into the new shape. Maps the old CSS vars onto
+   the new ones so persisted dataset attrs still hit the right
+   layers. */
+:host ::ng-deep .re__surface figure.re-embed-figure.re-banner {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: 16 / 5 !important;
+  min-height: 180px !important;
+  margin-block: var(--re-banner-margin, 50px) !important;
+  overflow: hidden !important;
+  background-color: var(--re-banner-bg, transparent) !important;
+}
+:host ::ng-deep .re__surface figure.re-embed-figure.re-banner > img,
+:host ::ng-deep .re__surface figure.re-embed-figure.re-banner > .re-embed-video { display: none !important; }
+:host ::ng-deep .re__surface figure.re-embed-figure.re-banner::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-image: var(--re-banner-bg-image, none) !important;
+  background-size: var(--re-banner-bg-size, cover) !important;
+  background-position: var(--re-banner-bg-pos, center) !important;
+  background-repeat: var(--re-banner-bg-repeat, no-repeat) !important;
+  opacity: var(--re-banner-img-opacity, 1) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+:host ::ng-deep .re__surface figure.re-embed-figure.re-banner::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: var(--re-banner-overlay, transparent) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+:host ::ng-deep .re__surface .re-banner .re-banner-overlay {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  grid-template-columns: repeat(var(--re-banner-cols, 1), 1fr) !important;
+  gap: var(--re-banner-gap, 20px) !important;
+  padding-top:    var(--re-banner-pad-top,    var(--re-banner-pad-y, 18px)) !important;
+  padding-right:  var(--re-banner-pad-right,  var(--re-banner-pad-x, 0px))  !important;
+  padding-bottom: var(--re-banner-pad-bottom, var(--re-banner-pad-y, 18px)) !important;
+  padding-left:   var(--re-banner-pad-left,   var(--re-banner-pad-x, 0px))  !important;
+  width: 100% !important;
+  align-content: start !important;
+  box-sizing: border-box !important;
+}
+:host ::ng-deep .re__surface .re-banner.re-banner-vtop .re-banner-overlay { align-content: start  !important; }
+:host ::ng-deep .re__surface .re-banner.re-banner-vmid .re-banner-overlay { align-content: center !important; }
+:host ::ng-deep .re__surface .re-banner.re-banner-vbot .re-banner-overlay { align-content: end    !important; }
+:host ::ng-deep .re__surface .re-banner .re-banner-col {
+  position: relative !important;
+  padding: 12px 16px !important;
+  min-height: 60px !important;
+  background: var(--re-col-bg, transparent) !important;
+  border: var(--re-col-border-w, 0px) solid var(--re-col-border, transparent) !important;
+  border-radius: var(--re-col-radius, 0px) !important;
+}
+
+/* "Borderless" mode used by the composer-style post composer — the
+   editor sheds its border, padding, and toolbar background so it
+   blends into the canvas. Toggle by adding [class.re--bare] on
+   the host element. Also turns the layout into a true flex
+   column so the surface scrolls inside its allotted space
+   instead of growing past the viewport with tall content. */
+.re--bare { border: 0; border-radius: 0; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.re--bare .re__toolbar { background: var(--ui-surface); flex-shrink: 0; }
+.re--bare .re__slot { flex-shrink: 0; }
+/* In bare mode the editor flows with the document body —
+   scrolling happens at the page level, so neither the surface
+   wrap nor the contenteditable surface gets its own scrollbar. */
+.re--bare .re__surfaceWrap { flex: 0 0 auto; }
+.re--bare .re__surface {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+
+/* ── WYSIWYG surface ─────────────────────────────────────── */
+/* Element-level typography uses :host ::ng-deep because
+   contenteditable inserts brand-new DOM via execCommand that
+   does NOT carry Angular's _ngcontent-* attribute — without
+   ::ng-deep the scoped selectors never match the dynamically
+   inserted h1/h2/ol/ul nodes, and Tailwind's preflight wins.
+   !important guards against any other global reset further
+   down the cascade. */
+.re__surface {
+  padding: 10px 14px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ui-text-2);
+}
+.re__surface:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ui-faint);
+  pointer-events: none;
+}
+:host ::ng-deep .re__surface p { margin: 0 0 8px !important; }
+:host ::ng-deep .re__surface h1 { font-size: 28px !important; font-weight: 700 !important; line-height: 1.2 !important; margin: 14px 0 8px !important; color: inherit; }
+:host ::ng-deep .re__surface h2 { font-size: 22px !important; font-weight: 700 !important; line-height: 1.25 !important; margin: 14px 0 6px !important; color: inherit; }
+:host ::ng-deep .re__surface h3 { font-size: 18px !important; font-weight: 600 !important; line-height: 1.3 !important; margin: 12px 0 6px !important; color: inherit; }
+:host ::ng-deep .re__surface h4 { font-size: 16px !important; font-weight: 600 !important; line-height: 1.3 !important; margin: 10px 0 6px !important; color: inherit; }
+:host ::ng-deep .re__surface h5 { font-size: 14px !important; font-weight: 600 !important; line-height: 1.35 !important; margin: 10px 0 6px !important; color: inherit; }
+:host ::ng-deep .re__surface h6 { font-size: 13px !important; font-weight: 600 !important; line-height: 1.35 !important; margin: 10px 0 6px !important; color: var(--ui-muted) !important; }
+
+/* Lists — explicit list-style + outside positioning so Tailwind's
+   "ul, ol { list-style: none }" reset doesn't hide the markers.
+   "display: list-item" on li likewise guards against generic
+   "li { display: block }" resets some frameworks ship. */
+:host ::ng-deep .re__surface ul,
+:host ::ng-deep .re__surface ol {
+  margin: 6px 0 10px !important;
+  padding-inline-start: 28px !important;
+  list-style-position: outside !important;
+}
+:host ::ng-deep .re__surface ul { list-style-type: disc !important; }
+:host ::ng-deep .re__surface ol { list-style-type: decimal !important; }
+:host ::ng-deep .re__surface li {
+  display: list-item !important;
+  margin: 2px 0 !important;
+}
+:host ::ng-deep .re__surface ul ul { list-style-type: circle !important; }
+:host ::ng-deep .re__surface ul ul ul { list-style-type: square !important; }
+
+/* Inline links default to the editor's teal + underline. Button
+   anchors (.re-btn-block) opt out — they style themselves via
+   inline styles set by insertButton() + the Button settings
+   panel, so the !important on link colour was overriding the
+   user's chosen text color. */
+:host ::ng-deep .re__surface a:not(.re-btn-block) { color: #32acc1 !important; text-decoration: underline !important; }
+:host ::ng-deep .re__surface blockquote {
+  margin: 8px 0 !important;
+  padding: 8px 14px !important;
+  border-inline-start: 3px solid var(--ui-line-strong) !important;
+  color: var(--ui-muted) !important;
+  font-style: italic !important;
+  background: var(--ui-surface-1) !important;
+}
+:host ::ng-deep .re__surface pre {
+  margin: 8px 0 !important;
+  padding: 10px 12px !important;
+  background: var(--ui-surface-2) !important;
+  border-radius: 6px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 12px !important;
+  white-space: pre-wrap !important;
+}
+:host ::ng-deep .re__surface code {
+  background: var(--ui-surface-2) !important;
+  padding: 1px 4px !important;
+  border-radius: 4px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: .9em !important;
+}
+:host ::ng-deep .re__surface strong,
+:host ::ng-deep .re__surface b { font-weight: 700 !important; }
+:host ::ng-deep .re__surface em,
+:host ::ng-deep .re__surface i { font-style: italic !important; }
+:host ::ng-deep .re__surface u { text-decoration: underline !important; }
+/* Default img treatment — keep it responsive without forcing
+   a radius, so per-image radius set via the Design panel can
+   actually win. The 8px default would override every inline
+   border-radius the user picked. */
+:host ::ng-deep .re__surface img { max-width: 100% !important; margin: 8px 0 !important; }
+
+/* ── Inserted blocks (video embeds, link cards, dividers, buttons) ── */
+:host ::ng-deep .re__surface .re-embed-video {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: 12px 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--ui-ink) !important;
+}
+:host ::ng-deep .re__surface .re-embed-video iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  z-index: 1 !important; /* sits above the loading placeholder */
+}
+/* "Loading video…" placeholder — sits BEHIND the (initially transparent)
+   iframe, so it shows while the video loads and is covered once the
+   player paints. Pure CSS: no JS, so it works in the published post too. */
+:host ::ng-deep .re__surface .re-embed-video__loading {
+  position: absolute !important; inset: 0 !important; z-index: 0 !important;
+  display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: center !important;
+  gap: 4px !important; text-align: center !important;
+  background: #494d68 !important; color: #fff !important;
+  font-size: 13px !important;
+}
+:host ::ng-deep .re__surface .re-embed-video__loadingTitle { font-weight: 700 !important; }
+:host ::ng-deep .re__surface .re-embed-video__loadingSub { opacity: .85 !important; }
+/* Audio embeds (SoundCloud / Spotify / uploaded files) — short fixed-height
+   bars, not 16:9. Height comes from the inline style on the wrapper. */
+:host ::ng-deep .re__surface .re-embed-audio {
+  position: relative !important;
+  width: 100% !important;
+  margin: 12px 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+:host ::ng-deep .re__surface .re-embed-audio iframe,
+:host ::ng-deep .re__surface .re-embed-audio audio {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+}
+:host ::ng-deep .re__surface .re-embed-audio audio { height: auto !important; }
+:host ::ng-deep .re__surface .re-embed-video__spinner {
+  width: 26px !important; height: 26px !important; margin-bottom: 8px !important;
+  border: 2.5px solid rgba(255,255,255,.35) !important; border-top-color: var(--ui-surface) !important;
+  border-radius: 50% !important; animation: re-embed-spin .8s linear infinite !important;
+}
+@keyframes re-embed-spin { to { transform: rotate(360deg); } }
+:host ::ng-deep .re__surface .re-embed-card {
+  display: block !important;
+  margin: 10px 0 !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 10px !important;
+  background: var(--ui-surface-1) !important;
+  overflow: hidden !important;
+}
+:host ::ng-deep .re__surface .re-embed-card a {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 12px 14px !important;
+  text-decoration: none !important;
+  color: var(--ui-text) !important;
+}
+:host ::ng-deep .re__surface .re-embed-card__host { font-size: 12px !important; font-weight: 600 !important; color: var(--ui-muted) !important; text-transform: uppercase !important; letter-spacing: .04em !important; }
+:host ::ng-deep .re__surface .re-embed-card__url  { font-size: 13px !important; color: var(--ui-text) !important; word-break: break-all !important; }
+
+/* Table — editable bordered grid. Cells are contenteditable (inherit
+   from the surface). Phase 2 adds the cell-selection toolbar. */
+:host ::ng-deep .re__surface .re-table {
+  border-collapse: collapse !important; width: 100% !important;
+  margin: 16px 0 !important; table-layout: fixed !important;
+}
+:host ::ng-deep .re__surface .re-table td,
+:host ::ng-deep .re__surface .re-table th {
+  border: 1px solid var(--ricos-custom-border-color, var(--ui-x-d7dde3)) !important;
+  padding: 8px 10px !important; vertical-align: top !important;
+  min-width: 40px !important; min-height: 24px !important; word-break: break-word !important;
+}
+:host ::ng-deep .re__surface .re-table th { font-weight: 600 !important; background: var(--ui-surface-1) !important; }
+/* Presets (re-table--*). Per-cell inline styles from the toolbar always
+   win over these defaults. */
+:host ::ng-deep .re__surface .re-table--header tbody tr:first-child td { font-weight: 600 !important; background: var(--ui-surface-2) !important; }
+:host ::ng-deep .re__surface .re-table--striped tbody tr:nth-child(even) td { background: var(--ui-surface-1) !important; }
+:host ::ng-deep .re__surface .re-table--minimal td { border-left: 0 !important; border-right: 0 !important; }
+:host ::ng-deep .re__surface .re-table--borderless td { border-color: transparent !important; }
+/* Per-cell selection highlight (set by the table toolbar in phase 2). */
+:host ::ng-deep .re__surface .re-table td.re-cell-sel,
+:host ::ng-deep .re__surface .re-table th.re-cell-sel { box-shadow: inset 0 0 0 2px #32acc1 !important; background: var(--ui-x-eaf7fb) !important; }
+/* Hovered draggable boundary — bold the single edge under the cursor
+   (a column's right edge or a row's bottom edge), full span, so it's
+   clear that border can be dragged to resize. Inset shadow so it
+   shows over the cell's own !important border. */
+:host ::ng-deep .re__surface .re-table td.re-col-edge,
+:host ::ng-deep .re__surface .re-table th.re-col-edge { box-shadow: inset -2px 0 0 0 var(--color-brand-600, #32acc1); }
+:host ::ng-deep .re__surface .re-table td.re-row-edge,
+:host ::ng-deep .re__surface .re-table th.re-row-edge { box-shadow: inset 0 -2px 0 0 var(--color-brand-600, #32acc1); }
+
+/* Custom HTML block — renders raw user HTML; the figure toolbar's
+   HTML/Preview toggle swaps the rendered preview for an editable code
+   textarea (the textarea is transient, stripped from saved HTML). */
+:host ::ng-deep .re__surface .re-embed-figure--html { display: block !important; }
+:host ::ng-deep .re__surface .re-html-render { display: block !important; min-height: 24px !important; }
+:host ::ng-deep .re__surface .re-html-render > * { max-width: 100% !important; }
+:host ::ng-deep .re__surface .re-embed-figure--html.is-html-editing .re-html-render { display: none !important; }
+/* Let a click select the block instead of being swallowed by its
+   content (e.g. an iframe); restored once selected. */
+:host ::ng-deep .re__surface .re-embed-figure--html:not(.is-selected) .re-html-render { pointer-events: none !important; }
+:host ::ng-deep .re__surface .re-html-render:empty::before {
+  content: "Empty HTML block — select it and click “HTML” to add code." !important;
+  color: var(--ui-faint) !important; font-size: 13px !important;
+}
+:host ::ng-deep .re__surface textarea.re-html-code {
+  display: block !important; width: 100% !important; min-height: 160px !important;
+  box-sizing: border-box !important; padding: 12px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size: 13px !important; line-height: 1.5 !important; color: var(--ui-text) !important;
+  background: var(--ui-surface-1) !important; border: 1px solid var(--ui-line) !important; border-radius: 8px !important;
+  resize: vertical !important; white-space: pre !important; tab-size: 2 !important;
+}
+:host ::ng-deep .re__surface textarea.re-html-code:focus {
+  outline: none !important; border-color: #32acc1 !important; box-shadow: 0 0 0 3px rgba(50,172,193,.15) !important;
+}
+
+/* Divider — a clean hairline (replaces the browser's default beveled
+   <hr>). Style / width / alignment come from data-* attrs set by the
+   divider toolbar; plain <hr> (no attrs) falls back to a full-width
+   single line. */
+:host ::ng-deep .re__surface hr {
+  -webkit-appearance: none !important; appearance: none !important;
+  border: 0 !important; border-top: 1px solid var(--ricos-custom-border-color, var(--ui-x-dcdce1)) !important;
+  height: 0 !important; width: 100% !important; margin: 26px auto !important;
+  background: none !important; box-sizing: border-box !important;
+  position: relative !important; cursor: pointer !important;
+}
+/* The line is only ~1px tall, which is almost impossible to click.
+   Expand the hit area ±11px (clicks still target the <hr>, so the
+   toolbar opens) without moving the visible line. */
+:host ::ng-deep .re__surface hr::before {
+  content: "" !important; position: absolute !important;
+  left: 0 !important; right: 0 !important; top: -11px !important; bottom: -11px !important;
+}
+/* Style */
+:host ::ng-deep .re__surface hr[data-divider-style="double"] { border-top-width: 4px !important; border-top-style: double !important; }
+:host ::ng-deep .re__surface hr[data-divider-style="dashed"] { border-top-style: dashed !important; }
+:host ::ng-deep .re__surface hr[data-divider-style="dotted"] { border-top-width: 2px !important; border-top-style: dotted !important; }
+/* Size (width) */
+:host ::ng-deep .re__surface hr[data-divider-size="small"]    { width: 30% !important; }
+:host ::ng-deep .re__surface hr[data-divider-size="standard"] { width: 65% !important; }
+:host ::ng-deep .re__surface hr[data-divider-size="extended"] { width: 100% !important; }
+/* Alignment (visible once narrower than full width) */
+:host ::ng-deep .re__surface hr[data-divider-align="left"]   { margin-left: 0 !important; margin-right: auto !important; }
+:host ::ng-deep .re__surface hr[data-divider-align="center"] { margin-left: auto !important; margin-right: auto !important; }
+:host ::ng-deep .re__surface hr[data-divider-align="right"]  { margin-left: auto !important; margin-right: 0 !important; }
+/* Selected state */
+:host ::ng-deep .re__surface hr.is-selected { outline: 2px solid #32acc1 !important; outline-offset: 6px !important; }
+
+/* Video / iframe block + caption — composer-style "Write a caption"
+   affordance. The caption stays contenteditable inside the
+   editor; the iframe wrapper is non-editable so users can't type
+   on top of the video. Uses margin-block only — the inline
+   margins stay untouched so align rules can set them to auto. */
+:host ::ng-deep .re__surface figure.re-embed-figure {
+  margin-block: 14px !important;
+  /* Default to centered horizontally — without an explicit
+     margin-inline the figure hugs the left edge, contradicting
+     the toolbar's "Align center" indicator. The align rules
+     below override these per user choice. */
+  margin-inline: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  box-sizing: border-box;
+  transition: outline-color 120ms ease;
+  cursor: pointer;
+}
+/* Hover hint — a darker outline so the container box is clearly
+   visible before the user commits to selecting it. Mirrors the
+   the UX where hovering a media block previews its bounds with
+   a near-black ring. */
+:host ::ng-deep .re__surface figure.re-embed-figure:not(.is-selected):hover {
+  outline: 1px solid rgba(15,23,42,.6) !important;
+  outline-offset: 4px !important;
+}
+:host ::ng-deep .re__surface .re-embed-figure .re-embed-video { margin: 0 !important; }
+/* Block iframe / <video> interactions while the figure isn't
+   selected so clicks go to the wrapper (which bubbles to the
+   editor) instead of being swallowed by the embed. Once selected
+   the user can click again to interact with the video controls. */
+:host ::ng-deep .re__surface .re-embed-figure:not(.is-selected) .re-embed-video iframe,
+:host ::ng-deep .re__surface .re-embed-figure:not(.is-selected) .re-embed-video video {
+  pointer-events: none !important;
+}
+:host ::ng-deep .re__surface .re-embed-caption {
+  display: block !important;
+  text-align: center !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  color: var(--ui-text-4) !important;
+  outline: none !important;
+  min-height: 1.6em !important;
+}
+:host ::ng-deep .re__surface .re-embed-caption:empty::before {
+  content: attr(data-placeholder) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 12px !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 999px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-muted) !important;
+  font-size: 12px !important;
+  cursor: text !important;
+  pointer-events: none;
+}
+:host ::ng-deep .re__surface .re-embed-caption:focus:empty::before { opacity: .55 !important; }
+
+/* ── Gallery layouts ──────────────────────────────────────────────
+   The gallery panel writes .re-gallery--<layout> + data-crop +
+   data-ratio + --re-gal-cols / --re-gal-ratio. Each layout below
+   reads those. Defaults (no class) behave like grid. */
+:host ::ng-deep .re__surface .re-gallery { --re-gal-cols: 3; --re-gal-ratio: 1 / 1; --re-gal-gap: 6px; }
+/* Each image lives in a .re-gallery-item container (layout model) —
+   the CONTAINER is the layout unit (gets aspect-ratio / grid-span
+   / flex-basis), the <img> just fills it. This keeps sizing
+   robust regardless of the image's intrinsic dimensions. */
+:host ::ng-deep .re__surface .re-gallery-item {
+  display: block; overflow: hidden; line-height: 0; border-radius: 2px;
+}
+:host ::ng-deep .re__surface .re-gallery-item img {
+  display: block; width: 100% !important; height: 100% !important;
+}
+:host ::ng-deep .re__surface .re-gallery[data-crop="crop"] .re-gallery-item img { object-fit: cover !important; }
+:host ::ng-deep .re__surface .re-gallery[data-crop="fit"]  .re-gallery-item img { object-fit: contain !important; background: var(--ui-surface-2); }
+
+/* All layouts read the spacing var (--re-gal-gap, default 6px). */
+/* Grid — equal cells, fixed aspect-ratio per tile. */
+:host ::ng-deep .re__surface .re-gallery--grid {
+  display: grid !important;
+  grid-template-columns: repeat(var(--re-gal-cols), 1fr) !important;
+  gap: var(--re-gal-gap, 6px) !important;
+}
+:host ::ng-deep .re__surface .re-gallery--grid .re-gallery-item {
+  aspect-ratio: var(--re-gal-ratio) !important;
+}
+
+/* Columns — equal-width, FULL-HEIGHT vertical columns laid side by
+   side, cover-cropped to fill (matches the reference cube-type-fill
+   columns). flex:1 keeps them fitting the gallery width (never
+   overflows sideways); the row's height comes from an aspect-ratio
+   on the container (~the reference 740:500) and align-items:stretch
+   makes every column the same full height. */
+:host ::ng-deep .re__surface .re-gallery--columns {
+  display: flex !important; flex-direction: row !important;
+  align-items: stretch !important;
+  gap: var(--re-gal-gap, 6px) !important;
+  width: 100% !important;
+  /* Fixed-width, full-height columns scrolled horizontally (Wix-style);
+     a static clipped preview in the editor. */
+  height: var(--re-gal-row-h, 420px) !important;
+  overflow: hidden !important;
+}
+:host ::ng-deep .re__surface .re-gallery--columns .re-gallery-item {
+  flex: 0 0 var(--re-gal-col-w, 200px) !important; min-width: 0 !important;
+  height: 100% !important; margin: 0 !important;
+}
+:host ::ng-deep .re__surface .re-gallery--columns .re-gallery-item img {
+  display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+
+/* Collage — Wix-style; the mode is driven by scroll direction + image
+   orientation (matches the website renderer).
+     • vertical scroll (default): fixed-width columns by Column-width,
+       images at natural heights.
+     • horizontal scroll: one full-height row that scrolls sideways. */
+:host ::ng-deep .re__surface .re-gallery--collage {
+  display: block !important; grid-template-columns: none !important;
+  columns: var(--re-gal-col-w, 240px) auto !important;
+  column-gap: var(--re-gal-gap, 6px) !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage .re-gallery-item {
+  break-inside: avoid !important; margin: 0 0 var(--re-gal-gap, 6px) !important;
+  width: 100% !important; height: auto !important; aspect-ratio: auto !important;
+  grid-column: auto !important; grid-row: auto !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage .re-gallery-item img {
+  display: block !important; width: 100% !important; height: auto !important;
+  aspect-ratio: auto !important; object-fit: cover !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage[data-scroll-dir="horizontal"] {
+  display: flex !important; flex-wrap: nowrap !important; columns: auto !important;
+  gap: var(--re-gal-gap, 6px) !important; overflow-x: auto !important;
+  height: var(--re-gal-row-h, 420px) !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage[data-scroll-dir="horizontal"] .re-gallery-item {
+  flex: 0 0 auto !important; height: 100% !important; width: auto !important; margin: 0 !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage[data-scroll-dir="horizontal"] .re-gallery-item img {
+  height: 100% !important; width: auto !important; object-fit: cover !important;
+}
+/* Vertical scroll + horizontal orientation → justified rows. Tile
+   sizes come from layoutGalleryMasonry (!important inline); this just
+   makes the container a wrapping flex row. */
+:host ::ng-deep .re__surface .re-gallery--collage[data-orientation="horizontal"]:not([data-scroll-dir="horizontal"]) {
+  display: flex !important; flex-wrap: wrap !important; columns: auto !important;
+  gap: var(--re-gal-gap, 6px) !important; align-content: flex-start !important;
+}
+:host ::ng-deep .re__surface .re-gallery--collage[data-orientation="horizontal"]:not([data-scroll-dir="horizontal"]) .re-gallery-item img {
+  width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+
+/* Thumbnails — a large "stage" image (the active one) carrying
+   prev/next arrows, with the remaining images shown as a thumbnail
+   strip. This is a static preview in the editor; the active-image
+   navigation is wired up on the live site. The active item carries
+   .is-active and the arrows are injected transiently (applyGalleryNav),
+   so neither leaks into the saved HTML — only data-active persists.
+   Strip side is driven by data-thumb-placement (bottom default /
+   top / left / right). */
+:host ::ng-deep .re__surface .re-gallery--thumbnails {
+  --re-gal-thumb: 120px; /* match the reference thumbnail size */
+  display: flex !important; flex-wrap: wrap !important;
+  gap: var(--re-gal-gap, 6px) !important;
+  position: relative !important;
+}
+:host ::ng-deep .re__surface .re-gallery--thumbnails .re-gallery-item {
+  flex: 0 0 var(--re-gal-thumb, 120px) !important;
+  width: var(--re-gal-thumb, 120px) !important; height: var(--re-gal-thumb, 120px) !important;
+  aspect-ratio: auto !important; order: 2 !important; cursor: pointer !important;
+  opacity: .7 !important; transition: opacity .15s ease !important;
+}
+:host ::ng-deep .re__surface .re-gallery--thumbnails .re-gallery-item:hover { opacity: 1 !important; }
+/* Strip thumbs always crop to a clean square (cover), like the
+   reference — independent of the gallery's Crop/Fit setting. */
+:host ::ng-deep .re__surface .re-gallery--thumbnails .re-gallery-item:not(.is-active) img { object-fit: cover !important; }
+:host ::ng-deep .re__surface .re-gallery--thumbnails .re-gallery-item.is-active {
+  flex: 0 0 100% !important; width: auto !important; height: auto !important;
+  aspect-ratio: 16 / 9 !important; order: 1 !important; cursor: default !important; opacity: 1 !important;
+}
+/* Top placement — strip sits above the stage. */
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="top"] .re-gallery-item { order: 1 !important; }
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="top"] .re-gallery-item.is-active { order: 2 !important; }
+/* Left / right placement — a large stage beside a FIXED-width vertical
+   thumbnail column (square thumbs hug the side), matching the
+   reference side-thumbnail layout. The stage takes the remaining
+   width and spans the column's full height; thumbs auto-flow into the
+   narrow column on the chosen side. */
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="left"],
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="right"] {
+  display: grid !important; align-items: start !important; align-content: start !important;
+}
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="left"]  { grid-template-columns: var(--re-gal-thumb, 72px) 1fr !important; }
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="right"] { grid-template-columns: 1fr var(--re-gal-thumb, 72px) !important; }
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="left"]  .re-gallery-item.is-active { grid-column: 2 !important; grid-row: 1 / 99 !important; width: auto !important; height: auto !important; aspect-ratio: auto !important; align-self: stretch !important; }
+:host ::ng-deep .re__surface .re-gallery--thumbnails[data-thumb-placement="right"] .re-gallery-item.is-active { grid-column: 1 !important; grid-row: 1 / 99 !important; width: auto !important; height: auto !important; aspect-ratio: auto !important; align-self: stretch !important; }
+/* Nav arrows — circular overlay buttons centred on the stage edges
+   (placed via JS in positionGalleryNav); shared by Thumbnails +
+   Slideshow. */
+:host ::ng-deep .re__surface .re-gallery .re-gal-nav {
+  position: absolute !important; z-index: 5 !important;
+  width: 40px !important; height: 40px !important; padding: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  border: none !important; border-radius: 999px !important;
+  background: var(--ui-surface) !important; color: var(--ui-t-1a1a1a) !important;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .25) !important;
+  cursor: pointer !important; transform: translateY(-50%) !important;
+  transition: background .15s ease, box-shadow .15s ease !important; -webkit-user-select: none !important; user-select: none !important;
+}
+:host ::ng-deep .re__surface .re-gallery .re-gal-nav:hover { background: var(--ui-surface) !important; box-shadow: 0 2px 8px rgba(0, 0, 0, .3) !important; }
+
+/* Masonry — layout model. Horizontal orientation (default) = justified
+   rows: every tile is --re-gal-row-h tall and grows to fill the
+   row width, cropping via object-fit:cover. Vertical orientation =
+   Pinterest columns (natural heights). */
+:host ::ng-deep .re__surface .re-gallery--masonry {
+  display: flex !important; flex-wrap: wrap !important;
+  gap: var(--re-gal-gap, 6px) !important; align-content: flex-start !important;
+}
+:host ::ng-deep .re__surface .re-gallery--masonry .re-gallery-item {
+  /* JS (layoutGalleryMasonry) sets per-tile width/height/flex for the
+     justified rows — don't override them with !important here. */
+  margin: 0 !important; overflow: hidden;
+}
+:host ::ng-deep .re__surface .re-gallery--masonry .re-gallery-item img {
+  height: 100% !important; width: 100% !important; object-fit: cover !important;
+}
+/* Vertical orientation → fixed-column masonry. The slider now drives
+   each column-cell's HEIGHT ("Column height"), with a fixed number of
+   columns; images crop to fill via object-fit:cover. */
+:host ::ng-deep .re__surface .re-gallery--masonry[data-orientation="vertical"] {
+  display: block !important;
+  column-count: var(--re-gal-cols, 3) !important;
+  column-gap: var(--re-gal-gap, 6px) !important;
+}
+:host ::ng-deep .re__surface .re-gallery--masonry[data-orientation="vertical"] .re-gallery-item {
+  /* Natural heights → true Pinterest columns, matching the website
+     (varied heights), not fixed-height cells. */
+  height: auto !important; margin: 0 0 var(--re-gal-gap, 6px) !important; break-inside: avoid !important;
+}
+:host ::ng-deep .re__surface .re-gallery--masonry[data-orientation="vertical"] .re-gallery-item img {
+  height: auto !important; aspect-ratio: auto !important; width: 100% !important; object-fit: cover !important;
+}
+
+/* Panorama — full-width images stacked vertically (Wix-style). */
+:host ::ng-deep .re__surface .re-gallery--panorama {
+  display: flex !important; flex-direction: column !important; gap: var(--re-gal-gap, 6px) !important;
+}
+:host ::ng-deep .re__surface .re-gallery--panorama .re-gallery-item {
+  width: 100% !important; height: auto !important; aspect-ratio: auto !important; flex: 0 0 auto !important;
+}
+:host ::ng-deep .re__surface .re-gallery--panorama .re-gallery-item img {
+  width: 100% !important; height: auto !important; aspect-ratio: auto !important; object-fit: cover !important;
+}
+
+/* Carousel (internal id "slider") — a horizontal row of tiles with
+   prev/next arrows. A static preview in the editor: the row is
+   clipped (overflow:hidden) rather than scrollable so the overlaid
+   arrows stay put; paging is wired up on the live site. Arrows +
+   any transient state are added by applyGalleryNav. */
+:host ::ng-deep .re__surface .re-gallery--slider {
+  display: flex !important; gap: var(--re-gal-gap, 6px) !important;
+  overflow: hidden !important; position: relative !important;
+}
+:host ::ng-deep .re__surface .re-gallery--slider .re-gallery-item {
+  flex: 0 0 calc((100% - (var(--re-gal-cols) - 1) * var(--re-gal-gap, 6px)) / var(--re-gal-cols)) !important;
+  aspect-ratio: var(--re-gal-ratio) !important;
+}
+
+/* Slideshow — one full-width image per view, fills the viewport
+   at the chosen ratio, horizontal snap, scrollbar hidden (swipe /
+   trackpad to advance). */
+/* Slideshow — one full-bleed image (the active stage) with prev/next
+   arrows and no thumbnail strip (matches the reference slideshow:
+   galleryThumbnailsAlignment:none). A static preview in the editor;
+   paging is wired up on the live site. The arrows + .is-active are
+   injected/derived transiently by applyGalleryNav. */
+:host ::ng-deep .re__surface .re-gallery--slideshow {
+  display: block !important; position: relative !important; border-radius: 4px;
+}
+:host ::ng-deep .re__surface .re-gallery--slideshow .re-gallery-item { display: none !important; }
+:host ::ng-deep .re__surface .re-gallery--slideshow .re-gallery-item.is-active {
+  display: block !important; width: 100% !important; aspect-ratio: var(--re-gal-ratio) !important;
+}
+/* Gallery panel — same fixed-panel chrome, sized for the tabs. */
+:host ::ng-deep .re__figPanel--gallery { width: 320px; }
+/* AI panel brings its own chrome (border/shadow), so the wrapper is a
+   bare positioned container. */
+:host ::ng-deep .re__figPanel--ai {
+  width: auto !important; background: transparent !important; border: none !important;
+  box-shadow: none !important; padding: 0 !important; overflow: visible !important;
+}
+
+/* .re-btn-block — picks up inline styles set by insertButton()
+   (background-color, color, padding, border-radius, font-size).
+   The class only contributes layout (inline-block, margin,
+   font-weight, no underline) so the Button settings panel can
+   freely override colour / radius / padding via element.style.* */
+:host ::ng-deep .re__surface .re-btn-block {
+  display: inline-block;
+  margin: 8px 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+:host ::ng-deep .re__surface .re-html-raw {
+  display: block !important;
+  margin: 8px 0 !important;
+  padding: 10px 12px !important;
+  background: repeating-linear-gradient(45deg,var(--ui-surface-1),var(--ui-surface-1) 6px,var(--ui-surface) 6px,var(--ui-surface) 12px) !important;
+  border: 1px dashed var(--ui-line-strong) !important;
+  border-radius: 8px !important;
+  font-family: ui-monospace, monospace !important;
+  font-size: 12px !important;
+  color: var(--ui-text-4) !important;
+  white-space: pre-wrap !important;
+}
+:host ::ng-deep .re__surface table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  margin: 10px 0 !important;
+}
+:host ::ng-deep .re__surface table td,
+:host ::ng-deep .re__surface table th {
+  border: 1px solid var(--ui-line) !important;
+  padding: 6px 10px !important;
+  min-width: 60px !important;
+}
+:host ::ng-deep .re__surface table th {
+  background: var(--ui-surface-2) !important;
+  font-weight: 600 !important;
+}

@@ -1,0 +1,92 @@
+
+    <app-modal-header [title]="title()" [subtitle]="subtitle()"/>
+
+    <div class="tf">
+      <app-blog-language-tabs
+        [activeLangs]="activeLangs()"
+        [addableLangs]="addableLangs()"
+        [active]="active()"
+        [defaultLang]="defaultLang()"
+        [completion]="completion()"
+        [showDefaultPicker]="false"
+        [showDefaultBadge]="true"
+        [canRemove]="true"
+        (activeChange)="active.set($event)"
+        (addLang)="addLang($event)"
+        (removeLang)="removeLang($event)"/>
+
+      <div class="tf__grid" [dir]="isRtl(active()) ? 'rtl' : 'ltr'">
+        <label class="tf__field">
+          <span class="tf__label">{{ 'BLOG.TAXONOMIES.NAME' | translate }} <span class="req">*</span></span>
+          <input class="tf__input"
+                 [(ngModel)]="nameDraft"
+                 (ngModelChange)="onNameChange($event)"
+                 [placeholder]="'BLOG.TAXONOMIES.NAME' | translate"/>
+        </label>
+
+        <label class="tf__field">
+          <span class="tf__label">{{ 'BLOG.TAXONOMIES.SLUG' | translate }}</span>
+          <input class="tf__input tf__input--mono"
+                 [(ngModel)]="slugDraft"
+                 (ngModelChange)="onSlugChange($event)"/>
+        </label>
+
+        @if (taxonomyType !== 'tag') {
+          <label class="tf__field tf__field--full">
+            <span class="tf__label">{{ 'BLOG.TAXONOMIES.DESCRIPTION' | translate }}</span>
+            <textarea class="tf__input tf__textarea"
+                      rows="2"
+                      [(ngModel)]="descriptionDraft"
+                      (ngModelChange)="setLocaleField('description', $event)"></textarea>
+          </label>
+
+          <label class="tf__field">
+            <span class="tf__label">{{ 'BLOG.TAXONOMIES.SEO_TITLE' | translate }}</span>
+            <input class="tf__input"
+                   [(ngModel)]="seoTitleDraft"
+                   (ngModelChange)="setLocaleField('seoTitle', $event)"/>
+          </label>
+
+          <label class="tf__field">
+            <span class="tf__label">{{ 'BLOG.TAXONOMIES.SEO_DESCRIPTION' | translate }}</span>
+            <input class="tf__input"
+                   [(ngModel)]="seoDescriptionDraft"
+                   (ngModelChange)="setLocaleField('seoDescription', $event)"/>
+          </label>
+        }
+      </div>
+
+      @if (taxonomyType !== 'tag') {
+        <div class="tf__shared">
+          <label class="tf__field">
+            <span class="tf__label">{{ 'BLOG.TAXONOMIES.IMAGE_URL' | translate }}</span>
+            <div class="tf__imageRow">
+              <input class="tf__input"
+                     [(ngModel)]="imageUrl"
+                     placeholder="https://…"/>
+              <button type="button" class="tf-btn" (click)="filePicker.click()">
+                {{ 'BLOG.TAXONOMIES.UPLOAD' | translate }}
+              </button>
+              <input #filePicker type="file" accept="image/*" hidden (change)="onUpload($any($event.target).files)"/>
+            </div>
+            @if (imageUrl()) { <img class="tf__imagePreview" [src]="imageUrl()" alt=""/> }
+          </label>
+
+          <label class="tf__field tf__field--narrow">
+            <span class="tf__label">{{ 'BLOG.TAXONOMIES.ORDER' | translate }}</span>
+            <input type="number" class="tf__input" [(ngModel)]="order"/>
+          </label>
+        </div>
+      }
+    </div>
+
+    <app-modal-footer>
+      <button type="button" class="tf-btn tf-btn--ghost" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button type="button" class="tf-btn tf-btn--primary"
+              [disabled]="!canSave() || saving()"
+              (click)="save()">
+        @if (saving()) { … }
+        {{ 'COMMON.SAVE' | translate }}
+      </button>
+    </app-modal-footer>
+  

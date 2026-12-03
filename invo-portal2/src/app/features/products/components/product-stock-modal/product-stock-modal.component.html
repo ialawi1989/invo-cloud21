@@ -1,0 +1,76 @@
+<app-modal-header
+  [title]="data.productName ? (data.productName + ' — Stock') : 'Stock breakdown'" />
+
+<div class="body">
+  @if (loading()) {
+    <div class="state">Loading…</div>
+  } @else if (error()) {
+    <div class="state state--error">{{ error() }}</div>
+  } @else if (rows().length === 0) {
+    <div class="state">No availability data.</div>
+  } @else {
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="start">Branch</th>
+            <th class="end qty-col">On hand</th>
+            @if (canViewStockValue) {
+              <th class="end">Stock value</th>
+            }
+            @if (isKit) {
+              <th class="end action-col">Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.branchId || row.id || row.branch) {
+            <tr>
+              <td>
+                <span class="branch">{{ row.branch }}</span>
+              </td>
+              <td class="end qty-col">
+                <span class="qty-pill"
+                  [class.qty-pill--zero]="!row.onHand">{{ row.onHand | mynumber }}</span>
+              </td>
+              @if (canViewStockValue) {
+                <td class="end mono">{{ row.stockValue | mycurrency }}</td>
+              }
+              @if (isKit) {
+                <td class="end actions action-col">
+                  <button type="button" class="btn-small btn-small--success" (click)="askBuild(row)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Build
+                  </button>
+                  <button type="button" class="btn-small btn-small--danger"
+                    [disabled]="!row.onHand"
+                    (click)="askBreak(row)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12">
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Break
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th class="start">Total</th>
+            <th class="end qty-col">
+              <span class="qty-pill qty-pill--total">{{ totalOnHand() | mynumber }}</span>
+            </th>
+            @if (canViewStockValue) {
+              <th class="end mono">{{ totalStockValue() | mycurrency:{ exact: showExact() } }} <app-exact-toggle [on]="showExact()" (toggle)="showExact.set(!showExact())"/></th>
+            }
+            @if (isKit) { <th class="end action-col"></th> }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+</div>

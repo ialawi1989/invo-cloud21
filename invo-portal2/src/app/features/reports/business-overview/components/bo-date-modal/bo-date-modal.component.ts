@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { DatePreset, DateRange } from '@shared/components/datepicker/date-picker.types';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef } from '@shared/modal/modal.service';
+import { DatePreset, DateRange } from '@shared/components/datepicker/models/date-picker.types';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
 import { toIso } from '../../../utils/report-period.util';
 
 export interface BoDateModalData {
@@ -26,7 +26,8 @@ export interface BoDateModalResult { asOf: boolean; from: string; to: string; }
   standalone: true,
   imports: [TranslateModule, DatePickerComponent],
   templateUrl: './bo-date-modal.component.html',
-  styles: [`:host { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }`],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './bo-date-modal.component.scss',
 })
 export class BoDateModalComponent {
   private ref = inject(MODAL_REF) as ModalRef<BoDateModalResult | undefined>;

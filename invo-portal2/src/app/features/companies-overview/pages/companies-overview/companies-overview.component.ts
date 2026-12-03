@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,11 +10,11 @@ import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 
-import { ReportCrumb, ReportPageShellComponent } from '../../../reports/components/report-page-shell/report-page-shell.component';
-import { ReportFilterBarComponent } from '../../../reports/components/report-filter-bar/report-filter-bar.component';
-import { ReportKpiRowComponent } from '../../../reports/components/report-kpi-row/report-kpi-row.component';
-import { ReportSkeletonComponent } from '../../../reports/components/report-skeleton/report-skeleton.component';
-import { ReportExportButtonComponent } from '../../../reports/components/report-export-button/report-export-button.component';
+import { ReportCrumb, ReportPageShellComponent } from '../../../../shared/components/report-page-shell/report-page-shell.component';
+import { ReportFilterBarComponent } from '../../../../shared/components/report-filter-bar/report-filter-bar.component';
+import { ReportKpiRowComponent } from '../../../../shared/components/report-kpi-row/report-kpi-row.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
+import { ReportExportButtonComponent } from '../../../../shared/components/report-export-button/report-export-button.component';
 import { ReportFilterState, ReportKpi } from '../../../reports/models/report.model';
 import { resolvePreset } from '../../../reports/utils/report-period.util';
 import {
@@ -49,6 +49,7 @@ const titleCase = (s: string): string =>
     ReportPageShellComponent, ReportFilterBarComponent, ReportKpiRowComponent, ReportSkeletonComponent, ReportExportButtonComponent,
   ],
   templateUrl: './companies-overview.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './companies-overview.component.scss',
 })
 export class CompaniesOverviewComponent implements OnInit {

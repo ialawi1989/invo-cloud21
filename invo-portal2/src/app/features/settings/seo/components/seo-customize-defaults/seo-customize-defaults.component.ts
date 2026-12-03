@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,

@@ -5,8 +5,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { CustomFieldsService } from '../../services/custom-fields.service';
 import { CustomFieldsManagerComponent } from './custom-fields-manager.component';
 

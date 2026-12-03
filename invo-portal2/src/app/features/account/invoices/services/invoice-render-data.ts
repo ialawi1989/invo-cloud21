@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { Invoice, InvoiceLine } from '../../models/invoice.model';
 import { CustomerAddress } from '../../customers/models/customer.model';
 

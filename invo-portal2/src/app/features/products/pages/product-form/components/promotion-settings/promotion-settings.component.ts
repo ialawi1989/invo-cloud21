@@ -17,8 +17,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { DaySpan, TranslatedString } from '@features/promotions/models/common.model';
-import { DaySpanControlComponent } from '@features/promotions/components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '@features/promotions/components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '@features/../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '@features/../shared/components/translated-string-input/translated-string-input.component';
 
 import { FieldTemplate } from '../../../../models/product-fields/field-template';
 import {

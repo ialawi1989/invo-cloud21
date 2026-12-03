@@ -1,0 +1,21 @@
+
+    <app-modal-header [title]="'APPOINTMENTS.FORM.CANCEL_REASON_TITLE' | translate" />
+
+    <div class="body">
+      <label>{{ 'APPOINTMENTS.FORM.CANCEL_REASON_LABEL' | translate }}</label>
+      <textarea
+        rows="3"
+        [(ngModel)]="reason"
+        [placeholder]="'APPOINTMENTS.FORM.CANCEL_REASON_PLACEHOLDER' | translate"
+      ></textarea>
+    </div>
+
+    <app-modal-footer>
+      <button class="btn-cancel" (click)="ref.close({ confirmed: false })">
+        {{ 'APPOINTMENTS.FORM.KEEP' | translate }}
+      </button>
+      <button class="btn-confirm" (click)="ref.close({ confirmed: true, reason: reason() })">
+        {{ 'APPOINTMENTS.FORM.CONFIRM_CANCEL' | translate }}
+      </button>
+    </app-modal-footer>
+  

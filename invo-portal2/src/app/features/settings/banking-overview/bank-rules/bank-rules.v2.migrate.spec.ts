@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { EXPORT_FORMAT, applyImport, exportRules, parseImport } from './bank-rules.io';
-import { findRule } from './bank-rules.match';
-import { upgradeRuleV1 } from './bank-rules.migrate';
-import { BankRulesStore, RulesScope } from './bank-rules.store';
-import { sanitiseRule } from './bank-rules.validate';
-import { MemoryStorage, NOW, mkRule, rawRule, resetIds, testId } from './bank-rules.test-utils';
+import { EXPORT_FORMAT, applyImport, exportRules, parseImport } from './utils/bank-rules.io';
+import { findRule } from './utils/bank-rules.match';
+import { upgradeRuleV1 } from './utils/bank-rules.migrate';
+import { BankRulesStore, RulesScope } from './utils/bank-rules.store';
+import { sanitiseRule } from './utils/bank-rules.validate';
+import { MemoryStorage, NOW, mkRule, rawRule, resetIds, testId } from './utils/bank-rules.test-utils';
 
 const KEY1 = 'invo:bank-rules:v1:co-1:emp-1:acc-1';
 const KEY2 = 'invo:bank-rules:v2:co-1:emp-1:acc-1';

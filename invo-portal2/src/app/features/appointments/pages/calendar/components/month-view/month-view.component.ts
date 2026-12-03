@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { buildCalendarGrid, isSameDay, isSameMonth } from '@shared/components/datepicker/date-utils';
+import { buildCalendarGrid, isSameDay, isSameMonth } from '@shared/components/datepicker/utils/date-utils';
 import { AppointmentTask } from '../../../../models/appointment.types';
 
 /** Month view — a plain 6×7 grid of day cells with an appointment-count badge. Click a day to open the agenda drawer. */

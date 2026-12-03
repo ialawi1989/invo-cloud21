@@ -5,11 +5,11 @@ import { HttpClient } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { OnDemandCount } from '@shared/components/list-page/utils/on-demand-count';
 import { pageInfoFromResponse, resolvePage } from '@shared/components/list-page/utils/page-info';
 

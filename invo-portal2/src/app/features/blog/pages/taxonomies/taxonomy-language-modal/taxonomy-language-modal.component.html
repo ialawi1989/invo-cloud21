@@ -1,0 +1,24 @@
+<app-modal-header
+  [title]="(data.kind === 'category' ? 'BLOG.TAXONOMIES.NEW_CATEGORY' : 'BLOG.TAXONOMIES.NEW_TAG') | translate" />
+
+<div class="tlm__body">
+  <p class="tlm__hint">
+    {{ (data.kind === 'category' ? 'BLOG.TAXONOMIES.PICK_LANG_CATEGORY' : 'BLOG.TAXONOMIES.PICK_LANG_TAG') | translate }}
+  </p>
+  @for (l of data.languages; track l.code) {
+    <label class="tlm__opt" [class.is-on]="lang() === l.code">
+      <input type="radio" name="tlmLang" [value]="l.code" [ngModel]="lang()" (ngModelChange)="lang.set(l.code)"/>
+      <span class="tlm__flag">{{ l.flag }}</span>
+      <span class="tlm__name">{{ l.label }}</span>
+    </label>
+  }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="tlm__add" (click)="addLanguage()">{{ 'BLOG.TAXONOMIES.ADD_LANGUAGE' | translate }}</button>
+  <span class="tlm__spacer"></span>
+  <button type="button" class="tlm__btn tlm__btn--ghost" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="tlm__btn tlm__btn--primary" [disabled]="!lang()" (click)="ref.close(lang())">
+    {{ (data.kind === 'category' ? 'BLOG.TAXONOMIES.NEW_CATEGORY' : 'BLOG.TAXONOMIES.NEW_TAG') | translate }}
+  </button>
+</app-modal-footer>

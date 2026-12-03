@@ -1,0 +1,7 @@
+:host ::ng-deep .hashtag {
+  color: var(--ui-brand-t600);
+  font-weight: 500;
+  text-decoration: none;
+  transition: text-decoration 100ms ease;
+}
+:host ::ng-deep .hashtag:hover { text-decoration: underline; }

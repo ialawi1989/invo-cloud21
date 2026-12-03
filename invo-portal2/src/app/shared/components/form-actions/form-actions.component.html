@@ -1,0 +1,54 @@
+<!-- One <ng-content> per selector (Angular projects into the first only), each in a template that the active layout renders. -->
+<ng-template #tExtra><ng-content select="[formActionExtra]"/></ng-template>
+<ng-template #tSecondary><ng-content select="[formActionSecondary]"/></ng-template>
+<ng-template #tOverflow><ng-content select="[formActionOverflow]"/></ng-template>
+<ng-template #tSplit><ng-content select="[formActionSplit]"/></ng-template>
+<ng-template #tPrimary><ng-content select="[formActionPrimary]"/></ng-template>
+<ng-template #tDefault><ng-content/></ng-template>
+
+@if (phone()) {
+  <div class="fm" role="group" #bar>
+    @if (hasMenu()) {
+      <div class="fm__more">
+        <button type="button" class="fm__more-btn" #moreBtn aria-haspopup="menu"
+                [attr.aria-expanded]="open()" [attr.aria-label]="'COMMON.MORE_ACTIONS' | translate"
+                (click)="toggle()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>
+          </svg>
+        </button>
+        <div class="fm__menu" role="menu" [hidden]="!open()" (click)="close(true)" (keydown)="onMenuKey($event)">
+          <ng-container *ngTemplateOutlet="tExtra"/>
+          <ng-container *ngTemplateOutlet="tDefault"/>
+          <ng-container *ngTemplateOutlet="tOverflow"/>
+          @if (hasPrimary()) { <ng-container *ngTemplateOutlet="tSecondary"/> }
+        </div>
+      </div>
+    }
+    @if (!hasPrimary()) { <ng-container *ngTemplateOutlet="tSecondary"/> }
+    <ng-container *ngTemplateOutlet="tSplit"/>
+    <ng-container *ngTemplateOutlet="tPrimary"/>
+  </div>
+} @else {
+  <div class="fa" role="group">
+    <ng-container *ngTemplateOutlet="tExtra"/>
+    <ng-container *ngTemplateOutlet="tSecondary"/>
+    @if (hasOverflow()) {
+      <div class="fa__more">
+        <button type="button" class="fa-btn fa-btn--secondary fa__more-btn" aria-haspopup="menu"
+                [attr.aria-expanded]="open()" [attr.aria-label]="'COMMON.MORE_ACTIONS' | translate"
+                (click)="toggle()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </button>
+        <div class="fa__menu" role="menu" [hidden]="!open()" (click)="close()">
+          <ng-container *ngTemplateOutlet="tOverflow"/>
+        </div>
+      </div>
+    }
+    <ng-container *ngTemplateOutlet="tSplit"/>
+    <ng-container *ngTemplateOutlet="tPrimary"/>
+    <ng-container *ngTemplateOutlet="tDefault"/>
+  </div>
+}

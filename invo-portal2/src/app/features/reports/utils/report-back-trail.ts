@@ -1,7 +1,7 @@
 import { DestroyRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { COMPARISON_REPORTS } from '../comparison/comparison-reports';
-import { FLAT_REPORTS } from '../flat/flat-reports';
+import { COMPARISON_REPORTS } from '../comparison/utils/comparison-reports';
+import { FLAT_REPORTS } from '../flat/utils/flat-reports';
 import { SUB_REPORTS } from '../models/report-catalog';
 
 const path = (url: string) => url.split('?')[0].split('#')[0];

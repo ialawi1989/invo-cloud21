@@ -1,0 +1,4 @@
+:host { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
+.opt { transition: border-color .15s, background .15s, box-shadow .15s; }
+.opt[aria-checked='true'] { border-color: var(--color-brand-500, #32acc1); background: rgba(50, 172, 193, .06); box-shadow: 0 0 0 3px rgba(50, 172, 193, .12); }
+.opt[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }

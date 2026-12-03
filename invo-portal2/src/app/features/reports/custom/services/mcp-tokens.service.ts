@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiService } from '@core/http/api.service';
-import { AuthService } from '@core/auth/auth.service';
+import { ApiService } from '@core/http/services/api.service';
+import { AuthService } from '@core/auth/services/auth.service';
 
 export type McpTokenScope = 'reports:read' | 'reports:write';
 

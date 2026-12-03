@@ -16,7 +16,7 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { AiService } from '@core/ai/ai.service';
+import { AiService } from '@core/ai/services/ai.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import {
   DropdownMenuBtnComponent,

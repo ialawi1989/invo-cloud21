@@ -1,18 +1,18 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
 } from '@shared/modal/demo/confirm-modal.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ReportsFavoritesService } from '../../../services/reports-favorites.service';
 import { ReportEmptyComponent } from '../../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../../components/report-error/report-error.component';
-import { ReportSkeletonComponent } from '../../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../../shared/components/report-skeleton/report-skeleton.component';
 import { CustomReportsService } from '../../services/custom-reports.service';
 import { ReportV2Service } from '../../services/report-v2.service';
 import {
@@ -49,6 +49,7 @@ export interface CustomReportRow {
     ReportSkeletonComponent,
   ],
   templateUrl: './custom-reports-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './custom-reports-list.component.scss',
 })
 export class CustomReportsListComponent implements OnInit {

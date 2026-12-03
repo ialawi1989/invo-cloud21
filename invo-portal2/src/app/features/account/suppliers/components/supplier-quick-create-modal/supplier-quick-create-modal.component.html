@@ -1,0 +1,10 @@
+<app-modal-header [title]="'SUPPLIERS.FORM.NEW_SUPPLIER' | translate"/>
+@if (supplierForm) {
+  <form [formGroup]="supplierForm" class="sqc__body" (keydown.enter)="$event.preventDefault()">
+    <app-supplier-form-details [supplierData]="supplierData" [supplierForm]="supplierForm" formStatus="new"/>
+  </form>
+}
+<app-modal-footer>
+  <button type="button" class="sqc-btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="sqc-btn sqc-btn--primary" [disabled]="!canSave || saving" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+</app-modal-footer>

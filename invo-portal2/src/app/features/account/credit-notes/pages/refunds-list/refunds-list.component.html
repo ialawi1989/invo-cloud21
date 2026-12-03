@@ -1,0 +1,28 @@
+<app-list-page
+  [pageTitle]="'CREDIT_NOTES.REFUNDS.TITLE' | translate"
+  [breadcrumbs]="breadcrumbs"
+  [columns]="columns"
+  [dataSource]="load"
+  [pagination]="paginationConfig"
+  [search]="searchConfig"
+  [sorting]="{ enabled: false }"
+  [filters]="[]"
+  [headerActions]="[]"
+  [bulkActions]="[]"
+  [selectable]="false"
+  [fitContent]="true"
+  [emptyState]="emptyState"
+  (rowClicked)="onRowClick($event)">
+  <ng-template listCellTemplate="refundDate" let-row>{{ row.refundDate | date: 'yyyy-MM-dd' }}</ng-template>
+  <ng-template listCellTemplate="total" let-row><span class="tabular-nums font-semibold">{{ row.total | mycurrency }}</span></ng-template>
+  <ng-template listRowActions let-row>
+    @if (canRefund) {
+      <div class="inline-flex items-center justify-end gap-2" (click)="$event.stopPropagation()">
+        <button type="button" (click)="edit(row)"
+          class="px-3 h-9 inline-flex items-center rounded-full border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50">
+          {{ 'COMMON.EDIT' | translate }}
+        </button>
+      </div>
+    }
+  </ng-template>
+</app-list-page>

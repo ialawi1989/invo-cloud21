@@ -1,13 +1,13 @@
 import '../../account-i18n';
-import { Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SpinnerComponent } from '@shared/components/spinner';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { MediaService } from '../../../settings/media/services/media.service';
 
@@ -43,70 +43,9 @@ const toAttachment = (m: any): DocAttachment => ({
   selector: 'app-doc-attachments',
   standalone: true,
   imports: [CommonModule, TranslateModule, DropdownMenuBtnComponent, SpinnerComponent],
-  template: `
-    <div class="da">
-      <label class="da__label">{{ 'DOC_ATTACH.TITLE' | translate }}</label>
-      <app-dropdown-menu-btn [items]="menu()" [appendToBody]="true" align="start" [disabled]="busy()" triggerClass="da__btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        {{ 'DOC_ATTACH.UPLOAD' | translate }}
-      </app-dropdown-menu-btn>
-      <input #file type="file" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.odt,.ods,.rtf" (change)="fromDesktop(file)"/>
-      <small class="da__hint">{{ 'DOC_ATTACH.LIMIT' | translate: { count: max, size: maxSizeMb } }}</small>
-
-      @if (busy()) {
-        <div class="da__uploading"><app-spinner size="xs" class="text-brand-600"/> {{ 'DOC_ATTACH.UPLOADING' | translate }}</div>
-      }
-
-      @if (items().length) {
-        <ul class="da__list">
-          @for (a of items(); track a.id) {
-            <li>
-              <span class="da__icon" [class]="'da__icon--' + iconKind(a)">
-                @switch (iconKind(a)) {
-                  @case ('image') {
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                  }
-                  @default {
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  }
-                }
-              </span>
-              <div class="da__meta">
-                <div class="da__name" [title]="a.mediaName || a.id">{{ a.mediaName || a.id }}</div>
-                <div class="da__sub">
-                  {{ sizeMb(a) }}MB
-                  <span class="da__actions">
-                    · <a href="javascript:void(0)" [class.da__link--disabled]="busy()" (click)="!busy() && preview(a)">{{ 'DOC_ATTACH.PREVIEW' | translate }}</a>
-                    · <a href="javascript:void(0)" [class.da__link--disabled]="busy()" (click)="!busy() && download(a)">{{ 'DOC_ATTACH.DOWNLOAD' | translate }}</a>
-                  </span>
-                </div>
-              </div>
-              <button type="button" class="da__remove" [disabled]="busy()" (click)="remove(a)" aria-label="remove"><span class="ui-icon ui-icon-x"></span></button>
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  `,
-  styles: [`
-    .da { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-    .da__label { font-size: 13px; color: var(--ui-text-3); }
-    :host ::ng-deep .da__btn { border: 1px dashed var(--ui-line-strong); background: var(--ui-surface); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
-    .da__hint { color: var(--ui-muted); font-size: 12px; }
-    .da__list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
-    .da__list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--ui-surface-1); border-radius: 6px; }
-    .da__icon { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; text-transform: uppercase;
-      &--image { background: #16a34a; } &--pdf { background: #dc2626; } &--word { background: #2563eb; }
-      &--excel { background: #15803d; } &--ppt { background: #ea580c; } &--file { background: #64748b; } }
-    .da__meta { flex: 1; min-width: 0; }
-    .da__name { color: var(--ui-text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .da__sub { color: var(--ui-muted); font-size: 12px; }
-    .da__actions a { color: var(--ui-brand-text); &:hover { text-decoration: underline; } }
-    .da__link--disabled { color: #cbd5e1 !important; pointer-events: none; text-decoration: none !important; }
-    .da__remove { flex: 0 0 auto; border: 0; background: none; color: var(--ui-red-text); cursor: pointer;
-      &:disabled { color: #cbd5e1; cursor: not-allowed; } }
-    .da__uploading { display: flex; align-items: center; gap: 8px; color: var(--ui-brand-text); font-size: 12.5px; font-weight: 500; }
-  `],
+  templateUrl: './doc-attachments.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './doc-attachments.component.scss',
 })
 export class DocAttachmentsComponent {
   private media = inject(MediaService);
@@ -184,7 +123,7 @@ export class DocAttachmentsComponent {
 
   async fromDocuments(): Promise<void> {
     const { MediaPickerModalComponent } =
-      await import('../../../settings/media/components/media-picker/media-picker-modal.component');
+      await import('../../../../shared/components/media-picker/media-picker-modal.component');
     const picked = await this.modal.open<any, any, any>(MediaPickerModalComponent, {
       size: 'xl',
       data: { contentTypes: ['document'], title: this.lang.instant('DOC_ATTACH.FROM_DOCUMENTS'), multiple: true },

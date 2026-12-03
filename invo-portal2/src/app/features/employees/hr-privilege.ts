@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 /**
  * Explicit-grant privilege checks for the HR modules.

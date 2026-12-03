@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { Observable, share } from 'rxjs';
 import { Socket, io } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import {
   RawDeliveryOrderStatusUpdate,
   RawDriverLocationUpdate,

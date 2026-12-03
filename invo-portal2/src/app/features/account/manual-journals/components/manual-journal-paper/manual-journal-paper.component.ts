@@ -1,8 +1,8 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 
 import { Journal, calculateJournalTotals } from '../../services/manual-journals.types';
@@ -17,6 +17,7 @@ import { Journal, calculateJournalTotals } from '../../services/manual-journals.
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe],
   templateUrl: './manual-journal-paper.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manual-journal-paper.component.scss',
 })
 export class ManualJournalPaperComponent {

@@ -1,0 +1,103 @@
+<app-modal-header [title]="'MENU_BUILDER.PICK.TITLE' | translate" [subtitle]="'MENU_BUILDER.PICK.SUB' | translate"/>
+
+<!-- The body is a fixed-height column: a sticky header (search +
+     select-all) at the top, then a scrollable list that loads
+     15 rows at a time as the user scrolls toward the bottom. -->
+<div class="body">
+  <header class="head">
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" [ngModel]="search()" (ngModelChange)="onSearch($event)" [placeholder]="'COMMON.SEARCH' | translate"/>
+    </label>
+
+    @if (!loading() && filtered().length > 0) {
+      <div class="bar">
+        <!-- Tri-state master toggle. Operates on the *currently
+             loaded* rows; flipping it on also activates "sticky"
+             select-all so newly-scrolled rows auto-join (up to cap). -->
+        <button
+          type="button"
+          class="select-all"
+          [class.select-all--locked]="capReached() && !someLoadedSelected()"
+          (click)="toggleAll()"
+          [disabled]="capReached() && !someLoadedSelected()">
+          <span
+            class="select-all__check"
+            [class.select-all__check--on]="allLoadedSelected()"
+            [class.select-all__check--mixed]="someLoadedSelected() && !allLoadedSelected()"
+            aria-hidden="true">
+            @if (allLoadedSelected()) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            } @else if (someLoadedSelected()) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="18" y2="12"/>
+              </svg>
+            }
+          </span>
+          <span class="select-all__label">
+            {{ (allLoadedSelected() ? 'MENU_BUILDER.PICK.DESELECT_ALL' : 'MENU_BUILDER.PICK.SELECT_ALL') | translate }}
+          </span>
+        </button>
+
+        <!-- Counter chip: "X selected · N cells left" so users
+             know the cap before they hit it. -->
+        <span class="counter" [class.counter--full]="capReached()">
+          {{ 'MENU_BUILDER.PICK.COUNTER' | translate: { picked: picked().size, cells: capRemaining() } }}
+        </span>
+      </div>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="loading"><span class="spinner"></span></div>
+  } @else if (filtered().length === 0) {
+    <p class="empty">{{ 'MENU_BUILDER.PICK.EMPTY' | translate }}</p>
+  } @else {
+    <ul class="list" #scrollEl (scroll)="onListScroll($event)">
+      @for (p of loadedRows(); track p.id) {
+        <li
+          class="row"
+          [class.row--on]="picked().has(p.id)"
+          [class.row--locked]="!picked().has(p.id) && capReached()"
+          (click)="toggle(p.id)"
+        >
+          <span class="row__check" [class.row__check--on]="picked().has(p.id)" aria-hidden="true">
+            @if (picked().has(p.id)) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            }
+          </span>
+          @if (p.defaultImage) {
+            <img class="row__img" [src]="p.defaultImage" [alt]="p.name"/>
+          } @else {
+            <span class="row__img row__img--placeholder">{{ p.name.charAt(0) }}</span>
+          }
+          <span class="row__name">{{ p.name }}</span>
+          @if (p.categoryName) {
+            <span class="row__category" [attr.title]="p.categoryName">{{ p.categoryName }}</span>
+          }
+        </li>
+      }
+      <!-- Sentinel row: shown while there are still hidden filtered
+           rows below the loaded slice. -->
+      @if (loadedRows().length < filtered().length) {
+        <li class="more">
+          <span class="spinner"></span>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<app-modal-footer>
+  <span class="count">{{ 'MENU_BUILDER.PICK.SELECTED' | translate: { n: picked().size } }}</span>
+  <button class="btn-cancel" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button class="btn-confirm" [disabled]="picked().size === 0" (click)="confirm()">
+    {{ 'MENU_BUILDER.PICK.CONFIRM' | translate }}
+  </button>
+</app-modal-footer>

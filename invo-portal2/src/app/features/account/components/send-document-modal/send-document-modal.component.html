@@ -1,0 +1,35 @@
+<app-modal-header [title]="'DOC_SEND.TITLE' | translate"/>
+<div class="sd">
+  <label class="sd__label">{{ 'DOC_SEND.EMAILS' | translate }} <small>({{ 'DOC_SEND.EMAIL_HINT' | translate }})</small></label>
+  <app-email-chips #chips [(emails)]="emails" [disabled]="sending()"/>
+  <div class="sd__end">
+    <button type="button" class="sd__btn sd__btn--primary" [disabled]="sending() || !emails().length" (click)="sendEmail()">
+      ✉ {{ 'DOC_SEND.SEND_EMAIL' | translate }}
+    </button>
+  </div>
+
+  @if (data.whatsapp) {
+    <hr class="sd__hr"/>
+    <div class="sd__wa-head">
+      <label class="sd__label">{{ 'DOC_SEND.PHONE' | translate }}</label>
+      @if (checked() && !whatsappEnabled()) {
+        <span class="sd__badge">{{ 'DOC_SEND.NEEDS_SETUP' | translate }}</span>
+        <a href="/plugins" target="_blank" rel="noopener">{{ 'DOC_SEND.CONFIGURE' | translate }}</a>
+      }
+    </div>
+    <div class="sd__phone">
+      <div class="sd__code">
+        <app-search-dropdown [items]="countries()" [displayWith]="codeLabel" [compareWith]="byCode"
+          [value]="selectedCountry()" (valueChange)="onCountry($any($event))" [clearable]="false"
+          [disabled]="sending() || !whatsappEnabled()" [placeholder]="'DOC_SEND.CODE' | translate"/>
+      </div>
+      <input class="sd__input" type="text" placeholder="123456789" [disabled]="sending() || !whatsappEnabled()"
+        [ngModel]="number()" (ngModelChange)="number.set($event)"/>
+    </div>
+    <div class="sd__end">
+      <button type="button" class="sd__btn sd__btn--wa" [disabled]="sending() || !canWhatsapp()" (click)="sendWhatsapp()">
+        {{ 'DOC_SEND.WHATSAPP' | translate }}
+      </button>
+    </div>
+  }
+</div>

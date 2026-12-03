@@ -1,0 +1,17 @@
+<div class="font-style-buttons">
+  <button type="button" class="btn-font-style"
+          [class.active]="bold"
+          (click)="toggleBold()">
+    <strong>B</strong>
+  </button>
+  <button type="button" class="btn-font-style"
+          [class.active]="italic"
+          (click)="toggleItalic()">
+    <em>I</em>
+  </button>
+  <button type="button" class="btn-font-style"
+          [class.active]="underline"
+          (click)="toggleUnderline()">
+    <u>U</u>
+  </button>
+</div>

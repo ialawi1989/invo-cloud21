@@ -1,0 +1,51 @@
+:host { display: inline-flex; position: relative; }
+
+/* One pill: a single border-radius on the container, segments inside it have none. */
+.fs {
+  display: inline-flex; align-items: stretch; box-sizing: border-box; height: 36px; overflow: hidden;
+  border-radius: 8px; background: var(--ui-brand-t700); color: #fff; border: 1px solid var(--ui-brand-t700); /* theme-ok: text on the brand fill */
+}
+:host(.fs--disabled) .fs { opacity: .45; cursor: not-allowed; }
+.fs__label, .fs__chev {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; border: 0; border-radius: 0;
+  background: transparent; color: inherit; font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.fs__label { padding-inline: 16px; }
+.fs__chev { padding-inline: 10px; }
+.fs__label:hover:not(:disabled), .fs__chev:hover:not(:disabled), :host(.fs--open) .fs__chev { background: rgba(0, 0, 0, .1); } /* theme-ok: darkening overlay on the brand fill */
+.fs__label:disabled, .fs__chev:disabled { cursor: not-allowed; }
+/* Same ring on both segments, drawn inside the pill so the rounded clip never cuts it. */
+.fs__label:focus-visible, .fs__chev:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* Divider: 1px, 35% of the text colour, the pill's height minus 8px. */
+.fs__divider { align-self: center; width: 1px; height: calc(100% - 8px); background: color-mix(in srgb, currentColor 35%, transparent); }
+.fs__icon { transition: transform .15s; }
+.fs__icon--up { transform: rotate(180deg); }
+:host(.fs--open) .fs__icon { transform: rotate(180deg); }
+:host(.fs--open) .fs__icon--up { transform: none; }
+
+/* Under the pill, flush with its inline-end edge (logical, so RTL mirrors), at least as wide as it; above it on phones. */
+.fs__menu {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 4px); min-width: 100%; z-index: 60; margin: 0; padding: 6px; list-style: none; box-sizing: border-box; max-width: calc(100vw - 16px);
+  max-height: 60vh; overflow-y: auto; background: var(--ui-surface); color: var(--ui-text);
+  border: 1px solid var(--ui-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .16); /* theme-ok: shadow */
+}
+.fs__menu--up { top: auto; bottom: calc(100% + 8px); }
+.fs__item {
+  display: flex; width: 100%; min-height: 36px; align-items: center; padding: 0 12px; border: 0; border-radius: 6px; background: transparent;
+  color: inherit; font: inherit; font-size: 13.5px; font-weight: 500; text-align: start; white-space: nowrap; cursor: pointer;
+}
+.fs__item:hover:not(:disabled), .fs__item:focus-visible { background: var(--ui-surface-2); outline: none; }
+.fs__item:disabled { opacity: .5; cursor: not-allowed; }
+.fs__item--danger { color: var(--ui-red-text); }
+.fs__sep { height: 1px; margin: 4px 0; background: var(--ui-line); }
+.fs__header { padding: 6px 12px 2px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-muted); }
+
+/* Phone: the pill fills the bottom bar (see app-form-actions); 48px tall, fully rounded. */
+@media (max-width: 639px) {
+  :host { display: flex; flex: 1 1 auto; min-width: 0; }
+  .fs { flex: 1 1 auto; height: 48px; border-radius: 24px; }
+  .fs__label { flex: 1 1 auto; font-size: 16px; font-weight: 600; padding-inline: 20px; }
+  .fs__chev { width: 52px; padding: 0; }
+  .fs__item { min-height: 48px; font-size: 15px; }
+}
+@media print { :host { display: none; } }

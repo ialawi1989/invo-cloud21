@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { FeatureService } from '@core/auth/feature.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { FeatureService } from '@core/auth/services/feature.service';
 
 import { EmployeeService } from '../../../../services/employee.service';
 import { TimeoffFormComponent } from './timeoff-form.component';

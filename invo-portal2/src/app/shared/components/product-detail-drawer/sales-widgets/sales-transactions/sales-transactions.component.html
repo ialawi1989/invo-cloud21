@@ -1,0 +1,87 @@
+<div class="card">
+  <div class="card-head">
+    <span>{{ 'PRODUCTS.SALES.TRANSACTIONS' | translate }}</span>
+
+    <!-- Pager lives in the head so the table body stays uncluttered -->
+    @if (!loading() && page() && page()!.list.length) {
+      <div class="pager">
+        <button type="button" class="btn" [disabled]="pageNum() <= 1" (click)="prev()">
+          {{ 'PRODUCTS.SALES.PREV' | translate }}
+        </button>
+        <span class="pager-num">{{ pageNum() }}</span>
+        <button type="button" class="btn" [disabled]="!page()!.hasNext" (click)="next()">
+          {{ 'PRODUCTS.SALES.NEXT' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="card-body">
+    @if (loading() || !hasLoaded) {
+      @for (i of [1,2,3,4,5]; track i) {
+        <div class="row-skel">
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-10"></div>
+          <div class="skeleton w-10"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+        </div>
+      }
+    } @else if (!page() || !page()!.list.length) {
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.SALES.NO_TRANSACTIONS' | translate }}</p>
+      </div>
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="start">{{ 'PRODUCTS.SALES.DATE'               | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.TRANSACTION_NUMBER' | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.BRANCH'             | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.CUSTOMER'           | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.TYPE'               | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.QTY'                | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.UNIT_PRICE'         | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.SUB_TOTAL'          | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.TAX'                | translate }}</th>
+              <th class="end">{{   'PRODUCTS.SALES.TOTAL'              | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of page()!.list; track $index) {
+              <tr>
+                <td class="mono nowrap">{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="nowrap">
+                  @if (linkFor(row)) {
+                    <a [href]="linkFor(row)" target="_blank" rel="noopener" class="link">
+                      {{ txLabel(row) }}
+                    </a>
+                  } @else {
+                    <span>{{ txLabel(row) }}</span>
+                  }
+                </td>
+                <td>{{ row.branchName }}</td>
+                <td>{{ row.customerName }}</td>
+                <td>{{ row.type }}</td>
+                <td class="end mono">{{ row.qty      | mynumber }}</td>
+                <td class="end mono">{{ row.price    | mynumber }}</td>
+                <td class="end mono">{{ row.subTotal | mynumber }}</td>
+                <td class="end mono">{{ row.taxTotal | mynumber }}</td>
+                <td class="end mono">{{ row.total    | mynumber }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

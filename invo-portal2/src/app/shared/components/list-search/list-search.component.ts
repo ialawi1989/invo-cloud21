@@ -39,86 +39,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <label class="ls-search" [class.ls-search--full]="fullWidth">
-      <button type="button"
-              class="ls-search__btn"
-              (click)="submit()"
-              [attr.aria-label]="searchLabel">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-      </button>
-      <input
-        #inp
-        type="text"
-        [value]="draft()"
-        [placeholder]="placeholder"
-        [attr.aria-label]="placeholder"
-        (input)="onInput($any($event.target).value)"
-        (keydown.enter)="submit(); $event.preventDefault()"
-        (keydown.escape)="onEscape()"/>
-      @if (draft()) {
-        <button type="button"
-                class="ls-search__clear"
-                (click)="onClear(); inp.focus()"
-                [attr.aria-label]="clearLabel">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
-      }
-    </label>
-  `,
-  styles: [`
-    .ls-search {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      max-width: 360px;
-      padding: 7px 10px;
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      border-radius: 8px;
-      color: var(--ui-faint);
-      transition: border-color 120ms ease, box-shadow 120ms ease;
-    }
-    .ls-search--full { max-width: none; width: 100%; }
-    .ls-search:focus-within {
-      border-color: var(--color-brand-500, #32acc1);
-      box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.12);
-    }
-    .ls-search input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      outline: none;
-      font: inherit;
-      font-size: 13px;
-      color: var(--ui-text);
-      background: transparent;
-    }
-    .ls-search input::placeholder { color: var(--ui-faint); }
-    .ls-search__btn,
-    .ls-search__clear {
-      background: transparent;
-      border: none;
-      border-radius: 4px;
-      padding: 2px;
-      color: var(--ui-faint);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ls-search__btn:hover { color: var(--ui-brand-t600); }
-    .ls-search__clear:hover { background: var(--ui-surface-2); color: var(--ui-text-4); }
-  `],
+  templateUrl: './list-search.component.html',
+  styleUrl: './list-search.component.scss',
 })
 export class ListSearchComponent implements OnChanges {
   /** Committed value (the one the parent currently filters by).

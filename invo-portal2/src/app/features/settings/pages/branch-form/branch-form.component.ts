@@ -22,10 +22,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { CompanyService } from '@core/auth/company.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { TimePickerComponent } from '@shared/components/time-picker/time-picker.component';
 
 import {
@@ -51,13 +51,13 @@ import {
   TranslationModalData,
   TranslationLang,
 } from '@shared/components/translation-modal/translation-modal.component';
-import { EntityCustomFieldsComponent } from '../../components/entity-custom-fields/entity-custom-fields.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { EntityCustomFieldsComponent } from '../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { LocationMapComponent } from '../../components/location-map/location-map.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Settings → Branch form (edit only)
  *

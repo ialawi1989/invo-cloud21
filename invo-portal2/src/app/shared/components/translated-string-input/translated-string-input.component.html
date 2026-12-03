@@ -1,0 +1,19 @@
+
+    <div class="tsi">
+      @if (label()) {
+        <div class="tsi__head">
+          <label class="tsi__label">{{ label() | translate }}@if (required()) { <span class="tsi__req">*</span> }</label>
+          <app-translate-link (clicked)="openTranslation()"/>
+        </div>
+      } @else {
+        <div class="tsi__head tsi__head--end"><app-translate-link (clicked)="openTranslation()"/></div>
+      }
+      @if (multiline()) {
+        <textarea class="tsi__input" rows="3" [ngModel]="text()" (ngModelChange)="setText($event)"
+          [placeholder]="placeholder() ? (placeholder() | translate) : ''"></textarea>
+      } @else {
+        <input type="text" class="tsi__input" [ngModel]="text()" (ngModelChange)="setText($event)"
+          [placeholder]="placeholder() ? (placeholder() | translate) : ''"/>
+      }
+    </div>
+  

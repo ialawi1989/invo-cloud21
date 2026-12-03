@@ -18,12 +18,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   TranslationModalComponent,
   TranslationModalData,
@@ -32,7 +32,7 @@ import {
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '../../../media/components/media-picker/media-picker-modal.component';
+} from '../../../../../shared/components/media-picker/media-picker-modal.component';
 import type { Media } from '../../../media/models/media.model';
 
 import {
@@ -55,13 +55,13 @@ import {
   emptyBranchServiceModel,
 } from '../../services/service.types';
 
-import { DineinSettingsComponent }   from './components/dinein-settings.component';
-import { DeliverySettingsComponent } from './components/delivery-settings.component';
-import { PickupSettingsComponent }   from './components/pickup-settings.component';
-import { CarhopSettingsComponent }   from './components/carhop-settings.component';
-import { SalonSettingsComponent }    from './components/salon-settings.component';
-import { CateringSettingsComponent } from './components/catering-settings.component';
-import { RetailSettingsComponent }   from './components/retail-settings.component';
+import { DineinSettingsComponent }   from './components/dinein-settings/dinein-settings.component';
+import { DeliverySettingsComponent } from './components/delivery-settings/delivery-settings.component';
+import { PickupSettingsComponent }   from './components/pickup-settings/pickup-settings.component';
+import { CarhopSettingsComponent }   from './components/carhop-settings/carhop-settings.component';
+import { SalonSettingsComponent }    from './components/salon-settings/salon-settings.component';
+import { CateringSettingsComponent } from './components/catering-settings/catering-settings.component';
+import { RetailSettingsComponent }   from './components/retail-settings/retail-settings.component';
 
 /** Static option list for the Type dropdown — i18n labels resolve in
  *  the template via the `translate` pipe. `<app-search-dropdown>`

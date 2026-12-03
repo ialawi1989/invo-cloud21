@@ -1,1 +1,1 @@
-export { ApiService, type ApiResponse } from './api.service';
+export { ApiService, type ApiResponse } from './services/api.service';

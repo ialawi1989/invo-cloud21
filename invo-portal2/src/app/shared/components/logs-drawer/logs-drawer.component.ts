@@ -14,15 +14,15 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import type { DateRange } from '@shared/components/datepicker/date-picker.types';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef } from '@shared/modal/modal.service';
+import type { DateRange } from '@shared/components/datepicker/models/date-picker.types';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
 import { LogEntry, LogsService } from '@shared/services/logs.service';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 export interface LogsDrawerData {
   /** Entity key(s) the backend logs under, e.g. 'MenuRecipe'. */
   sourceTable: string | string[];

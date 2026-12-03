@@ -1,0 +1,24 @@
+<app-modal-header [title]="'SUPPLIER_CREDITS.FORM.IMPORT_FROM_BILL' | translate"/>
+<div class="cil">
+  <ul class="cil__list">
+    @for (l of data.lines; track $index) {
+      <li class="cil__row" [class.cil__row--off]="locked(l)" (click)="toggle(l)">
+        <input type="checkbox" [checked]="locked(l) || picked().has(l)" [disabled]="locked(l)" (click)="$event.stopPropagation()" (change)="toggle(l)"/>
+        <div class="cil__name">
+          <strong>{{ nameOf(l) }}</strong>
+          @if (l.note && l.selectedItem.name) { <small>{{ l.note }}</small> }
+        </div>
+        <span class="cil__num">{{ 'SUPPLIER_CREDITS.FORM.MAX_QTY' | translate }}: {{ l.maxQty }}</span>
+        <span class="cil__num">{{ l.unitCost | mycurrency }}</span>
+      </li>
+    } @empty {
+      <li class="cil__empty">{{ 'SUPPLIER_CREDITS.FORM.NO_BILL_LINES' | translate }}</li>
+    }
+  </ul>
+</div>
+<app-modal-footer>
+  <button type="button" class="cil__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="cil__btn cil__btn--primary" [disabled]="!count()" (click)="ref.close(chosen())">
+    {{ 'SUPPLIER_CREDITS.FORM.IMPORT' | translate }} ({{ count() }})
+  </button>
+</app-modal-footer>

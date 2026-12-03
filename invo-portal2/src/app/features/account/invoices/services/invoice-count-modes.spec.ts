@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { OnDemandCount } from '@shared/components/list-page/utils/on-demand-count';
 import { pageInfoFromResponse, resolvePage } from '@shared/components/list-page/utils/page-info';
 import { buildInvoiceCountBody, buildInvoiceListBody, InvoiceListInput } from './invoice-list-requests';

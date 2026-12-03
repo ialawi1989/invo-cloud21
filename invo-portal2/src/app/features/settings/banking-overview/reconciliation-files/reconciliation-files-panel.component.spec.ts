@@ -5,12 +5,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ReconciliationFilesPanelComponent } from './reconciliation-files-panel.component';
-import { ReconciliationFilesService } from './reconciliation-files.service';
-import { StoredFile } from './reconciliation-files.types';
-import { UploadQueue } from './upload-queue';
+import { ReconciliationFilesService } from './services/reconciliation-files.service';
+import { StoredFile } from './models/reconciliation-files.types';
+import { UploadQueue } from './utils/upload-queue';
 
 const file = (id: string, kind: 'statement' | 'attachment', fileName: string): StoredFile =>
   ({ id, reconciliationId: 'r1', kind, fileName, contentType: '', sizeBytes: 2048, uploadedAt: null });

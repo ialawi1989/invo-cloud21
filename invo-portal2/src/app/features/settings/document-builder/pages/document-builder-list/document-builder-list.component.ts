@@ -16,11 +16,11 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import { ModalService } from '@shared/modal/services/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import {
   DropdownMenuBtnComponent,
@@ -29,7 +29,7 @@ import {
 
 import { DocumentBuilderService } from '../../services/document-builder.service';
 import { DocumentTemplateSummary, DocumentType, RenderMode } from '../../services/document-template.types';
-import { ModeChooserModalComponent } from './mode-chooser-modal.component';
+import { ModeChooserModalComponent } from './mode-chooser-modal/mode-chooser-modal.component';
 
 const VALID_TYPES = new Set<DocumentType>([
   'invoice', 'estimate', 'credit-note',

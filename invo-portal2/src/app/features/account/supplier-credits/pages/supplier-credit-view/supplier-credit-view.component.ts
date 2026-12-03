@@ -1,18 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import { SupplierCredit, SupplierCreditLine } from '../../../models/supplier-credit.model';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
 import { buildExtraJournals } from '../../../services/doc-journal-extras';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
-import { DocAdditionalDetailsComponent } from '../../../components/doc-additional-details/doc-additional-details.component';
-import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../components/doc-additional-details/doc-additional-details.types';
-import { DocJournalRow } from '../../../components/doc-journal-tab/doc-journal-tab.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import { DocAdditionalDetailsConfig, DocJournalResult } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
+import { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { DocViewAttachmentsComponent } from '../../../components/doc-view-attachments/doc-view-attachments.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { SupplierCreditsService } from '../../services/supplier-credits.service';
@@ -32,7 +32,8 @@ import { PartyPeekChipsComponent } from '../../../components/party-peek-chips/pa
   imports: [PartyPeekChipsComponent, CommonModule, TranslateModule, DocViewShellComponent, DocAdditionalDetailsComponent, DocViewAttachmentsComponent],
   providers: [MycurrencyPipe],
   templateUrl: './supplier-credit-view.component.html',
-  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './supplier-credit-view.component.scss',
 })
 export class SupplierCreditViewComponent extends DocumentViewBase {
   private credits = inject(SupplierCreditsService);

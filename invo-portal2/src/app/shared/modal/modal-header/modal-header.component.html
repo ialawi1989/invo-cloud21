@@ -1,0 +1,16 @@
+<div class="mh">
+  <div class="mh-left">
+    @if (icon) {
+      <div class="mh-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             [innerHTML]="icon"></svg>
+      </div>
+    }
+    <div>
+      <h4 class="mh-title">{{ title }}</h4>
+      @if (subtitle) { <p class="mh-sub">{{ subtitle }}</p> }
+    </div>
+  </div>
+</div>
+<div class="mh-divider"></div>

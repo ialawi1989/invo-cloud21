@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,9 +10,9 @@ import type { CustomerMini } from '@shared/components/customer-picker/customer-p
 import { Invoice } from '../../../models/invoice.model';
 import { DocFormConfig, DocFormService, DocumentFormBase, ymd } from '../../../services/document-form-base';
 import { salesLinesConfig } from '../../../services/sales-lines.config';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { RecurringScheduleCardComponent } from '../../../components/recurring-schedule-card/recurring-schedule-card.component';
 import { DocPartySectionComponent } from '../../../components/doc-party-section/doc-party-section.component';
 import { DocTotalsComponent } from '../../../components/doc-totals/doc-totals.component';
@@ -47,6 +47,7 @@ const HANDOFF_KEY = 'recurringFromInvoice';
     DocLinesTableComponent, DocTotalsComponent, ToggleComponent,
   ],
   templateUrl: './recurring-invoice-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recurring-invoice-form.component.scss',
 })
 export class RecurringInvoiceFormComponent extends DocumentFormBase {

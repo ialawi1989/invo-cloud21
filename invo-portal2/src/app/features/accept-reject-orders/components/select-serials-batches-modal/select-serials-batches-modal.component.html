@@ -1,0 +1,37 @@
+<app-modal-header [title]="'ACCEPT_REJECT_ORDERS.SELECT_TITLE' | translate" [subtitle]="'ACCEPT_REJECT_ORDERS.SELECT_HINT' | translate" />
+
+<div class="body">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>{{ 'ACCEPT_REJECT_ORDERS.PRODUCT' | translate }}</th>
+        <th>{{ 'ACCEPT_REJECT_ORDERS.TYPE' | translate }}</th>
+        <th class="sel">{{ 'ACCEPT_REJECT_ORDERS.SELECTION' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of lines(); track line.lineId) {
+        <tr>
+          <td>{{ line.name }}</td>
+          <td>{{ (line.productType === 'serialized' ? 'ACCEPT_REJECT_ORDERS.SERIALIZED' : 'ACCEPT_REJECT_ORDERS.BATCH') | translate }}</td>
+          <td class="sel">
+            @if (line.productType === 'serialized') {
+              <app-search-dropdown [items]="line.serials" [clearable]="false"
+                [placeholder]="'ACCEPT_REJECT_ORDERS.SELECT_SERIAL' | translate"
+                [ngModel]="line.serial" (ngModelChange)="pick(line, 'serial', $event)" />
+            } @else {
+              <app-search-dropdown [items]="line.batches" [clearable]="false"
+                [placeholder]="'ACCEPT_REJECT_ORDERS.SELECT_BATCH' | translate"
+                [ngModel]="line.batch" (ngModelChange)="pick(line, 'batch', $event)" />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-cancel" (click)="ref.dismiss()">{{ 'ACCEPT_REJECT_ORDERS.CANCEL' | translate }}</button>
+  <button type="button" class="btn-confirm" [disabled]="!ready()" (click)="done()">{{ 'ACCEPT_REJECT_ORDERS.ACCEPT' | translate }}</button>
+</app-modal-footer>

@@ -1,0 +1,25 @@
+@if (show()) {
+  <div
+    [class]="
+      (fullScreen() ? 'fixed inset-0 z-[9999]' : 'absolute inset-0 z-50') +
+      ' flex flex-col items-center justify-center gap-3 ' +
+      (transparent() ? 'bg-white/40' : 'bg-white/70') +
+      ' backdrop-blur-[1px] animate-fade-in ' +
+      (dismissOnClick() ? 'cursor-pointer' : 'cursor-wait')
+    "
+    role="status"
+    [attr.aria-label]="message() ?? 'Loading'"
+    (click)="onBackdropClick($event)">
+
+    <!--
+      Inner wrapper stops click propagation so clicking the spinner
+      itself never triggers dismiss — only the backdrop does.
+    -->
+    <div class="flex flex-col items-center gap-3 cursor-default" (click)="$event.stopPropagation()">
+      <app-spinner [size]="spinnerSize()" class="text-brand-600" />
+      @if (message()) {
+        <p class="text-sm font-medium text-slate-700">{{ message() }}</p>
+      }
+    </div>
+  </div>
+}

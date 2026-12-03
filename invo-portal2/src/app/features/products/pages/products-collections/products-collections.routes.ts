@@ -25,7 +25,7 @@ export const PRODUCTS_COLLECTIONS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     data: { permissionPath: 'productsCollectionsSecurity.actions.view' },
     loadComponent: () =>
-      import('./products-collections-list.component').then(m => m.ProductsCollectionsListComponent),
+      import('./products-collections-list/products-collections-list.component').then(m => m.ProductsCollectionsListComponent),
   },
   {
     // `new` creates, any other :id edits. `add` is the Add/Edit privilege in
@@ -35,6 +35,6 @@ export const PRODUCTS_COLLECTIONS_ROUTES: Routes = [
     canDeactivate: [unsavedChangesGuard],
     data: { permissionPath: 'productsCollectionsSecurity.actions.add.access' },
     loadComponent: () =>
-      import('./products-collections-form.component').then(m => m.ProductsCollectionsFormComponent),
+      import('./products-collections-form/products-collections-form.component').then(m => m.ProductsCollectionsFormComponent),
   },
 ];

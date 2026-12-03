@@ -1,5 +1,12 @@
 # invo-portal2 - project notes
 
+## Folder structure
+
+- **Separate files for every component.** `.ts`, `.html` and `.scss` each; no inline `template:` or `styles:`. One component per `.ts` file.
+- **One folder per component**, named after it. Do not put two components in the same folder.
+- **Shared components go in `src/app/shared/components/<name>/`** as soon as a second feature uses them. Feature-only ones stay in `features/<feature>/components/<name>/`, routed pages in `features/<feature>/pages/<name>/`.
+- **Helper files do not sit beside components.** Put them in `services/`, `models/`, `utils/`, `guards/`, `pipes/` or `directives/`.
+
 ## UI style
 
 - **No coloured accent line on the edge of a card.** Do not add a thick left (or right) border, or a `::before` / `border-inline-start` stripe, to mark a card's status or type (e.g. the amber bar on the notification cards). Show status with a badge, an icon or text instead. Cards keep a plain 1px neutral border.

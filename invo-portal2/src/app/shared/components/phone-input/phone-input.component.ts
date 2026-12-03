@@ -40,39 +40,8 @@ interface DialOption { value: string; label: string; names: string[] }
   imports: [FormsModule, SearchDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PhoneInputComponent), multi: true }],
-  template: `
-    <div class="pi" [class.pi--disabled]="disabled()">
-      <app-search-dropdown class="pi__code"
-        [loadFn]="loadCodes"
-        [pageSize]="500"
-        [displayWith]="display"
-        [compareWith]="compare"
-        [clearable]="false"
-        [searchable]="true"
-        [disabled]="disabled()"
-        [placeholder]="codePlaceholder()"
-        [value]="selectedOption()"
-        (valueChange)="onCodePicked($any($event))"/>
-      <input type="tel" class="pi__number"
-        [attr.id]="inputId() || null"
-        aria-label="Phone number"
-        [placeholder]="placeholder()"
-        [disabled]="disabled()"
-        [ngModel]="number()"
-        (ngModelChange)="onNumberChange($event)"
-        (blur)="onBlur()"/>
-    </div>
-  `,
-  styles: [`
-    .pi { display: flex; gap: 8px; align-items: stretch; }
-    .pi__code { width: 130px; flex: 0 0 auto; }
-    .pi__number {
-      flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--ui-line-strong); border-radius: 8px;
-      font-size: 13.5px; color: var(--ui-text); font-family: inherit;
-    }
-    .pi__number:focus { outline: none; border-color: #2691a4; box-shadow: 0 0 0 3px rgba(38,145,164,.12); }
-    .pi--disabled .pi__number { background: var(--ui-surface-1); color: var(--ui-faint); }
-  `],
+  templateUrl: './phone-input.component.html',
+  styleUrl: './phone-input.component.scss',
 })
 export class PhoneInputComponent implements ControlValueAccessor, OnInit, OnChanges {
   private countries = inject(CountriesService);

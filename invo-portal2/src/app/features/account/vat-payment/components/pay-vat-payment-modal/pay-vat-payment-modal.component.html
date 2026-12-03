@@ -1,0 +1,35 @@
+<app-modal-header [title]="'VAT_PAYMENT.PAY.TITLE' | translate"/>
+<div class="pv">
+  <p class="pv__due">{{ 'VAT_PAYMENT.LIST.AMOUNT_DUE' | translate }}: <b>{{ amountDue | mycurrency }}</b></p>
+
+  <div class="pv__field">
+    <label>{{ 'VAT_PAYMENT.PAY.PAYMENT_METHOD' | translate }} <span class="req">*</span></label>
+    <app-search-dropdown [items]="methods()" [displayWith]="methodLabel" [compareWith]="byId"
+      [value]="method()" (valueChange)="method.set($any($event))" [clearable]="false"
+      [placeholder]="'VAT_PAYMENT.PAY.SELECT_METHOD' | translate"/>
+    @if (showErrors() && !method()) { <p class="pv__error">{{ 'VAT_PAYMENT.PAY.REQUIRED' | translate }}</p> }
+  </div>
+
+  <div class="pv__field">
+    <label for="vat-pay-amount">{{ 'VAT_PAYMENT.PAY.AMOUNT' | translate }} <span class="req">*</span></label>
+    <input id="vat-pay-amount" class="pv__input" type="number" min="0" inputmode="decimal" [max]="amountDue"
+      [class.is-invalid]="showErrors() && !(amount() > 0)" [ngModel]="amount()" (ngModelChange)="onAmount($event)"/>
+    @if (showErrors() && !(amount() > 0)) { <p class="pv__error">{{ 'VAT_PAYMENT.PAY.AMOUNT_GREATER_THAN_ZERO' | translate }}</p> }
+  </div>
+
+  <div class="pv__field">
+    <label>{{ 'VAT_PAYMENT.PAY.PAYMENT_DATE' | translate }} <span class="req">*</span></label>
+    <app-date-picker [value]="date()" [min]="minDate" (valueChange)="onDate($event)"/>
+  </div>
+
+  <div class="pv__field">
+    <label for="vat-pay-ref">{{ 'VAT_PAYMENT.PAY.REFERENCE_NUMBER' | translate }}</label>
+    <input id="vat-pay-ref" class="pv__input" type="text" [ngModel]="reference()" (ngModelChange)="reference.set($event)"/>
+  </div>
+</div>
+<app-modal-footer>
+  <button type="button" class="pv__btn" (click)="ref.close(false)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="pv__btn pv__btn--primary" [disabled]="saving()" (click)="pay()">
+    {{ (isEdit ? 'COMMON.SAVE' : 'VAT_PAYMENT.PAY.PAY') | translate }}
+  </button>
+</app-modal-footer>

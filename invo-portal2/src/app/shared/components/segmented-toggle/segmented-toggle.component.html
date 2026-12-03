@@ -1,0 +1,32 @@
+<div class="st"
+  role="tablist"
+  [class.st--vertical]="vertical()"
+  [class.st--sm]="size() === 'sm'"
+  [class.is-locked]="locked()">
+  @for (opt of visibleOptions(); track opt.value) {
+    <button type="button"
+      role="tab"
+      class="st__btn"
+      [class.st__btn--rich]="!!opt.icon || opt.count != null"
+      [class.is-on]="isOn(opt.value)"
+      [attr.aria-selected]="isOn(opt.value)"
+      [disabled]="locked()"
+      (click)="pick(opt.value)">
+      @if (opt.icon) {
+        <svg class="st__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             [innerHTML]="safeIcon(opt.icon)"></svg>
+      }
+      <span class="st__label">
+        @if (opt.translate === false) {
+          {{ opt.label }}
+        } @else {
+          {{ opt.label | translate }}
+        }
+      </span>
+      @if (opt.count != null) {
+        <span class="st__count">{{ opt.count }}</span>
+      }
+    </button>
+  }
+</div>

@@ -1,0 +1,50 @@
+<app-modal-header [title]="'EMPLOYEES.PAYROLL_RUN.PAYSLIP' | translate"/>
+<div class="psl psl-print">
+  <header class="psl__head">
+    <div>
+      <h3 class="psl__name">{{ data.line.employeeName }}</h3>
+      <div class="psl__period">{{ data.period }}</div>
+    </div>
+    <span class="psl__chip" [class.psl__chip--done]="data.status === 'Finalized'">
+      {{ (data.status === 'Finalized' ? 'EMPLOYEES.PAYROLL_RUN.FINALIZED' : 'EMPLOYEES.PAYROLL_RUN.DRAFT') | translate }}
+    </span>
+  </header>
+
+  @if (data.status !== 'Finalized') {
+    <p class="psl__draft">{{ 'EMPLOYEES.PAYROLL_RUN.PAYSLIP_DRAFT_NOTE' | translate }}</p>
+  }
+
+  <section class="psl__block">
+    <h4 class="psl__title">{{ 'EMPLOYEES.PAYROLL_RUN.PAYSLIP_EARNINGS' | translate }}</h4>
+    @for (r of earnings(); track r.labelKey) {
+      <div class="psl__row"><span>{{ 'EMPLOYEES.PAYROLL_RUN.' + r.labelKey | translate }}</span><b>{{ r.amount | mycurrency }}</b></div>
+    }
+    <div class="psl__row psl__row--sum"><span>{{ 'EMPLOYEES.PAYROLL_RUN.GROSS' | translate }}</span><b>{{ res().gross | mycurrency }}</b></div>
+  </section>
+
+  <section class="psl__block">
+    <h4 class="psl__title">{{ 'EMPLOYEES.PAYROLL_RUN.PAYSLIP_DEDUCTIONS' | translate }}</h4>
+    @for (r of deductions(); track r.labelKey) {
+      <div class="psl__row"><span>{{ 'EMPLOYEES.PAYROLL_RUN.' + r.labelKey | translate }}</span><b>{{ r.amount | mycurrency }}</b></div>
+    } @empty {
+      <div class="psl__row psl__row--muted"><span>{{ 'EMPLOYEES.PAYROLL_RUN.PAYSLIP_NO_DEDUCTIONS' | translate }}</span></div>
+    }
+    <div class="psl__row psl__row--sum"><span>{{ 'EMPLOYEES.PAYROLL_RUN.DEDUCTIONS' | translate }}</span><b>{{ res().totalDeductions | mycurrency }}</b></div>
+  </section>
+
+  <div class="psl__net">
+    <span>{{ 'EMPLOYEES.PAYROLL_RUN.COL_NET' | translate }}</span>
+    <b [class.psl__neg]="res().net < 0">{{ res().net | mycurrency }}</b>
+  </div>
+
+  @if (res().gosiEmployer > 0) {
+    <p class="psl__note">{{ 'EMPLOYEES.PAYROLL_RUN.PAYSLIP_EMPLOYER_NOTE' | translate }}: {{ res().gosiEmployer | mycurrency }}</p>
+  }
+  @if (data.line.overrides.notes) {
+    <p class="psl__note">{{ data.line.overrides.notes }}</p>
+  }
+</div>
+<app-modal-footer>
+  <button type="button" class="psl-btn" (click)="ref.close()">{{ 'COMMON.CLOSE' | translate }}</button>
+  <button type="button" class="psl-btn psl-btn--primary" (click)="print()">{{ 'COMMON.PRINT' | translate }}</button>
+</app-modal-footer>

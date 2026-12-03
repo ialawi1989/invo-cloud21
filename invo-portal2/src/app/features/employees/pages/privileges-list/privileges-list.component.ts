@@ -1,12 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { EmployeePrivilege } from '@core/auth/privileges/models/privilege.model';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -32,6 +32,7 @@ import {
     ListRowActionsDirective,
   ],
   templateUrl: './privileges-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './privileges-list.component.scss',
 })
 export class PrivilegesListComponent implements OnInit {

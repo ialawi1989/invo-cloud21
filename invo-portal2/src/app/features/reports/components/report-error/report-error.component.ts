@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 /**
@@ -11,6 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslateModule],
   templateUrl: './report-error.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-error.component.scss',
 })
 export class ReportErrorComponent {

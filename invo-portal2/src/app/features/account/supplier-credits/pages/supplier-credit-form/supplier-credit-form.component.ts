@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,17 +8,17 @@ import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { Invoice } from '../../../models/invoice.model';
 import { Bill } from '../../../models/bill.model';
 import { SupplierCredit, SupplierCreditLine } from '../../../models/supplier-credit.model';
 import { DocFormConfig, DocFormService, DocumentFormBase } from '../../../services/document-form-base';
 import { DocumentLineEditor } from '../../../services/document-line-editor';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent, SupplierMini } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { SupplierQuickCreateModalComponent } from '../../../suppliers/components/supplier-quick-create-modal/supplier-quick-create-modal.component';
@@ -49,13 +49,8 @@ const ALL = 'all';
     DocLinesTableComponent, DocAttachmentsCardComponent, EntityCustomFieldsComponent,
   ],
   templateUrl: './supplier-credit-form.component.html',
-  styles: [`
-    .sf-import { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-    .sf-totals { display: flex; justify-content: flex-end; margin-top: 8px; }
-    .sf-sum { min-width: 320px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .sf-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ui-text-3); }
-    .sf-row--total { border-top: 1px solid var(--ui-line); padding-top: 10px; font-size: 18px; color: var(--ui-text); }
-  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './supplier-credit-form.component.scss',
 })
 export class SupplierCreditFormComponent extends DocumentFormBase {
   private credits = inject(SupplierCreditsService);

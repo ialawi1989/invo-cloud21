@@ -1,6 +1,6 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,13 +9,13 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
-import { VoucherPaymentComponent } from '../../../../promotions/components/voucher-payment/voucher-payment.component';
-import { PointsPaymentComponent } from '../../../../promotions/components/points-payment/points-payment.component';
+import { VoucherPaymentComponent } from '../../../../../shared/components/voucher-payment/voucher-payment.component';
+import { PointsPaymentComponent } from '../../../../../shared/components/points-payment/points-payment.component';
 import { PointsService } from '../../../../promotions/services/points.service';
 import { VouchersService } from '../../../../promotions/services/vouchers.service';
 import { VouchersSettings } from '../../../../promotions/models/vouchers.model';
@@ -42,6 +42,7 @@ import { InvoicesService } from '../../services/invoices.service';
     CommonModule, FormsModule, TranslateModule, MycurrencyPipe, SearchDropdownComponent, DatePickerComponent, VoucherPaymentComponent, PointsPaymentComponent, DocAttachmentsCardComponent, CustomerAddressFieldComponent,
   ],
   templateUrl: './invoice-payment.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './invoice-payment.component.scss',
 })
 export class InvoicePaymentComponent implements OnInit {

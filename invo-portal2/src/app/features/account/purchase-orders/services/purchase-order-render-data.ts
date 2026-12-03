@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { PurchaseOrder, PurchaseOrderLine } from '../../models/purchase-order.model';
 import { fmtDate } from '../../invoices/services/invoice-render-data';
 

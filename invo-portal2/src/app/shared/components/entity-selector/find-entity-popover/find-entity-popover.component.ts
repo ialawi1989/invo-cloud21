@@ -15,9 +15,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { EntityRef, EntitySelectorService } from '../entity-selector.service';
-import { EntityStatusIconComponent } from '../entity-status-icon.component';
-import { EntityCompletion, CompletionMap, matchesQuery } from '../entity-selector.util';
+import { EntityRef, EntitySelectorService } from '../services/entity-selector.service';
+import { EntityStatusIconComponent } from '../entity-status-icon/entity-status-icon.component';
+import { EntityCompletion, CompletionMap, matchesQuery } from '../utils/entity-selector.util';
 
 /**
  * find-entity-popover

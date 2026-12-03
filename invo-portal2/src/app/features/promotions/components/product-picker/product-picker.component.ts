@@ -16,18 +16,7 @@ import { PromotionsLookupsService } from '../../services/promotions-lookups.serv
   standalone: true,
   imports: [SearchDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-search-dropdown
-      [loadFn]="load"
-      [pageSize]="5"
-      [displayWith]="display"
-      [compareWith]="compare"
-      [clearable]="true"
-      [searchable]="true"
-      [placeholder]="placeholder()"
-      [value]="value() ?? null"
-      (valueChange)="valueChange.emit($any($event) ?? undefined)"/>
-  `,
+  templateUrl: './product-picker.component.html',
 })
 export class PromoProductPickerComponent {
   private lookups = inject(PromotionsLookupsService);

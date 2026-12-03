@@ -1,6 +1,6 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,8 +8,8 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { Customer } from '../../models/customer.model';
 import { CustomersService } from '../../services/customers.service';
@@ -29,6 +29,7 @@ import { CustomerFormDetailsComponent } from '../../components/customer-form-det
     CommonModule, ReactiveFormsModule, TranslateModule, CustomerFormDetailsComponent,
   ],
   templateUrl: './customer-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './customer-form.component.scss',
 })
 export class CustomerFormComponent implements OnInit, CanLeaveComponent {

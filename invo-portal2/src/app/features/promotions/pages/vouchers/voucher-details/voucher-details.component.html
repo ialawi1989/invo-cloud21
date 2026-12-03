@@ -126,7 +126,7 @@
                     <td>
                       @if (a.actionName === ActionName.EXTEND) {
                         {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.ACTIONS.EXTEND' | translate }}
-                        {{ a.changes?.new?.expiryDate | date: 'dd/MM/yyyy' }}
+                        {{ $safeNavigationMigration(a.changes?.new?.expiryDate) | date: 'dd/MM/yyyy' }}
                       } @else {
                         {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.ACTIONS.' + a.actionName | translate }}
                       }
@@ -141,7 +141,7 @@
                         </span>
                       }
                     </td>
-                    <td>{{ a.extraDetails?.activeVouchers | mycurrency }}</td>
+                    <td>{{ $safeNavigationMigration(a.extraDetails?.activeVouchers) | mycurrency }}</td>
                   </tr>
                 }
               </tbody>

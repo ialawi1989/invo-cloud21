@@ -22,20 +22,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ImageEditorModalComponent, ImageEditorModalData, loadEditorImage, type EditorSourceIssue } from '@shared/components/image-editor';
 import { MediaService } from '../../media/services/media.service';
 
 import { BusinessSettingsService } from '../../services/business-settings.service';
-import type { MediaPickerModalComponent as MediaPickerType } from '../../media/components/media-picker/media-picker-modal.component';
+import type { MediaPickerModalComponent as MediaPickerType } from '../../../../shared/components/media-picker/media-picker-modal.component';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Settings → Business Settings
  *
@@ -171,7 +171,7 @@ export class BusinessSettingsComponent implements OnInit, CanLeaveComponent {
     // Lazy-load the media picker so we don't pull it into the settings
     // chunk for users who never click "Choose logo".
     const { MediaPickerModalComponent } =
-      await import('../../media/components/media-picker/media-picker-modal.component');
+      await import('../../../../shared/components/media-picker/media-picker-modal.component');
     const ref = this.modal.open<MediaPickerType, any, any>(
       MediaPickerModalComponent,
       {

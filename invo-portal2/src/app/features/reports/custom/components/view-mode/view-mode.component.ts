@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, DoCheck } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, DoCheck, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -10,8 +10,8 @@ import {
   FILTER_OPERATORS,
   operatorsForType,
 } from '../../shared/models/custom-report.model';
-import { ChartPreviewComponent } from '../chart-preview/chart-preview.component';
-import { PaginationComponent } from '../pagination/pagination.component';
+import { ChartPreviewComponent } from '../../../../../shared/components/chart-preview/chart-preview.component';
+import { PaginationComponent } from '../../../../../shared/components/reports-pagination/pagination.component';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
@@ -20,6 +20,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, CommonModule, FormsModule, NgSelectModule, ChartPreviewComponent, PaginationComponent],
   templateUrl: './view-mode.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./view-mode.component.scss'],
 })
 export class ViewModeComponent implements OnInit, DoCheck {

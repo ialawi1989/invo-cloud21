@@ -18,7 +18,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import {
   BreadcrumbItem,
   BreadcrumbSeparator,
-} from './breadcrumbs.types';
+} from './models/breadcrumbs.types';
 
 /**
  * BreadcrumbsComponent

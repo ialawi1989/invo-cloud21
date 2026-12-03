@@ -3,15 +3,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
 import { SavePeriodDialogData, SavePeriodResult } from '../../reconcile-entry/save-dialog/save-period-dialog.component';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { parseGenericCsv } from './file-reconciliation-csv';
-import { parseMt940 } from './file-reconciliation-mt940';
+import { parseGenericCsv } from './utils/file-reconciliation-csv';
+import { parseMt940 } from './utils/file-reconciliation-mt940';
 import { FileReconciliationComponent } from './file-reconciliation.component';
 
 const ledger = (over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({

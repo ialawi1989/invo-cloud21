@@ -3,7 +3,7 @@ import { ReportTemplate, Section } from '../core/types/template.types';
 import { makeTemplateId } from '../utils/id.utils';
 import { sampleInvoiceTemplate } from './sample-templates';
 import type { DocumentType } from '../../services/document-template.types';
-import { PAPER_LAYOUT } from '@shared/components/document-paper/paper-config';
+import { PAPER_LAYOUT } from '@shared/components/document-paper/utils/paper-config';
 
 /** Legacy `displayName` / `lineNameField` / `paymentsField` of each type's data model (the portal's registry carries the rest). */
 const STARTER_EXTRAS: Record<DocumentType, { displayName: string; lineNameField?: string; paymentsField?: string }> = {

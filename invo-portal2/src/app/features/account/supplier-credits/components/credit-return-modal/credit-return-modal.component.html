@@ -1,0 +1,35 @@
+<app-modal-header [title]="(serial ? 'SUPPLIER_CREDITS.RETURN.SERIALS_TITLE' : 'SUPPLIER_CREDITS.RETURN.BATCHES_TITLE') | translate"/>
+<div class="cr">
+  <p class="cr__item">{{ data.line.selectedItem?.name }}</p>
+  <input class="cr__input cr__search" type="text" [ngModel]="term()" (ngModelChange)="term.set($event)" [placeholder]="'COMMON.SEARCH' | translate"/>
+  <div class="cr__scroll">
+    <table class="cr__table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>{{ (serial ? 'SUPPLIER_CREDITS.RETURN.SERIAL' : 'SUPPLIER_CREDITS.RETURN.BATCH') | translate }}</th>
+          @if (!serial) { <th>{{ 'SUPPLIER_CREDITS.RETURN.AVAILABLE' | translate }}</th><th>{{ 'SUPPLIER_CREDITS.RETURN.RETURN_QTY' | translate }}</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of visible(); track r) {
+          <tr>
+            <td><input type="checkbox" [checked]="r.return" (change)="toggle(r, $any($event.target).checked)"/></td>
+            <td>{{ serial ? r.serial : r.batch }}</td>
+            @if (!serial) {
+              <td>{{ r.maxQty }}</td>
+              <td><input class="cr__input cr__num" type="number" min="0" [max]="r.maxQty" [disabled]="!r.return" [ngModel]="r.qty" (ngModelChange)="setQty(r, $event)"/></td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="serial ? 2 : 4" class="cr__empty">{{ 'SUPPLIER_CREDITS.RETURN.EMPTY' | translate }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="cr__sum">{{ 'DOC_LINES.COL_QTY' | translate }}: <b>{{ total() }}</b></div>
+</div>
+<app-modal-footer>
+  <button type="button" class="cr__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="cr__btn cr__btn--primary" (click)="done()">{{ 'SUPPLIER_CREDITS.RETURN.DONE' | translate }}</button>
+</app-modal-footer>

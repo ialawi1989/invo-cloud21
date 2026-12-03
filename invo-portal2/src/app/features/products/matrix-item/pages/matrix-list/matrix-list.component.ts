@@ -3,19 +3,20 @@ import {
   OnInit,
   ViewChild,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -52,6 +53,7 @@ import { MatrixListRow } from '../../services/matrix-item.types';
   // change to `<app-list-page>`'s `[columns]` binding — leaving its initial
   // data load (and getMatrixList) undispatched.
   templateUrl: './matrix-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './matrix-list.component.scss',
 })
 export class MatrixListComponent implements OnInit {

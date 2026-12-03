@@ -19,35 +19,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="table"
-      [title]="title()"
-      subtitle="DASHBOARD.NC_SUB"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      emptyText="DASHBOARD.NC_EMPTY"
-      skeletonHeight="220px"
-      (retry)="load()">
-
-      <div class="nc">
-        <div class="nc__count">
-          <span class="nc__countValue">{{ rows().length }}</span>
-          <span class="nc__countLabel">{{ 'DASHBOARD.NC_NEW' | translate }}</span>
-        </div>
-        <ul class="nc__list">
-          @for (c of recent(); track c.id) {
-            <li class="nc__row">
-              <span class="nc__avatar">{{ initial(c.name) }}</span>
-              <span class="nc__name">{{ c.name }}</span>
-              <span class="nc__date">{{ c.createdAt ? (c.createdAt | date:'mediumDate') : '' }}</span>
-            </li>
-          }
-        </ul>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './new-customers.component.html',
   styleUrl: './new-customers.component.scss',
 })
 export class NewCustomersWidgetComponent {

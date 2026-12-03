@@ -1,0 +1,69 @@
+<div class="ls-page" [class.ls-page--wide]="wide">
+  <!-- The title, breadcrumb, description and the actions slot are the app-wide page header. A page without a title
+       (a shell used inside another page) gets no header. -->
+  @if (title) {
+    <app-page-header [title]="title" [description]="subtitle || null" [trail]="breadcrumbs ?? []">
+      <div pageActions class="ls-header__actions"><ng-content select="[shellActions]"/></div>
+    </app-page-header>
+  }
+
+  @if (!hideToolbar) {
+    <div class="ls-toolbar">
+      <app-list-search
+        [value]="search"
+        [placeholder]="searchPlaceholder"
+        [clearLabel]="'COMMON.CLEAR' | translate"
+        [searchLabel]="'COMMON.SEARCH' | translate"
+        [live]="searchLive"
+        (search)="searchChange.emit($event)"
+        (clear)="searchClear.emit()"/>
+
+      <ng-content select="[shellToolbarExtra]"/>
+
+      @if (total > 0 && pageCount > 1) {
+        <div class="ls-pager">
+          @if (rangeLabel) { <span class="ls-pager__range">{{ rangeLabel }}</span> }
+          <button type="button" class="ls-pager__btn"
+                  (click)="prevPage.emit()"
+                  [disabled]="page <= 1 || loading"
+                  [attr.aria-label]="'COMMON.PREVIOUS' | translate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="rtl:rotate-180">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button type="button" class="ls-pager__btn"
+                  (click)="nextPage.emit()"
+                  [disabled]="page >= pageCount || loading"
+                  [attr.aria-label]="'COMMON.NEXT' | translate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="rtl:rotate-180">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- The wrapper class (.ls-card or not) is conditional, but
+       the inside has ONE set of ng-content slots. Having multiple
+       default ng-content in sibling control-flow branches
+       silently drops projection - Angular binds only the first
+       declaration, so the active branch's slot ends up empty. -->
+  <div [class.ls-card]="!hideCard" [class.ls-card--flush]="cardFlush">
+    @if (loading && !hasRows) {
+      @if (customLoading) {
+        <ng-content select="[shellLoading]"/>
+      } @else {
+        <div class="ls-loading"><span class="ls-spinner"></span></div>
+      }
+    } @else if (!hasRows) {
+      <div class="ls-empty">
+        <ng-content select="[shellEmpty]"/>
+      </div>
+    } @else {
+      <ng-content/>
+    }
+  </div>
+</div>

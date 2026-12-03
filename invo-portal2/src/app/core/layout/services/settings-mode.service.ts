@@ -3,7 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 // Types only: the catalog itself (≈20 kB of tile data and icons) and the access service are loaded on demand — see `ensureCatalog()`.
 // This service is created at bootstrap, so a static import would put them in the initial bundle for every page.
-import type { SettingGroup, SettingItem } from '../../../features/settings/settings.catalog';
+import type { SettingGroup, SettingItem } from '../../../features/settings/utils/settings.catalog';
 import type { SettingsAccessService } from '../../../features/settings/services/settings-access.service';
 
 const STORAGE_KEY = 'invo.settingsMode';
@@ -178,7 +178,7 @@ export class SettingsModeService {
   /** Imports the settings catalog and the access service the first time they are needed. */
   private ensureCatalog(): Promise<void> {
     return this.catalogLoading ??= Promise.all([
-      import('../../../features/settings/settings.catalog'),
+      import('../../../features/settings/utils/settings.catalog'),
       import('../../../features/settings/services/settings-access.service'),
     ]).then(([cat, acc]) => {
       this.access = this.injector.get(acc.SettingsAccessService);

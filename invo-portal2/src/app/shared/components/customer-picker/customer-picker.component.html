@@ -1,0 +1,26 @@
+<div class="cp-row">
+<app-search-dropdown
+  [loadFn]="load"
+  [pageSize]="20"
+  [displayWith]="display"
+  [compareWith]="compare"
+  [clearable]="true"
+  [searchable]="true"
+  [placeholder]="placeholder()"
+  [value]="value()"
+  [disabled]="disabled()"
+  (valueChange)="onChange($any($event))">
+  @if (allowCreate()) {
+    <ng-template #footer>
+      <button type="button" class="cp-new" (mousedown)="$event.preventDefault()" (click)="createNew.emit()">
+        <span class="cp-new__plus">+</span> {{ 'CUSTOMERS.FORM.NEW_CUSTOMER' | translate }}
+      </button>
+    </ng-template>
+  }
+</app-search-dropdown>
+@if (allowAdvanced()) {
+  <button type="button" class="cp-adv" (click)="advancedSearch.emit()" [attr.aria-label]="'CUSTOMERS.SEARCH.TITLE' | translate">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+  </button>
+}
+</div>

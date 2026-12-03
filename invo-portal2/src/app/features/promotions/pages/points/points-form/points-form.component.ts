@@ -8,12 +8,12 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { CustomerMini, CustomerPickerComponent } from '@shared/components/customer-picker/customer-picker.component';
 import { PhoneInputComponent } from '@shared/components/phone-input/phone-input.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { fromDate } from '../../../models/common.model';
@@ -22,7 +22,7 @@ import { CustomerPoint, CustomerPointsStatues, PointsSettings } from '../../../m
 import { PointsService } from '../../../services/points.service';
 import { InvoiceInfo } from '../../../services/promotions-accounting.service';
 import { InvoicePickerComponent } from '../../../components/invoice-picker/invoice-picker.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 
 const BASE = '/promotions/promotional-points';
 const K = 'PROMOTIONS.PROMOTIONS_POINTS.';

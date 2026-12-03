@@ -1,0 +1,19 @@
+<div class="si">
+  <input
+    type="text"
+    class="si__input"
+    [class.si__input--invalid]="conflict()"
+    [(ngModel)]="draft"
+    (ngModelChange)="onChange($event)"
+    (blur)="checkUniqueness()"
+    placeholder="my-blog-post"/>
+  <div class="si__preview">
+    <span class="si__previewLabel">{{ 'BLOG.COMPOSER.URL_PREVIEW' | translate }}</span>
+    <code>{{ siteHost }}/{{ activeLang() }}/blog/<strong>{{ draft() || 'slug' }}</strong></code>
+  </div>
+  @if (checking()) {
+    <p class="si__msg si__msg--hint">{{ 'BLOG.COMPOSER.CHECKING_SLUG' | translate }}</p>
+  } @else if (conflict()) {
+    <p class="si__msg si__msg--err">{{ 'BLOG.COMPOSER.SLUG_TAKEN' | translate }}</p>
+  }
+</div>

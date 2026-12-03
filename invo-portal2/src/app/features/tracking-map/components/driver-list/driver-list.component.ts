@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { ModalRef, ModalService } from '@shared/modal/modal.service';
+import { ModalRef, ModalService } from '@shared/modal/services/modal.service';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 import { TrackingMapService } from '../../services/tracking-map.service';
 import { Driver, DriverActivity } from '../../services/tracking-map.types';

@@ -3,9 +3,9 @@ import {
   TemplateRef, ViewContainerRef, inject
 } from '@angular/core';
 import { Subscription, combineLatest, of, Observable, from } from 'rxjs';
-import { FeatureService } from '../../core/auth/feature.service';
-import { PermissionService } from '../../core/auth/permission.service';
-import { Permission } from '../../core/auth/auth.models';
+import { FeatureService } from '../../core/auth/services/feature.service';
+import { PermissionService } from '../../core/auth/services/permission.service';
+import { Permission } from '../../core/auth/models/auth.models';
 
 export interface CanAccessInput {
   /** A single feature key or a list — with a list, any one enabled

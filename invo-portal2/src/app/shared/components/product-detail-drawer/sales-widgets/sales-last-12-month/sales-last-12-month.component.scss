@@ -1,0 +1,48 @@
+:host { display: block; min-height: 320px; }
+:host(.loaded) { min-height: 0; }
+.card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  background: var(--ui-surface-1);
+  border-bottom: 1px solid var(--ui-line);
+  font-size: 13px; font-weight: 600; color: var(--ui-text);
+}
+.card-body { padding: 14px; }
+
+.empty {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 48px 20px;
+  color: var(--ui-faint);
+}
+.empty svg { opacity: .5; }
+.empty p { margin: 0; font-size: 13px; }
+
+/* Skeleton */
+.chart-skeleton {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 16px;
+  height: 260px;
+  padding: 20px 10px 10px;
+  align-items: end;
+}
+@keyframes skel-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton-bar {
+  height: var(--h);
+  background: linear-gradient(90deg, var(--ui-line) 0%, var(--ui-surface-2) 50%, var(--ui-line) 100%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+  border-radius: 4px 4px 0 0;
+}

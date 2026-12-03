@@ -1,0 +1,5 @@
+:host { display: block; grid-column: 1 / -1; }
+.doc { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.doc-label { font-size: 12px; font-weight: 600; color: var(--ui-muted); }
+.doc-hint { font-size: 11px; color: var(--ui-muted); }
+.doc-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--ui-amber-soft); color: var(--ui-amber-text); font-size: 12px; line-height: 1.5; }

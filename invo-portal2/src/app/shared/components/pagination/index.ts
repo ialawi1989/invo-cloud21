@@ -1,8 +1,8 @@
 export { PaginationComponent } from './pagination.component';
-export { buildPageList } from './pagination-utils';
-export type { PageListEntry } from './pagination-utils';
+export { buildPageList } from './utils/pagination-utils';
+export type { PageListEntry } from './utils/pagination-utils';
 export type {
   PagedResultWithCount,
   PagedResultWithHasMore,
   CursorPagedResult,
-} from './pagination.types';
+} from './models/pagination.types';

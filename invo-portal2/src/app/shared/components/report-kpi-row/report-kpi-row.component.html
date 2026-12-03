@@ -1,0 +1,38 @@
+<div class="kpi-row" [class.kpi-row--cols]="!!columns()" [style.--kpi-cols]="columns()">
+  @for (kpi of kpis(); track kpi.label) {
+    <div class="kpi-tile" [attr.data-tone]="kpi.tone ?? null">
+      <div class="kpi-head">
+        <span class="kpi-label">{{ kpi.label | translate }}</span>
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            @if (kpi.value < 0) { <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/> }
+            @else { <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/> }
+          </svg>
+        </span>
+      </div>
+      <span class="kpi-value" [class.neg]="kpi.value < 0">
+        @switch (kpi.type) {
+          @case ('currency') { {{ kpi.value | mycurrency }} }
+          @case ('percent') { {{ kpi.value | mynumber:1 }}% }
+          @default { {{ kpi.value | mynumber:0 }} }
+        }
+        @if (kpi.suffix) { <small class="kpi-suffix">{{ kpi.suffix }}</small> }
+      </span>
+      @if (kpi.delta === null) {
+        <span class="kpi-delta none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"/></svg>
+          {{ 'REPORTS.KPI.NO_PREVIOUS' | translate }}
+        </span>
+      } @else if (kpi.delta !== undefined) {
+        <span class="kpi-delta" [class.up]="kpi.delta >= 0" [class.down]="kpi.delta < 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            @if (kpi.delta >= 0) { <polyline points="18 15 12 9 6 15"/> }
+            @else { <polyline points="6 9 12 15 18 9"/> }
+          </svg>
+          {{ kpi.delta >= 0 ? '+' : '−' }}{{ abs(kpi.delta) | mynumber:1 }}%
+          <span class="kpi-delta-note">{{ 'REPORTS.KPI.VS_PREVIOUS' | translate }}</span>
+        </span>
+      }
+    </div>
+  }
+</div>

@@ -1,5 +1,5 @@
-import { Component, ErrorHandler, provideZonelessChangeDetection, signal } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { Component, ErrorHandler, provideZonelessChangeDetection, signal, ChangeDetectionStrategy } from '@angular/core';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { describe, expect, it } from 'vitest';
@@ -63,6 +63,7 @@ const FILE: HrFile = {
 @Component({
   standalone: true,
   imports: [HrFileAttachmentsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-hr-file-attachments
     [entity]="'employeeLeave'"
     [parentId]="'doc-1'"
@@ -88,7 +89,7 @@ async function render(opts: {
     imports: [HostComponent, TranslateModule.forRoot()],
     providers: [
       provideZonelessChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       { provide: ErrorHandler, useValue: handler },
       {
         provide: EmployeeFileService,

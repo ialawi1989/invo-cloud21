@@ -9,11 +9,11 @@ import { IntCodec, ParamDef, QueryParamsService, StringCodec } from '@shared/ser
 import { LanguageService } from '@core/i18n/language.service';
 import { LayoutService } from '@core/layout/services/layout.service';
 import { buildPdfFileName, downloadPdf } from '@core/utils/pdf-download';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { DocumentBuilderService } from '../../settings/document-builder/services/document-builder.service';
@@ -23,7 +23,7 @@ import { BindingEngine } from '../../settings/document-builder/report-engine/cor
 import { PaginationEngine } from '../../settings/document-builder/report-engine/core/layout/pagination';
 import { HtmlRenderer } from '../../settings/document-builder/report-engine/renderers/html/html-renderer';
 import { toReportData, CompanyLike } from '../../settings/document-builder/report-engine/utils/report-data';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { SendDocumentData, SendDocumentModalComponent } from '../components/send-document-modal/send-document-modal.component';
 
 /** URL query-param keys for the record rail's own state (page + search) — shared by every document

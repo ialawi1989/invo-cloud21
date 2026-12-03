@@ -5,12 +5,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ModalService } from '@shared/modal/modal.service';
-import { UserPreferencesService } from '@core/preferences/user-preferences.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { UserPreferencesService } from '@core/preferences/services/user-preferences.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListMobileChipDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import type { ListQueryParams, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 
 import { MenuBuilderService } from '../../services/menu-builder.service';
 import { MenuListItem, MenuStatus } from '../../services/menu-builder.types';

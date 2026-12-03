@@ -1,0 +1,41 @@
+<app-image-editor
+  [imageUrl]="data.imageUrl"
+  [sourceIssue]="issue()"
+  [canRetry]="!!data.reloadSource"
+  [retrying]="retrying()"
+  (retry)="retry()"
+  [fileName]="data.fileName ?? 'edited.png'"
+  [initialCropPreset]="data.initialCropPreset ?? 'free'"
+  (save)="onSave($event)"
+  (cancel)="ref.dismiss()" />
+
+@if (pending(); as blob) {
+  <div class="sc-backdrop" (click)="pending.set(null)">
+    <div class="sc-card" role="dialog" aria-modal="true" aria-labelledby="sc-title" (click)="$event.stopPropagation()">
+      <h3 id="sc-title" class="sc-title">Save your edit</h3>
+
+      <label class="sc-opt" [class.on]="mode() === 'new'">
+        <input type="radio" name="sc-mode" [checked]="mode() === 'new'" (change)="mode.set('new')" />
+        <span><b>Save as new image</b><small>The original stays as it is. Nothing that uses it changes.</small></span>
+      </label>
+      <label class="sc-opt" [class.on]="mode() === 'replace'">
+        <input type="radio" name="sc-mode" [checked]="mode() === 'replace'" (change)="mode.set('replace')" />
+        <span><b>Replace the original</b><small>Everything that uses the original (products, categories, employees…) switches to the edited image.</small></span>
+      </label>
+
+      @if (mode() === 'replace') {
+        <label class="sc-check">
+          <input type="checkbox" [checked]="!deleteOriginal()" (change)="deleteOriginal.set(!$any($event.target).checked)" />
+          <span>Keep the original in the library as the old version</span>
+        </label>
+      }
+
+      <div class="sc-actions">
+        <button type="button" class="sc-btn" (click)="pending.set(null)">Back</button>
+        <button type="button" class="sc-btn sc-btn--primary" (click)="confirm(blob)">
+          {{ mode() === 'replace' ? 'Replace' : 'Save as new' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,11 @@
+<div class="bs-toggles">
+  <label class="bs-toggle">
+    <input type="checkbox"
+      [checked]="!!branch.setting.enabled"
+      (change)="patchSetting('enabled', $any($event.target).checked)"/>
+    <span class="bs-toggle__text">
+      <strong>{{ 'SERVICE_MANAGEMENT.FIELDS.ENABLED' | translate }}</strong>
+      <small>{{ 'SERVICE_MANAGEMENT.FIELDS.ENABLED_HINT' | translate }}</small>
+    </span>
+  </label>
+</div>

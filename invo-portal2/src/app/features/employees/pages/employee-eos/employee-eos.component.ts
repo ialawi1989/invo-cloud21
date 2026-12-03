@@ -15,15 +15,15 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { hrGrantFor } from '../../hr-privilege';
 import { EmployeeService } from '../../services/employee.service';

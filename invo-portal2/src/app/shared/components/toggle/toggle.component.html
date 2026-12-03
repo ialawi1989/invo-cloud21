@@ -1,0 +1,30 @@
+<button
+  type="button"
+  class="t-row"
+  [class.t-row--with-text]="!!label || !!hint"
+  [class.t-row--disabled]="disabled"
+  role="switch"
+  [attr.aria-checked]="checked"
+  [attr.aria-label]="ariaLabel || label || null"
+  [attr.aria-disabled]="disabled ? true : null"
+  [disabled]="disabled"
+  (click)="onToggle($event)">
+  <span class="t-switch" [class]="'t-switch--' + size">
+    <span class="t-thumb">
+      @if (checked) {
+        <svg class="t-tick" width="10" height="10" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="3.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      }
+    </span>
+  </span>
+
+  @if (label || hint) {
+    <span class="t-text">
+      @if (label) { <span class="t-label">{{ label }}</span> }
+      @if (hint)  { <span class="t-hint">{{ hint }}</span> }
+    </span>
+  }
+</button>

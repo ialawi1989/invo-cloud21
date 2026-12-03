@@ -1,0 +1,8 @@
+:host { display: block; margin-bottom: 16px; }
+.rn {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 10px; font-size: 13.5px;
+  background: var(--ui-x-fff8e1); border: 1px solid var(--ui-x-f5d77a); color: var(--ui-t-7a5b00);
+}
+.rn svg { flex: none; }
+.rn-info { background: var(--ui-x-eff6ff); border-color: var(--ui-x-bfdbfe); color: var(--ui-t-1e40af); }
+.rn-danger { background: var(--ui-red-soft); border-color: var(--ui-red-soft-2); color: var(--ui-red-text); }

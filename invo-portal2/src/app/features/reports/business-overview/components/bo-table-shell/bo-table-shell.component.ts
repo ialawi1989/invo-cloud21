@@ -1,5 +1,6 @@
 import {
   AfterViewInit, Component, ElementRef, HostListener, OnDestroy, inject, input, signal, viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { periodChipLabel } from '../../shared/accounting.utils';
@@ -19,6 +20,7 @@ export const periodSlot = (i: number): number => (i % 10) + 1;
   standalone: true,
   imports: [TooltipDirective, TranslateModule],
   templateUrl: './bo-table-shell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bo-table-shell.component.scss',
 })
 export class BoTableShellComponent implements AfterViewInit, OnDestroy {

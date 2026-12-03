@@ -25,19 +25,19 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { HrSectionTab, HrSectionTabsComponent } from '../../components/hr-section-tabs/hr-section-tabs.component';
 import { EmployeeAssetsComponent } from '../employee-assets/employee-assets.component';
 import { FormErrorSummaryComponent } from '@shared/components/form-error-summary/form-error-summary.component';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, FormActionExtraDirective } from '@shared/components/form-actions/form-actions.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn } from '@shared/components/dropdown/models/search-dropdown.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   TranslationModalComponent,
   TranslationModalData,
@@ -46,7 +46,7 @@ import {
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '@features/settings/media/components/media-picker/media-picker-modal.component';
+} from '@features/../shared/components/media-picker/media-picker-modal.component';
 import { Media } from '@features/settings/media/models/media.model';
 import { toDateOnly, toIsoDateOnly } from '@shared/utils';
 
@@ -77,17 +77,17 @@ import {
 } from '../../employee-feature-flags';
 import { EmployeePayrollService, PayrollRow } from '../../services/employee-payroll.service';
 import { hrGrantFor } from '../../hr-privilege';
-import { AuthService } from '@core/auth/auth.service';
-import { AttachmentSlotGroup } from '../../components/employee-slot-attachments/slot-attachment-access';
+import { AuthService } from '@core/auth/services/auth.service';
+import { AttachmentSlotGroup } from '../../components/employee-slot-attachments/utils/slot-attachment-access';
 import { GuidedTourService } from '@shared/services/guided-tour.service';
-import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from './employee-form.tour';
+import { EMPLOYEE_TOUR_KEY, visibleTourSteps } from './utils/employee-form.tour';
 import { FieldRendererComponent } from './components/field-renderer/field-renderer.component';
 // Branch list source — the settings service already wraps `branch/getBranches`
 // and normalises the wire shape. CompanyService carries no branch collection,
 // so we reuse the (root-provided) BranchSettingsService here.
 import { BranchSettingsService } from '../../../settings/services/branch-settings.service';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Tabs of the full employee form. */
 /**

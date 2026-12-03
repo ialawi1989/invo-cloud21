@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, convertToParamMap } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 import { anyGrant, hasHrGrant, hrPrivilegeGuard } from './hr-privilege';
 

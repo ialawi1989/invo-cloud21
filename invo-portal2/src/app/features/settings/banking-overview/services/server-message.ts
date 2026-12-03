@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
-import { ApiErrorException } from '@core/http/api.service';
+import { ApiErrorException } from '@core/http/services/api.service';
 
 /** A write that the server ANSWERED: `ok` false means it refused, and `message` is its text, as received (clean it with `presentServerMessage`). */
 export interface ServerResult { ok: boolean; message: string }

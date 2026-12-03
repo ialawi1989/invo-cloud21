@@ -19,11 +19,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ModalService } from '@shared/modal';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { CompanyService } from '@core/auth/company.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ExactToggleComponent } from '@shared/components/exact-toggle/exact-toggle.component';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
@@ -35,7 +35,7 @@ import {
   UnitCostAdjustModalComponent,
   UnitCostAdjustData,
   UnitCostAdjustResult,
-} from './unit-cost-adjust-modal.component';
+} from './unit-cost-adjust-modal/unit-cost-adjust-modal.component';
 
 interface DropdownItem { label: string; value: string; }
 

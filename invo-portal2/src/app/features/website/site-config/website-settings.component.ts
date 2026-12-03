@@ -12,20 +12,20 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { LanguageService } from '@core/i18n/language.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
-import { SettingsFieldsComponent } from '../page-types/settings-fields.component';
-import { FieldOption } from '../page-types/page-type.types';
+import { SettingsFieldsComponent } from '../page-types/settings-fields/settings-fields.component';
+import { FieldOption } from '../page-types/models/page-type.types';
 import { WebsitePagesService } from '../pages/services/website-pages.service';
-import { SiteConfigSection, SiteConfigService } from './site-config.service';
-import { FALLBACK_SITE_CONFIG_SCHEMA, SiteConfigSchema } from './site-config.schema';
+import { SiteConfigSection, SiteConfigService } from './services/site-config.service';
+import { FALLBACK_SITE_CONFIG_SCHEMA, SiteConfigSchema } from './models/site-config.schema';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Website settings.
  *
@@ -51,79 +51,8 @@ import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton
     SettingsFieldsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="ws-page">
-      <app-page-header [title]="'WEBSITE.SETTINGS.TITLE' | translate" [trail]="breadcrumbs()">
-<app-form-actions pageActions>
-        <button formActionSecondary type="button" (click)="reload()" [disabled]="saving() || !dirty()">
-          {{ 'COMMON.CANCEL' | translate }}
-        </button>
-        <button formActionPrimary type="button" (click)="save()" [disabled]="saving() || !dirty()">
-          {{ 'COMMON.SAVE' | translate }}
-        </button>
-</app-form-actions>
-</app-page-header>
-
-      @if (loading()) {
-        <app-form-skeleton />
-      } @else {
-        @for (section of schema().sections; track section.key) {
-          <section class="card">
-            <header class="card__head">
-              <h2 class="card__title">{{ section.title }}</h2>
-              <p class="card__sub">{{ section.description }}</p>
-            </header>
-            <div class="card__body">
-              <app-settings-fields
-                [groups]="section.groups"
-                [values]="valuesFor(section.key)"
-                [optionSources]="optionSources()"
-                (valuesChange)="onChange(section.key, $event)"/>
-            </div>
-          </section>
-        }
-
-        <!-- Settings that live elsewhere. Linking out beats an empty panel or,
-             worse, a second half-working editor. -->
-        @if (schema().external.length) {
-          <section class="card">
-            <header class="card__head">
-              <h2 class="card__title">{{ 'WEBSITE.SETTINGS.ELSEWHERE' | translate }}</h2>
-            </header>
-            <div class="card__body ws-links">
-              @for (item of schema().external; track item.key) {
-                <button type="button" class="ws-link" (click)="open(item.editor)">
-                  <span class="ws-link__title">{{ item.title }}</span>
-                  <span class="ws-link__reason">{{ item.reason }}</span>
-                </button>
-              }
-            </div>
-          </section>
-        }
-      }
-
-      <app-loading-overlay [show]="saving()" [message]="'COMMON.SAVING' | translate"/>
-
-      
-    </div>
-  `,
-  styles: [`
-    .ws-loading { display: flex; justify-content: center; padding: 60px 0; }
-    .card { background: var(--ui-surface); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); margin-bottom: 16px; overflow: hidden; }
-    .card__head { padding: 14px 18px; border-bottom: 1px solid var(--ui-surface-2); }
-    .card__title { margin: 0; font-size: 15px; font-weight: 600; color: var(--ui-text); }
-    .card__sub { margin: 3px 0 0; font-size: 12px; color: var(--ui-faint); }
-    .card__body { padding: 16px 18px; }
-    .ws-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .ws-link {
-      display: flex; flex-direction: column; gap: 3px; text-align: start;
-      padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 10px;
-      background: var(--ui-surface); cursor: pointer;
-    }
-    .ws-link:hover { border-color: #32acc1; }
-    .ws-link__title { font-size: 13px; font-weight: 600; color: var(--ui-text); }
-    .ws-link__reason { font-size: 11.5px; color: var(--ui-faint); line-height: 1.5; }
-  `],
+  templateUrl: './website-settings.component.html',
+  styleUrl: './website-settings.component.scss',
 })
 export class WebsiteSettingsComponent implements OnInit, CanLeaveComponent {
   private api       = inject(ApiService);

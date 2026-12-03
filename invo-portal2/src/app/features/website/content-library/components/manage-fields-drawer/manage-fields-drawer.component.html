@@ -1,0 +1,94 @@
+<div class="mfd-head">
+  <p class="mfd-title">Manage Fields</p>
+  <p class="mfd-sub">Choose which fields appear in the collection.<br>Changes will only be shown in this view.</p>
+</div>
+
+<div class="mfd-body" (click)="ctxIdx.set(-1)">
+  @for (field of fields(); track field.id; let i = $index) {
+    <div class="mfd-row"
+         [class.drag-over]="dragOver === i && dragIdx !== i"
+         [class.dragging]="dragIdx === i"
+         [class.sys-locked]="field.isSystem"
+         draggable="true"
+         (dragstart)="onDragStart(i, $event)"
+         (dragover)="onDragOver($event, i)"
+         (dragleave)="dragOver = null"
+         (drop)="onDrop(i)"
+         (dragend)="onDragEnd()">
+
+      <span class="mfd-grip">
+        <app-drag-icon [size]="12"/>
+      </span>
+
+      <label class="mfd-chk-wrap" [class.locked]="field.isSystem" (click)="$event.stopPropagation()">
+        <input type="checkbox"
+               [checked]="field.isVisible !== false"
+               [disabled]="field.isSystem"
+               (change)="!field.isSystem && toggleVis(i, $event)"/>
+        <div class="mfd-chk-box">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 6 5 9 10 3"/>
+          </svg>
+        </div>
+      </label>
+
+      <div class="mfd-ico" [class.sys]="field.isSystem" [class.cust]="!field.isSystem">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [innerHTML]="fieldIcon(field.type)"></svg>
+      </div>
+
+      <span class="mfd-name">{{ field.name }}</span>
+
+      @if (field.isSystem) { <span class="mfd-tag sys">System</span> }
+      @if (field.id === 'sys-title') { <span class="mfd-tag pri">Primary</span> }
+
+      @if (field.isSystem) {
+        <span class="mfd-lock" title="System field — managed automatically">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+      } @else {
+        <div class="ctx-wrap" (click)="$event.stopPropagation()">
+          <button class="ctx-btn" (click)="toggleCtx(i, $event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+            </svg>
+          </button>
+          @if (ctxIdx() === i) {
+            <div class="ctx-menu">
+              <button class="ctx-item" (click)="editField(i)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+              </button>
+              <button class="ctx-item" (click)="makePrimary(i)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Make primary
+              </button>
+              <button class="ctx-item" (click)="duplicate(i)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Duplicate field
+              </button>
+              <button class="ctx-item" (click)="duplicate(i, true)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Duplicate with content
+              </button>
+              <div class="ctx-sep"></div>
+              <button class="ctx-item danger" (click)="deleteField(i)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<div class="mfd-foot">
+  <button class="mfd-add-btn" (click)="openAddField()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Field
+  </button>
+</div>

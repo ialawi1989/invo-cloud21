@@ -3,10 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AuthService } from '@core/auth/auth.service';
-import { FeatureService } from '@core/auth/feature.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { FeatureService } from '@core/auth/services/feature.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { EmployeeService } from '../../services/employee.service';
 import { EmployeePayrollService } from '../../services/employee-payroll.service';

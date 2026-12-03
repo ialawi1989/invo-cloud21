@@ -1,0 +1,35 @@
+<app-modal-header [title]="'CUSTOMERS.SEARCH.TITLE' | translate"/>
+<div class="cs">
+  <form class="cs__bar" (ngSubmit)="search()">
+    <div class="cs__group">
+      <div class="cs__field">
+        <app-search-dropdown [items]="fieldOptions()" [displayWith]="fieldLabel" [compareWith]="sameField" [searchable]="false"
+          [value]="fieldOf()" (valueChange)="field.set($any($event)?.value ?? 'all')" [clearable]="false"/>
+      </div>
+      <input class="cs__input" type="text" name="term" autofocus [ngModel]="term()" (ngModelChange)="term.set($event)"/>
+    </div>
+    <button type="submit" class="cs__btn">{{ 'CUSTOMERS.SEARCH.SEARCH' | translate }}</button>
+  </form>
+
+  <div class="cs__wrap">
+    <table class="cs__table">
+      <thead>
+        <tr>
+          <th>{{ 'CUSTOMERS.SEARCH.CUSTOMER_NAME' | translate }}</th>
+          <th>{{ 'CUSTOMERS.SEARCH.EMAIL' | translate }}</th>
+          <th>{{ 'CUSTOMERS.SEARCH.PHONE' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.id) {
+          <tr (click)="pick(r)">
+            <td>{{ r.saluation ? r.saluation + ' ' + r.name : r.name }}</td><td>{{ r.email }}</td><td>{{ r.phone }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="cs__empty">{{ (loading() ? 'DOC_LINES.LOADING' : 'CUSTOMERS.SEARCH.EMPTY') | translate }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [page]="page()" [pageSize]="limit" [count]="count()" [showPageSize]="false" (pageChange)="goTo($event)"/>
+</div>

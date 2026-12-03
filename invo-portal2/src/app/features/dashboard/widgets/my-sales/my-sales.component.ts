@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import { DashboardService } from '../../services/dashboard.service';
 import { DashboardScope, LabelValue } from '../../services/dashboard.types';
 import { loadOnScope } from '../../services/load-on-scope';
@@ -21,32 +21,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.MS_SUB"
-      [loading]="res.loading()"
-      [error]="res.failed()"
-      [empty]="isEmpty()"
-      emptyText="DASHBOARD.MS_EMPTY"
-      skeletonHeight="140px"
-      (retry)="res.retry()">
-
-      <div class="ms">
-        <div class="ms__main">
-          <div class="ms__value">{{ mine()?.value ?? 0 | mycurrency }}</div>
-          <div class="ms__label">{{ 'DASHBOARD.MS_MY_SALES' | translate }}</div>
-        </div>
-        <div class="ms__side">
-          <div class="ms__chip"><b>{{ mine()?.secondary ?? 0 }}</b><span>{{ 'DASHBOARD.MS_ITEMS' | translate }}</span></div>
-          @if (rank()) {
-            <div class="ms__chip"><b>#{{ rank() }}</b><span>{{ 'DASHBOARD.MS_RANK' | translate:{ total: total() } }}</span></div>
-          }
-        </div>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './my-sales.component.html',
   styleUrl: './my-sales.component.scss',
 })
 export class MySalesWidgetComponent {

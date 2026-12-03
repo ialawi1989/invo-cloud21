@@ -1,25 +1,25 @@
 import { railKind } from '@shared/utils/status-tone';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ParamDef, QueryParamsService } from '@shared/services/query-params.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import type { DocRailFilterOption } from '../../../components/doc-rail-filter/doc-rail-filter.component';
 import * as XLSX from 'xlsx';
 
 import { Invoice } from '../../../models/invoice.model';
 import { CustomersService } from '../../../customers/services/customers.service';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
-import { DocViewSkeletonComponent } from '../../../components/doc-view-skeleton/doc-view-skeleton.component';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
-import { DocJournalRow } from '../../../components/doc-journal-tab/doc-journal-tab.component';
+import { DocViewSkeletonComponent } from '../../../../../shared/components/doc-view-skeleton/doc-view-skeleton.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
+import { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { CreditNotesService } from '../../../credit-notes/services/credit-notes.service';
 import { buildExtraJournals } from '../../../services/doc-journal-extras';
-import { DocAdditionalDetailsComponent } from '../../../components/doc-additional-details/doc-additional-details.component';
-import { DocAdditionalDetailsConfig, DocJournalResult, DocPaymentRow } from '../../../components/doc-additional-details/doc-additional-details.types';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import { DocAdditionalDetailsConfig, DocJournalResult, DocPaymentRow } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
 import { DocViewAttachmentsComponent } from '../../../components/doc-view-attachments/doc-view-attachments.component';
 import { InvoicesService } from '../../services/invoices.service';
 import { InvoiceActions } from '../../services/invoice-actions';
@@ -28,7 +28,7 @@ import { PaymentActions } from '../../../payments/services/payment-actions';
 import { invoiceToRenderData } from '../../services/invoice-render-data';
 import { ApplyCreditModalComponent, ApplyCreditData } from '../../components/apply-credit-modal/apply-credit-modal.component';
 import { MappedImportWizardComponent } from '@shared/components/mapped-import-wizard/mapped-import-wizard.component';
-import { MappedImportConfig, MappedImportPreview } from '@shared/components/mapped-import-wizard/mapped-import.types';
+import { MappedImportConfig, MappedImportPreview } from '@shared/components/mapped-import-wizard/models/mapped-import.types';
 import { DocExportModalComponent, DocExportData } from '../../../components/doc-export-modal/doc-export-modal.component';
 import { DOC_RAIL_ICONS, docSortMenu } from '../../../services/doc-rail-menu';
 import { SendDocumentData, SendDocumentModalComponent } from '../../../components/send-document-modal/send-document-modal.component';
@@ -60,7 +60,8 @@ const RAIL_STATUS_PARAM: ParamDef<string | null> = {
   // `display: contents` takes this element out of the box tree so `app-doc-view-shell` becomes the
   // effective direct flex child of `.main-content.no-padding` — otherwise the (unstyled, default
   // `inline`) host breaks the fixed-height chain the shell needs to scroll internally.
-  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './invoice-view.component.scss',
 })
 export class InvoiceViewComponent extends DocumentViewBase {
   private invoices = inject(InvoicesService);

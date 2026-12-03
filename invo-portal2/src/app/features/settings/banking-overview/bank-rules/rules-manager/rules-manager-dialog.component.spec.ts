@@ -1,19 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import type { AccountOption, TaxOption } from '../../create-entry/create-entry.types';
-import { matchLines } from '../bank-rules.match';
-import { EXPORT_FORMAT, exportRules, parseImport } from '../bank-rules.io';
-import { BankRulesStore } from '../bank-rules.store';
-import { LIMITS, RuleSubject } from '../bank-rules.types';
-import { MemoryStorage, NOW, mkRule, rawRule, resetIds, testId } from '../bank-rules.test-utils';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import type { AccountOption, TaxOption } from '../../create-entry/models/create-entry.types';
+import { matchLines } from '../utils/bank-rules.match';
+import { EXPORT_FORMAT, exportRules, parseImport } from '../utils/bank-rules.io';
+import { BankRulesStore } from '../utils/bank-rules.store';
+import { LIMITS, RuleSubject } from '../models/bank-rules.types';
+import { MemoryStorage, NOW, mkRule, rawRule, resetIds, testId } from '../utils/bank-rules.test-utils';
 import { RuleEditorComponent } from '../rule-editor/rule-editor.component';
-import { RuleLinesSnapshot } from '../rule-lines';
-import { PreviewState, emptyPreview } from '../rule-preview';
+import { RuleLinesSnapshot } from '../utils/rule-lines';
+import { PreviewState, emptyPreview } from '../utils/rule-preview';
 import { RulesManagerData, RulesManagerDialogComponent } from './rules-manager-dialog.component';
 
 const EXPENSE: AccountOption[] = [{ id: 'e1', name: 'Bank charges', code: '5100' }, { id: 'e2', name: 'Rent', code: '5200' }];
@@ -52,6 +53,7 @@ describe('RulesManagerDialogComponent', () => {
     const data: RulesManagerData = { store, lines: () => opts.lines ?? LINES, accountName: 'Main bank', dp: 3 };
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(withXhr()),
         provideTranslateService({ fallbackLang: 'en' }),
         { provide: MODAL_DATA, useValue: data },
         { provide: MODAL_REF, useValue: ref },

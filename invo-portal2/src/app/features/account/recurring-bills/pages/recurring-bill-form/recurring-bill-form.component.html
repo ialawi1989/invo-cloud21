@@ -27,7 +27,7 @@
         <div class="df-field df-field--grow">
           <label>{{ 'RECURRING_BILLS.FORM.TERM' | translate }}</label>
           <app-search-dropdown [items]="terms" [displayWith]="termLabel" [compareWith]="sameValue" [searchable]="false"
-            [value]="termOf()" (valueChange)="onTerm($any($event)?.value)" [clearable]="false"/>
+            [value]="termOf()" (valueChange)="onTerm($safeNavigationMigration($any($event)?.value))" [clearable]="false"/>
         </div>
         <div class="df-field df-field--grow">
           <label>{{ 'DOC_FORM.TAX_TYPE' | translate }}</label>

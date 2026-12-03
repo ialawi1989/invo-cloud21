@@ -1,0 +1,10 @@
+<div class="sp" [style.height.px]="height()">
+  <canvas #canvas class="sp__canvas"
+    [attr.aria-label]="ariaLabel() || null"
+    (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)"
+    (pointerleave)="up($event)" (pointercancel)="up($event)"></canvas>
+  <div class="sp__tools">
+    <button type="button" class="sp__btn" [disabled]="isEmpty()" (click)="undo()">{{ 'COMMON.UNDO' | translate }}</button>
+    <button type="button" class="sp__btn" [disabled]="isEmpty()" (click)="clear()">{{ 'COMMON.CLEAR' | translate }}</button>
+  </div>
+</div>

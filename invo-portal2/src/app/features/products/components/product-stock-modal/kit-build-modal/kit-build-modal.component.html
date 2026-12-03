@@ -1,0 +1,86 @@
+<app-modal-header
+  [title]="'Build a kit'"
+  [subtitle]="data.productName ? (data.productName + ' · ' + data.branch.branch) : data.branch.branch" />
+
+<div class="body">
+  <div class="row row--split">
+    <label class="label" for="kit-build-qty">Build quantity</label>
+    <div class="max">Max: <span class="max-val">{{ data.maxQty }}</span></div>
+  </div>
+  <input
+    id="kit-build-qty"
+    type="number"
+    class="input"
+    [min]="0"
+    [max]="data.maxQty"
+    [(ngModel)]="qty"
+    (ngModelChange)="clamp()" />
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th class="start">Component</th>
+          <th class="end">On hand</th>
+          <th class="end usage-col">Usage</th>
+          <th class="end">Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of data.kitBuilderUsages; track u.productName) {
+          <tr [class.row--warn]="u.onHand < qty() * u.qty">
+            <td>
+              <div class="comp-name">
+                <span class="name">{{ u.productName }}</span>
+                @if (u.UOM) { <span class="uom">{{ u.UOM }}</span> }
+              </div>
+            </td>
+            <td class="end">
+              <span class="mono">{{ u.onHand | mynumber }}</span>
+              @if (qty() > 0) {
+                <div class="delta delta--down">−{{ qty() * u.qty | mynumber }}</div>
+              }
+            </td>
+            <td class="end usage-col">
+              <span class="usage-pill">×{{ u.qty | mynumber }}</span>
+            </td>
+            <td class="end">
+              <span class="mono">{{ u.qty * u.unitCost | mycurrency:{ exact: showExact() } }}</span>
+              @if (qty() > 0) {
+                <div class="delta delta--down">
+                  −{{ qty() * u.qty * u.unitCost | mycurrency:{ exact: showExact() } }}
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th class="start">Total cost</th>
+          <th></th>
+          <th class="usage-col"></th>
+          <th class="end">
+            <span class="mono">{{ totalCost() | mycurrency:{ exact: showExact() } }}</span>
+            <app-exact-toggle [on]="showExact()" (toggle)="showExact.set(!showExact())"/>
+            @if (qty() > 0) {
+              <div class="delta delta--down">−{{ qty() * totalCost() | mycurrency:{ exact: showExact() } }}</div>
+            }
+          </th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  @if (error()) { <div class="state state--error">{{ error() }}</div> }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn" (click)="ref.dismiss()">Cancel</button>
+  <button type="button"
+    class="btn btn--primary"
+    [disabled]="qty() === 0 || busy()"
+    (click)="submit()">
+    {{ busy() ? 'Building…' : 'Build' }}
+  </button>
+</app-modal-footer>

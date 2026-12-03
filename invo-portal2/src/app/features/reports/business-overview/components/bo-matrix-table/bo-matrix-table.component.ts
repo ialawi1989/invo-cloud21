@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { StatementData } from '../../services/business-overview.service';
@@ -31,6 +31,7 @@ interface RenderSection { key: string; tone: string | null; labelKey: string | n
   selector: 'app-bo-matrix-table',
   standalone: true,
   imports: [TranslateModule, BoAccountNamePipe, BoColumnPipe, BoTableShellComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bo-matrix-table.component.html',
 })
 export class BoMatrixTableComponent {

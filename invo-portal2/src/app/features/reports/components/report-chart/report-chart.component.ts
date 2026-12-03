@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { LanguageService } from '@core/i18n/language.service';
@@ -13,47 +13,9 @@ import { ReportChartConfig } from '../../models/report.model';
   selector: 'app-report-chart',
   standalone: true,
   imports: [CommonModule, NgApexchartsModule],
-  template: `
-    @if (hasData()) {
-      <div class="rc-card">
-        @if (config().type === 'donut') {
-          <apx-chart
-            [series]="donutSeries()"
-            [chart]="chartMeta()"
-            [labels]="labels()"
-            [colors]="palette"
-            [legend]="legend"
-            [dataLabels]="donutDataLabels"
-            [plotOptions]="donutPlot">
-          </apx-chart>
-        } @else {
-          <apx-chart
-            [series]="xySeries()"
-            [chart]="chartMeta()"
-            [xaxis]="xaxis()"
-            [yaxis]="yaxis"
-            [colors]="palette"
-            [legend]="legend"
-            [dataLabels]="dataLabels"
-            [stroke]="stroke()"
-            [fill]="fill()"
-            [grid]="grid"
-            [tooltip]="tooltip"
-            [plotOptions]="barPlot">
-          </apx-chart>
-        }
-      </div>
-    }
-  `,
-  styles: [`
-    :host { display: block; margin-bottom: 16px; }
-    .rc-card {
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      border-radius: 12px;
-      padding: 12px 14px 4px;
-    }
-  `],
+  templateUrl: './report-chart.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './report-chart.component.scss',
 })
 export class ReportChartComponent {
   private lang = inject(LanguageService);

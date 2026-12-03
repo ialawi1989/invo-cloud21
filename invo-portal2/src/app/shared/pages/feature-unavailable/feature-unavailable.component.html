@@ -1,0 +1,11 @@
+<div class="error-page">
+  <div class="icon">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+    </svg>
+  </div>
+  <h2>{{ 'ERRORS.FEATURE_REQUEST_TITLE' | translate }}</h2>
+  <p>{{ 'ERRORS.FEATURE_REQUEST_DESC' | translate: { page: pageLabel() } }}</p>
+  <p class="sub">{{ 'ERRORS.FEATURE_REQUEST_HINT' | translate }}</p>
+  <a class="back" routerLink="/dashboard">{{ 'ERRORS.FORBIDDEN_BACK' | translate }}</a>
+</div>

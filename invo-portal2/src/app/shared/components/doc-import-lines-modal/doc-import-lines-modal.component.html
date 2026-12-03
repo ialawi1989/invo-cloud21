@@ -1,0 +1,25 @@
+<app-modal-header [title]="'DOC_IMPORT.TITLE' | translate"/>
+<div class="im">
+  <label class="im__label">{{ 'DOC_IMPORT.FILE' | translate }}</label>
+  <input class="im__file" type="file" accept=".csv,.xlsx,.xls" (change)="onFile($event)"/>
+  @if (fileError()) { <p class="im__err">{{ 'DOC_IMPORT.ONLY_CSV' | translate }}</p> }
+  @if (rows().length) {
+    <p class="im__ok">{{ 'DOC_IMPORT.READY' | translate: { count: rows().length } }}</p>
+  }
+  @if (skipped().length) {
+    <div class="im__warn">
+      <b>{{ 'DOC_IMPORT.SKIPPED' | translate }}</b>
+      <ul>@for (s of skipped(); track s) { <li>{{ s }}</li> }</ul>
+    </div>
+  }
+  <label class="im__switch">
+    <input type="checkbox" [checked]="skipDuplicate()" (change)="skipDuplicate.set($any($event.target).checked)"/>
+    {{ 'DOC_IMPORT.SKIP_DUPLICATE' | translate }}
+  </label>
+</div>
+<app-modal-footer>
+  <span class="im__tpl">{{ 'DOC_IMPORT.TEMPLATE' | translate }}</span>
+  <app-dropdown-menu-btn [items]="templateMenu()" [appendToBody]="true" align="end" triggerClass="im__btn">{{ 'DOC_IMPORT.DOWNLOAD' | translate }}</app-dropdown-menu-btn>
+  <button type="button" class="im__btn im__btn--primary" [disabled]="!rows().length" (click)="apply()">{{ 'DOC_IMPORT.IMPORT' | translate }}</button>
+  <button type="button" class="im__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

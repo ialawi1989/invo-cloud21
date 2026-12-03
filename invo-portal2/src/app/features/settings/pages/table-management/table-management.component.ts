@@ -18,9 +18,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { FloorPlanSidebarComponent, readSidebarCollapsed } from './sidebar/floor-plan-sidebar.component';
-import { TableEdit, TableInspectorComponent } from './sidebar/table-inspector.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { FloorPlanSidebarComponent, readSidebarCollapsed } from './sidebar/floor-plan-sidebar/floor-plan-sidebar.component';
+import { TableEdit, TableInspectorComponent } from './sidebar/table-inspector/table-inspector.component';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -36,12 +36,12 @@ import {
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { DesktopOnlyNoticeComponent } from '@shared/components/desktop-only-notice/desktop-only-notice.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ColorPickerComponent } from '@shared/components/color-picker/color-picker.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import {
@@ -64,7 +64,7 @@ import {
 import {
   PickUnassignedModalData,
   PickUnassignedTablesModalComponent,
-} from './pick-unassigned-tables-modal.component';
+} from './pick-unassigned-tables-modal/pick-unassigned-tables-modal.component';
 
 // Canvas dimensions roughly match a real restaurant floor plan — big
 // enough to lay out 30-50 tables in a realistic spread without feeling

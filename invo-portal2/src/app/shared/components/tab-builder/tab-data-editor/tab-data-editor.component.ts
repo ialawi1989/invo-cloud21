@@ -12,7 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalService } from '../../../modal/modal.service';
+import { ModalService } from '../../../modal/services/modal.service';
 import { SearchDropdownComponent } from '../../dropdown/search-dropdown.component';
 import { RichEditorComponent } from '../../rich-editor/rich-editor.component';
 import {
@@ -26,7 +26,7 @@ import {
   TableData,
   VideoEntry,
   initialTabData,
-} from '../tab-builder.types';
+} from '../models/tab-builder.types';
 import { TabTypeIconComponent } from '../tab-type-icon/tab-type-icon.component';
 
 /**

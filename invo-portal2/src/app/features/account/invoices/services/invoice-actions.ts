@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { DocActionsBase } from '../../services/doc-actions-base';
 import { InvoicesService } from './invoices.service';

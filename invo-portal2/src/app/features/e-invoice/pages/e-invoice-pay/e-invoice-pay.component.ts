@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -40,6 +40,7 @@ function loadScript(src: string, id: string, extra: Record<string, unknown> = {}
   standalone: true,
   imports: [CommonModule, TranslateModule, EmptyStateComponent, SegmentedToggleComponent, EInvoicePaperComponent],
   templateUrl: './e-invoice-pay.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../../e-invoice-public.scss',
 })
 export class EInvoicePayComponent implements OnInit {

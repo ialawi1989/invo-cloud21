@@ -1,0 +1,49 @@
+<app-modal-header [title]="data.title"/>
+
+<div class="cpm__body">
+  <label class="cpm__search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+      [placeholder]="'COMMON.SEARCH' | translate"/>
+  </label>
+
+  <div class="cpm__bar">
+    <span class="cpm__count">{{ 'SHIPPING.PICKER.SELECTED' | translate:{ count: selectedSet().size } }}</span>
+    <button type="button" class="cpm__link" (click)="selectAllFiltered()">
+      {{ 'SHIPPING.PICKER.SELECT_ALL_FILTERED' | translate }}
+    </button>
+    <button type="button" class="cpm__link" (click)="clearAll()">
+      {{ 'SHIPPING.PICKER.CLEAR_ALL' | translate }}
+    </button>
+  </div>
+
+  <ul class="cpm__list">
+    @for (c of filtered(); track c) {
+      @let taken = takenSet().has(c) && !selectedSet().has(c);
+      <li class="cpm__row" [class.is-taken]="taken"
+        (click)="taken ? null : toggle(c)">
+        <input type="checkbox"
+          [checked]="selectedSet().has(c)"
+          [disabled]="taken"
+          (click)="$event.stopPropagation()"
+          (change)="toggle(c)"/>
+        <span>{{ c }}</span>
+        @if (taken) {
+          <span class="cpm__taken">{{ 'SHIPPING.PICKER.TAKEN' | translate }}</span>
+        }
+      </li>
+    }
+    @if (filtered().length === 0) {
+      <li class="cpm__empty">{{ 'SHIPPING.PICKER.NO_MATCH' | translate }}</li>
+    }
+  </ul>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn btn-ghost"   (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="btn btn-primary" (click)="apply()">{{ 'COMMON.APPLY' | translate }}</button>
+</app-modal-footer>

@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import Decimal from 'decimal.js';
-import { CompanyService } from '../auth/company.service';
+import { CompanyService } from '../auth/services/company.service';
 
 /**
  * Formats a number with thousand separators, using the company's

@@ -1,0 +1,33 @@
+<app-modal-header [title]="'BLOG.COMPOSER.LAYOUT_MODAL_TITLE' | translate" />
+
+<div class="lm__body">
+  <section>
+    <h4 class="lm__group">{{ 'BLOG.COMPOSER.LAYOUT_BLANK' | translate }}</h4>
+    <div class="lm__grid">
+      <button type="button" class="lm__tile" (click)="pick('lay-2col')">
+        <span class="lm__thumb"><i></i><i></i></span>
+        <span class="lm__name">{{ 'BLOG.COMPOSER.LAYOUT_2COL' | translate }}</span>
+      </button>
+      <button type="button" class="lm__tile" (click)="pick('lay-3col')">
+        <span class="lm__thumb"><i></i><i></i><i></i></span>
+        <span class="lm__name">{{ 'BLOG.COMPOSER.LAYOUT_3COL' | translate }}</span>
+      </button>
+      <button type="button" class="lm__tile" (click)="pick('lay-4col')">
+        <span class="lm__thumb"><i></i><i></i><i></i><i></i></span>
+        <span class="lm__name">{{ 'BLOG.COMPOSER.LAYOUT_4COL' | translate }}</span>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h4 class="lm__group">{{ 'BLOG.COMPOSER.LAYOUT_PRESETS' | translate }}</h4>
+    <div class="lm__grid lm__grid--presets">
+      @for (p of presets; track p.id) {
+        <button type="button" class="lm__tile lm__tile--preset" (click)="pick(p.id)" [title]="p.name">
+          <span class="lm__pthumb" [innerHTML]="p.thumb"></span>
+          <span class="lm__name">{{ p.name }}</span>
+        </button>
+      }
+    </div>
+  </section>
+</div>

@@ -4,12 +4,12 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { CheckContext, CreateOutcome, EntryPrivileges } from '../create-entry.types';
+import { CheckContext, CreateOutcome, EntryPrivileges } from '../models/create-entry.types';
 import { CreateEntryCellComponent } from '../cell/create-entry-cell.component';
-import { PaymentEntryCellComponent } from './payment-entry-cell.component';
-import { CreateEntryFlow, FlowDeps, FlowHost } from '../create-entry-flow';
-import { entryPrivileges } from '../create-entry-privileges';
-import { lineFromModalRow } from '../create-entry-rules';
+import { PaymentEntryCellComponent } from './payment-entry-cell/payment-entry-cell.component';
+import { CreateEntryFlow, FlowDeps, FlowHost } from '../utils/create-entry-flow';
+import { entryPrivileges } from '../utils/create-entry-privileges';
+import { lineFromModalRow } from '../utils/create-entry-rules';
 
 const real = (id = 'pay-9'): ReconciliationTransaction => ({
   id, reference: 'Invoice Payment', referenceId: id, referenceNumber: 'REF-1', transactionDetails: 'Account Receivable', date: '2026-11-10',

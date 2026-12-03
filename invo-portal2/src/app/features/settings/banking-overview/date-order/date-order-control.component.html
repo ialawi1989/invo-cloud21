@@ -1,0 +1,13 @@
+@if (!info().hidden) {
+  <div class="doc">
+    <span class="doc-label">{{ 'BANKING_OVERVIEW.DATE_ORDER.LABEL' | translate }}</span>
+    <app-segmented-toggle [options]="options" [value]="model().choice()" (valueChange)="choose($any($event))"/>
+    <span class="doc-hint">{{ 'BANKING_OVERVIEW.DATE_ORDER.INFERRED' | translate: { order: (inferredLabel() | translate) } }}</span>
+    @if (info().needsChoice) {
+      <p class="doc-warn" role="alert">{{ (info().conflict ? 'BANKING_OVERVIEW.DATE_ORDER.CONFLICT' : 'BANKING_OVERVIEW.DATE_ORDER.NEEDS_CHOICE') | translate }}</p>
+    }
+    @if (unreadable() > 0) {
+      <p class="doc-warn">{{ 'BANKING_OVERVIEW.DATE_ORDER.UNREADABLE' | translate: { count: unreadable() } }}</p>
+    }
+  </div>
+}

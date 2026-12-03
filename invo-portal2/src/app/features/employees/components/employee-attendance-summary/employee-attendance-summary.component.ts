@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,

@@ -1,19 +1,19 @@
 import '../../account-i18n';
-import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
-import { CompanyService } from '@core/auth/company.service';
+import { ApiService } from '@core/http/services/api.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { Country, CountriesService } from '@shared/services/countries.service';
-import { EmailChipsComponent } from '../email-chips/email-chips.component';
+import { EmailChipsComponent } from '../../../../shared/components/email-chips/email-chips.component';
 
 export interface SendDocumentData {
   /** Emails pre-filled as chips (customer / supplier email). */
@@ -33,61 +33,9 @@ export interface SendDocumentData {
   selector: 'app-send-document-modal',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, ModalHeaderComponent, SearchDropdownComponent, EmailChipsComponent],
-  template: `
-    <app-modal-header [title]="'DOC_SEND.TITLE' | translate"/>
-    <div class="sd">
-      <label class="sd__label">{{ 'DOC_SEND.EMAILS' | translate }} <small>({{ 'DOC_SEND.EMAIL_HINT' | translate }})</small></label>
-      <app-email-chips #chips [(emails)]="emails" [disabled]="sending()"/>
-      <div class="sd__end">
-        <button type="button" class="sd__btn sd__btn--primary" [disabled]="sending() || !emails().length" (click)="sendEmail()">
-          ✉ {{ 'DOC_SEND.SEND_EMAIL' | translate }}
-        </button>
-      </div>
-
-      @if (data.whatsapp) {
-        <hr class="sd__hr"/>
-        <div class="sd__wa-head">
-          <label class="sd__label">{{ 'DOC_SEND.PHONE' | translate }}</label>
-          @if (checked() && !whatsappEnabled()) {
-            <span class="sd__badge">{{ 'DOC_SEND.NEEDS_SETUP' | translate }}</span>
-            <a href="/plugins" target="_blank" rel="noopener">{{ 'DOC_SEND.CONFIGURE' | translate }}</a>
-          }
-        </div>
-        <div class="sd__phone">
-          <div class="sd__code">
-            <app-search-dropdown [items]="countries()" [displayWith]="codeLabel" [compareWith]="byCode"
-              [value]="selectedCountry()" (valueChange)="onCountry($any($event))" [clearable]="false"
-              [disabled]="sending() || !whatsappEnabled()" [placeholder]="'DOC_SEND.CODE' | translate"/>
-          </div>
-          <input class="sd__input" type="text" placeholder="123456789" [disabled]="sending() || !whatsappEnabled()"
-            [ngModel]="number()" (ngModelChange)="number.set($event)"/>
-        </div>
-        <div class="sd__end">
-          <button type="button" class="sd__btn sd__btn--wa" [disabled]="sending() || !canWhatsapp()" (click)="sendWhatsapp()">
-            {{ 'DOC_SEND.WHATSAPP' | translate }}
-          </button>
-        </div>
-      }
-    </div>
-  `,
-  styles: [`
-    .sd { padding: 16px 20px; min-width: min(520px, 92vw); display: flex; flex-direction: column; gap: 10px; }
-    .sd__label { font-size: 13px; font-weight: 600; color: var(--ui-text-3); small { font-weight: 400; color: var(--ui-brand-text); } }
-    .sd__end { display: flex; justify-content: flex-end; }
-    .sd__hr { border: 0; border-top: 1px solid var(--ui-surface-2); margin: 6px 0; width: 100%; }
-    .sd__wa-head { display: flex; align-items: center; gap: 10px; a { font-size: 12.5px; color: var(--ui-brand-text); } }
-    .sd__badge { font-size: 11.5px; font-weight: 600; color: var(--ui-red-text); background: var(--ui-red-soft); border-radius: 999px; padding: 2px 8px; }
-    /* Country code + number read as ONE field: a single bordered box, the code picker and the input sit inside it with a divider between. */
-    .sd__phone { display: flex; align-items: stretch; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: var(--ui-surface); }
-    .sd__phone:focus-within { border-color: #2691a4; box-shadow: 0 0 0 3px rgba(38, 145, 164, .12); }
-    .sd__code { width: 120px; flex: 0 0 auto; border-inline-end: 1px solid var(--ui-line); }
-    .sd__code ::ng-deep button { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; height: 100%; }
-    .sd__input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; border-radius: 0; padding: 9px 12px; font: inherit; font-size: 13.5px; }
-    .sd__btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .sd__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-    .sd__btn--wa { border-color: #16a34a; background: var(--ui-b-16a34a); color: #fff; }
-    .sd__btn:disabled { opacity: .5; cursor: not-allowed; }
-  `],
+  templateUrl: './send-document-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './send-document-modal.component.scss',
 })
 export class SendDocumentModalComponent implements OnInit {
   data = inject<SendDocumentData>(MODAL_DATA);

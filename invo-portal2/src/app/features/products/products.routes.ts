@@ -126,7 +126,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'department',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/departments/departments-list.component').then(m => m.DepartmentsListComponent),
+      import('./pages/departments/departments-list/departments-list.component').then(m => m.DepartmentsListComponent),
     data: { permissionPath: 'departmentSecurity.actions.view' },
   },
   {
@@ -134,7 +134,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/departments/department-form.component').then(m => m.DepartmentFormComponent),
+      import('./pages/departments/department-form/department-form.component').then(m => m.DepartmentFormComponent),
     data: { pageWidth: 'form', permissionPath: 'departmentSecurity.actions.add.access' },
   },
 
@@ -143,7 +143,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'category',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/categories/categories-list.component').then(m => m.CategoriesListComponent),
+      import('./pages/categories/categories-list/categories-list.component').then(m => m.CategoriesListComponent),
     data: { permissionPath: 'categorySecurity.actions.view' },
   },
   {
@@ -151,7 +151,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/categories/category-form.component').then(m => m.CategoryFormComponent),
+      import('./pages/categories/category-form/category-form.component').then(m => m.CategoryFormComponent),
     data: { pageWidth: 'form', permissionPath: 'categorySecurity.actions.add.access' },
   },
 
@@ -160,7 +160,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'brands',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/brands/brands-list.component').then(m => m.BrandsListComponent),
+      import('./pages/brands/brands-list/brands-list.component').then(m => m.BrandsListComponent),
     data: { permissionPath: 'brandSecurity.actions.view' },
   },
   {
@@ -168,7 +168,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/brands/brand-form.component').then(m => m.BrandFormComponent),
+      import('./pages/brands/brand-form/brand-form.component').then(m => m.BrandFormComponent),
     data: { pageWidth: 'form', permissionPath: 'brandSecurity.actions.add.access' },
   },
 
@@ -177,7 +177,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'recipe',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/recipes/recipes-list.component').then(m => m.RecipesListComponent),
+      import('./pages/recipes/recipes-list/recipes-list.component').then(m => m.RecipesListComponent),
     data: { permissionPath: 'recipeSecurity.actions.view' },
   },
   {
@@ -185,7 +185,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/recipes/recipe-form.component').then(m => m.RecipeFormComponent),
+      import('./pages/recipes/recipe-form/recipe-form.component').then(m => m.RecipeFormComponent),
     data: { pageWidth: 'form', permissionPath: 'recipeSecurity.actions.add.access' },
   },
 
@@ -194,7 +194,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'option',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/options/options-list.component').then(m => m.OptionsListComponent),
+      import('./pages/options/options-list/options-list.component').then(m => m.OptionsListComponent),
     data: { permissionPath: 'optionSecurity.actions.view' },
   },
   {
@@ -202,7 +202,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'option-availability',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/options/option-availability.component').then(m => m.OptionAvailabilityComponent),
+      import('./pages/options/option-availability/option-availability.component').then(m => m.OptionAvailabilityComponent),
     data: { permissionPath: 'optionSecurity.actions.optionAvailable.access' },
   },
   {
@@ -210,7 +210,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/options/option-form.component').then(m => m.OptionFormComponent),
+      import('./pages/options/option-form/option-form.component').then(m => m.OptionFormComponent),
     data: { pageWidth: 'form', permissionPath: 'optionSecurity.actions.add.access' },
   },
 
@@ -219,7 +219,7 @@ export const PRODUCTS_ROUTES: Routes = [
     path: 'option-group',
     canActivate: [translationsLoaded, privilegeGuard],
     loadComponent: () =>
-      import('./pages/option-groups/option-groups-list.component').then(m => m.OptionGroupsListComponent),
+      import('./pages/option-groups/option-groups-list/option-groups-list.component').then(m => m.OptionGroupsListComponent),
     data: { permissionPath: 'optionGroupSecurity.actions.view' },
   },
   {
@@ -227,7 +227,7 @@ export const PRODUCTS_ROUTES: Routes = [
     canActivate: [translationsLoaded, privilegeGuard],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/option-groups/option-group-form.component').then(m => m.OptionGroupFormComponent),
+      import('./pages/option-groups/option-group-form/option-group-form.component').then(m => m.OptionGroupFormComponent),
     data: { pageWidth: 'form', permissionPath: 'optionGroupSecurity.actions.add.access' },
   },
 

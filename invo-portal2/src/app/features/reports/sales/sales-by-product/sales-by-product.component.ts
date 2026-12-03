@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -12,7 +12,7 @@ import { ReportErrorComponent } from '../../components/report-error/report-error
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import {
   SalesByProductData, SalesByProductRecord, SalesByProductService, SalesByProductSort,
-} from './sales-by-product.service';
+} from './services/sales-by-product.service';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** Columns the API can sort by. */
@@ -36,6 +36,7 @@ const toNum = (v: unknown): number => {
   standalone: true,
   imports: [TooltipDirective, ReportEmptyComponent, ReportErrorComponent, TranslateModule, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-product.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-product.component.scss',
 })
 export class SalesByProductComponent {

@@ -6,8 +6,8 @@ export type {
   DatePickerView,
   DateDisabledPredicate,
   DatePreset,
-} from './date-picker.types';
-export { isCompleteRange } from './date-picker.types';
+} from './models/date-picker.types';
+export { isCompleteRange } from './models/date-picker.types';
 export {
   formatDate,
   parseISODate,
@@ -22,4 +22,4 @@ export {
   isBeforeDay,
   isAfterDay,
   isBetweenDays,
-} from './date-utils';
+} from './utils/date-utils';

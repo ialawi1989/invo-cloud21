@@ -18,7 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { TooltipDirective } from '../../directives/tooltip.directive';
 import { ColorPickerComponent } from '../color-picker/color-picker.component';
-import type { EditorSourceIssue } from './editor-image-source';
+import type { EditorSourceIssue } from './utils/editor-image-source';
 import {
   EditorTool,
   CropDragMode,
@@ -30,7 +30,7 @@ import {
   FILTER_PRESETS,
   FilterPreset,
   EditorState,
-} from './image-editor.types';
+} from './models/image-editor.types';
 
 /**
  * ImageEditorComponent

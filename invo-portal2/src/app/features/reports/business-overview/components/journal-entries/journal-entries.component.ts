@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
@@ -19,6 +19,7 @@ import { BoStateComponent } from '../bo-state/bo-state.component';
   standalone: true,
   imports: [TranslateModule, RouterLink, MycurrencyPipe, BoAccountNamePipe, BoStateComponent, PaginationComponent],
   templateUrl: './journal-entries.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './journal-entries.component.scss',
 })
 export class JournalEntriesComponent extends BoReportBase<JournalEntriesData> {

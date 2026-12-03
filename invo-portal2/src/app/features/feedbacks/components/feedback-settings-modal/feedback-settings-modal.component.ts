@@ -4,11 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { EmailChipsComponent } from '../../../account/components/email-chips/email-chips.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { EmailChipsComponent } from '../../../../shared/components/email-chips/email-chips.component';
 
 import { FeedbackSettings, RATINGS, ratingColor } from '../../models/feedback.model';
 import { FeedbacksService } from '../../services/feedbacks.service';

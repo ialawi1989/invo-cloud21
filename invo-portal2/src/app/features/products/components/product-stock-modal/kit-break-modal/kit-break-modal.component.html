@@ -1,0 +1,33 @@
+<app-modal-header
+  [title]="'Break a kit'"
+  [subtitle]="data.productName ? (data.productName + ' · ' + data.branch.branch) : data.branch.branch" />
+
+<div class="body">
+  <div class="row">
+    <label class="label" for="kit-break-qty">Qty to break</label>
+    <input
+      id="kit-break-qty"
+      type="number"
+      class="input"
+      [min]="0"
+      [max]="max"
+      [(ngModel)]="qty"
+      (ngModelChange)="clamp()" />
+  </div>
+  <div class="row">
+    <label class="label" for="kit-break-max">On hand</label>
+    <input id="kit-break-max" type="text" class="input input--readonly" disabled [value]="max" />
+  </div>
+
+  @if (error()) { <div class="state state--error">{{ error() }}</div> }
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn" (click)="ref.dismiss()">Cancel</button>
+  <button type="button"
+    class="btn btn--primary"
+    [disabled]="qty() === 0 || busy()"
+    (click)="submit()">
+    {{ busy() ? 'Breaking…' : 'Break' }}
+  </button>
+</app-modal-footer>

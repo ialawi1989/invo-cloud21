@@ -3,8 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { MenuBuilderService } from '../../services/menu-builder.service';
 import { ArrangeMenusModalComponent } from './arrange-menus-modal.component';
 

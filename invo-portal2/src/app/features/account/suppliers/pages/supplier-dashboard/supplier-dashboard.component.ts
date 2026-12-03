@@ -1,19 +1,19 @@
 import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { BranchConnectionService } from '@core/layout/services/branch.service';
 import { LayoutService } from '@core/layout/services/layout.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import type { DateRange } from '@shared/components/datepicker/date-picker.types';
+import type { DateRange } from '@shared/components/datepicker/models/date-picker.types';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ReportsService } from '@features/reports/services/reports.service';
@@ -22,11 +22,11 @@ import { Supplier } from '../../models/supplier.model';
 import { SuppliersService } from '../../services/suppliers.service';
 import { SupplierActions } from '../../services/supplier-actions';
 import { SupplierStatementComponent } from '../../components/supplier-statement/supplier-statement.component';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import type { DocRailItem } from '../../../services/document-view-base';
 import { DOC_RAIL_ICONS, docSortMenu } from '../../../services/doc-rail-menu';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 type Tab = 'overview' | 'transactions' | 'supplierItem' | 'statementHistory';
 type TxKind = 'bills' | 'purchases' | 'credits' | 'payments';
 interface TxState { list: any[]; pageCount: number; count: number; page: number; limit: number; loaded: boolean }
@@ -70,6 +70,7 @@ const BUCKET_ORDER = ['1 - 15', '16 - 30', '31 - 45', '> 45', '< 0'];
   templateUrl: './supplier-dashboard.component.html',
   styleUrl: './supplier-dashboard.component.scss',
   // The shell must be the effective flex child of the no-padding main area (same as the document views).
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { style: 'display: contents' },
 })
 export class SupplierDashboardComponent implements OnInit, OnDestroy {

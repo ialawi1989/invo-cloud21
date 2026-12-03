@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Privilege } from './privilege.model';
 import { PrivilegeSetting } from './privilege-setting.model';
 import { SECURITY_DEFINITIONS } from '../definitions/registry';
-import { hasPrivilegeAccess } from '../privilege.service';
+import { hasPrivilegeAccess } from '../services/privilege.service';
 import { hasHrGrant } from '../../../../features/employees/hr-privilege';
 
 /**

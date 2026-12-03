@@ -1,0 +1,13 @@
+@for (c of cardArr(); track $index) {
+  <div class="fs-card">
+    <div class="sk fs-title"></div>
+    <div class="fs-grid" [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'">
+      @for (f of fieldArr(); track $index) {
+        <div class="fs-field">
+          <div class="sk fs-label" [style.width.px]="60 + (($index * 23) % 50)"></div>
+          <div class="sk fs-input"></div>
+        </div>
+      }
+    </div>
+  </div>
+}

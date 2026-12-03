@@ -4,18 +4,18 @@ import { By } from '@angular/platform-browser';
 import { describe, it, expect, vi } from 'vitest';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { BankRulesStore } from './bank-rules/bank-rules.store';
-import { MemoryStorage, NOW, mkRule, testId } from './bank-rules/bank-rules.test-utils';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { BankRulesStore } from './bank-rules/utils/bank-rules.store';
+import { MemoryStorage, NOW, mkRule, testId } from './bank-rules/utils/bank-rules.test-utils';
 import { RuleEditorComponent } from './bank-rules/rule-editor/rule-editor.component';
 import { RuleBulkMenuComponent } from './bank-rules/rule-menu/rule-bulk-menu.component';
-import { emptyPreview } from './bank-rules/rule-preview';
+import { emptyPreview } from './bank-rules/utils/rule-preview';
 import { RulesManagerData, RulesManagerDialogComponent } from './bank-rules/rules-manager/rules-manager-dialog.component';
-import { CreateEntryService } from './create-entry/create-entry.service';
-import { MatchOverlayBarComponent } from './match-overlay/match-overlay-bar.component';
-import { MatchRowActionComponent } from './match-overlay/match-row-action.component';
-import { MatchSuggestionsComponent } from './match-overlay/match-suggestions.component';
+import { CreateEntryService } from './create-entry/services/create-entry.service';
+import { MatchOverlayBarComponent } from './match-overlay/match-overlay-bar/match-overlay-bar.component';
+import { MatchRowActionComponent } from './match-overlay/match-row-action/match-row-action.component';
+import { MatchSuggestionsComponent } from './match-overlay/match-suggestions/match-suggestions.component';
 
 // Phase 4C-FIX: pure counts are shown without decimals (the company has 3 by default).
 const ONE_K = 1234;   // reads "1,234", never "1,234.000"

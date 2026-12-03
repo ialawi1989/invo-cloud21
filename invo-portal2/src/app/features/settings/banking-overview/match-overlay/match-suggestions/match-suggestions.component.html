@@ -1,0 +1,48 @@
+@if (info(); as i) {
+  @if (!i.idle && found().suggestions.length) {
+    <section class="msg" aria-label="{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TITLE' | translate }}">
+      <button type="button" class="msg-head" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+        <span class="msg-title">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TITLE' | translate }} ({{ found().suggestions.length | mynumber:0 }})</span>
+        <span class="msg-toggle">{{ (open() ? 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.HIDE' : 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.SHOW') | translate }}</span>
+      </button>
+      @if (open()) {
+        <p class="msg-note">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.NEVER_AUTO' | translate }}</p>
+        @if (found().truncated.nodes) { <p class="msg-note msg-note--warn">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TRUNC_NODES' | translate }}</p> }
+        @if (found().truncated.candidates) { <p class="msg-note msg-note--warn">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TRUNC_CANDIDATES' | translate }}</p> }
+        @if (found().truncated.shown) { <p class="msg-note msg-note--warn">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TRUNC_SHOWN' | translate }}</p> }
+        @if (refused()) { <p class="msg-note msg-note--warn" role="alert">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.STALE' | translate }}</p> }
+        <ul class="msg-list">
+          @for (s of found().suggestions; track s.id) {
+            <li class="msg-card" [attr.data-shape]="s.shape">
+              <div class="msg-card-head">
+                <span class="msg-badge">{{ shapeKey(s) | translate }}</span>
+                <span class="msg-meta">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.SPREAD' | translate }} {{ s.spreadDays | mynumber }}</span>
+              </div>
+              <div class="msg-cols">
+                <div>
+                  <div class="msg-col-title">{{ sideKey('statement', s.statementSide) | translate }}: {{ money(s.statementTotal) | mycurrency }}</div>
+                  @for (m of members(s, 'statement'); track m.key) {
+                    <div class="msg-row"><span>{{ m.dateIso }} {{ m.text }}</span><span>{{ m.amount | mycurrency }}</span></div>
+                  }
+                </div>
+                <div>
+                  <div class="msg-col-title">{{ sideKey('ledger', s.ledgerSide) | translate }}: {{ money(s.ledgerTotal) | mycurrency }}</div>
+                  @for (m of members(s, 'ledger'); track m.key) {
+                    <div class="msg-row"><span>{{ m.dateIso }} {{ m.text }}</span><span>{{ m.amount | mycurrency }}</span></div>
+                  }
+                </div>
+              </div>
+              <div class="msg-foot">
+                <span class="msg-diff">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.DIFF_WORD' | translate }} {{ money(abs(s.difference)) | mycurrency }}</span>
+                <span class="msg-actions">
+                  <button type="button" class="msg-btn msg-btn--accept" (click)="accept(s)">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.ACCEPT' | translate }}</button>
+                  <button type="button" class="msg-btn" (click)="dismiss(s)">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.DISMISS' | translate }}</button>
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

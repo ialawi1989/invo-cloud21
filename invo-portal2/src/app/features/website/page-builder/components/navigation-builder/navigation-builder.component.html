@@ -1,0 +1,212 @@
+<div class="navigation-builder">
+  <div class="builder-header">
+    <h1>{{ menuData.id ? 'Edit Menu' : 'New Menu' }}</h1>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="onCancel()">Cancel</button>
+      <button class="btn-primary" (click)="onSave()">Save Menu</button>
+    </div>
+  </div>
+  
+  <div class="builder-body">
+    <!-- Left Panel: Available Items -->
+    <div class="left-panel">
+      <div class="panel-section">
+        <h3>Menu Name</h3>
+        <input type="text" [(ngModel)]="menuData.name" class="form-input" placeholder="Enter menu name">
+      </div>
+      
+      <div class="panel-section">
+        <h3>Add Items</h3>
+        @for (option of linkOptions; track option.abbr) {
+          <div class="accordion-item">
+            <button class="accordion-trigger" (click)="toggleAccordion(option.abbr)" [class.active]="openAccordion() === option.abbr">
+              {{ option.title }}
+              <svg [class.rotated]="openAccordion() === option.abbr" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            @if (openAccordion() === option.abbr) {
+              <div class="accordion-content">
+                @if (option.abbr === 'custom') {
+                  <div class="custom-link-form">
+                    <input type="text" [(ngModel)]="customLink.title" placeholder="Link Text" class="form-input">
+                    <input type="url" [(ngModel)]="customLink.url" placeholder="URL" class="form-input">
+                    <button class="btn-primary btn-sm" (click)="addCustomLink()" [disabled]="!customLink.title || !customLink.url">Add Link</button>
+                  </div>
+                } @else if (option.abbr === 'mega') {
+                  <div class="mega-menu-form">
+                    <input type="text" [(ngModel)]="megaMenuTitle" placeholder="Mega Menu Title" class="form-input">
+                    <button class="btn-primary btn-sm" (click)="addMegaMenu()" [disabled]="!megaMenuTitle">Add Mega Menu</button>
+                  </div>
+                } @else {
+                  @for (child of option.child; track child.abbr) {
+                    <div class="available-item" (click)="addToMenu(child)">
+                      <span class="item-icon" [innerHTML]="getItemIcon(child.type)"></span>
+                      <span>{{ child.name }}</span>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      
+      <div class="panel-section">
+        <h3>Settings</h3>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="menuData.isPrimaryMenu">
+          Primary Menu (Header)
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="menuData.isFooterMenu">
+          Footer Menu
+        </label>
+      </div>
+    </div>
+    
+    <!-- Right Panel: Menu Structure -->
+    <div class="right-panel">
+      <div class="menu-structure-header">
+        <h3>Menu Structure</h3>
+        <p class="hint">Drag items vertically to reorder, drag horizontally to change depth levels</p>
+      </div>
+      
+      <div class="menu-structure" cdkDropList [cdkDropListData]="menuData.template.list" (cdkDropListDropped)="onDrop($event)">
+        @for (item of menuData.template.list; track item.uId; let i = $index) {
+          <div class="menu-item-wrapper" [style.margin-left.px]="(item.isDragging ? item.dragDepth! : item.depth) * 25" [class.dragging]="item.isDragging">
+            <div class="menu-item" [class.mega-menu-item]="item.isMegaMenu" cdkDrag [cdkDragData]="item" [cdkDragDisabled]="editingItemId() === item.uId || editingMegaMenuId() === item.uId" (cdkDragMoved)="onDragMoved($event, item)" (cdkDragStarted)="onDragStarted(item)" (cdkDragEnded)="onDragEnded(item)">
+              
+              <!-- Drag Handle -->
+              <div class="drag-handle" cdkDragHandle>
+                <app-drag-icon [size]="16"/>
+              </div>
+              
+              <!-- Item Content -->
+              <div class="item-content">
+                <div class="item-header">
+                  <div class="item-info">
+                    <span class="item-icon" [innerHTML]="getItemIcon(item.type)"></span>
+                    <span class="item-title">{{ item.name }}</span>
+                    <span class="item-type">({{ item.type }}{{ item.isMegaMenu ? ' - Mega' : '' }})</span>
+                    <span class="depth-badge">Level {{ item.depth }}</span>
+                  </div>
+                  
+                  <div class="item-actions">
+                    @if (item.depth > 0) {
+                      <button class="action-btn" (click)="moveLeft(item)" title="Decrease depth"><span class="ui-icon ui-icon-arrow-left"></span></button>
+                    }
+                    @if (canMoveRight(item)) {
+                      <button class="action-btn" (click)="moveRight(item)" title="Increase depth">→</button>
+                    }
+                    @if (!item.isMegaMenu && item.depth === 0) {
+                      <button class="action-btn mega-btn" (click)="convertToMegaMenu(item)" title="Convert to Mega Menu">▦</button>
+                    }
+                    <button class="action-btn" (click)="editItem(item)" title="Edit"><span class="ui-icon ui-icon-edit"></span></button>
+                    @if (item.isMegaMenu) {
+                      <button class="action-btn" (click)="editMegaMenu(item)" title="Edit Mega Menu"><span class="ui-icon ui-icon-gear"></span></button>
+                    }
+                    <button class="action-btn delete-btn" (click)="removeItem(item.uId)" title="Remove">×</button>
+                  </div>
+                </div>
+                
+                <!-- Edit Form -->
+                @if (editingItemId() === item.uId) {
+                  <div class="edit-form">
+                    <div class="form-row">
+                      <label>Label</label>
+                      <input type="text" [(ngModel)]="item.name" class="form-input">
+                    </div>
+                    @if (item.type === 'customUrl') {
+                      <div class="form-row">
+                        <label>URL</label>
+                        <input type="url" [(ngModel)]="item.customUrl" class="form-input">
+                      </div>
+                    }
+                    <div class="form-actions">
+                      <button class="btn-secondary btn-sm" (click)="cancelEdit()">Cancel</button>
+                      <button class="btn-primary btn-sm" (click)="saveEdit()">Save</button>
+                    </div>
+                  </div>
+                }
+                
+                <!-- Mega Menu Editor -->
+                @if (editingMegaMenuId() === item.uId && item.megaColumns) {
+                  <div class="mega-edit-form">
+                    <div class="mega-settings">
+                      <label>Width</label>
+                      <select [(ngModel)]="item.megaWidth" class="form-select">
+                        <option value="container">Container</option>
+                        <option value="full">Full Width</option>
+                      </select>
+                    </div>
+                    
+                    <div class="mega-columns">
+                      <h4>Columns</h4>
+                      @for (column of item.megaColumns; track column.uId; let colIdx = $index) {
+                        <div class="mega-column">
+                          <div class="column-header">
+                            <input type="text" [(ngModel)]="column.title" class="form-input-sm" placeholder="Column Title">
+                            <button class="action-btn delete-btn" (click)="removeMegaColumn(item, colIdx)">×</button>
+                          </div>
+                          
+                          <div class="column-items">
+                            @for (colItem of column.items; track colItem.uId; let itemIdx = $index) {
+                              <div class="column-item">
+                                <span>{{ colItem.name }}</span>
+                                <button class="action-btn delete-btn" (click)="removeColumnItem(column, itemIdx)">×</button>
+                              </div>
+                            }
+                            <button class="btn-link" (click)="showItemPicker(column)">+ Add Item</button>
+                          </div>
+                        </div>
+                      }
+                      <button class="btn-secondary btn-sm" (click)="addMegaColumn(item)" [disabled]="item.megaColumns && item.megaColumns.length >= 4">+ Add Column</button>
+                    </div>
+                    
+                    <div class="form-actions">
+                      <button class="btn-secondary btn-sm" (click)="cancelMegaEdit()">Cancel</button>
+                      <button class="btn-primary btn-sm" (click)="saveMegaEdit()">Save</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+        
+        @if (menuData.template.list.length === 0) {
+          <div class="empty-menu">
+            <p>Pick items from the left to build your menu</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  
+  <!-- Item Picker Modal -->
+  @if (showingItemPicker()) {
+    <div class="modal-backdrop" (click)="closeItemPicker()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h4>Add Items to {{ selectedColumn?.title }}</h4>
+          <button class="close-btn" (click)="closeItemPicker()">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="text" [(ngModel)]="itemPickerSearch" class="form-input" placeholder="Search items...">
+          <div class="picker-items">
+            @for (option of linkOptions; track option.abbr) {
+              @if (option.child && option.child.length > 0) {
+                @for (child of getFilteredItems(option.child); track child.abbr) {
+                  <div class="picker-item" (click)="addItemToColumn(child)">
+                    <span class="item-icon" [innerHTML]="getItemIcon(child.type)"></span>
+                    <span>{{ child.name }}</span>
+                    <span class="item-type-badge">{{ child.type }}</span>
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

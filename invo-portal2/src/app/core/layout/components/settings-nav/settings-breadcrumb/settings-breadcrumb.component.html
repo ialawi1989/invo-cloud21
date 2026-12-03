@@ -1,0 +1,19 @@
+@if (mode.activeGroup(); as group) {
+  <nav class="crumbs" [attr.aria-label]="'SETTINGS.BREADCRUMB_LABEL' | translate">
+    <ol>
+      <li><a routerLink="/settings" (click)="mode.activeGroupId.set(null)">{{ 'SETTINGS.TITLE' | translate }}</a></li>
+      <li>
+        <svg class="sep" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        @if (first(); as t) {
+          <a [routerLink]="t.link" [queryParams]="t.queryParams ?? null">{{ group.title | translate }}</a>
+        } @else { {{ group.title | translate }} }
+      </li>
+      @if (mode.activeItem(); as item) {
+        <li aria-current="page">
+          <svg class="sep" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>{{ item.label | translate }}</span>
+        </li>
+      }
+    </ol>
+  </nav>
+}

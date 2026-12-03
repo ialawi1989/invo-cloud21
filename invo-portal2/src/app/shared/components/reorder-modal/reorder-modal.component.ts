@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import type { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import type { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
 export interface ReorderItem {
   id: string;
@@ -34,46 +34,8 @@ export interface ReorderModalData {
   standalone: true,
   imports: [DragIconComponent, DragDropModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="data.title"/>
-    <div class="ro">
-      <p class="ro__hint">{{ 'COMMON.REORDER.HINT' | translate }}</p>
-      <ul class="ro__list" cdkDropList (cdkDropListDropped)="drop($event)">
-        @for (it of items(); track it.id; let i = $index) {
-          <li class="ro__row" cdkDrag>
-            <span class="ro__grip" cdkDragHandle [attr.aria-label]="'COMMON.DRAG_TO_REORDER' | translate"><app-drag-icon/></span>
-            <input class="ro__pos" type="number" min="1" [max]="items().length" [value]="i + 1"
-              (change)="moveTo(i, $any($event.target).value)" [attr.aria-label]="'COMMON.REORDER.POSITION' | translate"/>
-            @if (it.image) { <img class="ro__img" [src]="it.image" alt=""/> }
-            <div class="ro__name"><strong>{{ it.label }}</strong>@if (it.sub) { <small>{{ it.sub }}</small> }</div>
-            <button type="button" class="ro__btn" [disabled]="i === 0" (click)="moveTo(i, i)" [attr.aria-label]="'COMMON.MOVE_UP' | translate"><span class="ui-chevron is-up"></span></button>
-            <button type="button" class="ro__btn" [disabled]="i === items().length - 1" (click)="moveTo(i, i + 2)" [attr.aria-label]="'COMMON.MOVE_DOWN' | translate"><span class="ui-chevron"></span></button>
-          </li>
-        }
-      </ul>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="ro__act" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="ro__act ro__act--primary" [disabled]="!changed()" (click)="ref.close(ids())">{{ 'COMMON.APPLY' | translate }}</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .ro { padding: 16px 20px; min-width: min(560px, 92vw); display: flex; flex-direction: column; gap: 10px; }
-    .ro__hint { margin: 0; font-size: 12.5px; color: var(--ui-muted); }
-    .ro__list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .ro__row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 8px; }
-    .ro__row.cdk-drag-preview { box-shadow: 0 8px 24px rgba(15,23,42,.18); }
-    .ro__grip { cursor: grab; color: var(--ui-faint); font-size: 18px; line-height: 1; user-select: none; }
-    .ro__pos { width: 56px; height: 32px; text-align: center; border: 1px solid var(--ui-line-strong); border-radius: 6px; font: inherit; }
-    .ro__img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
-    .ro__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .ro__name small { color: var(--ui-muted); }
-    .ro__btn { width: 28px; height: 28px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface); color: var(--ui-text-4); cursor: pointer; font-size: 11px; }
-    .ro__btn:disabled { opacity: .35; cursor: not-allowed; }
-    .ro__act { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .ro__act--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-    .ro__act:disabled { opacity: .5; cursor: not-allowed; }
-  `],
+  templateUrl: './reorder-modal.component.html',
+  styleUrl: './reorder-modal.component.scss',
 })
 export class ReorderModalComponent {
   readonly data = inject<ReorderModalData>(MODAL_DATA);

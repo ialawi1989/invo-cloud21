@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { MediaManagerComponent } from './pages/media-manager.component';
+import { MediaManagerComponent } from './pages/media-manager/media-manager.component';
 
 /**
  * Media Feature Routes

@@ -1,0 +1,14 @@
+<app-modal-header [title]="'SUPPLIERS.ITEMS.IMPORT_TITLE' | translate"/>
+<div class="im">
+  <p class="im__hint">{{ 'SUPPLIERS.ITEMS.IMPORT_HINT' | translate }}</p>
+  <div class="im__row">
+    <input class="im__file" type="file" accept=".csv,.xlsx,.xls" (change)="onFile($event)"/>
+    <app-dropdown-menu-btn [items]="templateMenu()" [appendToBody]="true" align="end" triggerClass="im__btn">{{ 'SUPPLIERS.ITEMS.DOWNLOAD_TEMPLATE' | translate }}</app-dropdown-menu-btn>
+  </div>
+  @if (error()) { <p class="im__error">{{ 'SUPPLIERS.ITEMS.FILE_ERROR' | translate }}</p> }
+  @if (rows().length) { <p class="im__ok">{{ rows().length }} {{ 'SUPPLIERS.ITEMS.ROWS_READ' | translate }}</p> }
+</div>
+<app-modal-footer>
+  <button type="button" class="im__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="im__btn im__btn--primary" [disabled]="!rows().length" (click)="importRows()">{{ 'SUPPLIERS.ITEMS.IMPORT' | translate }}</button>
+</app-modal-footer>

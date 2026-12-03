@@ -1,0 +1,30 @@
+<div class="fs" #pill role="group" [appTooltip]="disabled() ? disabledReason() : ''">
+  <button type="button" class="fs__label" [disabled]="disabled()" [attr.aria-label]="actionLabel() || null" (click)="action.emit()">
+    <ng-content/>
+  </button>
+  @if (items().length) {
+    <span class="fs__divider" aria-hidden="true"></span>
+    <button type="button" class="fs__chev" #chev [disabled]="disabled()"
+            aria-haspopup="menu" [attr.aria-expanded]="open()"
+            [attr.aria-label]="moreLabel() || ('COMMON.MORE_SAVE_OPTIONS' | translate)"
+            (click)="toggle($event)" (keydown)="onChevKey($event)">
+      <svg class="fs__icon" [class.fs__icon--up]="iconUp()" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+  }
+</div>
+@if (open()) {
+  <ul class="fs__menu" [class.fs__menu--up]="phone()" role="menu" (keydown)="onMenuKey($event)">
+    @for (item of items(); track $index) {
+      @if (item.separator) { <li class="fs__sep" role="separator"></li> }
+      @if (item.header) { <li class="fs__header" role="presentation">{{ item.header | translate }}</li> }
+      <li role="none">
+        <button type="button" role="menuitem" class="fs__item" [class.fs__item--danger]="item.danger" [disabled]="!!item.disabled" (click)="pick(item)">
+          {{ item.label | translate }}
+        </button>
+      </li>
+    }
+  </ul>
+}

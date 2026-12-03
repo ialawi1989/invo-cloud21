@@ -1,0 +1,55 @@
+<app-modal-header [title]="'TAB_BUILDER.ADD_TEMPLATE' | translate"/>
+
+<div class="modal-body">
+  <label class="field">
+    <span class="field__label">{{ 'TAB_BUILDER.TEMPLATE_NAME' | translate }}</span>
+    <input
+      type="text"
+      class="field__input"
+      [class.field__input--err]="showNameError()"
+      [(ngModel)]="name"
+      (ngModelChange)="onNameChange($event)"
+      [placeholder]="'TAB_BUILDER.TEMPLATE_NAME_PLACEHOLDER' | translate"
+      autofocus
+    />
+    @if (nameError()) {
+      <span class="field__error">{{ nameError() | translate }}</span>
+    } @else if (showNameError()) {
+      <span class="field__error">{{ 'TAB_BUILDER.TEMPLATE_NAME_REQUIRED' | translate }}</span>
+    }
+  </label>
+
+  <div class="field">
+    <span class="field__label">{{ 'TAB_BUILDER.TAB_TYPE' | translate }}</span>
+    <div class="types">
+      @for (opt of TYPE_OPTIONS; track opt.value) {
+        <button
+          type="button"
+          class="type-card"
+          [class.type-card--selected]="type() === opt.value"
+          (click)="pickType(opt.value)"
+        >
+          <app-tab-type-icon [type]="opt.value" [size]="18"/>
+          <div class="type-card__body">
+            <p class="type-card__label">{{ opt.labelKey | translate }}</p>
+            <p class="type-card__desc">{{ opt.descKey | translate }}</p>
+          </div>
+        </button>
+      }
+    </div>
+  </div>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn btn-ghost" (click)="cancel()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="!canCreate()"
+    (click)="confirm()"
+  >
+    {{ 'TAB_BUILDER.CREATE_TEMPLATE' | translate }}
+  </button>
+</app-modal-footer>

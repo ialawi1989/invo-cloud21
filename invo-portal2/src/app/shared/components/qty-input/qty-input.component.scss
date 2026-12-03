@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  // Never collapse below this — buttons (34+34) + a readable number (~40).
+  min-width: 108px;
+}
+
+.qi {
+  display: flex;
+  // Grows with the typed number (the field below is sized in ch) but
+  // never shrinks under the cell it sits in.
+  width: max-content;
+  min-width: 100%;
+  --qi-h: 36px;
+  height: var(--qi-h);
+  align-items: stretch;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  box-sizing: border-box;
+
+  &:focus-within {
+    border-color: #32acc1;
+    box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.12);
+  }
+
+  &--disabled {
+    background: var(--ui-surface-1);
+    color: var(--ui-faint);
+  }
+}
+
+.qi__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Square: as wide as the control is tall.
+  width: var(--qi-h);
+  min-width: var(--qi-h);   // hold against flex shrink in tight cells
+  background: transparent;
+  border: 0;
+  color: var(--ui-text-4);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background: var(--ui-surface-2);
+    color: var(--ui-text);
+  }
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  &--minus { border-inline-end: 1px solid var(--ui-line); }
+  &--plus  { border-inline-start: 1px solid var(--ui-line); }
+}
+
+.qi__field {
+  flex: 1 1 auto;
+  min-width: 3ch;
+  padding: 0 6px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ui-text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  // Hide the native number spinners for browsers that render them even
+  // on type="text" (rare, but keeps behaviour consistent).
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &:disabled {
+    color: var(--ui-muted);
+    cursor: not-allowed;
+  }
+}
+
+// Compact variant — useful inside tight table cells.
+.qi--sm {
+  --qi-h: 30px;
+  .qi__field { font-size: 13px; }
+}

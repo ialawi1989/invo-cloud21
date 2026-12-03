@@ -26,14 +26,14 @@ import {
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { TimePickerComponent } from '@shared/components/time-picker/time-picker.component';
 import { ColorPickerComponent } from '@shared/components/color-picker/color-picker.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 import {
@@ -54,9 +54,9 @@ import { CustomFieldsService } from '../../services/custom-fields.service';
 import {
   CustomFieldTypeModalComponent,
   CustomFieldTypeModalData,
-} from '../../components/custom-field-type-modal/custom-field-type-modal.component';
+} from '../../../../shared/components/custom-field-type-modal/custom-field-type-modal.component';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Settings → Custom Fields → :type
  *

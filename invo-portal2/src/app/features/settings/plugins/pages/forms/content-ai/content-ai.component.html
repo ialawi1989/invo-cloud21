@@ -1,0 +1,47 @@
+<app-plugin-form-shell
+  [title]="'PLUGINS.AI.TITLE' | translate"
+  [intro]="'PLUGINS.AI.INTRO' | translate"
+  [breadcrumbs]="breadcrumbs()"
+  [loading]="loading()" [saving]="saving()"
+  (save)="save()" (back)="back()">
+
+  @if (settings(); as s) {
+    <div class="pf-card">
+      <app-ai-settings-form #form [settings]="s" (dirtyChange)="dirty.set($event)"/>
+    </div>
+
+    <!-- Test connection -->
+    <div class="pf-card pf-test">
+      <div class="pf-test__row">
+        <div class="pf-test__text">
+          <div class="pf-toggle-row__title">{{ 'PLUGINS.COMMON.TEST_TITLE' | translate }}</div>
+          <div class="pf-toggle-row__hint">{{ 'PLUGINS.AI.TEST_HINT' | translate }}</div>
+        </div>
+        <button type="button" class="pf-test__btn" [disabled]="testing() || dirty() || !s.apiKeySet" (click)="test()">
+          @if (testing()) {
+            <span class="pf-test__spin" aria-hidden="true"></span>
+            {{ 'PLUGINS.COMMON.TESTING' | translate }}
+          } @else {
+            {{ 'PLUGINS.COMMON.TEST' | translate }}
+          }
+        </button>
+      </div>
+      @if (testResult(); as r) {
+        <div class="pf-test__result" [class.is-ok]="r.ok" [class.is-err]="!r.ok">
+          @if (r.ok) {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>{{ r.message || ('PLUGINS.COMMON.TEST_OK' | translate) }}</span>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            <span>{{ r.message || ('PLUGINS.COMMON.TEST_FAILED' | translate) }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Recorded usage of this company's AI calls -->
+    <div class="pf-card">
+      <app-ai-usage-card [model]="s.model"/>
+    </div>
+  }
+</app-plugin-form-shell>

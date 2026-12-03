@@ -3,10 +3,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { UserPreferencesService } from '@core/preferences/user-preferences.service';
+import { UserPreferencesService } from '@core/preferences/services/user-preferences.service';
 import { MenuBuilderService } from '../../services/menu-builder.service';
 import type { MenuListItem } from '../../services/menu-builder.types';
 import { MenuBuilderListComponent } from './menu-builder-list.component';

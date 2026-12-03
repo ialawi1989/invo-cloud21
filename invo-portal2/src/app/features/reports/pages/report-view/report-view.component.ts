@@ -1,17 +1,17 @@
 import { ReportPromptKind } from '../../components/report-select-prompt/report-select-prompt.component';
-import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { LanguageService } from '@core/i18n/language.service';
 import { LayoutService } from '@core/layout/services/layout.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { findReport, SUB_REPORTS } from '../../models/report-catalog';
-import { CompanyService } from '@core/auth/company.service';
-import { isEmployeeEarningsEnabled } from '@core/auth/employee-earnings';
+import { CompanyService } from '@core/auth/services/company.service';
+import { isEmployeeEarningsEnabled } from '@core/auth/utils/employee-earnings';
 import { reportIcon } from '../../models/report-icons';
 import {
   ReportApiFilter,
@@ -28,15 +28,15 @@ import {
 } from '../../components/reports-browse-modal/reports-browse-modal.component';
 import {
   ExportFormat, ReportExportButtonComponent,
-} from '../../components/report-export-button/report-export-button.component';
-import { ReportCrumb, ReportPageShellComponent } from '../../components/report-page-shell/report-page-shell.component';
+} from '../../../../shared/components/report-export-button/report-export-button.component';
+import { ReportCrumb, ReportPageShellComponent } from '../../../../shared/components/report-page-shell/report-page-shell.component';
 import { ReportsRecentService } from '../../services/reports-recent.service';
 import { ReportsFavoritesService } from '../../services/reports-favorites.service';
 import { resolvePreset } from '../../utils/report-period.util';
 import { isDrillTarget, ReportBackTrail } from '../../utils/report-back-trail';
 
-import { ReportFilterBarComponent, BranchOption } from '../../components/report-filter-bar/report-filter-bar.component';
-import { ReportKpiRowComponent } from '../../components/report-kpi-row/report-kpi-row.component';
+import { ReportFilterBarComponent, BranchOption } from '../../../../shared/components/report-filter-bar/report-filter-bar.component';
+import { ReportKpiRowComponent } from '../../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { ReportDataTableComponent } from '../../components/report-data-table/report-data-table.component';
 import { SalesSummaryComponent } from '../../sales/sales-summary/sales-summary.component';
 import { VatReportComponent } from '../../tax/vat-report/vat-report.component';
@@ -48,7 +48,7 @@ import { SalesByProductVsServiceComponent } from '../../sales/sales-by-product-v
 import { SalesByHoursByProductComponent } from '../../sales/sales-by-hours-by-product/sales-by-hours-by-product.component';
 import { DepartmentSalesPaymentsComponent } from '../../sales/department-sales-payments/department-sales-payments.component';
 import { DailyClosingComponent } from '../../sales/daily-closing/daily-closing.component';
-import { DailySalesSubComponent } from '../../sales/daily-closing/daily-sales-sub.component';
+import { DailySalesSubComponent } from '../../sales/daily-closing/daily-sales-sub/daily-sales-sub.component';
 import { SalesByAggregatorSubComponent } from '../../sales/sales-by-aggregator-sub/sales-by-aggregator-sub.component';
 import { ReportScheduleButtonComponent } from '../../components/report-schedule-button/report-schedule-button.component';
 import { ReportNoteComponent } from '../../components/report-note/report-note.component';
@@ -62,14 +62,14 @@ import { AttendanceAuditComponent } from '../../attendance/attendance-audit/atte
 import { AttendanceTrendsComponent } from '../../attendance/attendance-trends/attendance-trends.component';
 import { EmployeeAttendanceDetailComponent } from '../../attendance/employee-detail/employee-detail.component';
 import { EmployeePrivilegesComponent } from '../../employee/employee-privileges/employee-privileges.component';
-import { employeePrivilegesExport } from '../../employee/employee-privileges/employee-privileges.service';
+import { employeePrivilegesExport } from '../../employee/employee-privileges/services/employee-privileges.service';
 import { CashierShiftsComponent } from '../../employee/cashier-shifts/cashier-shifts.component';
 import { CustomerAgingComponent } from '../../customer/customer-aging/customer-aging.component';
 import { SalesByTerminalComponent } from '../../sales/sales-by-terminal/sales-by-terminal.component';
 import { SalesByDeliveryAreaComponent } from '../../sales/sales-by-delivery-area/sales-by-delivery-area.component';
 import { SalesByProductsCategoryComponent } from '../../sales/sales-by-products-category/sales-by-products-category.component';
 import { SalesByProductsVsOptionsComponent } from '../../sales/sales-by-products-vs-options/sales-by-products-vs-options.component';
-import { isDefaultColumns, pickReportColumns } from '../../columns/report-columns';
+import { isDefaultColumns, pickReportColumns } from '../../columns/utils/report-columns';
 import { ReportChartComponent } from '../../components/report-chart/report-chart.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 
@@ -143,6 +143,7 @@ const DRILL_SOURCE_PARAMS: Record<string, string[]> = {
     ReportChartComponent,
   ],
   templateUrl: './report-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-view.component.scss',
 })
 export class ReportViewComponent implements OnInit, OnDestroy {

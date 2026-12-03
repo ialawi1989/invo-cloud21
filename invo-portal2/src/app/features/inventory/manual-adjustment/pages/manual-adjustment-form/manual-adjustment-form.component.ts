@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,13 +10,13 @@ import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import '../../manual-adjustment-i18n';
-import { DocFormShellComponent } from '../../../../account/components/doc-form-shell/doc-form-shell.component';
-import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../account/components/doc-import-lines-modal/doc-import-lines-modal.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
+import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../../shared/components/doc-import-lines-modal/doc-import-lines-modal.component';
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { AdjustmentLine, AdjustmentProduct, AdjustmentType, ManualAdjustment, isUnitCost } from '../../models/manual-adjustment.model';
 import { ManualAdjustmentService } from '../../services/manual-adjustment.service';
@@ -40,6 +40,7 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, DatePickerComponent, SegmentedToggleComponent, MynumberPipe],
   templateUrl: './manual-adjustment-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manual-adjustment-form.component.scss',
 })
 export class ManualAdjustmentFormComponent implements OnInit, CanLeaveComponent {

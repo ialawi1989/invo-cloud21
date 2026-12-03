@@ -1,12 +1,12 @@
-import { Component, Input, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MathUtils } from '@core/math/math-helpers';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { Supplier, SupplierItem } from '../../models/supplier.model';
 import { SuppliersService } from '../../services/suppliers.service';
@@ -26,83 +26,9 @@ interface Row extends SupplierItem { selected?: boolean }
   selector: 'app-supplier-items-card',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule],
-  template: `
-    <section class="si">
-      <div class="si__head">
-        <h2 class="si__title">{{ 'SUPPLIERS.LIST.SUPPLIER_ITEMS' | translate }}</h2>
-        <div class="si__tools">
-          <button type="button" class="si__btn" (click)="importFile()">{{ 'SUPPLIERS.ITEMS.IMPORT' | translate }}</button>
-          <button type="button" class="si__btn" (click)="pickProducts()">＋ {{ 'SUPPLIERS.ITEMS.ADD_ITEMS' | translate }}</button>
-        </div>
-      </div>
-
-      <div class="si__bar">
-        <input class="si__search" type="text" [ngModel]="search" (ngModelChange)="onSearch($event)" [ngModelOptions]="{ standalone: true }" [placeholder]="'COMMON.SEARCH' | translate"/>
-        @if (selected().size) {
-          <button type="button" class="si__btn si__btn--danger" (click)="deleteSelected()">{{ 'COMMON.DELETE' | translate }} ({{ selected().size }})</button>
-        }
-      </div>
-
-      <div class="si__wrap">
-        <table class="si__table">
-          <thead>
-            <tr>
-              <th class="si__chk"><input type="checkbox" [checked]="allOnPage()" (change)="toggleAll()"/></th>
-              <th class="si__sort" (click)="sort('productName')">{{ 'SUPPLIERS.ITEMS.PRODUCT' | translate }}@if (arrow('productName')) { <span class="ui-icon" [class]="arrow('productName')"></span> }</th>
-              <th class="si__sort" (click)="sort('supplierCode')">{{ 'SUPPLIERS.ITEMS.SUPPLIER_CODE' | translate }}@if (arrow('supplierCode')) { <span class="ui-icon" [class]="arrow('supplierCode')"></span> }</th>
-              <th class="si__sort end" (click)="sort('minimumOrder')">{{ 'SUPPLIERS.ITEMS.MINIMUM_ORDER' | translate }}@if (arrow('minimumOrder')) { <span class="ui-icon" [class]="arrow('minimumOrder')"></span> }</th>
-              <th class="si__sort end" (click)="sort('cost')">{{ 'SUPPLIERS.ITEMS.UNIT_COST' | translate }}@if (arrow('cost')) { <span class="ui-icon" [class]="arrow('cost')"></span> }</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of rows(); track r.productId) {
-              <tr [class.is-selected]="selected().has(r.productId)">
-                <td class="si__chk"><input type="checkbox" [checked]="selected().has(r.productId)" (change)="toggle(r)"/></td>
-                <td>{{ r.productName }}<small class="si__sub">{{ r.barcode }}</small></td>
-                <td><input class="si__input" type="text" [ngModel]="r.supplierCode" (ngModelChange)="edit(r, 'supplierCode', $event)" [ngModelOptions]="{ standalone: true }"/></td>
-                <td class="end"><input class="si__input si__input--num" type="number" min="0" [ngModel]="r.minimumOrder" (ngModelChange)="edit(r, 'minimumOrder', $event)" [ngModelOptions]="{ standalone: true }"/></td>
-                <td class="end"><input class="si__input si__input--num" type="number" min="0" [ngModel]="r.cost" (ngModelChange)="edit(r, 'cost', $event)" [ngModelOptions]="{ standalone: true }"/></td>
-              </tr>
-            } @empty {
-              <tr><td colspan="5" class="si__empty">{{ 'SUPPLIERS.ITEMS.NO_ITEMS' | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="si__pager">
-        <select class="si__limit" [ngModel]="limit" (ngModelChange)="onLimit($event)" [ngModelOptions]="{ standalone: true }">
-          @for (n of [10, 25, 50, 100]; track n) { <option [value]="n">{{ n }}</option> }
-        </select>
-        <button type="button" class="si__btn" [disabled]="page <= 1" (click)="go(page - 1)"><span class="ui-icon ui-icon-chevron-left"></span></button>
-        <span>{{ page }} / {{ pageCount() }}</span>
-        <button type="button" class="si__btn" [disabled]="page >= pageCount()" (click)="go(page + 1)"><span class="ui-icon ui-icon-chevron-right"></span></button>
-      </div>
-    </section>
-  `,
-  styles: [`
-    :host { display: block; }
-    .si { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 14px; }
-    .si__head, .si__bar, .si__pager { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
-    .si__tools { display: flex; gap: 8px; }
-    .si__title { margin: 0; font-size: 15px; font-weight: 700; color: var(--ui-text); }
-    .si__btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-size: 13px; font-weight: 600; cursor: pointer; }
-    .si__btn:disabled { opacity: .5; cursor: not-allowed; }
-    .si__btn--danger { border-color: var(--ui-red-soft-2); color: var(--ui-red-text); }
-    .si__search { flex: 1; max-width: 320px; border: 1px solid var(--ui-line-strong); border-radius: 8px; padding: 8px 12px; font: inherit; }
-    .si__wrap { overflow-x: auto; border: 1px solid var(--ui-line); border-radius: 10px; }
-    .si__table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13.5px; }
-    .si__table th { text-align: start; background: var(--ui-x-f8f9fc); color: var(--ui-muted); font-size: 12px; text-transform: uppercase; padding: 10px 12px; }
-    .si__table td { padding: 8px 12px; border-top: 1px solid var(--ui-surface-2); }
-    .si__table .end { text-align: end; } .si__chk { width: 36px; } .si__sort { cursor: pointer; user-select: none; }
-    .is-selected { background: var(--ui-x-e6f4f6); }
-    .si__sub { display: block; color: var(--ui-faint); font-size: 12px; }
-    .si__input { width: 100%; border: 1px solid var(--ui-line-strong); border-radius: 6px; padding: 7px 10px; font: inherit; }
-    .si__input--num { width: 120px; text-align: end; }
-    .si__empty { text-align: center; color: var(--ui-faint); padding: 22px; }
-    .si__pager { justify-content: flex-end; color: var(--ui-text-4); font-size: 13px; }
-    .si__limit { border: 1px solid var(--ui-line-strong); border-radius: 8px; padding: 6px 8px; font: inherit; }
-  `],
+  templateUrl: './supplier-items-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './supplier-items-card.component.scss',
 })
 export class SupplierItemsCardComponent implements OnInit {
   private suppliers = inject(SuppliersService);

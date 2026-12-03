@@ -28,12 +28,12 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { TranslateLinkComponent } from '@shared/components/translate-link/translate-link.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -49,14 +49,14 @@ import {
   PickProductModalData,
   PickProductResult,
   PickedProduct,
-} from '../../product-form/components/pick-product-modal/pick-product-modal.component';
+} from '../../../../../shared/components/pick-product-modal/pick-product-modal.component';
 import {
   InventoryLocation,
   InventoryLocationProduct,
   InventoryLocationService,
 } from '../../../services/inventory-location.service';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 interface BranchOption { id: string; name: string; }
 
 /**

@@ -1,0 +1,19 @@
+<app-modal-header [title]="(data.mode === 'link' ? 'INVOICES.VIEW.CREATE_LINK' : 'INVOICES.VIEW.SEND_FOR_SIGNATURE') | translate"/>
+<div class="il" #host>
+  <p class="il__hint">{{ (data.mode === 'link' ? 'INVOICES.VIEW.LINK_HINT' : 'INVOICES.VIEW.SIGNATURE_HINT') | translate }}</p>
+  <div class="il__copy">
+    <input class="il__input" type="text" readonly dir="ltr" [value]="loading() ? '…' : link()" (focus)="$any($event.target).select()"/>
+    <button type="button" class="il__btn il__btn--primary" [disabled]="!link()" (click)="copy()">
+      {{ (copied() ? 'INVOICES.VIEW.COPIED' : 'INVOICES.VIEW.COPY') | translate }}
+    </button>
+  </div>
+
+  @if (data.mode === 'signature') {
+    <label class="il__label">{{ 'DOC_SEND.EMAILS' | translate }}</label>
+    <app-email-chips #chips [(emails)]="emails" [disabled]="sending()"/>
+    <div class="il__end">
+      <button type="button" class="il__btn" [disabled]="sending()" (click)="ref.close()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button type="button" class="il__btn il__btn--primary" [disabled]="sending() || !link() || !emails().length" (click)="send()">{{ 'DOC_SEND.SEND_EMAIL' | translate }}</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,86 @@
+
+    <!-- Header -->
+    <div class="terms-header">
+      <div class="terms-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <h4 class="terms-title">{{ data.terms?.title || 'Terms & Conditions' }}</h4>
+        <p class="terms-meta">
+          Version {{ data.terms?.version }}
+          <span class="dot">·</span>
+          Updated {{ $safeNavigationMigration(data.terms?.published_at) | date:'mediumDate' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" [class.scroll-hint--done]="hasScrolledToBottom">
+      @if (!hasScrolledToBottom) {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+        </svg>
+        Please scroll to the bottom to accept
+      } @else {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        You've read the terms — you may now accept
+      }
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="terms-body" #scrollContainer (scroll)="onScroll()">
+      @if (renderedContent) {
+        <div class="terms-content" [innerHTML]="renderedContent"></div>
+      } @else if (data.terms?.content_md) {
+        <pre class="terms-content terms-plain">{{ data.terms?.content_md }}</pre>
+      }
+      <div class="terms-sentinel"></div>
+    </div>
+
+    <!-- Error -->
+    @if (error) {
+      <div class="terms-error">{{ error }}</div>
+    }
+
+    <!-- Footer -->
+    <div class="terms-footer">
+      <div class="terms-lock-row" [class.terms-lock-row--disabled]="!hasScrolledToBottom">
+        <div class="lock-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            @if (!hasScrolledToBottom) {
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            } @else {
+              <path d="M7 11V7a5 5 0 0110 0"/>
+            }
+          </svg>
+        </div>
+        <p class="lock-label">
+          @if (!hasScrolledToBottom) {
+            Scroll to the bottom to unlock acceptance
+          } @else {
+            By clicking <strong>Accept</strong>, you confirm you have read and agree to the above terms.
+          }
+        </p>
+      </div>
+
+      <div class="terms-actions">
+        <button class="btn-decline" (click)="onDecline()" [disabled]="isAccepting">
+          Decline
+        </button>
+        <button class="btn-accept" (click)="onAccept()"
+          [disabled]="!hasScrolledToBottom || isAccepting">
+          @if (isAccepting) { <span class="spinner"></span> }
+          @else { Accept &amp; Continue }
+        </button>
+      </div>
+    </div>
+  

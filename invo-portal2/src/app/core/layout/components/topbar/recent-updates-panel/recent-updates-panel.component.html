@@ -1,0 +1,50 @@
+<div class="rup">
+
+  <!-- Header -->
+  <div class="rup-header">
+    <div>
+      <h2 class="rup-title">Recent Updates</h2>
+      <p class="rup-sub">What's new in invo.</p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="rup-body">
+    @if (loading()) {
+      <app-list-skeleton [rows]="4" [lines]="2" />
+    } @else if (updates().length === 0) {
+      <div class="rup-empty">No updates available.</div>
+    } @else {
+      <div class="rup-timeline">
+        @for (u of updates(); track u.id; let i = $index; let last = $last) {
+          <div class="rup-item">
+            <!-- Dot + line -->
+            <div class="rup-rail">
+              <div class="rup-dot" [class.rup-dot--first]="i === 0"></div>
+              @if (!last) { <div class="rup-line"></div> }
+            </div>
+            <!-- Content -->
+            <div class="rup-content">
+              <span class="rup-date">{{ formatDate(u.date) }}</span>
+              <div class="rup-card" [class.rup-card--first]="i === 0">
+                <div class="rup-card-top">
+                  @if (i === 0) {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#32acc1" stroke-width="2.5" style="flex-shrink:0">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  }
+                  <span class="rup-card-title">{{ u.title }}</span>
+                  @if (u.isNew) {
+                    <span class="rup-badge">NEW</span>
+                  }
+                </div>
+                <p class="rup-desc">{{ u.description }}</p>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+</div>

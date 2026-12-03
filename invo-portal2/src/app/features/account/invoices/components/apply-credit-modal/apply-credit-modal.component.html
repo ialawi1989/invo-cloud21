@@ -1,0 +1,37 @@
+<app-modal-header [title]="('INVOICES.CREDIT.APPLY_CREDITS_FOR' | translate) + ' (' + data.invoiceNumber + ')'"/>
+<div class="ac__body">
+  <div class="ac__balance">
+    <button type="button" class="ac__btn ac__btn--sm" [disabled]="!credits().length" (click)="applyFull()">{{ 'INVOICES.CREDIT.APPLY_FULL' | translate }}</button>
+    <span><b>{{ 'INVOICES.CREDIT.INVOICE_BALANCE' | translate }}:</b> {{ data.balance | mycurrency }}</span>
+  </div>
+
+  <table class="ac__table">
+    <thead>
+      <tr>
+        <th>{{ 'INVOICES.CREDIT.CREDIT_NOTE_NUMBER' | translate }}</th>
+        <th>{{ 'INVOICES.CREDIT.CREDIT_NOTE_BALANCE' | translate }}</th>
+        <th>{{ 'INVOICES.CREDIT.AMOUNT_TO_CREDIT' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of credits(); track c.id) {
+        <tr>
+          <td>{{ c.code }}</td>
+          <td>{{ c.credit | mycurrency }}</td>
+          <td><input class="ac__input" type="number" min="0" [max]="c.credit" [ngModel]="c.amount" (ngModelChange)="onAmount(c, $event)"/></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="3" class="ac__empty">{{ 'INVOICES.CREDIT.NO_CREDITS' | translate }}</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="ac__totals">
+    <div><span>{{ 'INVOICES.CREDIT.AMOUNT_TO_CREDIT' | translate }}</span><b>{{ total() | mycurrency }}</b></div>
+    <div><span>{{ 'INVOICES.CREDIT.INVOICE_BALANCE_DUE' | translate }}</span><b>{{ balanceDue() | mycurrency }}</b></div>
+  </div>
+</div>
+<app-modal-footer>
+  <button type="button" class="ac__btn" (click)="ref.close(false)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="ac__btn ac__btn--primary" [disabled]="saving() || total() <= 0" (click)="apply()">{{ 'INVOICES.CREDIT.APPLY_CREDITS' | translate }}</button>
+</app-modal-footer>

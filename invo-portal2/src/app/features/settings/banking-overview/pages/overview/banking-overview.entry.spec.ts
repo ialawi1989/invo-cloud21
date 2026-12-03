@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { BankAccountOverviewRow } from '../../services/banking-overview.types';
 import { BankingOverviewComponent } from './banking-overview.component';

@@ -20,47 +20,8 @@ import { TranslateModule } from '@ngx-translate/core';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (visible()) {
-      <button type="button" class="stt" (click)="toTop()"
-              [attr.aria-label]="'COMMON.BACK_TO_TOP' | translate"
-              [title]="'COMMON.BACK_TO_TOP' | translate">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="18 15 12 9 6 15"/>
-        </svg>
-      </button>
-    }
-  `,
-  styles: [`
-    .stt {
-      position: fixed;
-      inset-block-end: 24px;
-      inset-inline-end: 24px;
-      z-index: 900;
-      width: 44px; height: 44px;
-      display: inline-flex; align-items: center; justify-content: center;
-      border: 0; border-radius: 50%;
-      background: var(--color-brand-500, #32acc1); color: #fff;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, .22);
-      cursor: pointer;
-      animation: sttIn 160ms ease;
-      transition: background 120ms ease, transform 120ms ease;
-    }
-    /* A page with the pinned Save / Cancel bar (form-sticky-footer): sit above it instead of on top of its buttons. */
-    :host-context(body:has(app-form-sticky-footer)) .stt { inset-block-end: 84px; }
-    .stt:hover { background: var(--color-brand-600, #2691a4); transform: translateY(-1px); }
-    .stt:active { transform: translateY(0); }
-    .stt:focus-visible { outline: 2px solid var(--color-brand-700, #207484); outline-offset: 2px; }
-
-    @keyframes sttIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .stt { animation: none; } }
-
-    @media (max-width: 576px) {
-      .stt { inset-block-end: 16px; inset-inline-end: 16px; width: 40px; height: 40px; }
-      :host-context(body:has(app-form-sticky-footer)) .stt { inset-block-end: 80px; }
-    }
-  `],
+  templateUrl: './scroll-top-button.component.html',
+  styleUrl: './scroll-top-button.component.scss',
 })
 export class ScrollTopButtonComponent {
   private zone = inject(NgZone);

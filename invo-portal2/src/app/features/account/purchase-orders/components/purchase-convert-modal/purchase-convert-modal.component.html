@@ -1,0 +1,10 @@
+<app-modal-header [title]="'PURCHASE_ORDERS.CONVERT.TITLE' | translate"/>
+<div class="pc">
+  <p>{{ 'PURCHASE_ORDERS.CONVERT.TEXT' | translate }}</p>
+  <label class="pc__opt"><input type="radio" name="pc" [checked]="choice() === 'full'" (change)="choice.set('full')"/> {{ 'PURCHASE_ORDERS.CONVERT.FULL_QUANTITY' | translate }}</label>
+  <label class="pc__opt"><input type="radio" name="pc" [checked]="choice() === 'partial'" (change)="choice.set('partial')"/> {{ 'PURCHASE_ORDERS.CONVERT.REMAINING_QUANTITY' | translate }}</label>
+</div>
+<app-modal-footer>
+  <button type="button" class="pc__btn pc__btn--primary" (click)="ref.close(choice())">{{ 'PURCHASE_ORDERS.CONVERT.CONFIRM' | translate }}</button>
+  <button type="button" class="pc__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

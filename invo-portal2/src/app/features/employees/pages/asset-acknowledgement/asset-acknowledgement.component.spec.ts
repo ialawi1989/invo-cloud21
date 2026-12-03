@@ -1,6 +1,6 @@
 import { ErrorHandler, provideZonelessChangeDetection, signal } from '@angular/core';
 import { Location } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import employeesEn from '../../i18n/en.json';
 import { LanguageService } from '@core/i18n/language.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { AssetAcknowledgement, EmployeeAssetService } from '../../services/employee-asset.service';
 import { AssetAcknowledgementComponent, ackLanguageFor, canConfirm } from './asset-acknowledgement.component';
 
@@ -45,7 +45,7 @@ async function render(form: AssetAcknowledgement, extra: Partial<Record<string, 
     imports: [AssetAcknowledgementComponent, TranslateModule.forRoot()],
     providers: [
       provideZonelessChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       { provide: ErrorHandler, useValue: { handleError: (e: unknown) => errors.push(e) } },
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'as-1' } } } },
       { provide: Location, useValue: { back: vi.fn() } },

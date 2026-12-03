@@ -29,42 +29,8 @@ const EMPTY: IncomeExpense = { totalIncome: 0, totalExpense: 0, net: 0, points: 
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [MycurrencyPipe],
-  template: `
-    <app-widget-frame
-      skeleton="bar"
-      [title]="title()"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      skeletonHeight="280px"
-      (retry)="retry()">
-
-      <div class="ie__kpis">
-        <app-kpi-tile label="DASHBOARD.TOTAL_INCOME"  [value]="data().totalIncome"  tone="green" icon="net"/>
-        <app-kpi-tile label="DASHBOARD.TOTAL_EXPENSE" [value]="data().totalExpense" tone="rose"  icon="returns"/>
-        <app-kpi-tile
-          label="DASHBOARD.NET"
-          [value]="data().net"
-          [accent]="data().net >= 0"
-          [tone]="data().net < 0 ? 'bad' : 'green'"
-          icon="net"/>
-      </div>
-
-      <app-dash-chart
-        type="area"
-        [series]="series()"
-        [categories]="categories()"
-        [valueFormat]="fmt"
-        [height]="230"/>
-    </app-widget-frame>
-  `,
-  styles: [`
-    :host { display: block; height: 100%; }
-    .ie__kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px; margin-bottom: 12px;
-    }
-  `],
+  templateUrl: './income-expense.component.html',
+  styleUrl: './income-expense.component.scss',
 })
 export class IncomeExpenseWidgetComponent {
   private service = inject(DashboardService);

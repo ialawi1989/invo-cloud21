@@ -1,5 +1,5 @@
 import { DragIconComponent } from '@shared/components/drag-icon/drag-icon.component';
-import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DriveStep, Side } from 'driver.js';
 
 import { FormsModule } from '@angular/forms';
@@ -7,7 +7,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -56,7 +56,7 @@ import {
   RunResult,
 } from '../../shared/v2/report-v2.model';
 import { formatCellValue } from '../../shared/format/cell-formatter';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import {
   suggestPlacement,
   suggestLive,
@@ -64,20 +64,20 @@ import {
   SuggestedColumn,
 } from '../../shared/marks/suggest';
 import { classifyField } from '../../shared/marks/field-classifier';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import {
   customReportsEditPrivilegeFullKey,
   customReportsViewPrivilegeFullKey,
 } from '../../custom-reports.privileges';
 import { ColumnPickerComponent, ColumnPickerData } from '../column-picker/column-picker.component';
-import { ChartPreviewComponent } from '../chart-preview/chart-preview.component';
+import { ChartPreviewComponent } from '../../../../../shared/components/chart-preview/chart-preview.component';
 import { FieldListComponent } from '../field-list/field-list.component';
 import { ShelvesPanelComponent } from '../shelves-panel/shelves-panel.component';
 import { MarksCardComponent } from '../marks-card/marks-card.component';
 import { SheetTabsComponent } from '../sheet-tabs/sheet-tabs.component';
 import { ViewModeComponent } from '../view-mode/view-mode.component';
 import { DashboardCanvasComponent } from '../dashboard-canvas/dashboard-canvas.component';
-import { PaginationComponent } from '../pagination/pagination.component';
+import { PaginationComponent } from '../../../../../shared/components/reports-pagination/pagination.component';
 import { CalculatedFieldsComponent } from '../calculated-fields/calculated-fields.component';
 import {
   DataSourceTable,
@@ -151,6 +151,7 @@ interface SeedConfig {
     AskAiPanelComponent,
   ],
   templateUrl: './report-builder.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./report-builder.component.scss'],
 })
 export class ReportBuilderComponent implements OnInit, AfterViewInit, OnDestroy {

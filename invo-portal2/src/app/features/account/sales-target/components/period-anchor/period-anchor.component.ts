@@ -18,42 +18,8 @@ interface Opt<T> { value: T; label: string; }
   standalone: true,
   imports: [SearchDropdownComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="pa">
-      @if (showPeriod()) {
-        <div class="pa__cell">
-          <app-search-dropdown
-            [items]="periods()" [value]="selected(periods(), value().period)" (valueChange)="onPeriod($event)"
-            [displayWith]="label" [compareWith]="same" [toValue]="val" [searchable]="false" [clearable]="false"/>
-        </div>
-      }
-      @if (value().period === 'monthly') {
-        <div class="pa__cell">
-          <app-search-dropdown
-            [items]="months()" [value]="selected(months(), value().month)" (valueChange)="onMonth($event)"
-            [displayWith]="label" [compareWith]="same" [toValue]="val" [searchable]="false" [clearable]="false"/>
-        </div>
-      }
-      @if (value().period === 'quarterly') {
-        <div class="pa__cell pa__cell--sm">
-          <app-search-dropdown
-            [items]="quarters" [value]="selected(quarters, value().quarter)" (valueChange)="onQuarter($event)"
-            [displayWith]="label" [compareWith]="same" [toValue]="val" [searchable]="false" [clearable]="false"/>
-        </div>
-      }
-      <div class="pa__cell pa__cell--sm">
-        <app-search-dropdown
-          [items]="years()" [value]="selected(years(), value().year)" (valueChange)="onYear($event)"
-          [displayWith]="label" [compareWith]="same" [toValue]="val" [searchable]="false" [clearable]="false"/>
-      </div>
-    </div>
-  `,
-  styles: [`
-    :host { display: block; }
-    .pa { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pa__cell { min-width: 150px; }
-    .pa__cell--sm { min-width: 110px; }
-  `],
+  templateUrl: './period-anchor.component.html',
+  styleUrl: './period-anchor.component.scss',
 })
 export class PeriodAnchorComponent {
   private lang = inject(LanguageService);

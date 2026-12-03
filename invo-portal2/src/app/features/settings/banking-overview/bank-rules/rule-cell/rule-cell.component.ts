@@ -5,10 +5,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 
-import type { CreateEntryPrefill } from '../../create-entry/create-entry.types';
-import { RuleOffer, RuleOffers } from '../rule-offers';
-import { conditionsOf, isolated } from '../rule-conditions';
-import { prefillOf } from '../rule-prefill';
+import type { CreateEntryPrefill } from '../../create-entry/models/create-entry.types';
+import { RuleOffer, RuleOffers } from '../utils/rule-offers';
+import { conditionsOf, isolated } from '../utils/rule-conditions';
+import { prefillOf } from '../utils/rule-prefill';
 
 /** What the cell needs of an entry row and of the Create entry flow (structural, so the page and the modal both fit). */
 export interface RuleCellRow { id: string; canCreate: boolean }
@@ -27,20 +27,8 @@ export interface RuleCellFlow {
   standalone: true,
   imports: [CommonModule, TranslateModule, TooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (offer(); as o) {
-      <span class="rc">
-        <span class="rc-badge" [appTooltip]="tip(o)">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.BADGE' | translate }} <bdi dir="auto">{{ o.rule.name }}</bdi></span>
-        <button type="button" class="rc-btn" [disabled]="flow().busy()" (click)="create(o)">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CREATE' | translate }}</button>
-      </span>
-    }
-  `,
-  styles: [`
-    .rc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-    .rc-badge { font-size: 11px; padding: 1px 6px; border: 1px solid var(--ui-line); border-radius: 6px; color: var(--ui-muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rc-btn { font-size: 12px; padding: 3px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface-1); color: inherit; cursor: pointer; }
-    .rc-btn:disabled { opacity: .5; cursor: not-allowed; }
-  `],
+  templateUrl: './rule-cell.component.html',
+  styleUrl: './rule-cell.component.scss',
 })
 export class RuleCellComponent {
   readonly offers = input.required<RuleOffers>();

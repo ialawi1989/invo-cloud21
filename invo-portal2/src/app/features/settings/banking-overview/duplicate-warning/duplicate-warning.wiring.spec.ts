@@ -3,21 +3,21 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { FileReconcileModalComponent } from '../components/file-reconcile-modal/file-reconcile-modal.component';
-import { CreateEntryService } from '../create-entry/create-entry.service';
-import { parseGenericCsv } from '../pages/file-reconciliation/file-reconciliation-csv';
+import { CreateEntryService } from '../create-entry/services/create-entry.service';
+import { parseGenericCsv } from '../pages/file-reconciliation/utils/file-reconciliation-csv';
 import { FileReconciliationComponent } from '../pages/file-reconciliation/file-reconciliation.component';
-import { ReconciliationFilesService } from '../reconciliation-files/reconciliation-files.service';
-import { SavePeriodService } from '../reconcile-entry/save-period.service';
+import { ReconciliationFilesService } from '../reconciliation-files/services/reconciliation-files.service';
+import { SavePeriodService } from '../reconcile-entry/services/save-period.service';
 import { SavePeriodDialogComponent } from '../reconcile-entry/save-dialog/save-period-dialog.component';
 import { BankingOverviewService } from '../services/banking-overview.service';
 import { ReconciliationTransaction } from '../services/banking-overview.types';
-import { FileHashStore, sha256Hex } from './duplicate-warning.store';
-import { stubSubtleCrypto } from './duplicate-warning.test-utils';
+import { FileHashStore, sha256Hex } from './utils/duplicate-warning.store';
+import { stubSubtleCrypto } from './utils/duplicate-warning.test-utils';
 
 const book = (id: string, over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({
   id, reference: 'Invoice Payment', referenceId: null, referenceNumber: `X-${id}`, transactionDetails: '', date: '2026-11-05',

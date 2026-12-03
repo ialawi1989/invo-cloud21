@@ -7,7 +7,7 @@
  *
  * Pure functions, so what goes over the wire is unit-tested (see list-count-modes.spec.ts).
  */
-import type { ApiService } from '@core/http/api.service';
+import type { ApiService } from '@core/http/services/api.service';
 
 export interface DocListPaging {
   page?: number;

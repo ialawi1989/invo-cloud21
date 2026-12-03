@@ -1,0 +1,35 @@
+<app-topbar
+  [collapsed]="navCollapsed()"
+  (menuToggle)="toggleMobileMenu()"
+  (collapsedChange)="sidebarCollapsed.set($event)">
+</app-topbar>
+
+<app-sidebar
+  [collapsed]="navCollapsed()"
+  [mobileOpen]="mobileMenuOpen()"
+  (collapsedChange)="sidebarCollapsed.set($event)"
+  (mobileOpenChange)="mobileMenuOpen.set($event)">
+</app-sidebar>
+
+<main class="main-content" [class.collapsed]="navCollapsed()" [class.no-padding]="layoutSvc.noPadding()"
+      [class.in-settings]="settingsMode.inSettingsMode()">
+  <!-- The settings rail (when on) is a sibling of the page frame, rendered once. The frame is the ONLY place that gives a
+       page its gutters and width cap: pages must not set their own outer padding, margin, max-width, centering or
+       background on their host or outermost wrapper. -->
+  <div class="app-body">
+    <!-- Only ever rendered in settings mode, so the rail, its breadcrumb and the settings catalog UI load lazily. -->
+    @if (settingsMode.showSubmenu()) {
+      @defer (on immediate) { <app-settings-submenu class="settings-sub" [class.collapsed]="settingsMode.railCollapsed()"/> }
+    }
+    <div class="page-frame" [attr.data-width]="pageWidth()">
+      @if (settingsMode.showSubmenu()) { @defer (on immediate) { <app-settings-breadcrumb/> } }
+      <div class="page-frame__content"><router-outlet></router-outlet></div>
+    </div>
+  </div>
+</main>
+
+<!-- Assistant chat panel; opened from the top bar button. -->
+<app-ai-assistant/>
+
+<!-- Global "back to top", visible on every routed page. -->
+<app-scroll-top-button/>

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { ApiService } from '@core/http/api.service';
-import { AuthService } from '@core/auth/auth.service';
+import { ApiService } from '@core/http/services/api.service';
+import { AuthService } from '@core/auth/services/auth.service';
 
 import {
   AiBuildResult,

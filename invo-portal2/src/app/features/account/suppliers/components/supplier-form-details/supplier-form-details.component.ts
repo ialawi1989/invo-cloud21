@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { BranchConnectionService } from '@core/layout/services/branch.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { CountriesService, Country } from '@shared/services/countries.service';
-import { EntityCustomFieldsComponent } from '@features/settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '@features/../shared/components/entity-custom-fields/entity-custom-fields.component';
 import { PaymentMethodService } from '@features/settings/payment-methods/services/payment-method.service';
 
 import { Supplier, SupplierContact } from '../../models/supplier.model';
@@ -30,6 +30,7 @@ interface Opt { value: string; label: string }
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, SearchDropdownComponent, EntityCustomFieldsComponent, SupplierItemsCardComponent],
   templateUrl: './supplier-form-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './supplier-form-details.component.scss',
 })
 export class SupplierFormDetailsComponent implements OnInit {

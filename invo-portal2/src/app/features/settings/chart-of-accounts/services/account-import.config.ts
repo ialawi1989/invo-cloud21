@@ -6,7 +6,7 @@ import {
   MappedImportIssue,
   MappedImportPreview,
   MappedRow,
-} from '@shared/components/mapped-import-wizard/mapped-import.types';
+} from '@shared/components/mapped-import-wizard/models/mapped-import.types';
 
 import { AccountService } from './account.service';
 import { Account } from './account.types';

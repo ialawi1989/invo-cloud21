@@ -1,0 +1,34 @@
+<app-modal-header [title]="'DOC_NUMBER.TITLE' | translate: { name: (data.nameKey | translate) }"/>
+<div class="dn">
+  <p>{{ (mode() === 'auto' ? 'DOC_NUMBER.INTRO_AUTO' : 'DOC_NUMBER.INTRO_MANUAL') | translate: { name: (data.nameKey | translate) } }}</p>
+
+  <label class="dn__opt">
+    <input type="radio" name="mode" [checked]="mode() === 'auto'" (change)="mode.set('auto')"/>
+    <span>{{ 'DOC_NUMBER.AUTO' | translate: { name: (data.nameKey | translate) } }}</span>
+  </label>
+  @if (mode() === 'auto') {
+    <div class="dn__fields">
+      <div class="dn__field">
+        <label>{{ 'DOC_NUMBER.PREFIX' | translate }}</label>
+        <input class="dn__input" [class.dn__input--err]="prefixError()" type="text" [ngModel]="prefix()" (ngModelChange)="prefix.set($event)"/>
+        @if (prefixError()) { <small class="dn__err">{{ prefixError() | translate }}</small> }
+      </div>
+      <div class="dn__field">
+        <label>{{ 'DOC_NUMBER.DIGITS' | translate }}</label>
+        <input class="dn__input" [class.dn__input--err]="widthError()" type="number" min="1" max="10" [ngModel]="width()" (ngModelChange)="width.set(+$event)"/>
+        @if (widthError()) { <small class="dn__err">{{ 'DOC_NUMBER.ERR_WIDTH' | translate }}</small> }
+      </div>
+      <div class="dn__preview">{{ 'DOC_NUMBER.PREVIEW' | translate }}: <b>{{ preview() }}</b></div>
+    </div>
+    <small class="dn__hint">{{ 'DOC_NUMBER.HINT' | translate }}</small>
+  }
+
+  <label class="dn__opt">
+    <input type="radio" name="mode" [checked]="mode() === 'manual'" (change)="mode.set('manual')"/>
+    <span>{{ 'DOC_NUMBER.MANUAL' | translate: { name: (data.nameKey | translate) } }}</span>
+  </label>
+</div>
+<app-modal-footer>
+  <button type="button" class="dn__btn dn__btn--primary" [disabled]="saving() || !valid()" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+  <button type="button" class="dn__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

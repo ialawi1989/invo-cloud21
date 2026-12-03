@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 import { getDeviceInfo } from '@features/login/utils/device-info.util';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 /** One signed-in device, as `sessions/sessionList` returns it. */

@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 
 import '../../physical-count-i18n';
 import { CountBatch, CountLine, CountSerial, r3 } from '../../models/physical-count.model';
@@ -28,90 +28,8 @@ export interface CountUnitsResult { serials: CountSerial[]; batches: CountBatch[
   standalone: true,
   imports: [FormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-modal-header [title]="(isSerial ? 'PHYSICAL_COUNT.SERIALS' : 'PHYSICAL_COUNT.BATCHES') | translate"/>
-    <div class="pcu">
-      <div class="pcu__sub">
-        <strong>{{ data.line.productName }}</strong>
-        <span class="pcu__sum">{{ 'PHYSICAL_COUNT.COUNTED' | translate }}: {{ counted() }} / {{ system() }}</span>
-      </div>
-
-      @if (isSerial) {
-        <div class="pcu__tools">
-          <input class="pcu__input" type="text" [value]="term()" (input)="term.set($any($event.target).value)"
-            [placeholder]="'PHYSICAL_COUNT.SEARCH_SERIAL' | translate" autocomplete="off"/>
-          @if (!data.readOnly) {
-            <button type="button" class="pcu__btn" (click)="tickAll(true)">{{ 'PHYSICAL_COUNT.TICK_ALL' | translate }}</button>
-            <button type="button" class="pcu__btn" (click)="tickAll(false)">{{ 'PHYSICAL_COUNT.UNTICK_ALL' | translate }}</button>
-          }
-        </div>
-        <ul class="pcu__list">
-          @for (s of shownSerials(); track $index) {
-            <li class="pcu__row" (click)="toggle(s)">
-              <input type="checkbox" [checked]="s.isAvailable" [disabled]="data.readOnly" (click)="$event.stopPropagation()" (change)="toggle(s)"/>
-              <span class="pcu__name">{{ s.serial }}</span>
-            </li>
-          } @empty {
-            <li class="pcu__empty">{{ 'PHYSICAL_COUNT.NO_UNITS' | translate }}</li>
-          }
-        </ul>
-      } @else {
-        <table class="pcu__table">
-          <thead>
-            <tr>
-              <th>{{ 'PHYSICAL_COUNT.BATCH' | translate }}</th>
-              <th class="end">{{ 'PHYSICAL_COUNT.SYSTEM_QTY' | translate }}</th>
-              <th class="end">{{ 'PHYSICAL_COUNT.COUNTED' | translate }}</th>
-              <th class="end">{{ 'PHYSICAL_COUNT.DIFFERENCE' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (b of batches(); track $index) {
-              <tr>
-                <td>{{ b.batch }}</td>
-                <td class="end">{{ b.expectedQty }}</td>
-                <td class="end">
-                  <input class="pcu__num" type="number" min="0" [ngModel]="b.enteredQty" [disabled]="data.readOnly" (ngModelChange)="setQty(b, $event)"/>
-                </td>
-                <td class="end" [class.pcu__neg]="diff(b) < 0" [class.pcu__pos]="diff(b) > 0">{{ diff(b) }}</td>
-              </tr>
-            } @empty {
-              <tr><td colspan="4" class="pcu__empty">{{ 'PHYSICAL_COUNT.NO_UNITS' | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
-      }
-    </div>
-    <app-modal-footer>
-      <button type="button" class="pcu__btn" (click)="ref.close(null)">{{ (data.readOnly ? 'PHYSICAL_COUNT.CLOSE' : 'COMMON.CANCEL') | translate }}</button>
-      @if (!data.readOnly) {
-        <button type="button" class="pcu__btn pcu__btn--primary" (click)="apply()">{{ 'PHYSICAL_COUNT.APPLY' | translate }}</button>
-      }
-    </app-modal-footer>
-  `,
-  styles: [`
-    .pcu { padding: 16px 20px; min-width: min(560px, 92vw); display: flex; flex-direction: column; gap: 12px; }
-    .pcu__sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .pcu__sum { color: var(--ui-muted); font-size: 13px; }
-    .pcu__tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .pcu__input { flex: 1; min-width: 160px; height: 36px; padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: 8px; font: inherit; font-size: 14px; outline: none; }
-    .pcu__input:focus { border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.12); }
-    .pcu__list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .pcu__row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 8px; cursor: pointer; font-size: 14px; }
-    .pcu__row:hover { background: var(--ui-surface-2); }
-    .pcu__name { flex: 1; min-width: 0; word-break: break-all; }
-    .pcu__empty { padding: 18px; text-align: center; color: var(--ui-faint); }
-    .pcu__table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .pcu__table th { background: var(--ui-surface-1); color: var(--ui-muted); font-size: 12px; text-transform: uppercase; text-align: start; padding: 8px 10px; }
-    .pcu__table td { padding: 6px 10px; border-top: 1px solid var(--ui-surface-2); }
-    .pcu__table .end { text-align: end; }
-    .pcu__num { width: 100px; height: 34px; padding: 0 8px; border: 1px solid var(--ui-line-strong); border-radius: 8px; font: inherit; text-align: end; }
-    .pcu__num:disabled { background: var(--ui-surface-1); color: var(--ui-muted); }
-    .pcu__neg { color: var(--ui-red-text); font-weight: 600; }
-    .pcu__pos { color: var(--ui-green-text); font-weight: 600; }
-    .pcu__btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .pcu__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './physical-count-units-modal.component.html',
+  styleUrl: './physical-count-units-modal.component.scss',
 })
 export class PhysicalCountUnitsModalComponent {
   readonly data = inject<CountUnitsData>(MODAL_DATA);

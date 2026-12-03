@@ -15,9 +15,9 @@ import { withTranslations } from '@core/i18n/with-translations';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { BreadcrumbsComponent } from '@shared/components/breadcrumbs/breadcrumbs.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { countryOptions } from '../../models/employee-catalogs';
 import type { FieldOption } from '../../models/field-manifest.types';

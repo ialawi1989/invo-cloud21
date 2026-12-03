@@ -1,0 +1,31 @@
+<div class="sk" aria-hidden="true">
+  <aside class="sk__rail">
+    <div class="sk__head"><span class="b" style="width:110px;height:16px"></span><span class="b" style="width:92px;height:28px;border-radius:8px"></span></div>
+    <div class="sk__search"><span class="b" style="width:100%;height:34px;border-radius:8px"></span></div>
+    @for (n of rows; track n) {
+      <div class="sk__row">
+        <span class="b" style="width:16px;height:16px;border-radius:4px"></span>
+        <div class="sk__row-body">
+          <div class="sk__line"><span class="b" style="width:46%"></span><span class="b" style="width:22%"></span></div>
+          <span class="b sm" style="width:58%"></span>
+        </div>
+      </div>
+    }
+  </aside>
+  <section class="sk__main">
+    <div class="sk__title"><span class="b" style="width:180px;height:18px"></span><span class="b" style="width:22px;height:22px;border-radius:999px"></span></div>
+    <div class="sk__toolbar">
+      @for (w of tools; track $index) { <span class="b" [style.width.px]="w" style="height:26px;border-radius:6px"></span> }
+    </div>
+    <div class="sk__body">
+      <span class="b" style="width:100%;height:56px;border-radius:10px"></span>
+      <div class="sk__paper">
+        <div class="sk__paper-top"><span class="b" style="width:90px;height:90px;border-radius:8px"></span><span class="b" style="width:150px;height:30px"></span></div>
+        <span class="b" style="width:100%;height:2px"></span>
+        @for (w of lines; track $index) { <span class="b" [style.width.%]="w"></span> }
+        <span class="b" style="width:100%;height:30px;margin-top:10px;border-radius:4px"></span>
+        @for (n of [1, 2, 3]; track n) { <span class="b" style="width:100%;height:26px"></span> }
+      </div>
+    </div>
+  </section>
+</div>

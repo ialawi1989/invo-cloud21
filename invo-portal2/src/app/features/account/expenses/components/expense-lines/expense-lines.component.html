@@ -1,0 +1,17 @@
+
+    @let e = expense();
+    <app-doc-lines-table [doc]="e" [editor]="editor()" [config]="config" [formStatus]="formStatus()" title="EXPENSES.FORM.LINES" (changed)="changed.emit()">
+      <div class="ex-foot">
+        <div class="ex-notes">
+          <label>{{ 'EXPENSES.FORM.NOTES' | translate }}</label>
+          <textarea rows="3" [ngModel]="e.note" (ngModelChange)="e.note = $event; changed.emit()"></textarea>
+        </div>
+        <div class="ex-sum">
+          <div class="ex-row"><span>{{ 'DOC_FORM.SUB_TOTAL' | translate }}</span><b>{{ e.itemTotalWithoutTax | mycurrency }}</b></div>
+          <div class="ex-row"><span>{{ 'DOC_FORM.TAX_TOTAL' | translate }}</span><b>{{ e.invoiceTaxTotal | mycurrency }}</b></div>
+          @if (e.roundingTotal) { <div class="ex-row"><span>{{ 'DOC_FORM.ROUNDING' | translate }}</span><b>{{ e.roundingTotal | mycurrency }}</b></div> }
+          <div class="ex-row ex-row--total"><span>{{ 'DOC_FORM.TOTAL' | translate }}</span><b>{{ e.total | mycurrency }}</b></div>
+        </div>
+      </div>
+    </app-doc-lines-table>
+  

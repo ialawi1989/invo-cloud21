@@ -1,0 +1,42 @@
+<app-modal-header [title]="'SUPPLIERS.ITEMS.PICK_PRODUCTS' | translate"/>
+<div class="pk">
+  <div class="pk__filters">
+    <input class="pk__input" type="text" [ngModel]="search()" (ngModelChange)="onSearch($event)" [placeholder]="'SUPPLIERS.ITEMS.SEARCH_PRODUCT' | translate"/>
+    <app-search-dropdown class="pk__f" [loadFn]="loadDepartments" [displayWith]="label" [compareWith]="same" [clearable]="true"
+      [placeholder]="'SUPPLIERS.ITEMS.DEPARTMENT' | translate" [value]="department()" (valueChange)="department.set($any($event) ?? null); reload()"/>
+    <app-search-dropdown class="pk__f" [loadFn]="loadCategories" [displayWith]="label" [compareWith]="same" [clearable]="true"
+      [placeholder]="'SUPPLIERS.ITEMS.CATEGORY' | translate" [value]="category()" (valueChange)="category.set($any($event) ?? null); reload()"/>
+    <app-search-dropdown class="pk__f" [items]="types" [displayWith]="label" [compareWith]="same" [clearable]="false" [searchable]="false"
+      [value]="typeOpt()" (valueChange)="type.set($any($event)?.value ?? 'all'); reload()"/>
+  </div>
+
+  <div class="pk__bar">
+    <label class="pk__check"><input type="checkbox" [checked]="allLoadedPicked()" (change)="toggleLoaded()"/> {{ 'SUPPLIERS.ITEMS.SELECT_LOADED' | translate }}</label>
+    @if (total() > items().length) {
+      <button type="button" class="pk__link" [disabled]="selectingAll()" (click)="selectAllMatching()">
+        {{ 'SUPPLIERS.ITEMS.SELECT_ALL_MATCHING' | translate: { count: total() } }}
+      </button>
+    }
+    <span class="pk__count">{{ picked().size }} {{ 'SUPPLIERS.ITEMS.SELECTED' | translate }}</span>
+    @if (picked().size) { <button type="button" class="pk__link" (click)="clear()">{{ 'COMMON.CLEAR' | translate }}</button> }
+  </div>
+
+  <div class="pk__list">
+    @for (p of items(); track p.id) {
+      <label class="pk__row" [class.is-disabled]="p.disabled">
+        <input type="checkbox" [disabled]="!!p.disabled" [checked]="picked().has(p.id)" (change)="toggle(p)"/>
+        <span class="pk__name">{{ p.name }}<small>{{ p.barcode }} · {{ p.type }}</small></span>
+        <span class="pk__meta">{{ p.categoryName }}<small>{{ p.departmentName }}</small></span>
+      </label>
+    } @empty {
+      @if (!loading()) { <p class="pk__empty">{{ 'SUPPLIERS.ITEMS.NO_PRODUCTS' | translate }}</p> }
+    }
+    @if (hasMore()) {
+      <button type="button" class="pk__more" [disabled]="loading()" (click)="loadMore()">{{ 'SUPPLIERS.ITEMS.LOAD_MORE' | translate }}</button>
+    }
+  </div>
+</div>
+<app-modal-footer>
+  <button type="button" class="pk__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="pk__btn pk__btn--primary" [disabled]="!picked().size || selectingAll()" (click)="pick()">{{ 'SUPPLIERS.ITEMS.PICK' | translate }} ({{ picked().size }})</button>
+</app-modal-footer>

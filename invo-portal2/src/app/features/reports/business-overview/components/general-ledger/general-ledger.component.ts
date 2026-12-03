@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { findBoReport } from '../../config/business-overview.config';
 import { BusinessOverviewService, StatementData } from '../../services/business-overview.service';
@@ -12,16 +12,8 @@ import { BoStateComponent } from '../bo-state/bo-state.component';
   selector: 'app-bo-general-ledger',
   standalone: true,
   imports: [BoMatrixTableComponent, BoStateComponent],
-  template: `
-    <app-bo-state [loading]="loading() && !data()" [error]="error()" [empty]="loaded() && data()!.records.length === 0" (retry)="load()" />
-    @if (data(); as d) {
-      @if (d.records.length) {
-        <div [style.opacity]="loading() ? .55 : 1">
-          <app-bo-matrix-table [data]="d" [parens]="false" hintKey="boReports_generalLedger_hint" (open)="drill($event)" />
-        </div>
-      }
-    }
-  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './general-ledger.component.html',
 })
 export class GeneralLedgerComponent extends BoReportBase<StatementData> {
   readonly cfg = findBoReport('general-ledger')!;

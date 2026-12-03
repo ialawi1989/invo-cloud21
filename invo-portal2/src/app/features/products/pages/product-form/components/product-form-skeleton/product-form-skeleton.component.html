@@ -1,0 +1,45 @@
+<div class="sk-grid">
+  <section class="sk-col sk-col--main">
+    @for (_ of [0,1,2,3]; track $index) {
+      <div class="sk-card">
+        <div class="sk-card__head">
+          <app-skeleton variant="line" width="36px" height="36px"/>
+          <app-skeleton variant="line" width="180px" height="14px"/>
+        </div>
+        <div class="sk-card__body">
+          <div class="sk-row-2">
+            <div>
+              <app-skeleton variant="line" width="80px" height="10px"/>
+              <app-skeleton variant="line" height="36px"/>
+            </div>
+            <div>
+              <app-skeleton variant="line" width="80px" height="10px"/>
+              <app-skeleton variant="line" height="36px"/>
+            </div>
+          </div>
+          <div class="sk-row-1">
+            <app-skeleton variant="line" width="100px" height="10px"/>
+            <app-skeleton variant="line" height="36px"/>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <aside class="sk-col sk-col--side">
+    @for (_ of [0,1,2]; track $index) {
+      <div class="sk-card">
+        <div class="sk-card__head">
+          <app-skeleton variant="line" width="36px" height="36px"/>
+          <app-skeleton variant="line" width="120px" height="14px"/>
+        </div>
+        <div class="sk-card__body">
+          <app-skeleton variant="line" width="70px" height="10px"/>
+          <app-skeleton variant="line" height="36px"/>
+          <app-skeleton variant="line" width="70px" height="10px"/>
+          <app-skeleton variant="line" height="36px"/>
+        </div>
+      </div>
+    }
+  </aside>
+</div>

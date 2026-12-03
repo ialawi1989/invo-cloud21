@@ -1,0 +1,129 @@
+:host {
+  display: block;
+  height: 100vh;
+  width: 100%;
+}
+
+.drawer-panel {
+  height: 100vh;
+  background: var(--ui-surface);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* LTR: flush to right edge, rounded on left only */
+  box-shadow: -4px 0 24px rgba(0,0,0,.12);
+  border-radius: 16px 0 0 16px;
+}
+
+/* RTL: flush to left edge, rounded on right only */
+.drawer-panel--rtl {
+  box-shadow: 4px 0 24px rgba(0,0,0,.12);
+  border-radius: 0 16px 16px 0;
+}
+
+.drawer-close {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ui-surface-2); border: none; border-radius: 8px;
+  color: var(--ui-muted); cursor: pointer; z-index: 10;
+  transition: background .15s, color .15s;
+  &:hover { background: var(--ui-line); color: var(--ui-text); }
+}
+
+.drawer-panel--rtl .drawer-close {
+  right: auto;
+  left: 14px;
+}
+
+/* ── Resize handle (opt-in) ─────────────────────────────── */
+.drawer-resize-handle {
+  position: absolute;
+  z-index: 20;
+  background: transparent;
+  transition: background .15s;
+}
+.drawer-resize-handle:hover,
+.drawer-resize-handle:active {
+  background: rgba(85, 110, 230, .18);
+}
+
+/* Desktop: vertical strip on the inner edge (resizes width) */
+.drawer-resize-handle--edge {
+  top: 0; bottom: 0;
+  left: 0;          /* LTR: handle sits on the left edge (inner side) */
+  width: 6px;
+  cursor: col-resize;
+}
+.drawer-resize-handle--edge.drawer-resize-handle--rtl {
+  left: auto;
+  right: 0;         /* RTL: inner edge is the right side */
+}
+
+/* Mobile: horizontal strip at the top (resizes height). Sits above the
+   drawer's built-in ::before grabber visually — the grabber remains the
+   affordance; this transparent band is what captures the drag. */
+.drawer-resize-handle--top {
+  top: 0; left: 0; right: 0;
+  height: 24px;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+/* ── Mobile: bottom sheet ──────────────────────────────── */
+@media (max-width: 991px) {
+  :host {
+    /* iOS Safari: 100vh extends UNDER the URL bar / home indicator, so
+       the header slips behind the address bar and the footer behind the
+       bottom toolbar. Use 100dvh (dynamic viewport height) which tracks
+       the actual visible area, with a 100vh fallback for older browsers.
+       Leave a 25px gap above so the rounded top edge stays away from
+       the status bar / notch. */
+    height: calc(100vh - 25px);
+    height: calc(100dvh - 25px);
+    width: 100% !important;
+    max-height: calc(100vh - 25px);
+    max-height: calc(100dvh - 25px);
+  }
+
+  .drawer-panel {
+    /* Fixed height so the panel doesn't resize when the active tab's
+       content changes. Inner scrolling lives in the content's own body.
+       No !important — the optional drag-to-resize handle sets inline
+       styles that should be allowed to override this default. */
+    height: calc(100vh - 25px);
+    height: calc(100dvh - 25px);
+    max-height: calc(100vh - 25px);
+    max-height: calc(100dvh - 25px);
+    width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -4px 24px rgba(0,0,0,.15) !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    /* Respect the iPhone home-indicator strip — keep the footer above
+       it so Apply / Cancel are always tappable. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Drag handle */
+  .drawer-panel::before {
+    content: '';
+    display: block;
+    width: 40px; height: 4px;
+    background: var(--ui-line-strong);
+    border-radius: 2px;
+    margin: 12px auto 4px;
+    flex-shrink: 0;
+  }
+
+  .drawer-close {
+    top: 20px; right: 16px;
+  }
+  .drawer-panel--rtl .drawer-close {
+    right: auto; left: 16px;
+  }
+}

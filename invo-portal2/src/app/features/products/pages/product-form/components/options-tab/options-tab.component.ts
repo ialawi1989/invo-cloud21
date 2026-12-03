@@ -13,9 +13,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Product } from '../../../../models/product-form.model';
 import { Fields } from '../../../../models/product-fields.model';
 
-import { QuickOptionComponent } from './quick-option.component';
-import { DefaultOptionsComponent } from './default-options.component';
-import { OptionGroupComponent } from './option-group.component';
+import { QuickOptionComponent } from './quick-option/quick-option.component';
+import { DefaultOptionsComponent } from './default-options/default-options.component';
+import { OptionGroupComponent } from './option-group/option-group.component';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,

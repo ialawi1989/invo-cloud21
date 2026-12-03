@@ -1,17 +1,17 @@
 import '../../../account-i18n';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { VatPayment, VatPaymentLine } from '../../../models/vat-payment.model';
 import { SalesLookupsService } from '../../../services/sales-lookups.service';
@@ -36,57 +36,9 @@ const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
   selector: 'app-pay-vat-payment-modal',
   standalone: true,
   imports: [FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, SearchDropdownComponent, DatePickerComponent],
-  template: `
-    <app-modal-header [title]="'VAT_PAYMENT.PAY.TITLE' | translate"/>
-    <div class="pv">
-      <p class="pv__due">{{ 'VAT_PAYMENT.LIST.AMOUNT_DUE' | translate }}: <b>{{ amountDue | mycurrency }}</b></p>
-
-      <div class="pv__field">
-        <label>{{ 'VAT_PAYMENT.PAY.PAYMENT_METHOD' | translate }} <span class="req">*</span></label>
-        <app-search-dropdown [items]="methods()" [displayWith]="methodLabel" [compareWith]="byId"
-          [value]="method()" (valueChange)="method.set($any($event))" [clearable]="false"
-          [placeholder]="'VAT_PAYMENT.PAY.SELECT_METHOD' | translate"/>
-        @if (showErrors() && !method()) { <p class="pv__error">{{ 'VAT_PAYMENT.PAY.REQUIRED' | translate }}</p> }
-      </div>
-
-      <div class="pv__field">
-        <label for="vat-pay-amount">{{ 'VAT_PAYMENT.PAY.AMOUNT' | translate }} <span class="req">*</span></label>
-        <input id="vat-pay-amount" class="pv__input" type="number" min="0" inputmode="decimal" [max]="amountDue"
-          [class.is-invalid]="showErrors() && !(amount() > 0)" [ngModel]="amount()" (ngModelChange)="onAmount($event)"/>
-        @if (showErrors() && !(amount() > 0)) { <p class="pv__error">{{ 'VAT_PAYMENT.PAY.AMOUNT_GREATER_THAN_ZERO' | translate }}</p> }
-      </div>
-
-      <div class="pv__field">
-        <label>{{ 'VAT_PAYMENT.PAY.PAYMENT_DATE' | translate }} <span class="req">*</span></label>
-        <app-date-picker [value]="date()" [min]="minDate" (valueChange)="onDate($event)"/>
-      </div>
-
-      <div class="pv__field">
-        <label for="vat-pay-ref">{{ 'VAT_PAYMENT.PAY.REFERENCE_NUMBER' | translate }}</label>
-        <input id="vat-pay-ref" class="pv__input" type="text" [ngModel]="reference()" (ngModelChange)="reference.set($event)"/>
-      </div>
-    </div>
-    <app-modal-footer>
-      <button type="button" class="pv__btn" (click)="ref.close(false)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="pv__btn pv__btn--primary" [disabled]="saving()" (click)="pay()">
-        {{ (isEdit ? 'COMMON.SAVE' : 'VAT_PAYMENT.PAY.PAY') | translate }}
-      </button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .pv { padding: 16px 20px; min-width: min(460px, 90vw); display: flex; flex-direction: column; gap: 14px; }
-    .pv__due { margin: 0; color: var(--ui-text-3); }
-    .pv__field { display: flex; flex-direction: column; gap: 6px; }
-    .pv__field > label { font-size: 13px; font-weight: 600; color: var(--ui-text-3); }
-    .req { color: var(--ui-red-text); }
-    .pv__input { padding: 9px 12px; border: 1px solid var(--ui-line-strong); border-radius: 8px; font-size: 13.5px; color: var(--ui-text); font-family: inherit; width: 100%; }
-    .pv__input:focus { outline: none; border-color: #2691a4; box-shadow: 0 0 0 3px rgba(38, 145, 164, .12); }
-    .pv__input.is-invalid { border-color: #dc2626; }
-    .pv__error { margin: 0; font-size: 12px; color: var(--ui-red-text); }
-    .pv__btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-text-3); font-weight: 600; font-size: 13.5px; cursor: pointer; }
-    .pv__btn:disabled { opacity: .5; cursor: not-allowed; }
-    .pv__btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-  `],
+  templateUrl: './pay-vat-payment-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './pay-vat-payment-modal.component.scss',
 })
 export class PayVatPaymentModalComponent implements OnInit {
   data = inject<PayVatPaymentData>(MODAL_DATA);

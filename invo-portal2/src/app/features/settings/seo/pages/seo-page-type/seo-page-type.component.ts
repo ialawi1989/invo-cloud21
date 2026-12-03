@@ -16,13 +16,13 @@ import { DestroyRef } from '@angular/core';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
-import { CompanyService } from '@core/auth/company.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,
@@ -34,7 +34,7 @@ import { SeoOverridesService } from '../../services/seo-overrides.service';
 import { ownerTypeFromSlug } from '../../services/seo-overrides.types';
 import type { SeoOverrideListRow, SeoOverridePatch } from '../../services/seo-overrides.types';
 import type { SeoPageRow, SeoPageType } from '../../services/seo.types';
-import { SeoPageEditorModalComponent, SeoPageEditorData } from '../../components/seo-page-editor-modal/seo-page-editor-modal.component';
+import { SeoPageEditorModalComponent, SeoPageEditorData } from '../../../../../shared/components/seo-page-editor-modal/seo-page-editor-modal.component';
 import { SeoCustomizeDefaultsComponent } from '../../components/seo-customize-defaults/seo-customize-defaults.component';
 
 type Tab = 'edit-by-page' | 'customize-defaults';

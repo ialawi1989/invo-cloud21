@@ -12,10 +12,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { EmployeeSlotAttachmentsComponent } from '../../../../components/employee-slot-attachments/employee-slot-attachments.component';
-import { AttachmentSlotGroup } from '../../../../components/employee-slot-attachments/slot-attachment-access';
+import { AttachmentSlotGroup } from '../../../../components/employee-slot-attachments/utils/slot-attachment-access';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn } from '@shared/components/dropdown/models/search-dropdown.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 
 import {

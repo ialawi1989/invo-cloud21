@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import type { StatementLine } from '../../create-entry/create-entry.types';
-import { mkRule } from '../bank-rules.test-utils';
-import { BankRule } from '../bank-rules.types';
-import { OfferRow, RuleOffers } from '../rule-offers';
+import type { StatementLine } from '../../create-entry/models/create-entry.types';
+import { mkRule } from '../utils/bank-rules.test-utils';
+import { BankRule } from '../models/bank-rules.types';
+import { OfferRow, RuleOffers } from '../utils/rule-offers';
 import { RuleCellComponent, RuleCellRow } from './rule-cell.component';
 
 const line = (description: string): StatementLine => ({ key: description, date: '2026-11-05', amount: 10, direction: 'out', reference: '', description });

@@ -1,0 +1,14 @@
+<div class="cr">
+  <h2>{{ 'COMPANIES_OVERVIEW.NAV_REPORTS' | translate }}</h2>
+  <div class="grid">
+    @for (r of reports; track r.link) {
+      <a class="card" [routerLink]="r.link">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [innerHTML]="r.icon"></svg></span>
+        <span class="txt">
+          <b>{{ r.title | translate }}</b>
+          <small>{{ r.desc | translate }}</small>
+        </span>
+      </a>
+    }
+  </div>
+</div>

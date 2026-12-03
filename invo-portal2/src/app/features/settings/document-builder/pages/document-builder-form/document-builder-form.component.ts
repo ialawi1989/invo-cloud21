@@ -18,12 +18,12 @@ import { SearchDropdownComponent } from '../../../../../shared/components/dropdo
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { DesktopOnlyNoticeComponent } from '@shared/components/desktop-only-notice/desktop-only-notice.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { ColorPickerComponent } from '@shared/components/color-picker/color-picker.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
 import { DocumentBuilderService } from '../../services/document-builder.service';
@@ -55,25 +55,25 @@ import type { CustomField } from '@features/settings/models/custom-field.types';
 import { FreeDesignerComponent } from '../../report-engine/designer/free-designer.component';
 import { starterTemplate } from '../../report-engine/models/starter-template';
 import { toReportData } from '../../report-engine/utils/report-data';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import type { ReportTemplate } from '../../report-engine/core/types/template.types';
 import { CdkDropList, CdkDrag, CdkDragHandle, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { TextStyleEditorComponent } from './components/text-style-editor/text-style-editor.component';
 import { BulkStyleEditorComponent, BulkStylePatch } from './components/bulk-style-editor/bulk-style-editor.component';
 import { DesignerCanvasComponent } from './components/designer-canvas/designer-canvas.component';
 import { DesignerInspectorComponent } from './components/designer-inspector/designer-inspector.component';
-import { seedDesignerFromClassic } from './components/designer-canvas/sync-from-classic';
+import { seedDesignerFromClassic } from './components/designer-canvas/utils/sync-from-classic';
 import { DocumentPaperComponent } from '@shared/components/document-paper/document-paper.component';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { PAPER_LAYOUT, getDataModel, getFieldConfig, type TableColumnConfig } from '@shared/components/document-paper/paper-config';
+import { PAPER_LAYOUT, getDataModel, getFieldConfig, type TableColumnConfig } from '@shared/components/document-paper/utils/paper-config';
 import {
   SAMPLE_PROFILE_IDS,
   SAMPLE_PROFILES,
   type SampleProfileId,
-} from '@shared/components/document-paper/sample-data';
+} from '@shared/components/document-paper/utils/sample-data';
 
 /** A single undo/redo history entry — frozen JSON of the template
  *  plus a label so the (future) history dropdown can show what

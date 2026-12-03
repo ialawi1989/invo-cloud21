@@ -2,7 +2,7 @@ import { E_INVOICE_PUBLIC_ROUTES } from './features/e-invoice/e-invoice.routes';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
-import { preferencesLoadedGuard } from './core/preferences/preferences-loaded.guard';
+import { preferencesLoadedGuard } from './core/preferences/guards/preferences-loaded.guard';
 import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { privilegeGuard } from './core/guards/privilege.guard';
 import { customReportsTranslationsLoaded } from './features/reports/custom/custom-reports.guards';
@@ -20,12 +20,12 @@ export const routes: Routes = [
   {
     path: '403',
     loadComponent: () =>
-      import('./shared/pages/forbidden.component').then(m => m.ForbiddenComponent),
+      import('./shared/pages/forbidden/forbidden.component').then(m => m.ForbiddenComponent),
   },
   {
     path: 'feature-unavailable',
     loadComponent: () =>
-      import('./shared/pages/feature-unavailable.component').then(m => m.FeatureUnavailableComponent),
+      import('./shared/pages/feature-unavailable/feature-unavailable.component').then(m => m.FeatureUnavailableComponent),
   },
 
   // ── Print pages (no main layout chrome, no sidebar/topbar) ──────────────
@@ -755,6 +755,6 @@ export const routes: Routes = [
   {
     path: '**',
     loadComponent: () =>
-      import('./shared/pages/not-found.component').then(m => m.NotFoundComponent),
+      import('./shared/pages/not-found/not-found.component').then(m => m.NotFoundComponent),
   },
 ];

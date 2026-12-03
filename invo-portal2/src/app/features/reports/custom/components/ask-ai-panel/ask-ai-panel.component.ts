@@ -7,6 +7,7 @@ import {
   OnInit,
   Output,
   ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -49,6 +50,7 @@ const MAX_MESSAGE = 4000;
   standalone: true,
   imports: [TooltipDirective, FormsModule, TranslateModule],
   templateUrl: './ask-ai-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ask-ai-panel.component.scss'],
 })
 export class AskAiPanelComponent implements OnInit, OnDestroy {

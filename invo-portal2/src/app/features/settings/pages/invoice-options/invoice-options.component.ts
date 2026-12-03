@@ -21,19 +21,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { CompanyService } from '@core/auth/company.service';
-import { ErrorService } from '@core/http/error.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { ErrorService } from '@core/http/services/error.service';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { InvoiceOptionsService } from '../../services/invoice-options.service';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Settings → Invoice Options
  *

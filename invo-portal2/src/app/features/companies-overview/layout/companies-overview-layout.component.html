@@ -1,0 +1,14 @@
+<header class="co-bar">
+  <a routerLink="/dashboard" class="back">
+    <svg class="flip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    {{ 'COMPANIES_OVERVIEW.BACK_TO_PORTAL' | translate }}
+  </a>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="brand">{{ 'COMPANIES_OVERVIEW.TITLE' | translate }}</span>
+  <nav class="nav">
+    <a routerLink="/companies-overview/dashboard" routerLinkActive="on">{{ 'COMPANIES_OVERVIEW.NAV_DASHBOARD' | translate }}</a>
+    <a routerLink="/companies-overview/reports" routerLinkActive="on">{{ 'COMPANIES_OVERVIEW.NAV_REPORTS' | translate }}</a>
+  </nav>
+  @if (company.currentCompanyName(); as name) { <span class="chip">{{ name }}</span> }
+</header>
+<main class="co-main"><router-outlet /></main>

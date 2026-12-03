@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadParams, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadParams, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { TimePickerComponent } from '@shared/components/time-picker/time-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
 import { FormsModule } from '@angular/forms';
 import { ScheduleAttachment, ScheduleCaps, ScheduledReport, ScheduleFrequency } from '../../models/report-schedule';
 import { pickIds } from '../../utils/dropdown-values';
@@ -43,10 +43,8 @@ const todayIso = (): string => {
   standalone: true,
   imports: [TranslateModule, DatePipe, FormsModule, SearchDropdownComponent, DateFieldComponent, SegmentedToggleComponent, TimePickerComponent],
   templateUrl: './report-schedule-modal.component.html',
-  styles: [`
-    :host { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
-    input[type='radio'], input[type='checkbox'] { accent-color: #167d8f; }
-  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './report-schedule-modal.component.scss',
 })
 export class ReportScheduleModalComponent {
   readonly data = inject<ReportScheduleModalData>(MODAL_DATA);

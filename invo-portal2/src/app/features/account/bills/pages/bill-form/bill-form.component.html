@@ -50,7 +50,7 @@
         <div class="df-field df-field--grow">
           <label>{{ 'BILLS.FORM.PAYMENT_TERM' | translate }}</label>
           <app-search-dropdown [items]="terms" [displayWith]="termLabel" [compareWith]="sameValue" [searchable]="false"
-            [value]="termOf()" (valueChange)="onTerm($any($event)?.value)" [clearable]="false"/>
+            [value]="termOf()" (valueChange)="onTerm($safeNavigationMigration($any($event)?.value))" [clearable]="false"/>
         </div>
         <div class="df-field df-field--grow">
           <label>{{ 'BILLS.FORM.DUE_DATE' | translate }} <span class="req">*</span></label>

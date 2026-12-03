@@ -1,0 +1,28 @@
+<app-widget-frame
+  skeleton="table"
+  [title]="title()"
+  subtitle="DASHBOARD.AL_SUB"
+  [loading]="loading()"
+  [error]="failed()"
+  skeletonHeight="200px"
+  (retry)="load()">
+
+  @if (alerts().length === 0) {
+    <div class="al__clear">
+      <span class="al__clearIcon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+      <p>{{ 'DASHBOARD.AL_ALL_CLEAR' | translate }}</p>
+    </div>
+  } @else {
+    <ul class="al__list">
+      @for (a of alerts(); track a.key) {
+        <li class="al__row" [class]="'al__row--' + a.severity">
+          <span class="al__dot" aria-hidden="true"></span>
+          <span class="al__label">{{ a.labelKey | translate }}</span>
+          <span class="al__count">{{ a.count }}</span>
+        </li>
+      }
+    </ul>
+  }
+</app-widget-frame>

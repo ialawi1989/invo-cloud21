@@ -22,11 +22,11 @@
       <div class="an__tabs">
         <button type="button" class="an__tab" [class.is-on]="metric() === 'views'" (click)="setMetric('views')">
           <span class="an__tabLabel">{{ 'BLOG.ANALYTICS.POST_VIEWS' | translate }}</span>
-          <span class="an__tabValue">{{ num(totals()?.totalViews) }}</span>
+          <span class="an__tabValue">{{ num($safeNavigationMigration(totals()?.totalViews)) }}</span>
         </button>
         <button type="button" class="an__tab" [class.is-on]="metric() === 'visitors'" (click)="setMetric('visitors')">
           <span class="an__tabLabel">{{ 'BLOG.ANALYTICS.VISITORS' | translate }}</span>
-          <span class="an__tabValue">{{ totals()?.uniqueVisitors == null ? '—' : num(totals()?.uniqueVisitors) }}</span>
+          <span class="an__tabValue">{{ totals()?.uniqueVisitors == null ? '—' : num($safeNavigationMigration(totals()?.uniqueVisitors)) }}</span>
         </button>
         <button type="button" class="an__tab" [class.is-on]="metric() === 'engagement'" (click)="setMetric('engagement')">
           <span class="an__tabLabel">{{ 'BLOG.ANALYTICS.ENGAGEMENT' | translate }}</span>

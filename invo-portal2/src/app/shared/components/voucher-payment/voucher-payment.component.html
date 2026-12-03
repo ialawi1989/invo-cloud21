@@ -1,0 +1,54 @@
+<div class="vp">
+  <div class="vp__balance">
+    {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.INVOICE_BALANCE' | translate }} ({{ balance() | mycurrency }})
+  </div>
+
+  @if (!selected()) {
+    <label class="vp__label">{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.CODE' | translate }}</label>
+    <div class="vp__code">
+      <input class="vp__input" type="text" [ngModel]="code()" (ngModelChange)="code.set($event)" (keydown.enter)="verify()"/>
+      <button type="button" class="vp__btn vp__btn--primary" [disabled]="!code().trim()" (click)="verify()">
+        {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.VERIFY' | translate }}
+      </button>
+    </div>
+    @if (codeError()) { <div class="vp__error">{{ codeError() }}</div> }
+
+    <div class="vp__or">{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.SELECT_VOUCHER_FROM_LIST_INSTEAD' | translate }}</div>
+
+    <label class="vp__label">{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.VOUCHERS' | translate }}</label>
+    <app-search-dropdown
+      [items]="vouchers()" [displayWith]="voucherLabel" [compareWith]="byId" [searchable]="false"
+      [value]="null" (valueChange)="pick($any($event))" [clearable]="false"
+      [placeholder]="'PROMOTIONS.PROMOTIONS_VOUCHERS.SELECT_VOUCHER' | translate"/>
+  } @else {
+    @let v = selected()!;
+    <div class="vp__card">
+      <div class="vp__card-head">
+        <div>
+          <h5>{{ voucherName() }}</h5>
+          <div class="vp__muted">{{ v.code }}</div>
+        </div>
+        <button type="button" class="vp__btn" (click)="clear()">{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.CLEAR' | translate }}</button>
+      </div>
+      <div class="vp__facts">
+        <div><small>{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.BALANCE' | translate }}</small><b>{{ v.balance | mycurrency }}</b></div>
+        <div><small>{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.EXPIRY_DATE' | translate }}</small><b>{{ v.expiryDate | date: 'yyyy-MM-dd' }}</b></div>
+      </div>
+
+      <label class="vp__label">{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.SPENT_AMOUNT' | translate }}</label>
+      <input class="vp__input" type="number" min="0.01" [max]="v.balance" [disabled]="v.oneTimeUse"
+        [ngModel]="voucherAmount()" (ngModelChange)="voucherAmount.set(+$event || 0)"/>
+
+      @if (v.oneTimeUse) {
+        <div class="vp__error">
+          @if (lost() > 0) {
+            {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.ONE_TIME_USE_REMAINDER_LOST' | translate: { used: (voucherAmount() | mycurrency), remaining: (lost() | mycurrency) } }}
+          } @else {
+            {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.ONE_TIME_USE_FULL_AMOUNT' | translate: { used: (voucherAmount() | mycurrency) } }}
+          }
+        </div>
+      }
+      @if (errorKey(); as key) { <div class="vp__error">{{ key | translate }}</div> }
+    </div>
+  }
+</div>

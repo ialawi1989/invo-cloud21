@@ -1,0 +1,9 @@
+:host { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.cec-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--ui-surface-2); color: var(--ui-muted); }
+.cec-badge--ok { background: var(--ui-green-soft); color: var(--ui-green-text); }
+.cec-badge--warn { background: var(--ui-amber-soft); color: var(--ui-amber-text); }
+.cec-msg { font-size: 11px; color: var(--ui-muted); max-width: 220px; overflow-wrap: anywhere; }
+.cec-btn { padding: 3px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface-2); font-size: 11px; font-weight: 600; color: var(--ui-text); cursor: pointer; white-space: nowrap; }
+.cec-btn:hover:not(:disabled) { background: var(--ui-line); }
+.cec-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cec-btn--primary { border-color: var(--ui-brand-t600, #207484); color: var(--ui-brand-t600, #207484); background: var(--ui-surface); }

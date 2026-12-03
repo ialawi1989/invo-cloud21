@@ -10,7 +10,7 @@ import { statusClass } from '@shared/utils/status-tone';
   selector: 'app-status-badge',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap" [class]="cls()">{{ label() ?? status() }}</span>`,
+  templateUrl: './status-badge.component.html',
 })
 export class StatusBadgeComponent {
   status = input<string | null | undefined>('');

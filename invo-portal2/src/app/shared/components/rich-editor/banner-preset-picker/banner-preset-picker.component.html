@@ -1,0 +1,11 @@
+<header class="bpp-head">
+  <h4>Choose a banner preset</h4>
+</header>
+<div class="bpp-grid">
+  @for (p of data.presets; track p.id) {
+    <button type="button" class="bpp-card" (click)="pick(p.id)">
+      <span class="bpp-name">{{ p.name }}</span>
+      <span class="bpp-desc">{{ p.description }}</span>
+    </button>
+  }
+</div>

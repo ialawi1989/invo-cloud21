@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { Estimate } from '../../../models/estimate.model';
 import { Invoice } from '../../../models/invoice.model';
@@ -16,10 +16,10 @@ import { EstimatesService } from '../../services/estimates.service';
 import { ESTIMATE_RULES } from '../../services/estimate-validation';
 import { DocFormConfig, DocFormService, DocumentFormBase, ymd } from '../../../services/document-form-base';
 import { salesLinesConfig } from '../../../services/sales-lines.config';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocPartySectionComponent } from '../../../components/doc-party-section/doc-party-section.component';
 import { DocTotalsComponent } from '../../../components/doc-totals/doc-totals.component';
 
@@ -37,6 +37,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
     DocFormShellComponent, DocPartySectionComponent, SearchDropdownComponent, DatePickerComponent,
     DocLinesTableComponent, DocAttachmentsCardComponent, DocTotalsComponent, EntityCustomFieldsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './estimate-form.component.html',
 })
 export class EstimateFormComponent extends DocumentFormBase {

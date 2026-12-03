@@ -6,11 +6,11 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { DaySpan, PeriodUnit, TranslatedString } from '../../../models/common.model';
 import { clone, getToday } from '../../../models/promotions-utils';
@@ -24,8 +24,8 @@ import {
 } from '../../../models/coupons.model';
 import { CouponsService } from '../../../services/coupons.service';
 import { LookupItem, PromotionsLookupsService } from '../../../services/promotions-lookups.service';
-import { DaySpanControlComponent } from '../../../components/day-span-control/day-span-control.component';
-import { TranslatedStringInputComponent } from '../../../components/translated-string-input/translated-string-input.component';
+import { DaySpanControlComponent } from '../../../../../shared/components/day-span-control/day-span-control.component';
+import { TranslatedStringInputComponent } from '../../../../../shared/components/translated-string-input/translated-string-input.component';
 import { PromoProductPickerComponent } from '../../../components/product-picker/product-picker.component';
 import { ProductSelectorListComponent } from '../../../components/product-selector-list/product-selector-list.component';
 import { CheckChipsComponent } from '../../../components/check-chips/check-chips.component';

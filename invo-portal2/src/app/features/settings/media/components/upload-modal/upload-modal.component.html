@@ -1,0 +1,11 @@
+<app-modal-header title="Upload Media" />
+
+<div class="p-6">
+  <app-media-upload
+    [config]="config"
+    [allowMultiple]="true"
+    [showPreview]="true"
+    [autoUpload]="false"
+    (uploadComplete)="onUploadComplete($event)"
+    (uploadError)="onUploadError($event)" />
+</div>

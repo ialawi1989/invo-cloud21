@@ -1,0 +1,7 @@
+@if (loading()) {
+  <app-report-skeleton [kpis]="kpis()" [columns]="columns()" [rows]="rows()" />
+} @else if (error()) {
+  <app-report-error [message]="error()" (retry)="retry.emit()" />
+} @else if (empty()) {
+  <app-report-empty />
+}

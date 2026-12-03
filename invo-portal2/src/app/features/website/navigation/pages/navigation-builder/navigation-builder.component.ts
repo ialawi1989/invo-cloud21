@@ -1,5 +1,5 @@
 import { DragIconComponent } from '@shared/components/drag-icon/drag-icon.component';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,8 +13,8 @@ import {
 import { BreadcrumbsComponent, BreadcrumbItem } from '@shared/components/breadcrumbs';
 import { SpinnerComponent } from '@shared/components/spinner';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { TranslationModalComponent, TranslationModalData, TranslationLang } from '@shared/components/translation-modal/translation-modal.component';
 import { withTranslations } from '@core/i18n/with-translations';
 import { safeUuid } from '@shared/utils';
@@ -23,7 +23,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { Website } from '../../../models/website.model';
 import { NavigationList, NavigationListItem1, MegaMenuColumn } from '../../../models/navigation-list';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** A source group in the left "add to menu" picker. */
 interface LinkOptions {
@@ -43,6 +43,7 @@ interface LinkOptions {
     BreadcrumbsComponent, SpinnerComponent, SegmentedToggleComponent,
   ],
   templateUrl: './navigation-builder.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./navigation-builder.component.scss'],
 })
 export class NavigationBuilderComponent implements OnInit {
@@ -372,7 +373,7 @@ export class NavigationBuilderComponent implements OnInit {
 
   async addImage(column: MegaMenuColumn, item: NavigationListItem1 | null = null): Promise<void> {
     const { MediaPickerModalComponent } =
-      await import('@features/settings/media/components/media-picker/media-picker-modal.component');
+      await import('@features/../shared/components/media-picker/media-picker-modal.component');
     const ref = this.modal.open<any, any, any>(MediaPickerModalComponent, {
       size: 'xl',
       data: { contentTypes: ['image'], multiple: false, title: this.translate.instant('NAV.BUILDER.CHOOSE_IMAGE') },

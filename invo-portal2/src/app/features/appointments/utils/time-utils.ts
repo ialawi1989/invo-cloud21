@@ -1,4 +1,4 @@
-import { addDays, startOfDay } from '@shared/components/datepicker/date-utils';
+import { addDays, startOfDay } from '@shared/components/datepicker/utils/date-utils';
 
 /** Business hours + slot granularity for the day/week timeline. Matches the legacy calendar's config. */
 export const CALENDAR_START_HOUR = 8;

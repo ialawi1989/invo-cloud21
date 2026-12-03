@@ -1,11 +1,12 @@
 import {
   Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { SettingsModeService } from '../../services/settings-mode.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { SafeHtmlPipe } from '../../../pipes/safe-html.pipe';
-import { ModalService } from '../../../../shared/modal/modal.service';
+import { ModalService } from '../../../../shared/modal/services/modal.service';
 import { GlobalSearchService, SearchHit } from '../../services/global-search.service';
 
 /**
@@ -18,6 +19,7 @@ import { GlobalSearchService, SearchHit } from '../../services/global-search.ser
   standalone: true,
   imports: [TranslateModule, SafeHtmlPipe],
   templateUrl: './global-search.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './global-search.component.scss',
 })
 export class GlobalSearchComponent {

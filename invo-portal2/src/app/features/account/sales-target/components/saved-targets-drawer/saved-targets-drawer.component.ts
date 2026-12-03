@@ -7,14 +7,14 @@ import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
 import { PeriodType, SavedTarget, TargetStatus } from '../../models/sales-target.model';
 import { SalesTargetService } from '../../services/sales-target.service';
 import { anchorOfTarget, targetStatus } from '../../services/sales-target-calc';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /** What the drawer hands back: which target, and whether to open it on the dashboard or edit it. */
 export interface SavedTargetPick { action: 'open' | 'edit'; target: SavedTarget; }
 

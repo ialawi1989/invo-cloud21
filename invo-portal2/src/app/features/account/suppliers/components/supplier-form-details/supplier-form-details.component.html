@@ -152,7 +152,7 @@
               <input type="text" class="cf-input" formControlName="contPhoneInput" [value]="contact.phone"
                 (input)="setContact(i, 'phone', $any($event.target).value)"
                 [class.is-invalid]="contactsFormGroup.at(i).get('contPhoneInput')?.errors"/>
-              @let ce = contactsFormGroup.at(i).get('contPhoneInput')?.errors;
+              @let ce = $safeNavigationMigration(contactsFormGroup.at(i).get('contPhoneInput')?.errors);
               @if (ce?.['required']) { <p class="cf-error">{{ 'SUPPLIERS.FORM.THIS_VALUE_IS_REQUIRED' | translate }}</p> }
               @if (ce?.['pattern']) { <p class="cf-error">{{ 'SUPPLIERS.FORM.THIS_VALUE_MUST_BE_DIGITS' | translate }}</p> }
               @if (ce?.['minlength']) { <p class="cf-error">{{ 'SUPPLIERS.FORM.THIS_VALUE_MUST_BE_MINIMUM' | translate }} {{ ce?.['minlength'].requiredLength }}</p> }

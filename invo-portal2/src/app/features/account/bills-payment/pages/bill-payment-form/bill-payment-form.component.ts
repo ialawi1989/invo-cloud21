@@ -1,23 +1,23 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { SupplierQuickCreateModalComponent } from '../../../suppliers/components/supplier-quick-create-modal/supplier-quick-create-modal.component';
 
 import { BillingPayment, BillingPaymentLine } from '../../../models/billing-payment.model';
@@ -42,6 +42,7 @@ import { BillPaymentActions } from '../../services/bill-payment-actions';
     CommonModule, FormsModule, TranslateModule, MycurrencyPipe, SearchDropdownComponent, DatePickerComponent, DocAttachmentsCardComponent, DropdownMenuBtnComponent,
   ],
   templateUrl: './bill-payment-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bill-payment-form.component.scss',
 })
 export class BillPaymentFormComponent implements OnInit, CanLeaveComponent {

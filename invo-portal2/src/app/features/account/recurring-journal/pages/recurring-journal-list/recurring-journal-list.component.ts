@@ -1,19 +1,19 @@
 import { formatJournalDate } from '../../../services/journal-date';
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { TableColumn, FilterConfig, ActionConfig, ListQueryParams } from '@shared/components/list-page/interfaces/list-page.types';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ErrorService } from '@core/http/error.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ErrorService } from '@core/http/services/error.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
 import { RecurringJournalService } from '../../services/recurring-journal.service';
@@ -54,6 +54,7 @@ const toYmd = (v: unknown): string => {
     DropdownMenuBtnComponent,
   ],
   templateUrl: './recurring-journal-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recurring-journal-list.component.scss',
 })
 export class RecurringJournalListComponent implements OnInit {

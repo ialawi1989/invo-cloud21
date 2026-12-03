@@ -1,0 +1,109 @@
+<app-plugin-form-shell
+  [title]="'PLUGINS.MKTGUIDE.TITLE' | translate"
+  [intro]="'PLUGINS.MKTGUIDE.INTRO' | translate"
+  [breadcrumbs]="breadcrumbs()"
+  [showFooter]="false">
+
+  <!-- What are these? -->
+  <div class="pf-card">
+    <h2 class="pf-section-title">{{ 'PLUGINS.MKTGUIDE.WHAT_TITLE' | translate }}</h2>
+    <table class="pf-table gd-cases">
+      <thead>
+        <tr>
+          <th>{{ 'PLUGINS.MKTGUIDE.WHAT_COL_TOOL' | translate }}</th>
+          <th>{{ 'PLUGINS.MKTGUIDE.WHAT_COL_USE' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>{{ 'PLUGINS.MKTGUIDE.WHAT_GTAG' | translate }}</b></td>
+          <td>{{ 'PLUGINS.MKTGUIDE.WHAT_GTAG_USE' | translate }}</td>
+        </tr>
+        <tr>
+          <td><b>{{ 'PLUGINS.MKTGUIDE.WHAT_FBPIXEL' | translate }}</b></td>
+          <td>{{ 'PLUGINS.MKTGUIDE.WHAT_FBPIXEL_USE' | translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Part 1 — Google Tag -->
+  <div class="pf-card">
+    <h2 class="gd-h2">{{ 'PLUGINS.MKTGUIDE.GTAG_TITLE' | translate }}</h2>
+    <p class="gd-lead">{{ 'PLUGINS.MKTGUIDE.GTAG_LEAD' | translate }}</p>
+    <ol class="pf-howto__steps gd-steps">
+      <li>{{ 'PLUGINS.MKTGUIDE.GTAG_S1' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.GTAG_S2' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.GTAG_S3' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.GTAG_S4' | translate }}</li>
+    </ol>
+    <div class="gd-actions">
+      <a class="gd-link" href="https://tagmanager.google.com/" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_GTM_OPEN' | translate }} {{ '↗' }}</a>
+      <a class="gd-link" href="https://support.google.com/tagmanager/answer/6103696" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_GTM_SETUP' | translate }} {{ '↗' }}</a>
+      <a class="gd-link" href="https://support.google.com/tagmanager/answer/14847097" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_GTM_ID' | translate }} {{ '↗' }}</a>
+    </div>
+    <a class="gd-cta" [routerLink]="['/settings/plugins/google-tag', '0']">{{ 'PLUGINS.MKTGUIDE.OPEN_GTAG' | translate }}</a>
+  </div>
+
+  <!-- Part 2 — Facebook Pixel -->
+  <div class="pf-card">
+    <h2 class="gd-h2">{{ 'PLUGINS.MKTGUIDE.FBPIXEL_TITLE' | translate }}</h2>
+    <p class="gd-lead">{{ 'PLUGINS.MKTGUIDE.FBPIXEL_LEAD' | translate }}</p>
+    <ol class="pf-howto__steps gd-steps">
+      <li>{{ 'PLUGINS.MKTGUIDE.FBPIXEL_S1' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBPIXEL_S2' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBPIXEL_S3' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBPIXEL_S4' | translate }}</li>
+    </ol>
+
+    <h3 class="gd-h3">{{ 'PLUGINS.MKTGUIDE.FBCAPI_TITLE' | translate }}</h3>
+    <div class="gd-callout gd-callout--ok">
+      <p>{{ 'PLUGINS.MKTGUIDE.FBCAPI_BODY' | translate }}</p>
+    </div>
+
+    <!-- Domain verification -->
+    <h3 class="gd-h3">{{ 'PLUGINS.MKTGUIDE.FBVERIFY_TITLE' | translate }}</h3>
+    <p class="gd-lead">{{ 'PLUGINS.MKTGUIDE.FBVERIFY_LEAD' | translate }}</p>
+
+    <p class="gd-way"><span class="gd-badge gd-badge--rec">{{ 'PLUGINS.MKTGUIDE.FBVERIFY_REC' | translate }}</span> {{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_TITLE' | translate }}</p>
+    <ol class="pf-howto__steps gd-steps">
+      <li>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_S1' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_S2' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_S3' | translate }}
+        <code class="gd-code">facebook-domain-verification=…</code>
+      </li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_S4' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_DNS_S5' | translate }}</li>
+    </ol>
+
+    <p class="gd-way"><span class="gd-badge">{{ 'PLUGINS.MKTGUIDE.FBVERIFY_ALT' | translate }}</span> {{ 'PLUGINS.MKTGUIDE.FBVERIFY_TAG_TITLE' | translate }}</p>
+    <p class="gd-lead">{{ 'PLUGINS.MKTGUIDE.FBVERIFY_TAG_BODY' | translate }}</p>
+
+    <div class="gd-callout gd-callout--warn">
+      <p>{{ 'PLUGINS.MKTGUIDE.FBVERIFY_CAVEAT' | translate }}</p>
+    </div>
+
+    <div class="gd-actions">
+      <a class="gd-link" href="https://business.facebook.com/settings/owned-domains" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_FB_DOMAINS' | translate }} {{ '↗' }}</a>
+      <a class="gd-link" href="https://www.facebook.com/business/help/286768115176155" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_FB_VERIFY_HELP' | translate }} {{ '↗' }}</a>
+    </div>
+
+    <div class="gd-actions">
+      <a class="gd-link" href="https://business.facebook.com/events_manager2/" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_FB_EVENTS' | translate }} {{ '↗' }}</a>
+      <a class="gd-link" href="https://www.facebook.com/business/help/952192354843755" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_FB_PIXEL' | translate }} {{ '↗' }}</a>
+      <a class="gd-link" href="https://www.facebook.com/business/help/2041148702652965" target="_blank" rel="noopener">{{ 'PLUGINS.MKTGUIDE.LINK_FB_CAPI' | translate }} {{ '↗' }}</a>
+    </div>
+    <a class="gd-cta" [routerLink]="['/settings/plugins/facebook-pixel', '0']">{{ 'PLUGINS.MKTGUIDE.OPEN_FBPIXEL' | translate }}</a>
+  </div>
+
+  <!-- Good to know -->
+  <div class="pf-card">
+    <h2 class="pf-section-title">{{ 'PLUGINS.MKTGUIDE.NOTES_TITLE' | translate }}</h2>
+    <ul class="gd-notes">
+      <li>{{ 'PLUGINS.MKTGUIDE.NOTE_INJECT' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.NOTE_VERIFY' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.NOTE_ISOLATION' | translate }}</li>
+      <li>{{ 'PLUGINS.MKTGUIDE.NOTE_CONSENT' | translate }}</li>
+    </ul>
+  </div>
+</app-plugin-form-shell>

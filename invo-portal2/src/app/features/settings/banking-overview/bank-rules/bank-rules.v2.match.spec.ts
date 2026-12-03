@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { findRule, matchLines } from './bank-rules.match';
-import { BankRule, RuleMatch, RuleSubject } from './bank-rules.types';
-import { mkRule } from './bank-rules.test-utils';
+import { findRule, matchLines } from './utils/bank-rules.match';
+import { BankRule, RuleMatch, RuleSubject } from './models/bank-rules.types';
+import { mkRule } from './utils/bank-rules.test-utils';
 
 const S = (description: string, reference: string | null | undefined, minor = 1000, side: RuleSubject['side'] = 'debit'): RuleSubject => ({ description, reference, minor, side });
 const ids = (rules: BankRule[], s: RuleSubject) => findRule(rules, s).match?.rule.id ?? null;

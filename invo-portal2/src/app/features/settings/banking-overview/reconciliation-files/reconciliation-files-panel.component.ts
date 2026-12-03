@@ -3,15 +3,15 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
-import { ATTACHMENT_EXTENSIONS } from './reconciliation-files.rules';
-import { ReconciliationFilesService } from './reconciliation-files.service';
+import { ATTACHMENT_EXTENSIONS } from './utils/reconciliation-files.rules';
+import { ReconciliationFilesService } from './services/reconciliation-files.service';
 import { presentServerMessage, serverMessageOfError, toastDetail } from '../services/server-message';
-import { PendingFile, StoredFile, UploadTarget } from './reconciliation-files.types';
-import { UploadQueue } from './upload-queue';
+import { PendingFile, StoredFile, UploadTarget } from './models/reconciliation-files.types';
+import { UploadQueue } from './utils/upload-queue';
 
 /**
  * The files of one reconciliation: the ones the server holds (statement file and attachments), the ones still waiting to be

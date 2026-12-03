@@ -1,0 +1,56 @@
+<app-plugin-form-shell
+  [title]="'PLUGINS.WHATSAPP.NOTIF_TITLE' | translate"
+  [intro]="'PLUGINS.WHATSAPP.NOTIF_INTRO' | translate"
+  [breadcrumbs]="breadcrumbs()"
+  [loading]="loading()"
+  [saving]="saving()"
+  (save)="save()" (back)="back()">
+
+  <div class="pf-card">
+    <div class="pf-field">
+      <label class="pf-label">{{ 'PLUGINS.WHATSAPP.PHONE_ID' | translate }}</label>
+      <input class="pf-input" type="text"
+             [(ngModel)]="plugin.settings.PhoneId" (ngModelChange)="markDirty()"
+             name="phoneId" autocomplete="off"/>
+    </div>
+    <div class="pf-field">
+      <label class="pf-label">{{ 'PLUGINS.WHATSAPP.WABA_ID' | translate }}</label>
+      <input class="pf-input" type="text"
+             [(ngModel)]="plugin.settings.WabaId" (ngModelChange)="markDirty()"
+             name="wabaId" autocomplete="off"
+             [placeholder]="'PLUGINS.WHATSAPP.WABA_ID_PLACEHOLDER' | translate"/>
+      <span class="pf-hint">{{ 'PLUGINS.WHATSAPP.WABA_ID_HINT' | translate }}</span>
+    </div>
+    <div class="pf-field">
+      <label class="pf-label">{{ 'PLUGINS.WHATSAPP.TOKEN' | translate }}</label>
+      <input class="pf-input" type="password"
+             [(ngModel)]="plugin.settings.Token"
+             (ngModelChange)="markSecretDirty('Token')"
+             name="token" autocomplete="new-password"
+             [placeholder]="isNew ? '' : ('PLUGINS.COMMON.SECRET_KEEP_HINT' | translate)"/>
+      @if (!isNew) {
+        <span class="pf-hint">{{ 'PLUGINS.COMMON.SECRET_KEEP_HINT' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="pf-card">
+    <div class="pf-toggle-row">
+      <div class="pf-toggle-row__text">
+        <div class="pf-toggle-row__title">{{ 'PLUGINS.COMMON.ENABLE' | translate }}</div>
+        <div class="pf-toggle-row__hint">{{ 'PLUGINS.COMMON.ENABLED_HINT' | translate }}</div>
+      </div>
+      <label class="pf-switch">
+        <input type="checkbox" [(ngModel)]="plugin.settings.enable"
+               [disabled]="!plugin.settings.enable && !canEnable"
+               (ngModelChange)="markDirty()" name="enable"/>
+        <span class="pf-switch__track"><span class="pf-switch__thumb"></span></span>
+      </label>
+    </div>
+    @if (!plugin.settings.enable && !canEnable) {
+      <p class="pf-hint">{{ 'PLUGINS.WHATSAPP.CANT_ENABLE_NOTIF' | translate }}</p>
+    }
+  </div>
+
+  <app-whatsapp-templates-panel [pluginEnabled]="!!plugin.settings.enable" [pluginSavedEnabled]="savedEnabled"/>
+</app-plugin-form-shell>

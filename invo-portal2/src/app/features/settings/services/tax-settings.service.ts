@@ -1,6 +1,6 @@
-import { companySavePayload } from '@core/auth/employee-earnings';
+import { companySavePayload } from '@core/auth/utils/employee-earnings';
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 @Injectable({ providedIn: 'root' })
 export class TaxSettingsService {

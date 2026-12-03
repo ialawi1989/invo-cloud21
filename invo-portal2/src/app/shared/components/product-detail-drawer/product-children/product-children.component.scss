@@ -1,0 +1,43 @@
+:host { display: block; margin-bottom: 16px; }
+.card { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 10px; overflow: hidden; }
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; background: var(--ui-surface-1); border-bottom: 1px solid var(--ui-line);
+  font-size: 13px; font-weight: 600; color: var(--ui-text);
+}
+.count { font-weight: 500; font-size: 12px; color: var(--ui-muted); }
+.row {
+  display: grid; align-items: center; gap: 12px; width: 100%;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(48px, .6fr) minmax(72px, 1fr);
+  padding: 9px 14px; font-size: 13px; color: var(--ui-text); text-align: start;
+}
+.row--head { padding-block: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ui-muted); background: var(--ui-surface-1); border-bottom: 1px solid var(--ui-line); }
+.row--item { border: 0; border-bottom: 1px solid var(--ui-surface-2); background: transparent; cursor: pointer; font: inherit; }
+.row--item:last-of-type { border-bottom: 0; }
+.row--item:hover { background: var(--ui-surface-1); }
+.row--item:focus-visible { outline: 2px solid var(--ui-brand-text); outline-offset: -2px; }
+.cell-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+.muted { color: var(--ui-faint); }
+.type-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.more-row {
+  display: block; width: 100%; padding: 10px 14px; border: 0; border-top: 1px solid var(--ui-surface-2);
+  background: transparent; color: var(--ui-brand-text); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.more-row:hover:not(:disabled) { background: var(--ui-surface-1); }
+.more-row:disabled { color: var(--ui-faint); cursor: default; }
+.inline-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 14px; font-size: 13px; color: var(--ui-faint); }
+.inline-state--error { color: var(--ui-red-text); }
+.link-btn { border: 0; background: transparent; color: var(--ui-brand-text); font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 13px; }
+.skeleton {
+  display: block; height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--ui-line) 0%, var(--ui-surface-2) 50%, var(--ui-line) 100%);
+  background-size: 200% 100%; animation: ch-shimmer 1.4s ease-in-out infinite;
+}
+.w-30 { width: 30%; } .w-40 { width: 40%; } .w-60 { width: 60%; }
+@keyframes ch-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+@media (max-width: 600px) {
+  .row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(48px, .6fr) minmax(64px, 1fr); }
+  .row > :nth-child(3) { display: none; }   /* type chip: the name row already says what it is on phones */
+}

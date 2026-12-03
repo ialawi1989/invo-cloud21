@@ -1,0 +1,10 @@
+<app-modal-header [title]="'BILL_OF_ENTRY.FORM.BULK_DUTY' | translate"/>
+<div class="bd">
+  <p class="bd__hint">{{ 'BILL_OF_ENTRY.FORM.BULK_DUTY_HINT' | translate }}</p>
+  <label class="bd__label">{{ 'BILL_OF_ENTRY.FORM.CUSTOM_DUTY' | translate }}</label>
+  <input class="bd__num" type="number" min="0" placeholder="0" [ngModel]="duty()" (ngModelChange)="duty.set($event)"/>
+</div>
+<app-modal-footer>
+  <button type="button" class="bd__btn bd__btn--primary" [disabled]="duty() == null || duty()! < 0" (click)="ref.close(duty())">{{ 'BILL_OF_ENTRY.FORM.APPLY' | translate }}</button>
+  <button type="button" class="bd__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

@@ -1,8 +1,8 @@
 import { Injectable, Injector, inject } from '@angular/core';
-import { PrivilegeService } from '../../../core/auth/privileges/privilege.service';
-import { FeatureService } from '../../../core/auth/feature.service';
-import { ModalService } from '../../../shared/modal/modal.service';
-import { SETTINGS_GROUPS, SettingGroup, SettingItem } from '../settings.catalog';
+import { PrivilegeService } from '../../../core/auth/privileges/services/privilege.service';
+import { FeatureService } from '../../../core/auth/services/feature.service';
+import { ModalService } from '../../../shared/modal/services/modal.service';
+import { SETTINGS_GROUPS, SettingGroup, SettingItem } from '../utils/settings.catalog';
 
 /**
  * Which Settings tiles the current user may see, and how a popup tile opens. One implementation

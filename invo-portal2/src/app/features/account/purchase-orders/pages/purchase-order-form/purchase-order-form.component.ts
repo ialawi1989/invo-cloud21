@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,16 +7,16 @@ import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/d
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { Invoice } from '../../../models/invoice.model';
 import { PurchaseOrder, PurchaseOrderLine } from '../../../models/purchase-order.model';
 import { DocFormConfig, DocFormService, DocumentFormBase, ymd } from '../../../services/document-form-base';
 import { DocumentLineEditor } from '../../../services/document-line-editor';
 import { PurchaseLineEditor, toPurchaseProduct } from '../../../services/purchase-line-editor';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent, SupplierMini } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { DocTotalsComponent } from '../../../components/doc-totals/doc-totals.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
@@ -41,6 +41,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
     DocFormShellComponent, DocSupplierSectionComponent, SearchDropdownComponent, DatePickerComponent, SegmentedToggleComponent,
     DocLinesTableComponent, DocTotalsComponent, EntityCustomFieldsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './purchase-order-form.component.html',
 })
 export class PurchaseOrderFormComponent extends DocumentFormBase {

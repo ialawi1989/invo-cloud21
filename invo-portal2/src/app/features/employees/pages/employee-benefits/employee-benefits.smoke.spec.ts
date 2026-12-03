@@ -1,5 +1,5 @@
 import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -94,7 +94,7 @@ async function render(opts: {
     imports: [EmployeeBenefitsComponent, TranslateModule.forRoot()],
     providers: [
       provideZonelessChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       provideRouter([]),
       { provide: ErrorHandler, useValue: handler },
       {

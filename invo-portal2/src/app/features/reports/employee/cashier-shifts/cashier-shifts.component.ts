@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -8,8 +8,8 @@ import { ParamDef, QueryParamsService, StringCodec } from '@shared/services/quer
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { CashierShift, CashierShiftPage, CashierShiftReport, CashierShiftsService } from './cashier-shifts.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { CashierShift, CashierShiftPage, CashierShiftReport, CashierShiftsService } from './services/cashier-shifts.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
 
@@ -25,6 +25,7 @@ const SHIFT_PARAM = { cashierId: { key: 'cashierId', codec: StringCodec } as Par
   standalone: true,
   imports: [ReportSkeletonComponent, TranslateModule, DatePipe, MycurrencyPipe, PaginationComponent, ReportEmptyComponent, ReportErrorComponent],
   templateUrl: './cashier-shifts.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cashier-shifts.component.scss',
 })
 export class CashierShiftsComponent {

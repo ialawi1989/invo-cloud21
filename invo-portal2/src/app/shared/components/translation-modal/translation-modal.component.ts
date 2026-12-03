@@ -10,14 +10,14 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { RichEditorComponent } from '@shared/components/rich-editor/rich-editor.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 import { FieldTranslateService } from '@shared/services/field-translate.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { MultilingualSettingsService } from '@features/settings/translations/services/multilingual-settings.service';
 import { isRtlByDefault } from '@features/settings/translations/services/multilingual-settings.types';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 /**
  * Per-language value map for a single field — keyed by language code:
  * `{ en: 'Name', ar: 'الاسم', fr: 'Nom' }`. `en`/`ar` stay explicit so

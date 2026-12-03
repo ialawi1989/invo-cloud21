@@ -1,0 +1,9 @@
+<app-modal-header [title]="'PAYMENTS.REMAINING.TITLE' | translate"/>
+<div class="ra">
+  <p>{{ 'PAYMENTS.REMAINING.MESSAGE' | translate: { amount: data.amount } }}</p>
+</div>
+<app-modal-footer>
+  <button type="button" class="ra__btn ra__btn--primary" (click)="ref.close('wallet')">{{ 'PAYMENTS.REMAINING.WALLET' | translate }}</button>
+  <button type="button" class="ra__btn" (click)="ref.close('change')">{{ 'PAYMENTS.REMAINING.CHANGE' | translate }}</button>
+  <button type="button" class="ra__btn" (click)="ref.close('cancel')">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

@@ -10,12 +10,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
 import { CustomizerComponent } from '../../page-builder/components/customizer/customizer.component';
 import { CustomizerService } from '../../page-builder/services/customizer.service';
-import { PageTypeService } from '../../page-types/page-type.service';
+import { PageTypeService } from '../../page-types/services/page-type.service';
 import { WebsitePage, WebsitePagesService } from '../services/website-pages.service';
 
 /**
@@ -44,29 +44,8 @@ import { WebsitePage, WebsitePagesService } from '../services/website-pages.serv
   standalone: true,
   imports: [CommonModule, CustomizerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (loading()) {
-      <div class="pe-loading"><span class="spinner spinner--lg"></span></div>
-    } @else {
-      <app-customizer
-        [pageSlug]="page()?.slug ?? ''"
-        [pageType]="page()?.pageType ?? ''"
-        [pageSettings]="page()?.settings ?? {}"
-        [pageSource]="page()?.source ?? null"
-        [allowedWidgets]="allowedWidgets()"
-        [coreBlockTitle]="coreBlockTitle()"
-        [saving]="saving()"
-        (settingsChange)="onSettingsChange($event)"
-        (save)="save()"
-        (back)="back()"/>
-    }
-  `,
-  styles: [`
-    /* Registered outside MainLayoutComponent, so there is no shell to fit
-       inside — the builder owns the viewport. */
-    :host { display: block; height: 100dvh; overflow: hidden; }
-    .pe-loading { display: flex; align-items: center; justify-content: center; height: 100%; }
-  `],
+  templateUrl: './page-editor.component.html',
+  styleUrl: './page-editor.component.scss',
 })
 export class WebsitePageEditorComponent implements OnInit, CanLeaveComponent {
   private service    = inject(WebsitePagesService);

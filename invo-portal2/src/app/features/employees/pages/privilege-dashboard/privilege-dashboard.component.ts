@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { DashboardComponent } from '../../../dashboard/pages/dashboard.component';
+import { DashboardComponent } from '../../../dashboard/pages/dashboard/dashboard.component';
 
 /**
  * Role default-dashboard editor.
@@ -15,7 +15,7 @@ import { DashboardComponent } from '../../../dashboard/pages/dashboard.component
   standalone: true,
   imports: [DashboardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<app-dashboard [roleMode]="true" [roleId]="id()" />',
+  templateUrl: './privilege-dashboard.component.html',
 })
 export class PrivilegeDashboardComponent {
   private route = inject(ActivatedRoute);

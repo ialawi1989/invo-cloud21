@@ -1,6 +1,6 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,13 +8,13 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { TimePickerComponent } from '@shared/components/time-picker/time-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 
 import '../../price-management-i18n';
@@ -37,6 +37,7 @@ import { PriceManagementService } from '../../services/price-management.service'
     EmptyStateComponent, LoadingOverlayComponent, TimePickerComponent, ToggleComponent,
   ],
   templateUrl: './price-management-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './price-management-form.component.scss',
 })
 export class PriceManagementFormComponent implements OnInit, OnDestroy, CanLeaveComponent {

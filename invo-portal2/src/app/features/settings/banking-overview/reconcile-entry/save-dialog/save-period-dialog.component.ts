@@ -6,23 +6,23 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
-import { parseIsoDate, toIsoDate } from '../../create-entry/create-entry-rules';
-import { serverDateToIso } from '../../create-entry/statement-date';
+import { parseIsoDate, toIsoDate } from '../../create-entry/utils/create-entry-rules';
+import { serverDateToIso } from '../../create-entry/utils/statement-date';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
 import { presentServerMessage } from '../../services/server-message';
-import { LatestPeriod } from '../reconcile-by-file-entry';
-import { SavePeriodService } from '../save-period.service';
-import { keepFileState } from '../../reconciliation-files/reconciliation-files.rules';
+import { LatestPeriod } from '../utils/reconcile-by-file-entry';
+import { SavePeriodService } from '../services/save-period.service';
+import { keepFileState } from '../../reconciliation-files/utils/reconciliation-files.rules';
 import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
-import type { SavedHash } from '../../duplicate-warning/duplicate-warning.rules';
+import type { SavedHash } from '../../duplicate-warning/utils/duplicate-warning.rules';
 import {
   SaveError, buildSavePayload, rangeMissesPeriod, rowsToSend, splitRows, tickedTotal, validateSave,
-} from '../save-period';
+} from '../utils/save-period';
 
 export interface SavePeriodDialogData {
   accountId: string;

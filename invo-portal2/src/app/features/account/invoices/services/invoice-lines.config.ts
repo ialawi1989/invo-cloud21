@@ -1,4 +1,4 @@
-import { DocLinesConfig } from '../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../components/doc-lines-table/models/doc-lines.types';
 import { Invoice, InvoiceLine } from '../../models/invoice.model';
 import { SalesLookupsService } from '../../services/sales-lookups.service';
 import { salesLinesConfig } from '../../services/sales-lines.config';

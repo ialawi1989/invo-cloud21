@@ -1,8 +1,8 @@
-import { ImportRow, ImportSubmitOptions, ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
-import { toImportResult } from '@shared/components/import-wizard/import-result';
+import { ImportRow, ImportSubmitOptions, ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/models/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/utils/import-result';
 import { ImportWizardComponent } from '@shared/components/import-wizard/import-wizard.component';
 import { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 /** What one entity (suppliers, customers …) plugs into the shared import wizard + export menu. */
 export interface EntityImportExportData {

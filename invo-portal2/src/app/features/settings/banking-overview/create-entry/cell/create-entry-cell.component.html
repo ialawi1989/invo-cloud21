@@ -1,0 +1,19 @@
+@switch (state()?.kind) {
+  @case ('created') {
+    <span class="cec-badge cec-badge--ok">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.CREATED' | translate }}</span>
+  }
+  @case ('not-found') {
+    <span class="cec-badge cec-badge--warn">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.NOT_FOUND' | translate }}</span>
+    <span class="cec-msg">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.NOT_FOUND_ID' | translate: { id: returnedId() } }}</span>
+  }
+  @case ('unknown') {
+    <span class="cec-badge cec-badge--warn">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.UNKNOWN' | translate }}</span>
+    <span class="cec-msg">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.UNKNOWN_MSG' | translate }}</span>
+    <button type="button" class="cec-btn" [disabled]="busy()" (click)="check.emit()">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.CHECK_LEDGER' | translate }}</button>
+  }
+  @default {
+    @if (canCreate()) {
+      <button type="button" class="cec-btn cec-btn--primary" [disabled]="busy()" (click)="create.emit()">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.CREATE' | translate }}</button>
+    }
+  }
+}

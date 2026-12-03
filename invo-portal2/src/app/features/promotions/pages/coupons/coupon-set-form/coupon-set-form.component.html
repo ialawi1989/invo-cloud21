@@ -96,7 +96,7 @@
       <section class="cf-card">
         <div class="cf-field">
           <label>{{ 'PROMOTIONS.CAMPAIGNS.PRODUCTS' | translate }}</label>
-          <app-promo-product-picker [value]="s.products?.productsInfo" (valueChange)="onProduct($event)"/>
+          <app-promo-product-picker [value]="$safeNavigationMigration(s.products?.productsInfo)" (valueChange)="onProduct($event)"/>
           @if (!productSelected()) {
             <p class="cf-error">{{ 'PROMOTIONS.CAMPAIGNS.PRODUCT_SELECT_REQUIRED' | translate }}</p>
           }
@@ -109,7 +109,7 @@
           <div class="cf-field">
             <div class="cf-inline">
               <input type="number" class="cf-input cf-grow" min="1" max="100"
-                [ngModel]="s.products?.percentage" (ngModelChange)="patchProducts({ percentage: $event })"/>
+                [ngModel]="$safeNavigationMigration(s.products?.percentage)" (ngModelChange)="patchProducts({ percentage: $event })"/>
               <span class="cf-suffix">%</span>
             </div>
             @if (!productPercentageOk()) { <p class="cf-error">{{ 'PROMOTIONS.COUPONS.PERCENTAGE_VALIDATION' | translate }}</p> }

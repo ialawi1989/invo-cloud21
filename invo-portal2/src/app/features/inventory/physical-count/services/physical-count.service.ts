@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 import { SalesLookupsService } from '../../../account/services/sales-lookups.service';
 import { InventoryLocationService } from '../../../products/services/inventory-location.service';

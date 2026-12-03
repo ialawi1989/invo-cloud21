@@ -5,17 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, FormActionExtraDirective } from '@shared/components/form-actions/form-actions.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { InventoryRequest, InventoryRequestService } from '../../../services/inventory-request.service';
 import { PoPreviewPaperComponent, SupplierGroup, groupBySupplier } from '../po-preview-paper/po-preview-paper.component';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 const ZOOM_KEY = 'convertToPurchaseOrderZoomLevel';
 
 /**

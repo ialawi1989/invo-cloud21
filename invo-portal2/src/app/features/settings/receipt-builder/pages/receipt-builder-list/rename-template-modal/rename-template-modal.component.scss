@@ -1,0 +1,54 @@
+.body  { padding: 20px 24px; }
+.lbl   {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text-4);
+}
+
+.input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ui-text);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgba(50, 172, 193, 0.12);
+  }
+  &--invalid { border-color: #ef4444; }
+}
+
+.err { margin: 8px 0 0; font-size: 12px; color: var(--ui-red-text); }
+
+.btn-cancel {
+  padding: 9px 20px; background: var(--ui-surface-2); border: 1px solid var(--ui-line);
+  border-radius: 8px; font-size: 13px; cursor: pointer;
+  &:hover:not(:disabled) { background: var(--ui-line); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn-confirm {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 24px; background: #32acc1; color: #fff;
+  border: none; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer;
+  &:hover:not(:disabled) { background: #2b95a8; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.spinner {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: var(--ui-surface);
+  animation: rt-spin .8s linear infinite;
+}
+@keyframes rt-spin { to { transform: rotate(360deg); } }

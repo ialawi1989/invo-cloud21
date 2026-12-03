@@ -1,0 +1,59 @@
+<app-modal-header [title]="(isSerial ? 'PHYSICAL_COUNT.SERIALS' : 'PHYSICAL_COUNT.BATCHES') | translate"/>
+<div class="pcu">
+  <div class="pcu__sub">
+    <strong>{{ data.line.productName }}</strong>
+    <span class="pcu__sum">{{ 'PHYSICAL_COUNT.COUNTED' | translate }}: {{ counted() }} / {{ system() }}</span>
+  </div>
+
+  @if (isSerial) {
+    <div class="pcu__tools">
+      <input class="pcu__input" type="text" [value]="term()" (input)="term.set($any($event.target).value)"
+        [placeholder]="'PHYSICAL_COUNT.SEARCH_SERIAL' | translate" autocomplete="off"/>
+      @if (!data.readOnly) {
+        <button type="button" class="pcu__btn" (click)="tickAll(true)">{{ 'PHYSICAL_COUNT.TICK_ALL' | translate }}</button>
+        <button type="button" class="pcu__btn" (click)="tickAll(false)">{{ 'PHYSICAL_COUNT.UNTICK_ALL' | translate }}</button>
+      }
+    </div>
+    <ul class="pcu__list">
+      @for (s of shownSerials(); track $index) {
+        <li class="pcu__row" (click)="toggle(s)">
+          <input type="checkbox" [checked]="s.isAvailable" [disabled]="data.readOnly" (click)="$event.stopPropagation()" (change)="toggle(s)"/>
+          <span class="pcu__name">{{ s.serial }}</span>
+        </li>
+      } @empty {
+        <li class="pcu__empty">{{ 'PHYSICAL_COUNT.NO_UNITS' | translate }}</li>
+      }
+    </ul>
+  } @else {
+    <table class="pcu__table">
+      <thead>
+        <tr>
+          <th>{{ 'PHYSICAL_COUNT.BATCH' | translate }}</th>
+          <th class="end">{{ 'PHYSICAL_COUNT.SYSTEM_QTY' | translate }}</th>
+          <th class="end">{{ 'PHYSICAL_COUNT.COUNTED' | translate }}</th>
+          <th class="end">{{ 'PHYSICAL_COUNT.DIFFERENCE' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of batches(); track $index) {
+          <tr>
+            <td>{{ b.batch }}</td>
+            <td class="end">{{ b.expectedQty }}</td>
+            <td class="end">
+              <input class="pcu__num" type="number" min="0" [ngModel]="b.enteredQty" [disabled]="data.readOnly" (ngModelChange)="setQty(b, $event)"/>
+            </td>
+            <td class="end" [class.pcu__neg]="diff(b) < 0" [class.pcu__pos]="diff(b) > 0">{{ diff(b) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="pcu__empty">{{ 'PHYSICAL_COUNT.NO_UNITS' | translate }}</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+<app-modal-footer>
+  <button type="button" class="pcu__btn" (click)="ref.close(null)">{{ (data.readOnly ? 'PHYSICAL_COUNT.CLOSE' : 'COMMON.CANCEL') | translate }}</button>
+  @if (!data.readOnly) {
+    <button type="button" class="pcu__btn pcu__btn--primary" (click)="apply()">{{ 'PHYSICAL_COUNT.APPLY' | translate }}</button>
+  }
+</app-modal-footer>

@@ -1,15 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { AiDraftService } from '@core/ai/assistant/ai-draft.service';
+import { AiDraftService } from '@core/ai/assistant/services/ai-draft.service';
 import { appendDraftLines } from '../../services/ai-draft-apply';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import type { CustomerMini } from '@shared/components/customer-picker/customer-picker.component';
-import { EntityCustomFieldsComponent } from '../../../../settings/components/entity-custom-fields/entity-custom-fields.component';
+import { EntityCustomFieldsComponent } from '../../../../../shared/components/entity-custom-fields/entity-custom-fields.component';
 
 import { Invoice, InvoiceLine } from '../../../models/invoice.model';
 import { InvoicesService } from '../../services/invoices.service';
@@ -19,10 +19,10 @@ import { InvoiceActions } from '../../services/invoice-actions';
 import { DocFormConfig, DocFormService, DocumentFormBase, addDays, ymd } from '../../../services/document-form-base';
 import { INVOICE_RULES } from '../../services/invoice-validation';
 import { invoiceLinesConfig } from '../../services/invoice-lines.config';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
 import { DocAttachmentsCardComponent } from '../../../components/doc-attachments-card/doc-attachments-card.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocPartySectionComponent } from '../../../components/doc-party-section/doc-party-section.component';
 import { DocTotalsComponent } from '../../../components/doc-totals/doc-totals.component';
 import { WastePopupComponent, WastePopupData, WastePopupResult } from '../../components/waste-popup/waste-popup.component';
@@ -57,6 +57,7 @@ const dayDiff = (a: Date, b: Date) => Math.abs(Math.round((new Date(ymd(b)).getT
     DocFormShellComponent, DocPartySectionComponent, SearchDropdownComponent, DatePickerComponent,
     DocLinesTableComponent, DocAttachmentsCardComponent, DocTotalsComponent, EntityCustomFieldsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './invoice-form.component.html',
 })
 export class InvoiceFormComponent extends DocumentFormBase {

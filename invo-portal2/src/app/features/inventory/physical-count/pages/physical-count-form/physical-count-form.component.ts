@@ -1,23 +1,23 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 import type { DropdownLoadFn } from '@shared/components/dropdown';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import '../../physical-count-i18n';
 import '../../../transfer/transfer-i18n';
-import { DocFormShellComponent } from '../../../../account/components/doc-form-shell/doc-form-shell.component';
-import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../account/components/doc-import-lines-modal/doc-import-lines-modal.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
+import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../../shared/components/doc-import-lines-modal/doc-import-lines-modal.component';
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { ProductsService } from '../../../../products/services/products.service';
 import {
@@ -46,6 +46,7 @@ interface Choice { id: string; name: string; }
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent],
   templateUrl: './physical-count-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './physical-count-form.component.scss',
 })
 export class PhysicalCountFormComponent implements OnInit, CanLeaveComponent {

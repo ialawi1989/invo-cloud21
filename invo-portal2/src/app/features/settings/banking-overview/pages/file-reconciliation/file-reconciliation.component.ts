@@ -15,38 +15,38 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MathUtils } from '@core/math/math-helpers';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import type { DateRange } from '@shared/components/datepicker/date-picker.types';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { DateRange } from '@shared/components/datepicker/models/date-picker.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { CreateEntryBarComponent } from '../../create-entry/bar/create-entry-bar.component';
 import { CreateEntryCellComponent } from '../../create-entry/cell/create-entry-cell.component';
-import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell.component';
-import { CreateEntryFlow } from '../../create-entry/create-entry-flow';
-import { entryPrivileges } from '../../create-entry/create-entry-privileges';
-import { lineFromPageRow, outsideRange, toIsoDate as isoDate } from '../../create-entry/create-entry-rules';
-import { parseStatementDate, serverDateToIso } from '../../create-entry/statement-date';
-import { DateOrderModel } from '../../date-order/date-order.model';
+import { PaymentEntryCellComponent } from '../../create-entry/payments/payment-entry-cell/payment-entry-cell.component';
+import { CreateEntryFlow } from '../../create-entry/utils/create-entry-flow';
+import { entryPrivileges } from '../../create-entry/utils/create-entry-privileges';
+import { lineFromPageRow, outsideRange, toIsoDate as isoDate } from '../../create-entry/utils/create-entry-rules';
+import { parseStatementDate, serverDateToIso } from '../../create-entry/utils/statement-date';
+import { DateOrderModel } from '../../date-order/models/date-order.model';
 import { DateOrderControlComponent } from '../../date-order/date-order-control.component';
-import { LatestPeriod, ReconcileByFileEntry, entryRoute, reconcileByFileEntry } from '../../reconcile-entry/reconcile-by-file-entry';
-import { loadLatestPeriod } from '../../reconcile-entry/latest-periods';
+import { LatestPeriod, ReconcileByFileEntry, entryRoute, reconcileByFileEntry } from '../../reconcile-entry/utils/reconcile-by-file-entry';
+import { loadLatestPeriod } from '../../reconcile-entry/utils/latest-periods';
 import { ExtractReferencePanelComponent, ExtractionApplied, ExtractionRestored } from '../../extract-reference/extract-reference-panel.component';
-import { lookupValues } from './reference-extraction-plan';
-import { lastStatementDate, matchedLedgerRows } from '../../reconcile-entry/save-period';
+import { lookupValues } from './utils/reference-extraction-plan';
+import { lastStatementDate, matchedLedgerRows } from '../../reconcile-entry/utils/save-period';
 import type { SavePeriodDialogData, SavePeriodResult } from '../../reconcile-entry/save-dialog/save-period-dialog.component';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from './file-reconciliation-csv';
-import { MT940_COLUMNS } from './file-reconciliation-mt940';
+import { ParsedCsv, RECONCILIATION_FILE_ACCEPT, parseReconciliationFile } from './utils/file-reconciliation-csv';
+import { MT940_COLUMNS } from './utils/file-reconciliation-mt940';
 import {
   ColumnMapping,
   CsvRow,
@@ -54,31 +54,31 @@ import {
   MatchMethod,
   ReconciliationResult,
   reconcile,
-} from './file-reconciliation-engine';
-import { hasNegativeAmounts, withAbsoluteAmount } from './page-match-amount';
+} from './utils/file-reconciliation-engine';
+import { hasNegativeAmounts, withAbsoluteAmount } from './utils/page-match-amount';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { FileUploads } from '../../reconciliation-files/file-uploads';
+import { FileUploads } from '../../reconciliation-files/utils/file-uploads';
 import { ReconciliationFilesPanelComponent } from '../../reconciliation-files/reconciliation-files-panel.component';
-import { ReconciliationFilesService } from '../../reconciliation-files/reconciliation-files.service';
-import { MatchOverlay } from '../../match-overlay/match-overlay';
-import { ledgerLines, pageStatementLines } from '../../match-overlay/match-overlay.adapters';
-import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar.component';
-import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions.component';
-import { MatchExportComponent } from '../../match-overlay/match-export.component';
+import { ReconciliationFilesService } from '../../reconciliation-files/services/reconciliation-files.service';
+import { MatchOverlay } from '../../match-overlay/utils/match-overlay';
+import { ledgerLines, pageStatementLines } from '../../match-overlay/utils/match-overlay.adapters';
+import { MatchOverlayBarComponent } from '../../match-overlay/match-overlay-bar/match-overlay-bar.component';
+import { MatchSuggestionsComponent } from '../../match-overlay/match-suggestions/match-suggestions.component';
+import { MatchExportComponent } from '../../match-overlay/match-export/match-export.component';
 import { DuplicateWarningComponent } from '../../duplicate-warning/duplicate-warning.component';
-import { DuplicateWatch } from '../../duplicate-warning/duplicate-watch';
-import { statementRange } from '../../duplicate-warning/duplicate-warning.rules';
+import { DuplicateWatch } from '../../duplicate-warning/utils/duplicate-watch';
+import { statementRange } from '../../duplicate-warning/utils/duplicate-warning.rules';
 import { BankRulesButtonComponent } from '../../bank-rules/rules-button/bank-rules-button.component';
-import { BankRulesStore } from '../../bank-rules/bank-rules.store';
-import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/bank-rules-scope';
-import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/rule-lines';
-import { RuleOffers } from '../../bank-rules/rule-offers';
+import { BankRulesStore } from '../../bank-rules/utils/bank-rules.store';
+import { companyDp, keepRulesInSync, rulesScopeFrom } from '../../bank-rules/utils/bank-rules-scope';
+import { RuleLinesSnapshot, collectRuleLines } from '../../bank-rules/utils/rule-lines';
+import { RuleOffers } from '../../bank-rules/utils/rule-offers';
 import { RuleCellComponent } from '../../bank-rules/rule-cell/rule-cell.component';
 import { RuleBulkMenuComponent } from '../../bank-rules/rule-menu/rule-bulk-menu.component';
-import { ExportMeta, isoDay } from '../../match-overlay/match-overlay.export';
-import { MatchRowActionComponent } from '../../match-overlay/match-row-action.component';
-import type { OverlayInput } from '../../match-overlay/match-overlay.types';
-import type { FeeRow } from '../../match-overlay/match-overlay.fee';
+import { ExportMeta, isoDay } from '../../match-overlay/utils/match-overlay.export';
+import { MatchRowActionComponent } from '../../match-overlay/match-row-action/match-row-action.component';
+import type { OverlayInput } from '../../match-overlay/models/match-overlay.types';
+import type { FeeRow } from '../../match-overlay/utils/match-overlay.fee';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 
 type ResultTab = 'matched' | 'unmatchedFile1' | 'unmatchedFile2';

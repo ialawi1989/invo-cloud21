@@ -1,0 +1,37 @@
+<div class="drawer-panel" [class.drawer-panel--rtl]="isRtl" #panel>
+  @if (closeable) {
+    <button class="drawer-close" (click)="modalRef.dismiss()" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6"  y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  }
+  <ng-container #outlet></ng-container>
+
+  <!-- Resize handle (opt-in via [resizable]).
+       Desktop: a thin vertical strip on the drawer's inner edge (LTR: left,
+       RTL: right) that resizes WIDTH.
+       Mobile (bottom sheet): a horizontal strip at the top that resizes
+       HEIGHT. The CSS-drawn grabber bar doubles as the affordance. -->
+  @if (!isMobile() && canResizeWidth) {
+    <div
+      class="drawer-resize-handle drawer-resize-handle--edge"
+      [class.drawer-resize-handle--rtl]="isRtl"
+      (mousedown)="startResize($event, 'width')"
+      (touchstart)="startResize($event, 'width')"
+      aria-label="Resize drawer width"
+      role="separator">
+    </div>
+  }
+  @if (isMobile() && canResizeHeight) {
+    <div
+      class="drawer-resize-handle drawer-resize-handle--top"
+      (mousedown)="startResize($event, 'height')"
+      (touchstart)="startResize($event, 'height')"
+      aria-label="Resize drawer height"
+      role="separator">
+    </div>
+  }
+</div>

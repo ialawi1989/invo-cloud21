@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import { CheckContext, CreateOutcome } from '../../create-entry/create-entry.types';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import { CheckContext, CreateOutcome } from '../../create-entry/models/create-entry.types';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { parseGenericCsv } from '../../pages/file-reconciliation/file-reconciliation-csv';
+import { parseGenericCsv } from '../../pages/file-reconciliation/utils/file-reconciliation-csv';
 import { FileReconcileModalComponent, FileReconcileModalData } from './file-reconcile-modal.component';
 
 const books = (id: string, ref: string, debit: number, credit: number, date: string): ReconciliationTransaction => ({

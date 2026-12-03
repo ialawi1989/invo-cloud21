@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { ReportsService } from '../../services/reports.service';
 import { ACCOUNT_JOURNALS, BoReportConfig } from '../config/business-overview.config';
 import { BoFilter, BoSort, toApiFilter } from '../shared/bo-filter';

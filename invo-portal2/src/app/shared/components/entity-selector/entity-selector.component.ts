@@ -18,18 +18,18 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { FindEntityPopoverComponent } from './find-entity-popover/find-entity-popover.component';
-import { EntityStatusIconComponent } from './entity-status-icon.component';
-import { EntityRef, EntitySelectorService } from './entity-selector.service';
+import { EntityStatusIconComponent } from './entity-status-icon/entity-status-icon.component';
+import { EntityRef, EntitySelectorService } from './services/entity-selector.service';
 import {
   EntityCompletion,
   SelectorMode,
   CompletionMap,
   matchesQuery,
   progressCounts,
-} from './entity-selector.util';
+} from './utils/entity-selector.util';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-export type { SelectorMode, EntityCompletion, CompletionMap } from './entity-selector.util';
+export type { SelectorMode, EntityCompletion, CompletionMap } from './utils/entity-selector.util';
 
 const VISIBLE_TABS = 5;
 

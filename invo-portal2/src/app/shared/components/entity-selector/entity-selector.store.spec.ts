@@ -6,7 +6,7 @@ import { EmployeeOptionsService } from '@core/layout/services/employee-options.s
 import {
   ENTITY_SELECTOR_NAMESPACE,
   EntitySelectorService,
-} from './entity-selector.service';
+} from './services/entity-selector.service';
 import { FindEntityPopoverComponent } from './find-entity-popover/find-entity-popover.component';
 
 const NS = 'test.ns';

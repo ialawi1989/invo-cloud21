@@ -1,13 +1,13 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { openPartyQuickPeek } from '../../../components/party-quick-peek/party-quick-peek.component';
 import { EntityImportExportData, entityImportExportMenu, openEntityImport } from '../../../components/entity-import-export-modal/entity-import';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -34,6 +34,7 @@ import { listPageConfig } from '@shared/components/list-page/list-page.config';
     CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective,
     ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './suppliers-list.component.html',
 })
 export class SuppliersListComponent implements OnInit {

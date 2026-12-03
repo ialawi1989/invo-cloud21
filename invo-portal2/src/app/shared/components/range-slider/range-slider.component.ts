@@ -18,7 +18,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import { RangeSliderValue, SliderLabelFormatter } from './range-slider.types';
+import { RangeSliderValue, SliderLabelFormatter } from './models/range-slider.types';
 
 /**
  * RangeSliderComponent

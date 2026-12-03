@@ -5,8 +5,8 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 
@@ -31,9 +31,9 @@ import {
   mayWriteSelfAssessment,
   weightTotal,
   weightsAreValid,
-} from './review-rules';
+} from './utils/review-rules';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /**
  * Performance > Evaluations — the employee's reviews.
  *

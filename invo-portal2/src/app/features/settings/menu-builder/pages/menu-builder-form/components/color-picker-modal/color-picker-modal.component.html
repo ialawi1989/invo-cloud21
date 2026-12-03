@@ -1,0 +1,66 @@
+<app-modal-header [title]="'MENU_BUILDER.COLOR.TITLE' | translate"/>
+
+<div class="body">
+  <div
+    class="preview"
+    [style.background]="'linear-gradient(to bottom,' + colorStart() + ',' + colorEnd() + ')'"
+    [style.border-color]="borderColor()"
+  >{{ colorName() }}</div>
+
+  <h5 class="heading">{{ 'MENU_BUILDER.COLOR.PRESETS' | translate }}</h5>
+  <div class="grid">
+    @for (s of presets; track s.colorName) {
+      <button
+        type="button"
+        class="swatch"
+        [class.swatch--active]="colorName() === s.colorName"
+        [style.background]="'linear-gradient(to bottom,' + s.colorStart + ',' + s.colorEnd + ')'"
+        [style.border-color]="s.borderColor"
+        (click)="pickPreset(s)"
+        [attr.aria-label]="s.colorName"
+      ></button>
+    }
+  </div>
+
+  <h5 class="heading">{{ 'MENU_BUILDER.COLOR.CUSTOM' | translate }}</h5>
+  <!-- Project's custom color picker (HSV panel + hex/RGB inputs).
+       CVA value is a #RRGGBB hex; we round-trip via toHex/hexToRgba
+       so the modal's signals stay in the legacy rgba(…) shape. -->
+  <div class="custom">
+    <label class="custom__field">
+      <span>{{ 'MENU_BUILDER.COLOR.START' | translate }}</span>
+      <app-color-picker
+        [ngModel]="toHex(colorStart())"
+        (ngModelChange)="onCustom('colorStart', $event)"
+        [ngModelOptions]="{ standalone: true }"
+        [showSpectrum]="true"
+        [showRainbowPresets]="true"
+      />
+    </label>
+    <label class="custom__field">
+      <span>{{ 'MENU_BUILDER.COLOR.END' | translate }}</span>
+      <app-color-picker
+        [ngModel]="toHex(colorEnd())"
+        (ngModelChange)="onCustom('colorEnd', $event)"
+        [ngModelOptions]="{ standalone: true }"
+        [showSpectrum]="true"
+        [showRainbowPresets]="true"
+      />
+    </label>
+    <label class="custom__field">
+      <span>{{ 'MENU_BUILDER.COLOR.BORDER' | translate }}</span>
+      <app-color-picker
+        [ngModel]="toHex(borderColor())"
+        (ngModelChange)="onCustom('borderColor', $event)"
+        [ngModelOptions]="{ standalone: true }"
+        [showSpectrum]="true"
+        [showRainbowPresets]="true"
+      />
+    </label>
+  </div>
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button class="btn-confirm" (click)="confirm()">{{ 'COMMON.SAVE' | translate }}</button>
+</app-modal-footer>

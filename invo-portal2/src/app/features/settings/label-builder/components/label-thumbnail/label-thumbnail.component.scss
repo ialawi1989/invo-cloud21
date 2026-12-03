@@ -1,0 +1,79 @@
+:host { display: inline-block; line-height: 0; }
+
+.lt-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  flex-shrink: 0;
+}
+
+/* Real-size canvas; the only thing scaling it is the inline
+   transform attribute set on the element. transform-origin is
+   0 0 so positions stay relative to the top-left like the
+   editor canvas. */
+.lt-canvas {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  transform-origin: 0 0;
+  background-image:
+    linear-gradient(to right,  var(--ui-surface-1) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ui-surface-1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Each placed element is absolutely positioned at (0,0) and the
+   inline transform translates it to its real coordinates. Same
+   trick as the editor — fast, no per-element style recompute. */
+.lt-el {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+}
+
+.lt-text {
+  display: inline-block;
+  white-space: pre-wrap;
+  color: var(--ui-text);
+  line-height: 1.2;
+}
+
+/* Striped bar — looks like a barcode at thumb scale without the
+   perf cost of running jsbarcode for every row. */
+.lt-barcode {
+  width: 140px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--ui-ink) 0 2px,
+    transparent 2px 4px,
+    var(--ui-ink) 4px 5px,
+    transparent 5px 9px
+  );
+}
+
+/* Checker pattern stands in for a real QR code at this size. */
+.lt-qr {
+  background: repeating-conic-gradient(var(--ui-ink) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+}
+
+.lt-rect   { border: 1px solid var(--ui-ink); background: transparent; }
+.lt-circle { border: 1px solid var(--ui-ink); background: transparent; border-radius: 50%; }
+.lt-hline  { background: var(--ui-ink); }
+.lt-vline  { background: var(--ui-ink); }
+
+.lt-img {
+  display: block;
+  object-fit: contain;
+}
+
+.lt-img-placeholder {
+  background: var(--ui-surface-2);
+  border: 1px dashed var(--ui-line-strong);
+
+  &--logo {
+    background: linear-gradient(135deg, var(--ui-surface-2) 0%, var(--ui-line) 100%);
+  }
+}

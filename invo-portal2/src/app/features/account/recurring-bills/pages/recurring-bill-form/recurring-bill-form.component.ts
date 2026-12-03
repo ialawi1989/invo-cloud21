@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -9,9 +9,9 @@ import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/se
 
 import { Bill } from '../../../models/bill.model';
 import { DocFormConfig, DocFormService, ymd } from '../../../services/document-form-base';
-import { DocLinesConfig } from '../../../components/doc-lines-table/doc-lines.types';
+import { DocLinesConfig } from '../../../components/doc-lines-table/models/doc-lines.types';
 import { DocLinesTableComponent } from '../../../components/doc-lines-table/doc-lines-table.component';
-import { DocFormShellComponent } from '../../../components/doc-form-shell/doc-form-shell.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
 import { DocSupplierSectionComponent, SupplierMini } from '../../../components/doc-supplier-section/doc-supplier-section.component';
 import { RecurringScheduleCardComponent } from '../../../components/recurring-schedule-card/recurring-schedule-card.component';
 import { BillTotalsComponent } from '../../../bills/components/bill-totals/bill-totals.component';
@@ -39,7 +39,8 @@ import { RECURRING_BILL_RULES, RECURRING_TERMS, RecurringBillActions } from '../
     DocLinesTableComponent, BillTotalsComponent, RecurringScheduleCardComponent,
   ],
   templateUrl: './recurring-bill-form.component.html',
-  styles: [`.rf-advanced { margin-top: 12px; background: none; border: 0; padding: 0; cursor: pointer; }`],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './recurring-bill-form.component.scss',
 })
 export class RecurringBillFormComponent extends BillFormComponent {
   private service = inject(RecurringBillsService);

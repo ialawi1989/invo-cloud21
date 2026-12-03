@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { privilegeGuard } from '@core/guards/privilege.guard';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { ReportBuilderComponent } from './components/report-builder/report-builder.component';
 import { McpTokensComponent } from './components/mcp-tokens/mcp-tokens.component';
 import {

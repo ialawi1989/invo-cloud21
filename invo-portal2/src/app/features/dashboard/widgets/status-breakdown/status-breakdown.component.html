@@ -1,0 +1,21 @@
+<app-widget-frame
+  skeleton="table"
+  [title]="title()"
+  [subtitle]="kind() === 'po' ? 'DASHBOARD.SB_PO_SUB' : 'DASHBOARD.SB_DELIVERY_SUB'"
+  [loading]="res.loading()"
+  [error]="res.failed()"
+  [empty]="isEmpty()"
+  emptyText="DASHBOARD.SB_EMPTY"
+  skeletonHeight="200px"
+  (retry)="res.retry()">
+
+  <ul class="sb__list">
+    @for (r of rows(); track r.status) {
+      <li class="sb__row">
+        <span class="sb__status">{{ r.status }}</span>
+        <span class="sb__bar"><span class="sb__barFill" [style.width.%]="pct(r.count)"></span></span>
+        <span class="sb__count">{{ r.count }}</span>
+      </li>
+    }
+  </ul>
+</app-widget-frame>

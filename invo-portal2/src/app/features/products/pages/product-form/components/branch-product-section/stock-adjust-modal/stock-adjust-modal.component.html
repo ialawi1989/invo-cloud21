@@ -1,0 +1,38 @@
+<app-modal-header [title]="'PRODUCTS.PRICING.STOCK_ADJUST_MODAL_TITLE' | translate"/>
+
+<div class="sa-body">
+  <label class="sa-field">
+    <span class="sa-label">{{ 'PRODUCTS.PRICING.CURRENT_ON_HAND' | translate }}</span>
+    <input class="sa-input sa-input--readonly"
+           type="number" readonly
+           [value]="data.currentOnHand"/>
+  </label>
+
+  <label class="sa-field">
+    <span class="sa-label">{{ 'PRODUCTS.PRICING.CHANGED_ON_HAND' | translate }}</span>
+    <input class="sa-input"
+           type="number" step="any"
+           [ngModel]="newValue()"
+           (ngModelChange)="newValue.set($event)"
+           autofocus/>
+    @if (delta() !== 0) {
+      <span class="sa-delta" [class.sa-delta--neg]="delta() < 0">
+        {{ delta() > 0 ? '+' : '' }}{{ delta() }}
+        {{ 'PRODUCTS.PRICING.DELTA_SUFFIX' | translate }}
+      </span>
+    }
+    @if (error()) {
+      <span class="sa-error">{{ error() | translate }}</span>
+    }
+  </label>
+</div>
+
+<div class="sa-footer">
+  <button type="button" class="sa-btn sa-btn--ghost" (click)="cancel()" [disabled]="saving()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="sa-btn sa-btn--primary" (click)="save()" [disabled]="saving()">
+    @if (saving()) { <span class="sa-spinner" aria-hidden="true"></span> }
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</div>

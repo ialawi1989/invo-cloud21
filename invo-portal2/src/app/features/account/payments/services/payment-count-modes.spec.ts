@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { OnDemandCount } from '@shared/components/list-page/utils/on-demand-count';
 import { pageInfoFromResponse, resolvePage } from '@shared/components/list-page/utils/page-info';
 import { buildPaymentCountBody, buildPaymentListBody, PaymentListInput } from './payment-list-requests';

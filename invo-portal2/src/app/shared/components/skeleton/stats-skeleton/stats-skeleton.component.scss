@@ -1,0 +1,7 @@
+.ss-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.ss-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;
+           display: flex; flex-direction: column; gap: 10px; }
+.ss-label { width: 45%; height: 10px; }
+.ss-value { width: 60%; height: 24px; }
+.ss-sub   { width: 35%; height: 10px; }
+.ss-chart { width: 100%; border-radius: 12px; margin-top: 16px; }

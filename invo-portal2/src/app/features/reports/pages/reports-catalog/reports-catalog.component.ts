@@ -1,5 +1,5 @@
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -7,22 +7,22 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { CompanyService } from '@core/auth/company.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { customReportsEditPrivilegeFullKey, customReportsViewPrivilegeFullKey } from '../../custom/custom-reports.privileges';
-import { isEmployeeEarningsEnabled } from '@core/auth/employee-earnings';
+import { isEmployeeEarningsEnabled } from '@core/auth/utils/employee-earnings';
 import { REPORT_CATALOG, ALL_REPORTS } from '../../models/report-catalog';
 import { ReportGroup, ReportMeta } from '../../models/report.model';
 import { reportIcon } from '../../models/report-icons';
 import { REPORT_BODY_SEARCH_KEYS } from '../../models/report-body-search-keys';
-import { FLAT_REPORTS } from '../../flat/flat-reports';
-import { getReportColumns } from '../../columns/report-columns';
+import { FLAT_REPORTS } from '../../flat/utils/flat-reports';
+import { getReportColumns } from '../../columns/utils/report-columns';
 import { ReportsFavoritesService } from '../../services/reports-favorites.service';
 import { ReportsRecentService } from '../../services/reports-recent.service';
 import { groupAccent } from '../../models/report-accents';
 import { scheduleCapsFor, scheduleTypeFor } from '../../models/report-schedule';
 import { ReportScheduleService } from '../../services/report-schedule.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ReportScheduleModalComponent, ReportScheduleModalData, ReportScheduleModalResult,
 } from '../../components/report-schedule-modal/report-schedule-modal.component';
@@ -38,6 +38,7 @@ type MetaTab = 'all' | 'favorites' | 'new';
   standalone: true,
   imports: [PageHeaderComponent, TooltipDirective, CommonModule, FormsModule, RouterLink, TranslateModule, SegmentedToggleComponent],
   templateUrl: './reports-catalog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reports-catalog.component.scss',
 })
 export class ReportsCatalogComponent implements OnInit {

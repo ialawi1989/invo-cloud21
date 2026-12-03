@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { CreateEntryService } from '../create-entry.service';
-import { buildExpensePayload } from '../create-entry-rules';
-import { AccountOption, CreateEntryBulkData, CreateEntryPrefill, CreateOutcome, EntryDraft, EntryPrivileges, StatementLine, TaxOption } from '../create-entry.types';
+import { CreateEntryService } from '../services/create-entry.service';
+import { buildExpensePayload } from '../utils/create-entry-rules';
+import { AccountOption, CreateEntryBulkData, CreateEntryPrefill, CreateOutcome, EntryDraft, EntryPrivileges, StatementLine, TaxOption } from '../models/create-entry.types';
 import { CreateEntryBulkComponent } from './create-entry-bulk.component';
 
 // Phase 4B: the rule's description and VAT apply PER LINE in Bulk, are shown in the review, and are sent in every create call.

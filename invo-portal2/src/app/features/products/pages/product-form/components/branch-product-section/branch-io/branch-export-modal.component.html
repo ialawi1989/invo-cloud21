@@ -1,0 +1,67 @@
+<app-modal-header [title]="title()"/>
+
+<div class="bx">
+  <!-- Scope -->
+  <div class="bx__field">
+    <span class="bx__label">{{ 'PRODUCTS.FORM.IO_WHAT_TO_EXPORT' | translate }}</span>
+    @for (opt of scopeOptions(); track opt.value) {
+      <label class="bx__radio" [class.bx__radio--off]="opt.disabled">
+        <input type="radio" name="scope" [value]="opt.value"
+               [checked]="scope() === opt.value"
+               [disabled]="opt.disabled"
+               (change)="scope.set(opt.value)"/>
+        <span>{{ opt.label }}</span>
+        <span class="bx__count">{{ opt.count }}</span>
+      </label>
+    }
+  </div>
+
+  <!-- Format -->
+  <div class="bx__field">
+    <span class="bx__label">{{ 'PRODUCTS.FORM.IO_FORMAT' | translate }}</span>
+    <div class="bx__inline">
+      <label class="bx__radio">
+        <input type="radio" name="fmt" [checked]="format() === 'csv'" (change)="format.set('csv')"/>
+        <span>CSV</span>
+      </label>
+      <label class="bx__radio">
+        <input type="radio" name="fmt" [checked]="format() === 'xlsx'" (change)="format.set('xlsx')"/>
+        <span>Excel (.xlsx)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Columns -->
+  <div class="bx__field">
+    <span class="bx__label">{{ 'PRODUCTS.FORM.IO_COLUMNS' | translate }}</span>
+    <div class="bx__cols">
+      @for (col of allColumns; track col.key) {
+        <label class="bx__check">
+          <input type="checkbox"
+                 [checked]="isOn(col.key)"
+                 [disabled]="required.includes(col.key)"
+                 (change)="toggle(col.key)"/>
+          <span>{{ col.label | translate }}</span>
+        </label>
+      }
+    </div>
+  </div>
+
+  <p class="bx__note">
+    {{ 'PRODUCTS.FORM.IO_EXPORT_SUMMARY' | translate: { rows: rowCount(), branches: branchCount() } }}
+    @if (kind === 'batches') {
+      <span class="bx__note-strong">{{ 'PRODUCTS.FORM.IO_EXPORT_ID_NOTE' | translate }}</span>
+    } @else {
+      <span class="bx__note-strong">{{ 'PRODUCTS.FORM.IO_EXPORT_SERIAL_NOTE' | translate }}</span>
+    }
+  </p>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn btn-ghost" (click)="ref.close()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn btn-primary" [disabled]="!rowCount()" (click)="confirm()">
+    {{ 'PRODUCTS.FORM.IO_EXPORT' | translate }}
+  </button>
+</app-modal-footer>

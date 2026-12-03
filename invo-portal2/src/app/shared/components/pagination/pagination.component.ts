@@ -9,7 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 
 import { SearchDropdownComponent } from '../dropdown';
-import { buildPageList, PageListEntry } from './pagination-utils';
+import { buildPageList, PageListEntry } from './utils/pagination-utils';
 
 /**
  * PaginationComponent
@@ -39,20 +39,7 @@ import { buildPageList, PageListEntry } from './pagination-utils';
   standalone: true,
   imports: [CommonModule, SearchDropdownComponent],
   templateUrl: './pagination.component.html',
-  styles: [`
-    /* Active page: darker accent fill so the label keeps >= 4.5:1 (the lighter brand teal is ~3.7:1 with white). */
-    .lp-page-on { background: var(--ui-brand-t700, #207484); color: var(--ui-on-accent, #fff); border-color: var(--ui-brand-t700, #207484); }
-    .pg-skel { display: inline-block; width: 44px; height: 12px; border-radius: 6px; background: var(--ui-surface-2, #f1f5f9); animation: pg-pulse 1.2s ease-in-out infinite; }
-    @keyframes pg-pulse { 50% { opacity: .55; } }
-    @media (prefers-reduced-motion: reduce) { .pg-skel { animation: none; } }
-    button:focus-visible { outline: 2px solid var(--ui-brand-t700, #207484); outline-offset: 2px; }
-    /* On-demand total: text buttons in the info line ("Show total", "Retry"). */
-    .pg-link { background: none; border: 0; padding-block: 2px; padding-inline: 4px; border-radius: 4px; font: inherit; font-weight: 500; color: var(--ui-brand-t700, #207484); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-    .pg-link:hover { background: var(--ui-surface-2, #f1f5f9); }
-    .pg-link--danger, .pg-fail { color: var(--ui-red-text); }
-    .pg-skel { min-inline-size: 44px; }
-    @media (pointer: coarse) { .pg-link { min-block-size: 44px; min-inline-size: 44px; display: inline-flex; align-items: center; justify-content: center; } }
-  `],
+  styleUrl: './pagination.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginationComponent {

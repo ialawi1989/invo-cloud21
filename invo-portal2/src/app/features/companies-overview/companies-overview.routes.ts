@@ -3,7 +3,7 @@ import { CanActivateFn, Routes } from '@angular/router';
 import { LanguageService } from '@core/i18n/language.service';
 import { privilegeGuard } from '@core/guards/privilege.guard';
 
-import './companies-overview-i18n';
+import './utils/companies-overview-i18n';
 
 // /companies-overview → sales + payments of every company in the group (legacy `companies-overview/dashboard` + `reports`)
 

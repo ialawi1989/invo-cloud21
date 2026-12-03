@@ -9,21 +9,21 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { FeatureService } from '@core/auth/feature.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { FeatureService } from '@core/auth/services/feature.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { EmployeeService } from '../../../../services/employee.service';
 import {
   EmployeeOffDayPayload,
   ScheduleEmployee,
-} from '../../employee-schedule.types';
+} from '../../models/employee-schedule.types';
 
 export interface TimeoffFormData {
   employees: ScheduleEmployee[];

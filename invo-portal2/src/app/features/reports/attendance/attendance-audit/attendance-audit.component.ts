@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { AttendanceService, AuditActor, AuditData, AuditRow } from '../attendance.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { AttendanceService, AuditActor, AuditData, AuditRow } from '../services/attendance.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 /**
  * Adjustments Audit: every clock-in / clock-out that was changed — the original time struck through beside the new one — with who changed
@@ -18,6 +18,7 @@ import { ReportSkeletonComponent } from '../../components/report-skeleton/report
   standalone: true,
   imports: [ReportSkeletonComponent, TranslateModule, DatePipe, PaginationComponent, ReportEmptyComponent, ReportErrorComponent],
   templateUrl: './attendance-audit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './attendance-audit.component.scss',
 })
 export class AttendanceAuditComponent {

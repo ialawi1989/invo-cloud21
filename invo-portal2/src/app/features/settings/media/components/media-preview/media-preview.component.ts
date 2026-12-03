@@ -1,14 +1,14 @@
-import { Component, Input, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { Media } from '../../models/media.model';
 import { MediaService } from '../../services/media.service';
-import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/modal.tokens';
-import { ModalRef, ModalService } from '../../../../../shared/modal/modal.service';
+import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/utils/modal.tokens';
+import { ModalRef, ModalService } from '../../../../../shared/modal/services/modal.service';
 import { ImageEditorModalComponent, ImageEditorModalData, ImageEditorSaveResult, loadEditorImage, type EditorImageSource } from '../../../../../shared/components/image-editor';
 
-import { ModelViewerComponent } from '../model-viewer/model-viewer.component';
+import { ModelViewerComponent } from '../../../../../shared/components/model-viewer/model-viewer.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /** What the preview closes with after an edit is saved: the new file and how to apply it to the original. */
 export interface MediaEditResult {
@@ -34,6 +34,7 @@ interface PreviewModalData {
   standalone: true,
   imports: [TooltipDirective, CommonModule, ModelViewerComponent],
   templateUrl: './media-preview.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./media-preview.component.scss']
 })
 export class MediaPreviewComponent implements OnInit, OnDestroy {

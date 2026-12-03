@@ -1,11 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef } from '@shared/modal/modal.service';
-import { DropdownLoadParams, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { DropdownLoadParams, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 import { EmployeeService } from '../../../employees/services/employee.service';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { DiscountService } from '../../../settings/discount/services/discount.service';
 import { SuppliersService } from '../../../account/suppliers/services/suppliers.service';
 import { CustomersService } from '../../../account/customers/services/customers.service';
@@ -135,13 +135,8 @@ export interface ReportFiltersModalResult {
   standalone: true,
   imports: [TranslateModule, SearchDropdownComponent],
   templateUrl: './report-filters-modal.component.html',
-  styles: [`
-    /* radios and checkboxes in the brand colour */
-    input[type='radio'], input[type='checkbox'] { accent-color: #167d8f; }
-    :host { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
-    .opt { transition: border-color .15s, background .15s, box-shadow .15s; }
-    .opt.opt-on { border-color: var(--color-brand-500, #32acc1); background: rgba(50, 172, 193, .06); box-shadow: 0 0 0 3px rgba(50, 172, 193, .12); }
-  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './report-filters-modal.component.scss',
 })
 export class ReportFiltersModalComponent {
   private lang = inject(TranslateService);

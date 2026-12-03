@@ -1,0 +1,8 @@
+:host { display: inline-flex; vertical-align: middle; }
+.et {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--ui-line-strong); background: var(--ui-surface); color: var(--ui-muted); cursor: pointer;
+}
+.et:hover { background: var(--ui-surface-2); }
+.et.is-on { background: var(--ui-x-e0f2f6); border-color: #2691a4; color: var(--ui-t-1e6f80); }

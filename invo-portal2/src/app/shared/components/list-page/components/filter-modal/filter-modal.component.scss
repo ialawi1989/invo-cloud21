@@ -1,0 +1,10 @@
+/* Make the modal a flex column that fills its parent so the body can
+   grow and push the footer to the bottom edge. Works for both the
+   centered modal layout and the bottom-sheet drawer layout. */
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}

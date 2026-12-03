@@ -37,70 +37,9 @@ export const PERIOD_MAX: Record<RecurringPeriodicity, number> = { Monthly: 31, W
   selector: 'app-recurring-schedule-card',
   standalone: true,
   imports: [FormsModule, TranslateModule, SearchDropdownComponent, DatePickerComponent],
-  changeDetection: ChangeDetectionStrategy.Default,
-  template: `
-    @let r = rec();
-    <section class="df-card">
-      <h2 class="df-card__title"><span class="df-card__text">{{ root() + '.FORM.PROFILE' | translate }}</span></h2>
-
-      <div class="df-row">
-        <div class="df-field df-field--grow">
-          <label for="rec-name">{{ root() + '.FORM.PROFILE_NAME' | translate }} <span class="req">*</span></label>
-          <input id="rec-name" class="df-input" type="text" [class.is-invalid]="showErrors() && nameInvalid"
-            [ngModel]="r.name" (ngModelChange)="onName($event)"/>
-          @if (showErrors() && nameInvalid) { <p class="df-error">{{ 'DOC_LINES.ERR_REQUIRED' | translate }}</p> }
-        </div>
-      </div>
-
-      <div class="rs-box">
-      <div class="df-row">
-        <div class="df-field df-field--grow">
-          <label>{{ root() + '.FORM.START_DATE' | translate }} <span class="req">*</span></label>
-          <app-date-picker [value]="startDate" [min]="minStart" (valueChange)="onStart($event)"/>
-        </div>
-        <div class="df-field df-field--grow">
-          <label>{{ root() + '.FORM.END' | translate }}</label>
-          <app-search-dropdown [items]="endTerms" [displayWith]="choiceLabel" [compareWith]="sameChoice" [searchable]="false"
-            [value]="choice(endTerms, r.endTerm)" (valueChange)="onEndTerm($any($event))" [clearable]="false"/>
-        </div>
-        @if (r.endTerm === 'by') {
-          <div class="df-field df-field--grow">
-            <label>{{ root() + '.FORM.END_DATE' | translate }} <span class="req">*</span></label>
-            <app-date-picker [value]="endDate" [min]="startDate" (valueChange)="onEnd($event)"/>
-          </div>
-        }
-      </div>
-
-      <div class="df-row">
-        <div class="df-field df-field--grow">
-          <label>{{ root() + '.FORM.PERIODICITY' | translate }}</label>
-          <app-search-dropdown [items]="periodicities" [displayWith]="choiceLabel" [compareWith]="sameChoice" [searchable]="false"
-            [value]="choice(periodicities, r.repeatData.periodicity)" (valueChange)="onPeriodicity($any($event))" [clearable]="false"/>
-        </div>
-        <div class="df-field df-field--grow">
-          <label>{{ onLabelKey | translate }}</label>
-          <app-search-dropdown [items]="onOptions" [displayWith]="choiceLabel" [compareWith]="sameChoice" [searchable]="false"
-            [value]="onOption()" (valueChange)="onOnPick($any($event))" [clearable]="false"/>
-        </div>
-        <div class="df-field df-field--grow">
-          <label for="rec-every">{{ root() + '.FORM.EVERY' | translate }}</label>
-          <div class="rs-every">
-            <input id="rec-every" class="df-input" type="number" min="1" step="1"
-              [ngModel]="r.repeatData.periodQty" (ngModelChange)="onEvery($event)"/>
-            <span class="rs-every__unit">{{ unitKey | translate }}</span>
-          </div>
-        </div>
-      </div>
-      </div>
-      <ng-content/>
-    </section>
-  `,
-  styles: [`
-    .rs-box { background: var(--ui-x-eefafa); border: 1px solid var(--ui-x-d3eef0); border-radius: 12px; padding: 16px; margin-top: 4px; display: flex; flex-direction: column; gap: 14px; }
-    .rs-every { display: flex; align-items: center; gap: 10px; }
-    .rs-every .df-input { flex: 1; min-width: 0; }
-    .rs-every__unit { color: var(--ui-muted); font-size: 13px; white-space: nowrap; }
-  `],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './recurring-schedule-card.component.html',
+  styleUrl: './recurring-schedule-card.component.scss',
 })
 export class RecurringScheduleCardComponent {
   private lang = inject(LanguageService);

@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnChanges, OnDestroy, input, viewChild } from '@angular/core';
 import * as L from 'leaflet';
-import { PIN_ICON } from './map-pin';
+import { PIN_ICON } from './utils/map-pin';
 
 /**
  * A read-only map with a pin at a coordinate: the same OpenStreetMap tiles and pin the "Edit your location" dialog uses,
@@ -11,8 +11,8 @@ import { PIN_ICON } from './map-pin';
   selector: 'app-location-map',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div #host class="lm" [style.height.px]="height()"></div>`,
-  styles: [`:host { display: block; } .lm { width: 100%; border-radius: 10px; overflow: hidden; z-index: 0; }`],
+  templateUrl: './location-map.component.html',
+  styleUrl: './location-map.component.scss',
 })
 export class LocationMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   lat = input<string | number | null>(null);

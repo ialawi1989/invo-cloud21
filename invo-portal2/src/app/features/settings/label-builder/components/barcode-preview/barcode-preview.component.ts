@@ -35,11 +35,8 @@ import { isBarcodeValueValid } from '../../services/label-template.types';
   selector: 'app-barcode-preview',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<svg #svg></svg>`,
-  styles: [`
-    :host { display: inline-block; line-height: 0; }
-    svg   { display: block; }
-  `],
+  templateUrl: './barcode-preview.component.html',
+  styleUrl: './barcode-preview.component.scss',
 })
 export class BarcodePreviewComponent implements AfterViewInit, OnChanges {
   @Input({ required: true }) data!: string;

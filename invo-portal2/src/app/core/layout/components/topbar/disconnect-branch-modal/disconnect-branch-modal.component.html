@@ -1,0 +1,48 @@
+<div class="dm">
+  <!-- Warning icon -->
+  <div class="dm-icon-wrap">
+    <div class="dm-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Message -->
+  <p class="dm-msg">
+    Do you want to disconnect the terminal?<br>
+    Please enter your password below.
+  </p>
+
+  <!-- Password input -->
+  <div class="dm-input-wrap">
+    <input class="dm-input"
+           type="password"
+           [(ngModel)]="password"
+           placeholder="Enter your password"
+           [class.dm-input--err]="submitted() && !password.trim()"
+           (keydown.enter)="confirm()" />
+    @if (submitted() && !password.trim()) {
+      <svg class="dm-input-err-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    }
+  </div>
+  @if (submitted() && !password.trim()) {
+    <p class="dm-err">This value is required</p>
+  }
+  @if (error()) {
+    <p class="dm-err">{{ error() }}</p>
+  }
+
+  <!-- Actions -->
+  <div class="dm-footer">
+    <button class="dm-btn dm-btn--cancel" (click)="ref.dismiss()">Cancel</button>
+    <button class="dm-btn dm-btn--confirm" (click)="confirm()" [disabled]="loading()">
+      @if (loading()) { <span class="dm-spin"></span> }
+      @else { Confirm }
+    </button>
+  </div>
+</div>

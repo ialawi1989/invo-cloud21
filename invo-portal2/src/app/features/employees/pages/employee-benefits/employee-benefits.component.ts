@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 import { HrError, describeError } from '../../hr-error';
 import { portalKey } from '../../hr-labels';
@@ -24,9 +24,9 @@ import {
   housingConflict,
   isActiveWindow,
   ratePercent,
-} from './benefit-rules';
+} from './utils/benefit-rules';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /**
  * The benefits tab — NON-CASH entitlements.
  *

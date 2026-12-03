@@ -25,10 +25,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { BranchConnectionService } from '@core/layout/services/branch.service';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   TranslationModalComponent,
   TranslationModalData,
@@ -37,7 +37,7 @@ import {
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '../../../../settings/media/components/media-picker/media-picker-modal.component';
+} from '../../../../../shared/components/media-picker/media-picker-modal.component';
 import type { Media } from '../../../../settings/media/models/media.model';
 import { ProductsService } from '../../../services/products.service';
 import {
@@ -74,11 +74,11 @@ import {
   ConfirmModalData,
 } from '@shared/modal/demo/confirm-modal.component';
 import { ManageDimensionsComponent } from '../../components/manage-dimensions/manage-dimensions.component';
-import { BranchTabsComponent } from '../../../pages/product-form/components/branch-product-section/branch-tabs/branch-tabs.component';
+import { BranchTabsComponent } from '../../../../../shared/components/branch-tabs/branch-tabs.component';
 import {
   BranchTabRef,
   provideBranchTabs,
-} from '../../../pages/product-form/components/branch-product-section/branch-tabs/branch-tabs.service';
+} from '../../../../../shared/components/branch-tabs/services/branch-tabs.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,

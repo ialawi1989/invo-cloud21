@@ -1,0 +1,7 @@
+<button type="button" class="et" [class.is-on]="on()"
+  [title]="(on() ? 'COMMON.SHOW_ROUNDED' : 'COMMON.SHOW_EXACT') | translate"
+  [attr.aria-pressed]="on()" (click)="toggle.emit(); $event.stopPropagation()">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/>
+  </svg>
+</button>

@@ -1,10 +1,10 @@
-import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { DatePreset, DateRange } from '@shared/components/datepicker/date-picker.types';
-import { ModalService } from '@shared/modal/modal.service';
+import { DatePreset, DateRange } from '@shared/components/datepicker/models/date-picker.types';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { toIso } from '../../../utils/report-period.util';
 import { BoFilter, normalizeFilter } from '../../shared/bo-filter';
 import {
@@ -27,6 +27,7 @@ interface Tag { key: 'branches' | 'compare'; text: string; }
   standalone: true,
   imports: [CommonModule, TranslateModule, DatePickerComponent],
   templateUrl: './bo-filter-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bo-filter-bar.component.scss',
 })
 export class BoFilterBarComponent {

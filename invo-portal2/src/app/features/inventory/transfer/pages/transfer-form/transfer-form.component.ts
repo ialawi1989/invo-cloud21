@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,18 +6,18 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 import { QtyInputComponent } from '@shared/components/qty-input/qty-input.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ToastService } from '@shared/components/toast/toast.service';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import '../../transfer-i18n';
-import { DocFormShellComponent } from '../../../../account/components/doc-form-shell/doc-form-shell.component';
-import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../account/components/doc-import-lines-modal/doc-import-lines-modal.component';
+import { DocFormShellComponent } from '../../../../../shared/components/doc-form-shell/doc-form-shell.component';
+import { DocImportLinesModalComponent, ImportLinesResult } from '../../../../../shared/components/doc-import-lines-modal/doc-import-lines-modal.component';
 import { SalesLookupsService } from '../../../../account/services/sales-lookups.service';
 import { InventoryRequestService } from '../../../../products/services/inventory-request.service';
 import {
@@ -47,6 +47,7 @@ const TO_BRANCH = 'To Another Branch';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, DocFormShellComponent, SearchDropdownComponent, QtyInputComponent, MynumberPipe],
   templateUrl: './transfer-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './transfer-form.component.scss',
 })
 export class TransferFormComponent implements OnInit, CanLeaveComponent {

@@ -19,7 +19,7 @@ import {
   CdkDropList,
 } from '@angular/cdk/drag-drop';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { RbfWidgetCoordinator } from './rbf-widget-coordinator.service';
+import { RbfWidgetCoordinator } from './services/rbf-widget-coordinator.service';
 
 /** Tab descriptor passed via `tabs` input. `id` is the slot key the
  *  parent uses to look up which body to render; `title` is the label
@@ -63,79 +63,7 @@ export interface RbfWidgetTab {
   standalone: true,
   imports: [DragIconComponent, CommonModule, TranslateModule, CdkDragHandle, CdkDropList, CdkDrag, TooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <header class="rbfw__header" [class.rbfw__header--draggable]="draggable()" [class.rbfw__header--tabbed]="isTabbed()" cdkDragHandle (click)="onHeaderClick($event)">
-      @if (draggable()) {
-        <span
-          class="rbfw__handle"
-          [attr.aria-label]="'COMMON.WIDGET_DRAG_HINT' | translate"
-          [appTooltip]="'COMMON.WIDGET_DRAG_HINT' | translate"
-          (click)="$event.stopPropagation()"
-        >
-          <app-drag-icon [size]="13"/>
-        </span>
-      }
-
-      @if (isTabbed()) {
-        <!-- Tab strip — one pill per tab. The active pill is highlighted;
-             clicking inactive switches active. The × button ungroups
-             that tab. cdkDropList wraps the strip so the user can drag
-             tabs left/right to reorder within the group; the
-             cdkDragStartDelay keeps quick clicks (= switch tab) from
-             triggering a drag. -->
-        <div
-          class="rbfw__tabs"
-          role="tablist"
-          cdkDropList
-          cdkDropListOrientation="horizontal"
-          (cdkDropListDropped)="onTabReorder($event)"
-        >
-          @for (tab of tabs(); track tab.id) {
-            <button
-              type="button"
-              class="rbfw__tab"
-              [class.rbfw__tab--on]="activeTabId() === tab.id"
-              role="tab"
-              [attr.aria-selected]="activeTabId() === tab.id"
-              cdkDrag
-              cdkDragLockAxis="x"
-              [cdkDragStartDelay]="120"
-              (click)="selectTab(tab.id, $event)"
-            >
-              <span class="rbfw__tab-label">{{ tab.title }}</span>
-              <span
-                class="rbfw__tab-close"
-                role="button"
-                tabindex="0"
-                [attr.aria-label]="'COMMON.UNGROUP' | translate"
-                [appTooltip]="'COMMON.UNGROUP' | translate"
-                (click)="closeTab(tab.id, $event)"
-              >×</span>
-            </button>
-          }
-        </div>
-      } @else {
-        <h2 class="rbfw__title">{{ title() }}</h2>
-      }
-
-      <button
-        type="button"
-        class="rbfw__caret"
-        [class.rbfw__caret--collapsed]="collapsed()"
-        (click)="toggle(); $event.stopPropagation()"
-        [attr.aria-label]="(collapsed()
-          ? 'COMMON.EXPAND'
-          : 'COMMON.COLLAPSE') | translate"
-      >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
-    </header>
-    <div class="rbfw__body" [class.rbfw__body--collapsed]="collapsed()">
-      <ng-content/>
-    </div>
-  `,
+  templateUrl: './rbf-widget.component.html',
   styleUrl: './rbf-widget.component.scss',
 })
 export class RbfWidgetComponent {

@@ -1,0 +1,37 @@
+<div class="cm">
+  <div class="cm-header">
+    <h3 class="cm-title">Connect to branch</h3>
+    <button class="cm-close" (click)="ref.dismiss()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="cm-body">
+    <p class="cm-branch-name">{{ data.branch.name }}</p>
+    <label class="cm-label">Type the token</label>
+    <input class="cm-input" [(ngModel)]="token"
+           placeholder="Type the token"
+           [class.cm-input--err]="submitted() && !token.trim()"
+           (keydown.enter)="confirm()" />
+    @if (submitted() && !token.trim()) {
+      <p class="cm-err">Token is required</p>
+    }
+    @if (error()) {
+      <p class="cm-err">{{ error() }}</p>
+    }
+  </div>
+
+  <div class="cm-footer">
+    <button class="cm-btn cm-btn--cancel" (click)="ref.dismiss()">Cancel</button>
+    <button class="cm-btn cm-btn--confirm" (click)="confirm()" [disabled]="loading()">
+      @if (loading()) { <span class="cm-spin"></span> }
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+      Connect
+    </button>
+  </div>
+</div>

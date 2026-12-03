@@ -1,0 +1,108 @@
+<nav class="snav" [attr.aria-label]="'SETTINGS.NAV_LABEL' | translate">
+  <div class="snav-head">
+    <button #backBtn type="button" class="snav-back" (click)="back()">
+      <svg class="flip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>{{ 'SETTINGS.BACK' | translate }}</span>
+    </button>
+
+    <h2 class="snav-title">{{ 'SETTINGS.TITLE' | translate }}</h2>
+
+    <div class="snav-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" class="snav-input"
+             [value]="query()" (input)="onInput($event)"
+             [placeholder]="'SETTINGS.SEARCH_PLACEHOLDER' | translate"
+             [attr.aria-label]="'SETTINGS.SEARCH_PLACEHOLDER' | translate"/>
+      @if (query()) {
+        <button type="button" class="snav-clear" (click)="query.set('')"
+                [attr.aria-label]="'SETTINGS.CLEAR_SEARCH' | translate">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      }
+    </div>
+
+    @if (query()) {
+      <p class="snav-count" role="status" aria-live="polite">
+        {{ (matchCount() === 1 ? 'SETTINGS.MATCH_ONE' : 'SETTINGS.MATCH_MANY') | translate: { count: matchCount() } }}
+      </p>
+    }
+  </div>
+
+  <div class="snav-scroll">
+    <a class="snav-row" routerLink="/settings"
+       [class.active]="mode.isAllSettings()"
+       [attr.aria-current]="mode.isAllSettings() ? 'page' : null"
+       (click)="mode.activeGroupId.set(null); navigated.emit()">
+      <span class="snav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </span>
+      <span class="snav-label">{{ 'SETTINGS.ALL_SETTINGS' | translate }}</span>
+    </a>
+
+    @for (sec of sections(); track sec.key) {
+      @if (sec.key) { <h3 class="snav-section">{{ sec.key | translate }}</h3> }
+      <ul class="snav-list">
+        @for (g of sec.groups; track g.group.id) {
+          <li>
+            <a class="snav-row"
+               [routerLink]="g.target.link" [queryParams]="g.target.queryParams ?? null"
+               [class.active]="g.group.id === mode.activeGroupId()"
+               [attr.aria-current]="g.group.id === mode.activeGroupId() ? 'page' : null"
+               (click)="mode.choose(g.group.id); navigated.emit()">
+              <span class="snav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true" [innerHTML]="g.group.icon | safeHtml"></svg>
+              </span>
+              <span class="snav-label">{{ g.group.title | translate }}</span>
+              @if (query()) { <span class="snav-badge">{{ g.matches }}</span> }
+            </a>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (query() && !sections().length) {
+      <div class="snav-empty">
+        <p>{{ 'SETTINGS.NO_RESULTS' | translate }}</p>
+        @if (suggestion(); as s) {
+          <p class="snav-hint">
+            {{ 'SETTINGS.SEARCH_DID_YOU_MEAN' | translate }}<button type="button" class="snav-hint__link"
+              (click)="query.set(s)">{{ s }}</button>?
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Zone 3 — pinned footer. Data-driven (SETTINGS_SIDEBAR_FOOTER_ITEMS); renders nothing, not even the hairline, when the list is empty. -->
+  @if (footerItems.length) {
+    <div class="snav-footer">
+      @for (it of footerItems; track it.id) {
+        @if (it.link) {
+          <a class="snav-frow" [routerLink]="it.link" (click)="navigated.emit()">
+            <span class="snav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="it.icon | safeHtml"></svg></span>
+            <span class="snav-label">{{ it.labelKey | translate }}</span>
+            @if (it.trailingText) { <span class="snav-trailing">{{ it.trailingText }}</span> }
+          </a>
+        } @else {
+          <button type="button" class="snav-frow" (click)="it.action?.()">
+            <span class="snav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" [innerHTML]="it.icon | safeHtml"></svg></span>
+            <span class="snav-label">{{ it.labelKey | translate }}</span>
+            @if (it.trailingText) { <span class="snav-trailing">{{ it.trailingText }}</span> }
+          </button>
+        }
+      }
+    </div>
+  }
+</nav>

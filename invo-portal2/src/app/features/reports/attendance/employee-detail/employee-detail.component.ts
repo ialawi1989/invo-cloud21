@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -7,9 +7,9 @@ import { ReportSelectPromptComponent } from '../../components/report-select-prom
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter, ReportKpi } from '../../models/report.model';
-import { ReportKpiRowComponent } from '../../components/report-kpi-row/report-kpi-row.component';
-import { AttendanceService, EmployeeDetailData } from '../attendance.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportKpiRowComponent } from '../../../../shared/components/report-kpi-row/report-kpi-row.component';
+import { AttendanceService, EmployeeDetailData } from '../services/attendance.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**
@@ -21,6 +21,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, TranslateModule, RouterLink, DatePipe, ReportEmptyComponent, ReportErrorComponent, ReportSelectPromptComponent, ReportKpiRowComponent],
   templateUrl: './employee-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './employee-detail.component.scss',
 })
 export class EmployeeAttendanceDetailComponent {

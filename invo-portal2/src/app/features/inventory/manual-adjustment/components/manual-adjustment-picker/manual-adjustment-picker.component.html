@@ -1,0 +1,26 @@
+<app-modal-header [title]="'MANUAL_ADJUSTMENT.PICK_PRODUCTS' | translate"/>
+<div class="map">
+  <input class="map__search" type="text" [value]="term()" (input)="onSearch($any($event.target).value)"
+    [placeholder]="'MANUAL_ADJUSTMENT.SEARCH_PRODUCTS' | translate" autocomplete="off"/>
+  <ul class="map__list" (scroll)="onScroll($event)">
+    @for (p of rows(); track p.id) {
+      <li class="map__item" (click)="toggle(p)">
+        <input type="checkbox" [checked]="picked().has(p.id)" (click)="$event.stopPropagation()" (change)="toggle(p)"/>
+        <div class="map__name">
+          <strong>{{ p.name }}</strong>
+          <small>{{ p.barcode }}@if (p.UOM) { · {{ p.UOM }} }</small>
+        </div>
+        <span class="map__hand">{{ p.onHand }}</span>
+      </li>
+    } @empty {
+      @if (!loading()) { <li class="map__empty">{{ 'MANUAL_ADJUSTMENT.NO_PRODUCTS' | translate }}</li> }
+    }
+    @if (loading()) { <li class="map__empty">…</li> }
+  </ul>
+</div>
+<app-modal-footer>
+  <button type="button" class="map__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="map__btn map__btn--primary" (click)="apply()">
+    {{ 'MANUAL_ADJUSTMENT.ADD_SELECTED' | translate }} ({{ picked().size }})
+  </button>
+</app-modal-footer>

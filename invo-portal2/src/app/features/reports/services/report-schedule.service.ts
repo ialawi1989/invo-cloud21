@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { ScheduledListItem, ScheduledReport } from '../models/report-schedule';
 
 /** Filters of `getAllScheduledReports`, sent under `filter`; only the ones that are set. */

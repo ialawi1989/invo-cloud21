@@ -1,0 +1,10 @@
+<app-search-dropdown
+  [loadFn]="load"
+  [pageSize]="5"
+  [displayWith]="display"
+  [compareWith]="compare"
+  [clearable]="true"
+  [searchable]="true"
+  [placeholder]="placeholder()"
+  [value]="value() ?? null"
+  (valueChange)="valueChange.emit($any($event) ?? undefined)"/>

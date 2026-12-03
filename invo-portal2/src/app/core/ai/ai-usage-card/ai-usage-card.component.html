@@ -1,0 +1,54 @@
+<div class="uc__head">
+  <div class="pf-toggle-row__title">{{ 'PLUGINS.AI.USAGE_TITLE' | translate }}</div>
+  <button type="button" class="uc__refresh" (click)="refresh()" [disabled]="loading()" [attr.aria-label]="'COMMON.REFRESH' | translate">⟳</button>
+</div>
+
+@if (failed()) {
+  <div class="pf-toggle-row__hint">{{ 'PLUGINS.AI.USAGE_FAILED' | translate }}</div>
+} @else if (usage(); as u) {
+  <div class="uc__stats">
+    <div class="uc__stat">
+      <span class="uc__label">{{ 'PLUGINS.AI.USAGE_TODAY' | translate }}</span>
+      <b>{{ u.today.requests | number }}</b> {{ 'PLUGINS.AI.USAGE_REQUESTS' | translate }}
+      · <b>{{ u.today.tokens | number }}</b> {{ 'PLUGINS.AI.USAGE_TOKENS' | translate }}
+    </div>
+    <div class="uc__stat">
+      <span class="uc__label">{{ 'PLUGINS.AI.USAGE_MONTH' | translate }}</span>
+      <b>{{ u.month.requests | number }}</b> {{ 'PLUGINS.AI.USAGE_REQUESTS' | translate }}
+      · <b>{{ u.month.tokens | number }}</b> {{ 'PLUGINS.AI.USAGE_TOKENS' | translate }}
+    </div>
+  </div>
+
+  @if (rows().length) {
+    <div class="uc__scroll">
+      <table class="uc__table">
+        <thead>
+          <tr>
+            <th>{{ 'PLUGINS.AI.LIMITS_MODEL' | translate }}</th>
+            <th>{{ 'PLUGINS.AI.USAGE_TODAY' | translate }}</th>
+            <th>{{ 'PLUGINS.AI.USAGE_MONTH' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.model) {
+            <tr [class.is-current]="r.model === model()">
+              <td><code>{{ r.model }}</code>@if (r.model === model()) { <span class="uc__cur">{{ 'PLUGINS.AI.USAGE_CURRENT' | translate }}</span> }</td>
+              <td>
+                {{ r.today.requests | number }}@if (r.rpd) { / {{ r.rpd | number }} } {{ 'PLUGINS.AI.USAGE_REQ_SHORT' | translate }}
+                @if (r.reqPct !== null) { <div class="uc__bar" [class.is-hot]="r.reqPct >= 80"><i [style.width.%]="r.reqPct"></i></div> }
+                <div class="uc__sub">
+                  {{ r.today.tokens | number }}@if (r.tpd) { / {{ r.tpd | number }} } {{ 'PLUGINS.AI.USAGE_TOKENS' | translate }}
+                </div>
+                @if (r.tokPct !== null) { <div class="uc__bar" [class.is-hot]="r.tokPct >= 80"><i [style.width.%]="r.tokPct"></i></div> }
+              </td>
+              <td>{{ r.requests | number }} {{ 'PLUGINS.AI.USAGE_REQ_SHORT' | translate }}<div class="uc__sub">{{ r.tokens | number }} {{ 'PLUGINS.AI.USAGE_TOKENS' | translate }}</div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="pf-toggle-row__hint">{{ 'PLUGINS.AI.USAGE_EMPTY' | translate }}</div>
+  }
+  <small class="uc__note">{{ 'PLUGINS.AI.USAGE_NOTE' | translate }}</small>
+}

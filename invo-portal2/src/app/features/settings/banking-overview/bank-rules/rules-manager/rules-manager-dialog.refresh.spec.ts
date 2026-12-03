@@ -4,14 +4,14 @@ import { By } from '@angular/platform-browser';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import type { StatementLine } from '../../create-entry/create-entry.types';
-import type { CsvRow } from '../../match-overlay/match-overlay.types';
-import { BankRulesStore } from '../bank-rules.store';
-import { MemoryStorage, NOW, mkRule, resetIds, testId } from '../bank-rules.test-utils';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import type { StatementLine } from '../../create-entry/models/create-entry.types';
+import type { CsvRow } from '../../match-overlay/models/match-overlay.types';
+import { BankRulesStore } from '../utils/bank-rules.store';
+import { MemoryStorage, NOW, mkRule, resetIds, testId } from '../utils/bank-rules.test-utils';
 import { RuleEditorComponent } from '../rule-editor/rule-editor.component';
-import { RuleLinesSnapshot, collectRuleLines, sameSnapshot } from '../rule-lines';
+import { RuleLinesSnapshot, collectRuleLines, sameSnapshot } from '../utils/rule-lines';
 import { LINES_DEBOUNCE_MS, RulesManagerData, RulesManagerDialogComponent } from './rules-manager-dialog.component';
 
 // Phase 4C: the lines change while the manager is open.

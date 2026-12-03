@@ -1,0 +1,74 @@
+
+    <div class="re-ai" (mousedown)="$event.stopPropagation()">
+      <header class="re-ai__head" (mousedown)="headerPointerDown.emit($event)">
+        <span class="re-ai__title">
+          @if (view() === 'tone' && !hasResult()) {
+            <button type="button" class="re-ai__back" (click)="view.set('menu')" aria-label="Back">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            Change tone
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6L12 2z"/></svg>
+            Content AI
+          }
+        </span>
+        <button type="button" class="re-ai__close" (click)="close.emit()" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+
+      @if (hasResult()) {
+        <!-- ── Streaming preview + apply ── -->
+        <div class="re-ai__preview" [class.is-busy]="busy()">{{ streaming() }}<span class="re-ai__caret" [hidden]="!busy()"></span></div>
+        @if (error()) { <p class="re-ai__err">{{ error() }}</p> }
+        <div class="re-ai__foot">
+          @if (busy()) {
+            <button type="button" class="re-ai__btn" (click)="stop.emit()">Stop</button>
+          } @else {
+            <button type="button" class="re-ai__btn re-ai__btn--primary" (click)="accept.emit('insert')">Insert</button>
+            @if (hasSelection()) {
+              <button type="button" class="re-ai__btn" (click)="accept.emit('replace')">Replace selection</button>
+            }
+            <button type="button" class="re-ai__btn" (click)="onDiscard()">Discard</button>
+          }
+        </div>
+      } @else if (view() === 'tone') {
+        <!-- ── Change-tone submenu ── -->
+        <div class="re-ai__menu">
+          @for (t of tones; track t) {
+            <button type="button" class="re-ai__act" (click)="runTone(t)">
+              <span class="re-ai__actIco">◓</span> {{ t }}
+            </button>
+          }
+        </div>
+      } @else {
+        <!-- ── Action menu ── -->
+        <div class="re-ai__menu">
+          <div class="re-ai__group">Edit</div>
+          @for (a of editActions; track a.id) {
+            <button type="button" class="re-ai__act" (click)="runAction(a)">
+              <span class="re-ai__actIco ui-icon" [class]="a.icon"></span> {{ a.label }}
+            </button>
+          }
+          <button type="button" class="re-ai__act" (click)="view.set('tone')">
+            <span class="re-ai__actIco">◓</span> Change tone
+            <svg class="re-ai__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="re-ai__group">Create content</div>
+          @for (a of createActions; track a.id) {
+            <button type="button" class="re-ai__act" (click)="runAction(a)">
+              <span class="re-ai__actIco ui-icon" [class]="a.icon"></span> {{ a.label }}
+            </button>
+          }
+        </div>
+        <div class="re-ai__custom">
+          <input type="text" class="re-ai__input" [(ngModel)]="custom"
+                 placeholder="Tweak with prompt…" (keydown.enter)="runCustom()"/>
+          <button type="button" class="re-ai__send" [disabled]="!custom().trim()" (click)="runCustom()" aria-label="Generate">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      }
+    </div>
+  

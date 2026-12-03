@@ -1,4 +1,4 @@
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { Estimate } from '../../models/estimate.model';
 import { fmtDate, invoiceToRenderData, paperStatus } from '../../invoices/services/invoice-render-data';
 

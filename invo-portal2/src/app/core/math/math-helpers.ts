@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 /**
  * Money maths — port of the legacy `MathHelpers`/`MathUtils`. The plain operations round to the

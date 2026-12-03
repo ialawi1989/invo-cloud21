@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -14,8 +14,8 @@ import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/pagi
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { AgingDetailData, AgingEntity, AgingInvoice, AgingSummaryData, CustomerAgingService } from './customer-aging.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { AgingDetailData, AgingEntity, AgingInvoice, AgingSummaryData, CustomerAgingService } from './services/customer-aging.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
 type Unit = 'days' | 'weeks' | 'months';
@@ -40,6 +40,7 @@ const AGING_PARAMS = {
     SegmentedToggleComponent, StatusBadgeComponent, BoTableShellComponent,
   ],
   templateUrl: './customer-aging.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './customer-aging.component.scss',
 })
 export class CustomerAgingComponent {

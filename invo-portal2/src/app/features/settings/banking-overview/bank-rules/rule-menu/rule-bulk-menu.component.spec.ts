@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
-import type { StatementLine } from '../../create-entry/create-entry.types';
-import { mkRule } from '../bank-rules.test-utils';
-import { BankRule } from '../bank-rules.types';
-import { OfferRow, RuleOffers } from '../rule-offers';
+import { CompanyService } from '@core/auth/services/company.service';
+import type { StatementLine } from '../../create-entry/models/create-entry.types';
+import { mkRule } from '../utils/bank-rules.test-utils';
+import { BankRule } from '../models/bank-rules.types';
+import { OfferRow, RuleOffers } from '../utils/rule-offers';
 import { RuleBulkMenuComponent } from './rule-bulk-menu.component';
 
 const row = (id: string, description: string, canCreate = true): OfferRow =>

@@ -1,0 +1,4 @@
+.rc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.rc-badge { font-size: 11px; padding: 1px 6px; border: 1px solid var(--ui-line); border-radius: 6px; color: var(--ui-muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-btn { font-size: 12px; padding: 3px 10px; border: 1px solid var(--ui-line); border-radius: 6px; background: var(--ui-surface-1); color: inherit; cursor: pointer; }
+.rc-btn:disabled { opacity: .5; cursor: not-allowed; }

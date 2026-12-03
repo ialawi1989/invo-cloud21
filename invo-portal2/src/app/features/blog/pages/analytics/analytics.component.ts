@@ -15,13 +15,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { DateRange, DatePreset, isCompleteRange } from '@shared/components/datepicker/date-picker.types';
+import { DateRange, DatePreset, isCompleteRange } from '@shared/components/datepicker/models/date-picker.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 
 import { BLOG_API } from '../../services/blog-api';
 import { BlogReport, BlogReportPost } from '../../services/blog.types';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 type MetricTab = 'views' | 'visitors' | 'engagement';
 
 /** Left-rail metric a post list can be broken down by. */

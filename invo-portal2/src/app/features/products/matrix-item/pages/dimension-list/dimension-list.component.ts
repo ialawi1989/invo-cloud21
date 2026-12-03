@@ -3,6 +3,7 @@ import {
   OnInit,
   ViewChild,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -13,7 +14,7 @@ import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -48,6 +49,7 @@ import { DimensionListRow } from '../../services/matrix-item.types';
   // is set asynchronously in ngOnInit, and OnPush would not propagate that
   // plain-field change to `<app-list-page>`'s `[columns]` binding.
   templateUrl: './dimension-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dimension-list.component.scss',
 })
 export class DimensionListComponent implements OnInit {

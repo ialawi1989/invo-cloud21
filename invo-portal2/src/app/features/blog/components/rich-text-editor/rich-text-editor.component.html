@@ -1,0 +1,46 @@
+<div class="rte" [class.is-rtl]="rtl()">
+  <div class="rte__toolbar">
+    <button type="button" class="rte__btn" appTooltip="Heading 2" (click)="cmd('formatBlock', 'h2')">H2</button>
+    <button type="button" class="rte__btn" appTooltip="Heading 3" (click)="cmd('formatBlock', 'h3')">H3</button>
+    <span class="rte__sep"></span>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Bold"   (click)="cmd('bold')"><b>B</b></button>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Italic" (click)="cmd('italic')"><i>I</i></button>
+    <span class="rte__sep"></span>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Bullet list"  (click)="cmd('insertUnorderedList')">•</button>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Numbered list"(click)="cmd('insertOrderedList')">1.</button>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Quote" (click)="cmd('formatBlock', 'blockquote')">"</button>
+    <button type="button" class="rte__btn rte__btn--icon" appTooltip="Code"  (click)="wrapCode()">&lt;/&gt;</button>
+    <span class="rte__sep"></span>
+    <button type="button" class="rte__btn" appTooltip="Link"    (click)="promptLink()">Link</button>
+    <button type="button" class="rte__btn" appTooltip="Image"   (click)="filePicker.click()">Image</button>
+    <button type="button" class="rte__btn" appTooltip="Divider" (click)="cmd('insertHorizontalRule')">—</button>
+    <input #filePicker type="file" accept="image/*" hidden (change)="onImageFile($any($event.target).files)"/>
+  </div>
+
+  <div #editor
+       class="rte__area"
+       contenteditable="true"
+       [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+       (input)="onInput()"
+       (keydown)="onKeydown($event)"
+       (mouseup)="closeHashtagMenu()"
+  ></div>
+
+  @if (hashtagOpen()) {
+    <div class="rte__hashtag" [style.top.px]="hashtagPos().top" [style.left.px]="hashtagPos().left">
+      @for (s of hashtagSuggestions(); track s) {
+        <button type="button" class="rte__hashtagItem" (click)="pickHashtag(s)">
+          #{{ s }}
+        </button>
+      } @empty {
+        <span class="rte__hashtagEmpty">{{ 'BLOG.COMPOSER.NO_HASHTAGS' | translate }}</span>
+      }
+    </div>
+  }
+
+  <div class="rte__foot">
+    <span>{{ wordCount() }} {{ 'BLOG.COMPOSER.WORDS' | translate }}</span>
+    <span>·</span>
+    <span>{{ readingTime() }} {{ 'BLOG.COMPOSER.MIN_READ' | translate }}</span>
+  </div>
+</div>

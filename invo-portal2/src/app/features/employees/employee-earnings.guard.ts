@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { CompanyService } from '@core/auth/company.service';
-import { EmployeeEarningsFeature, isEmployeeEarningsEnabled } from '@core/auth/employee-earnings';
+import { CompanyService } from '@core/auth/services/company.service';
+import { EmployeeEarningsFeature, isEmployeeEarningsEnabled } from '@core/auth/utils/employee-earnings';
 
 /**
  * Blocks a commission / tips page unless the company switched the feature on.

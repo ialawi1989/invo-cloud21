@@ -6,8 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { SignaturePadComponent } from '@shared/components/signature-pad/signature-pad.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 
 import { HrError, describeError } from '../../hr-error';
 import {
@@ -15,7 +15,7 @@ import {
   AssetAcknowledgement,
   EmployeeAssetService,
 } from '../../services/employee-asset.service';
-import { saveBlob } from './save-blob';
+import { saveBlob } from './utils/save-blob';
 
 /**
  * Pick the form language: the UI language when the form exists in it, else English.

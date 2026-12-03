@@ -1,10 +1,10 @@
 import * as fs from 'fs';
 import { describe, it, expect } from 'vitest';
 
-import { findRule, matchLines } from './bank-rules.match';
-import { BankRule, LIMITS, RuleSubject } from './bank-rules.types';
-import { checkRulePattern } from './bank-rules.validate';
-import { mkRule } from './bank-rules.test-utils';
+import { findRule, matchLines } from './utils/bank-rules.match';
+import { BankRule, LIMITS, RuleSubject } from './models/bank-rules.types';
+import { checkRulePattern } from './utils/bank-rules.validate';
+import { mkRule } from './utils/bank-rules.test-utils';
 
 /** The measured numbers go to the file named by PERF_LOG (when set): test output from the worker is not shown. */
 const report = (line: string) => { const f = process.env['PERF_LOG']; if (f) fs.appendFileSync(f, line + '\n'); };

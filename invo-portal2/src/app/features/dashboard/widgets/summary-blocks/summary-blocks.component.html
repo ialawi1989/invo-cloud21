@@ -1,0 +1,72 @@
+<app-widget-frame
+  skeleton="kpi"
+  [title]="title()"
+  [loading]="loading()"
+  [error]="failed()"
+  skeletonHeight="150px"
+  (retry)="retry()">
+
+  <div class="sb__grid">
+    @for (b of blocks(); track b.label) {
+      <div class="sb__block" [class]="'sb__block--' + b.tone">
+        <span class="sb__head">
+          <span class="sb__icon" aria-hidden="true">
+            @switch (b.icon) {
+              @case ('cogs') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              }
+              @case ('payable') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              }
+              @case ('receivable') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              }
+            }
+          </span>
+          <span class="sb__label">{{ b.label | translate }}</span>
+        </span>
+        <span class="sb__value">{{ b.balance | mycurrency }}</span>
+        <div class="sb__spark">
+          <app-sparkline [data]="b.trail" [stroke]="b.trend >= 0 ? UP : DOWN"/>
+        </div>
+      </div>
+    }
+
+    <div class="sb__block sb__block--net" [class.is-negative]="data().netProfit < 0">
+      <span class="sb__head">
+        <span class="sb__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </span>
+        <span class="sb__label">{{ 'DASHBOARD.NET_PROFIT' | translate }}</span>
+      </span>
+      <span class="sb__value">{{ data().netProfit | mycurrency }}</span>
+      <span class="sb__note">
+        {{ (data().netProfit < 0 ? 'DASHBOARD.LOSS' : 'DASHBOARD.PROFIT') | translate }}
+      </span>
+    </div>
+
+    <!-- Both counters are as-of-now, so they say so rather than letting the
+         reader assume they follow the date filter. -->
+    <div class="sb__block sb__block--slate">
+      <span class="sb__head">
+        <span class="sb__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </span>
+        <span class="sb__label">{{ 'DASHBOARD.OPEN_INVOICES' | translate }}</span>
+      </span>
+      <span class="sb__value">{{ openInvoices().toLocaleString() }}</span>
+      <span class="sb__note">{{ 'DASHBOARD.NO_DATE_FILTER' | translate }}</span>
+    </div>
+
+    <div class="sb__block sb__block--teal">
+      <span class="sb__head">
+        <span class="sb__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M7 15h4"/></svg>
+        </span>
+        <span class="sb__label">{{ 'DASHBOARD.OPEN_CASHIERS' | translate }}</span>
+      </span>
+      <span class="sb__value">{{ openCashiers().toLocaleString() }}</span>
+      <span class="sb__note">{{ 'DASHBOARD.NO_DATE_FILTER' | translate }}</span>
+    </div>
+  </div>
+</app-widget-frame>

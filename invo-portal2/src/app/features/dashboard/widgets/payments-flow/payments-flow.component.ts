@@ -36,48 +36,8 @@ type Channel = 'all' | 'cash' | 'bank';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [MycurrencyPipe],
-  template: `
-    <app-widget-frame
-      skeleton="bar"
-      [title]="title()"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      skeletonHeight="300px"
-      (retry)="retry()">
-
-      <app-segmented-toggle
-        widgetActions
-        [options]="channels"
-        [value]="channel()"
-        (valueChange)="channel.set($any($event))"/>
-
-      <div class="pf__kpis">
-        <!-- Legacy stated the as-of dates; a bare "Opening" leaves the reader
-             guessing which end of the period it belongs to. -->
-        <app-kpi-tile label="DASHBOARD.OPENING_AS_ON" [labelParams]="{ date: fromLabel() }"
-                      [value]="data().openingBalance" tone="neutral" icon="card"/>
-        <app-kpi-tile label="DASHBOARD.INCOMING" [value]="data().incoming"       tone="green"   icon="net"/>
-        <app-kpi-tile label="DASHBOARD.OUTGOING" [value]="data().outgoing"       tone="rose"    icon="returns"/>
-        <app-kpi-tile label="DASHBOARD.CLOSING_AS_ON" [labelParams]="{ date: toLabel() }"
-                      [value]="data().closingBalance" tone="brand" icon="sales"/>
-      </div>
-
-      <app-dash-chart
-        type="area"
-        [series]="series()"
-        [categories]="categories()"
-        [valueFormat]="fmt"
-        [height]="230"/>
-    </app-widget-frame>
-  `,
-  styles: [`
-    :host { display: block; height: 100%; }
-    .pf__kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px; margin-bottom: 12px;
-    }
-  `],
+  templateUrl: './payments-flow.component.html',
+  styleUrl: './payments-flow.component.scss',
 })
 export class PaymentsFlowWidgetComponent {
   private service = inject(DashboardService);

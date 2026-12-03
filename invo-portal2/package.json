@@ -23,16 +23,16 @@
   "private": true,
   "packageManager": "npm@10.9.4",
   "dependencies": {
-    "@angular/animations": "^21.2.6",
-    "@angular/cdk": "^21.2.3",
-    "@angular/common": "^21.2.0",
-    "@angular/compiler": "^21.2.0",
-    "@angular/core": "^21.2.0",
-    "@angular/forms": "^21.2.0",
-    "@angular/platform-browser": "^21.2.0",
-    "@angular/router": "^21.2.0",
+    "@angular/animations": "^22.3.2",
+    "@angular/cdk": "^22.3.2",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
     "@google/model-viewer": "^4.4.0",
-    "@ng-select/ng-select": "^23.0.0",
+    "@ng-select/ng-select": "^24.2.3",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@types/leaflet": "^1.9.21",
@@ -57,9 +57,9 @@
     "zone.js": "^0.16.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.3",
-    "@angular/cli": "^21.2.3",
-    "@angular/compiler-cli": "^21.2.0",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/file-saver": "^2.0.7",
     "@types/pdfmake": "^0.2.13",
@@ -69,7 +69,7 @@
     "postcss": "^8.5.9",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.2.2",
-    "typescript": "~5.9.2",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.8"
   }
 }

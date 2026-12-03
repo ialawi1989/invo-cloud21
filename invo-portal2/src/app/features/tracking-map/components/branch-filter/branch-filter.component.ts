@@ -14,19 +14,7 @@ interface BranchOption {
   standalone: true,
   imports: [SearchDropdownComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-search-dropdown
-      [items]="options()"
-      [displayWith]="displayWith"
-      [toValue]="toValue"
-      [compareWith]="compareWith"
-      [value]="selectedOption()"
-      (valueChange)="onValueChange($event)"
-      [clearable]="false"
-      [placeholder]="'TRACKING_MAP.BRANCH_FILTER.PLACEHOLDER' | translate"
-      [searchPlaceholder]="'TRACKING_MAP.BRANCH_FILTER.SEARCH' | translate"
-    />
-  `,
+  templateUrl: './branch-filter.component.html',
 })
 export class BranchFilterComponent {
   readonly tracking = inject(TrackingMapService);

@@ -1,14 +1,14 @@
-import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ModalService } from '@shared/modal/modal.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { listPageConfig } from '@shared/components/list-page/list-page.config';
 import {
   ListCellTemplateDirective,
@@ -47,6 +47,7 @@ const TAB_PARAM: ParamDef<PaymentsTab> = {
     CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective,
     ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe, SegmentedToggleComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './payments-list.component.html',
 })
 export class PaymentsListComponent implements OnInit {

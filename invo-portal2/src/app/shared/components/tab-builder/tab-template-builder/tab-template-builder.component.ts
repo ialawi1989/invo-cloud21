@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 
-import { ModalService } from '../../../modal/modal.service';
+import { ModalService } from '../../../modal/services/modal.service';
 import { SearchDropdownComponent } from '../../dropdown/search-dropdown.component';
 import { RichEditorComponent } from '../../rich-editor/rich-editor.component';
 import {
@@ -30,7 +30,7 @@ import {
   newTabTemplate,
   productTypeI18nKey,
   slugify,
-} from '../tab-builder.types';
+} from '../models/tab-builder.types';
 import { AddTabModalComponent, AddTabResult } from '../add-tab-modal/add-tab-modal.component';
 import { TabTypeIconComponent } from '../tab-type-icon/tab-type-icon.component';
 

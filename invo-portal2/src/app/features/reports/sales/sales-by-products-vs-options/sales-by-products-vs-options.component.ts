@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -7,7 +7,7 @@ import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/shared/paging-params';
 import { ReportApiFilter } from '../../models/report.model';
-import { ListSort, OptionRecord, OptionsData, SalesByProductsVsOptionsService } from './sales-by-products-vs-options.service';
+import { ListSort, OptionRecord, OptionsData, SalesByProductsVsOptionsService } from './services/sales-by-products-vs-options.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 
@@ -30,6 +30,7 @@ interface ProductGroup { productName: string; lineQty: number; qty: number; tota
   standalone: true,
   imports: [ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-products-vs-options.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-products-vs-options.component.scss',
 })
 export class SalesByProductsVsOptionsComponent {

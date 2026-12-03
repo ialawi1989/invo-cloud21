@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -10,10 +10,10 @@ import { journalLink } from '../../../settings/chart-of-accounts/utils/journal-l
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/shared/paging-params';
 import { ReportApiFilter } from '../../models/report.model';
-import { InvoiceSalesData, InvoiceSalesRecord, ListSort, SalesByInvoiceService } from './sales-by-invoice.service';
+import { InvoiceSalesData, InvoiceSalesRecord, ListSort, SalesByInvoiceService } from './services/sales-by-invoice.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 type Num = 'sales' | 'discount' | 'tax' | 'totalSales';
 const NUM_COLS: { key: Num; label: string }[] = [
@@ -28,6 +28,7 @@ const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : pa
   standalone: true,
   imports: [ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-invoice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-invoice.component.scss',
 })
 export class SalesByInvoiceComponent {

@@ -1,0 +1,20 @@
+<app-modal-header [title]="(data.kind === 'serial' ? 'DOC_LINES.CHOOSE_SERIAL' : 'DOC_LINES.CHOOSE_BATCH') | translate"/>
+<div class="sb">
+  <input class="sb__search" type="text" [value]="term()" (input)="term.set($any($event.target).value)"
+    [placeholder]="'DOC_LINES.SEARCH' | translate" autocomplete="off"/>
+  <ul class="sb__list">
+    @for (o of shown(); track o.value) {
+      <li class="sb__item" [class.sb__item--on]="picked() === o.value" [class.sb__item--off]="o.disabled"
+        (click)="!o.disabled && picked.set(picked() === o.value ? '' : o.value)">
+        <strong>{{ o.value }}</strong>
+        @if (o.hint) { <small>{{ o.hint }}</small> }
+      </li>
+    } @empty {
+      <li class="sb__empty">{{ (data.kind === 'serial' ? 'DOC_LINES.NO_SERIAL_FOUND' : 'DOC_LINES.NO_BATCH_FOUND') | translate }}</li>
+    }
+  </ul>
+</div>
+<app-modal-footer>
+  <button type="button" class="sb__btn sb__btn--primary" [disabled]="!picked()" (click)="ref.close(picked())">{{ 'DOC_LINES.SELECT' | translate }}</button>
+  <button type="button" class="sb__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

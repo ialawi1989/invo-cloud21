@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AiService } from '@core/ai/ai.service';
+import { AiService } from '@core/ai/services/ai.service';
 
 /** A target language for translation — code + human label (native name). */
 export interface TranslateTarget {

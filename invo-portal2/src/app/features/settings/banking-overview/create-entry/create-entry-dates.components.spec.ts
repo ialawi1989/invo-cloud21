@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 import { CreateEntryBulkComponent } from './bulk/create-entry-bulk.component';
 import { CreateEntryDialogComponent } from './dialog/create-entry-dialog.component';
-import { CreateEntryService } from './create-entry.service';
-import { CreateEntryBulkData, CreateEntryDialogData, StatementLine } from './create-entry.types';
+import { CreateEntryService } from './services/create-entry.service';
+import { CreateEntryBulkData, CreateEntryDialogData, StatementLine } from './models/create-entry.types';
 
 const BRANCH = { id: 'br-1', name: 'Main' };
 const OFFSET = { id: 'exp-1', name: 'Bank charges', type: 'Expense' };

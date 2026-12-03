@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /** One ingredient row of a recipe (a reference to an inventory/kit product). */
 export interface RecipeItem {

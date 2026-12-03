@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationListRow } from '../../services/banking-overview.types';
 import { ReconciliationsComponent } from './reconciliations.component';

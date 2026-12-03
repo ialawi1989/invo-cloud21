@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -7,10 +7,10 @@ import { QueryParamsService } from '@shared/services/query-params.service';
 import { BoTableShellComponent } from '../../business-overview/components/bo-table-shell/bo-table-shell.component';
 import { PAGING_PARAMS, pickPageSize, pickSort } from '../../business-overview/shared/paging-params';
 import { ReportApiFilter } from '../../models/report.model';
-import { DeliveryAreaData, DeliveryAreaTotal, ListSort, SalesByDeliveryAreaService } from './sales-by-delivery-area.service';
+import { DeliveryAreaData, DeliveryAreaTotal, ListSort, SalesByDeliveryAreaService } from './services/sales-by-delivery-area.service';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 type Col = keyof DeliveryAreaTotal;
 const COLS: { key: Col; labelKey: string; money: boolean }[] = [
@@ -28,6 +28,7 @@ const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : pa
   standalone: true,
   imports: [ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, MycurrencyPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './sales-by-delivery-area.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sales-by-delivery-area.component.scss',
 })
 export class SalesByDeliveryAreaComponent {

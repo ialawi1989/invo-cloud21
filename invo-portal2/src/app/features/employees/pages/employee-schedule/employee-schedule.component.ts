@@ -15,11 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import type { DateRange } from '@shared/components/datepicker/date-picker.types';
+import type { DateRange } from '@shared/components/datepicker/models/date-picker.types';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,
@@ -28,8 +28,8 @@ import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -45,7 +45,7 @@ import {
   ScheduleShift,
   formatShiftRange,
   shiftsHours,
-} from './employee-schedule.types';
+} from './models/employee-schedule.types';
 import {
   ShiftFormComponent,
   ShiftFormData,
@@ -61,8 +61,8 @@ import {
   TimeoffFormData,
   TimeoffFormResult,
 } from './components/timeoff-form/timeoff-form.component';
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { hrGrantFor } from '../../hr-privilege';
 import {
   PendingLeaveModalComponent,

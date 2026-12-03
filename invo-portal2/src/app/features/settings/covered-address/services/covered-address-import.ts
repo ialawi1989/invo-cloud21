@@ -1,4 +1,4 @@
-import { ImportSummaryCounts } from '@shared/components/import-wizard/import-wizard.types';
+import { ImportSummaryCounts } from '@shared/components/import-wizard/models/import-wizard.types';
 import { CoveredAddressRow } from './covered-address.types';
 
 export type CoveredAddressImportMode = 'add_update' | 'override' | 'add_only' | string;

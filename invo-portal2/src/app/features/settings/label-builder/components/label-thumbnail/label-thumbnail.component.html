@@ -1,0 +1,88 @@
+
+    <div class="lt-stage"
+         [style.width.px]="stageSize().w"
+         [style.height.px]="stageSize().h">
+      @if (template) {
+        <div class="lt-canvas"
+             [style.width.px]="canvasSize().w"
+             [style.height.px]="canvasSize().h"
+             [style.transform]="'scale(' + scale() + ')'">
+          @for (el of template!.template; track $index) {
+            <div class="lt-el"
+              [style.transform]="'translate(' + el.position.x + 'px,' + el.position.y + 'px)'">
+              @switch (el.type) {
+                @case ('Textbox') {
+                  <span class="lt-text"
+                    [style.font-size.px]="any(el).fontSize"
+                    [style.font-weight]="any(el).fontWeight"
+                    [style.font-style]="any(el).fontStyle"
+                    [style.text-decoration]="any(el).textDecoration">
+                    {{ any(el).data }}
+                  </span>
+                }
+                @case ('Barcode') {
+                  <div class="lt-barcode"
+                    [style.height.px]="any(el).height"></div>
+                }
+                @case ('QrCode') {
+                  <div class="lt-qr"
+                    [style.width.px]="any(el).size?.pixel || 80"
+                    [style.height.px]="any(el).size?.pixel || 80"></div>
+                }
+                @case ('Rectangle') {
+                  <div class="lt-rect"
+                    [style.width.px]="any(el).width"
+                    [style.height.px]="any(el).height"
+                    [style.border-width.px]="any(el).borderThickness"></div>
+                }
+                @case ('Circle') {
+                  <div class="lt-circle"
+                    [style.width.px]="any(el).circleDiameter"
+                    [style.height.px]="any(el).circleDiameter"
+                    [style.border-width.px]="any(el).borderThickness"></div>
+                }
+                @case ('HorizontalLine') {
+                  <div class="lt-hline"
+                    [style.width.px]="any(el).width"
+                    [style.height.px]="any(el).thick"></div>
+                }
+                @case ('VerticalLine') {
+                  <div class="lt-vline"
+                    [style.width.px]="any(el).thick"
+                    [style.height.px]="any(el).height"></div>
+                }
+                @case ('Image') {
+                  @if (any(el).src) {
+                    <img class="lt-img"
+                      [src]="any(el).src"
+                      [style.width.px]="any(el).width"
+                      [style.height.px]="any(el).height"
+                      alt=""
+                      loading="lazy"/>
+                  } @else {
+                    <div class="lt-img-placeholder"
+                      [style.width.px]="any(el).width"
+                      [style.height.px]="any(el).height"></div>
+                  }
+                }
+                @case ('Logo') {
+                  @if (any(el).src) {
+                    <img class="lt-img"
+                      [src]="any(el).src"
+                      [style.width.px]="any(el).width"
+                      [style.height.px]="any(el).height"
+                      alt=""
+                      loading="lazy"/>
+                  } @else {
+                    <div class="lt-img-placeholder lt-img-placeholder--logo"
+                      [style.width.px]="any(el).width"
+                      [style.height.px]="any(el).height"></div>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  

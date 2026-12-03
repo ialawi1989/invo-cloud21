@@ -1,5 +1,5 @@
 import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,9 +8,9 @@ import { describe, expect, it } from 'vitest';
 import employeesEn from '../../../../i18n/en.json';
 import { FieldDescriptor } from '../../../../models/field-manifest.types';
 import { buildGroupControl } from '../../../../services/manifest-form.util';
-import { AttachmentSlotGroup } from '../../../../components/employee-slot-attachments/slot-attachment-access';
+import { AttachmentSlotGroup } from '../../../../components/employee-slot-attachments/utils/slot-attachment-access';
 import { EmployeeFileService, HrFile } from '../../../../services/employee-file.service';
-import { FeatureService } from '@core/auth/feature.service';
+import { FeatureService } from '@core/auth/services/feature.service';
 import { FieldRendererComponent } from './field-renderer.component';
 
 const FIELDS: FieldDescriptor[] = [
@@ -46,7 +46,7 @@ async function mount(opts: { employeeId: string | null; values?: Record<string, 
     imports: [FieldRendererComponent, TranslateModule.forRoot()],
     providers: [
       provideZonelessChangeDetection(),
-      provideHttpClient(),
+      provideHttpClient(withXhr()),
       { provide: ErrorHandler, useValue: { handleError: (e: unknown) => { throw e; } } },
       {
         provide: EmployeeFileService,

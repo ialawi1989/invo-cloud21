@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
@@ -7,8 +7,8 @@ import { ReportNoteComponent } from '../../components/report-note/report-note.co
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { AbsenceData, AbsenceRow, AttendanceService } from '../attendance.service';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { AbsenceData, AbsenceRow, AttendanceService } from '../services/attendance.service';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 /**
  * Absence: unauthorized absences (nobody approved the day off — the ones that need attention) in a red section, authorized absences
@@ -19,6 +19,7 @@ import { ReportSkeletonComponent } from '../../components/report-skeleton/report
   standalone: true,
   imports: [ReportSkeletonComponent, TranslateModule, DatePipe, PaginationComponent, ReportEmptyComponent, ReportErrorComponent, ReportNoteComponent],
   templateUrl: './attendance-absence.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './attendance-absence.component.scss',
 })
 export class AttendanceAbsenceComponent {

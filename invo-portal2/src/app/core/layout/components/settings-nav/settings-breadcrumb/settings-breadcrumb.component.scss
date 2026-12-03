@@ -1,0 +1,11 @@
+:host { display: block; }
+.crumbs { margin-bottom: 12px; font-size: 13px; }
+ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+li { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-muted); }
+li[aria-current] span { color: var(--ui-text-2); font-weight: 600; }
+a { color: var(--ui-muted); text-decoration: none; border-radius: 4px; }
+a:hover { color: var(--ui-text-2); text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--ui-brand-t700); outline-offset: 2px; }
+.sep { color: var(--ui-faint); }
+:host-context([dir='rtl']) .sep { transform: scaleX(-1); }
+@media print { :host { display: none !important; } }

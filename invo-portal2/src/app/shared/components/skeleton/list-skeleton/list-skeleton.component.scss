@@ -1,0 +1,8 @@
+.ls-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; }
+.ls-row--bordered { border-bottom: 1px solid #f1f5f9; }
+.ls-row--bordered:last-child { border-bottom: 0; }
+.ls-avatar { width: 36px; height: 36px; flex: none; }
+.ls-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ls-line { height: 12px; }
+.ls-line--sub { height: 10px; }
+.ls-trail { width: 64px; height: 24px; border-radius: 12px; flex: none; }

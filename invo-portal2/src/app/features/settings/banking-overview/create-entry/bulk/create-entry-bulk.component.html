@@ -58,7 +58,7 @@
 
     @if (offsetKind() === 'bank-like') {
       <div class="ceb-alert ceb-alert--warn">
-        <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.WARNING' | translate: { account: offset()?.name } }}</p>
+        <p>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.WARNING' | translate: { account: $safeNavigationMigration(offset()?.name) } }}</p>
         <label class="ceb-check">
           <input type="checkbox" [ngModel]="ackTransfer()" (ngModelChange)="ackTransfer.set($event)"/>
           <span>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.TRANSFER.ACK' | translate }}</span>

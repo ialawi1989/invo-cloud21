@@ -1,0 +1,13 @@
+<div class="dsc">
+  <input type="number" class="dsc__num" min="0"
+    [ngModel]="internal().value" (ngModelChange)="setValue($event)"/>
+  <app-search-dropdown class="dsc__unit"
+    [items]="units"
+    [displayWith]="display"
+    [compareWith]="compare"
+    [toValue]="toValue"
+    [clearable]="false"
+    [searchable]="false"
+    [value]="selectedUnit()"
+    (valueChange)="setUnit($any($event))"/>
+</div>

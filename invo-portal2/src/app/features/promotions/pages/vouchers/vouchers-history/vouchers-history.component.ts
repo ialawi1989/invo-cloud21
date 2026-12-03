@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { TableColumn, ListQueryParams } from '@shared/components/list-page/interfaces/list-page.types';
 
@@ -17,27 +17,7 @@ import { VouchersService } from '../../../services/vouchers.service';
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-list-page
-      [pageTitle]="'PROMOTIONS.PROMOTIONS_VOUCHERS.PROMOTIONS_VOUCHERS_CHANGES' | translate"
-      [breadcrumbs]="breadcrumbs"
-      [columns]="columns"
-      [dataSource]="load"
-      [pagination]="pagination"
-      [search]="{ enabled: false }"
-      [sorting]="sorting"
-      [filters]="[]"
-      [headerActions]="[]"
-      [selectable]="false"
-      [fitContent]="true"
-      [emptyState]="emptyState">
-      <ng-template listCellTemplate="actionName" let-row>
-        {{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.ACTIONS.' + row.actionName | translate }}
-      </ng-template>
-      <ng-template listCellTemplate="actionDate" let-row>{{ row.actionDate | date: 'dd/MM/yyyy HH:mm:ss' }}</ng-template>
-      <ng-template listCellTemplate="reason" let-row>{{ translate(row.reason, currentLang()) }}</ng-template>
-    </app-list-page>
-  `,
+  templateUrl: './vouchers-history.component.html',
 })
 export class VouchersHistoryComponent implements OnInit {
   private service = inject(VouchersService);

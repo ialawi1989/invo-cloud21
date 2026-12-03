@@ -6,20 +6,20 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import type { BulkActionConfig, ListQueryParams, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 
 import { LabelBuilderService } from '../../services/label-builder.service';
 import { LabelTemplate, LabelTemplateSummary, LabelTemplateType } from '../../services/label-template.types';
 import { LabelThumbnailComponent } from '../../components/label-thumbnail/label-thumbnail.component';
-import { InViewDirective } from '../../components/in-view.directive';
+import { InViewDirective } from '../../components/directives/in-view.directive';
 
 type TypeFilter = 'all' | LabelTemplateType;
 

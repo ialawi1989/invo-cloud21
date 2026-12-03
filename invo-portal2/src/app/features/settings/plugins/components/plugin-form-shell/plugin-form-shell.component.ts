@@ -11,8 +11,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 
 /**
  * Shared chrome for a single-plugin configuration page.
@@ -32,37 +32,8 @@ import { LoadingOverlayComponent } from '@shared/components/spinner/loading-over
     LoadingOverlayComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="pf-page">
-      <app-page-header [title]="title" [description]="intro || null" [trail]="breadcrumbs ?? []">
-        @if (showFooter) {
-          <app-form-actions pageActions>
-            <button type="button" formActionSecondary (click)="back.emit()">{{ 'PLUGINS.COMMON.BACK' | translate }}</button>
-            <button type="button" formActionPrimary [disabled]="saving || !canSave" (click)="save.emit()">{{ 'PLUGINS.COMMON.SAVE' | translate }}</button>
-          </app-form-actions>
-        }
-        @if (logo) {
-          <img pageLead class="pf-header__logo" [src]="logo" [alt]="title"/>
-        }
-      </app-page-header>
-
-      <ng-content/>
-
-    </div>
-
-    <app-loading-overlay [show]="loading"/>
-  `,
-  styles: [`
-    .pf-page { position: relative; }
-    .pf-header { margin-bottom: 20px; }
-    .pf-header__row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
-    .pf-header__logo {
-      width: 48px; height: 48px; border-radius: 10px; object-fit: contain;
-      background: var(--ui-surface-1); border: 1px solid var(--ui-surface-2); flex-shrink: 0;
-    }
-    .pf-title { margin: 0 0 2px; font-size: 22px; font-weight: 700; color: var(--ui-text); }
-    .pf-intro { margin: 0; font-size: 14px; color: var(--ui-muted); max-width: 60ch; }
-  `],
+  templateUrl: './plugin-form-shell.component.html',
+  styleUrl: './plugin-form-shell.component.scss',
 })
 export class PluginFormShellComponent {
   @Input() title = '';

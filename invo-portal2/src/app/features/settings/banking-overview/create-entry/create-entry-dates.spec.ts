@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { ReconciliationTransaction } from '../services/banking-overview.types';
-import { addDays, expenseMinDate, findTransferLookalike, isInVatLock, lineFromModalRow, lineFromPageRow } from './create-entry-rules';
+import { addDays, expenseMinDate, findTransferLookalike, isInVatLock, lineFromModalRow, lineFromPageRow } from './utils/create-entry-rules';
 
 const tx = (over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({
   id: 'x', reference: 'Expense', referenceId: null, referenceNumber: '', transactionDetails: '', date: '2026-11-10',

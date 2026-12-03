@@ -1,4 +1,4 @@
-import { resolveTokens, readArray, type DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { resolveTokens, readArray, type DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { DesignerElement, DocumentTemplate, MASTER_PAGE_ID, paperHeightCm, paperWidthCm } from './document-template.types';
 
 /**

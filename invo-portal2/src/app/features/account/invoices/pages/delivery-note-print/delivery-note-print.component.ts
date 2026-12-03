@@ -1,10 +1,10 @@
 import '../../../account-i18n';
-import { ElementRef, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ElementRef, Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { LanguageService } from '@core/i18n/language.service';
 import { LocalizedNamePipe } from '@core/pipes/localized-name.pipe';
 
@@ -28,6 +28,7 @@ interface DeliveryRow { name: string; note: string; options: { name: string }[];
   standalone: true,
   imports: [CommonModule, TranslateModule, LocalizedNamePipe],
   templateUrl: './delivery-note-print.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './delivery-note-print.component.scss',
 })
 export class DeliveryNotePrintComponent implements OnInit {

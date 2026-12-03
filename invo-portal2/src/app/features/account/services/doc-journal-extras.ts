@@ -1,5 +1,5 @@
-import { DocExtraJournal } from '../components/doc-additional-details/doc-additional-details.types';
-import { DocJournalRow } from '../components/doc-journal-tab/doc-journal-tab.component';
+import { DocExtraJournal } from '../../../shared/components/doc-additional-details/models/doc-additional-details.types';
+import { DocJournalRow } from '../../../shared/components/doc-journal-tab/doc-journal-tab.component';
 import { formatJournalDate } from './journal-date';
 
 type Translate = (key: string, params?: Record<string, any>) => string;

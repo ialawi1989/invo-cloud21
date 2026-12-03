@@ -6,9 +6,9 @@ import { withTranslations } from '@core/i18n/with-translations';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
-import type { CreateEntryPrefill } from '../../create-entry/create-entry.types';
-import { OfferGroup, RuleOffers } from '../rule-offers';
-import { prefillOf } from '../rule-prefill';
+import type { CreateEntryPrefill } from '../../create-entry/models/create-entry.types';
+import { OfferGroup, RuleOffers } from '../utils/rule-offers';
+import { prefillOf } from '../utils/rule-prefill';
 
 /** What the menu needs of the Create entry flow. */
 export interface RuleMenuFlow {
@@ -29,25 +29,8 @@ export interface RuleMenuFlow {
   imports: [CommonModule, TranslateModule, MynumberPipe, DropdownMenuBtnComponent],
   providers: [MynumberPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <span class="rbm">
-      @if (groups().length) {
-        <app-dropdown-menu-btn [items]="items()" [disabled]="flow().busy()" [appendToBody]="true" triggerClass="btn btn-default">
-          {{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.MENU' | translate }}
-        </app-dropdown-menu-btn>
-      }
-      @if (paused().length) {
-        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.PAUSED' | translate: { count: (paused().length | mynumber:0) } }}</span>
-      }
-      @if (offers().state().incomplete) {
-        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CHECKING' | translate: { done: (offers().state().processed | mynumber:0), total: (offers().state().total | mynumber:0) } }}</span>
-      }
-    </span>
-  `,
-  styles: [`
-    .rbm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: 8px; }
-    .rbm-note { font-size: 12px; color: var(--ui-red-text); }
-  `],
+  templateUrl: './rule-bulk-menu.component.html',
+  styleUrl: './rule-bulk-menu.component.scss',
 })
 export class RuleBulkMenuComponent {
   readonly offers = input.required<RuleOffers>();

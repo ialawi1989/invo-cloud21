@@ -8,13 +8,13 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,
@@ -35,7 +35,7 @@ import {
   noOverlaps,
   shiftsHours,
   validTimeOrder,
-} from '../../employee-schedule.types';
+} from '../../models/employee-schedule.types';
 
 /** Sensible default for a freshly-added shift (09:00 → 17:00). */
 const DEFAULT_SHIFT: ScheduleShift = { from: '09:00', to: '17:00' };

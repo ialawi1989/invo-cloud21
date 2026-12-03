@@ -1,0 +1,3 @@
+@if (canPay()) {
+  <button type="button" class="pec-btn" [disabled]="busy()" (click)="pay.emit()">{{ 'BANKING_OVERVIEW.PAYMENT_ENTRY.CELL_PAY' | translate }}</button>
+}

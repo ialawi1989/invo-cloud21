@@ -1,0 +1,18 @@
+@if (visible()) {
+  <div class="dw" role="status">
+    @if (overlapView(); as o) {
+      <p class="dw-warn">
+        {{ 'BANKING_OVERVIEW.DUPLICATE.OVERLAP' | translate: { count: o.total } }}
+        @for (p of o.shown; track p.id; let last = $last) {
+          <span class="dw-period">{{ 'BANKING_OVERVIEW.DUPLICATE.PERIOD' | translate: { from: day(p.from), to: day(p.to), status: ('BANKING_OVERVIEW.DUPLICATE.STATUS.' + statusKey(p.status)) | translate } }}</span>@if (!last) {, }
+        }
+        @if (o.more) { {{ 'BANKING_OVERVIEW.DUPLICATE.AND_MORE' | translate: { count: o.more } }} }
+      </p>
+    }
+    @if (same(); as s) {
+      <p class="dw-warn">{{ 'BANKING_OVERVIEW.DUPLICATE.SAME_FILE' | translate: { date: day(s.savedAt), name: s.name } }}</p>
+    }
+    @if (watch()?.listFailed()) { <p class="dw-note">{{ 'BANKING_OVERVIEW.DUPLICATE.LIST_FAILED' | translate }}</p> }
+    <p class="dw-note">{{ 'BANKING_OVERVIEW.DUPLICATE.BROWSER_NOTE' | translate }}</p>
+  </div>
+}

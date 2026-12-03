@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { OnDemandCount } from '@shared/components/list-page/utils/on-demand-count';
 import { DeferredCount } from '@shared/components/list-page/utils/deferred-count';
 import { buildCountBody, buildRootListBody, RootListInput } from './product-list-requests';

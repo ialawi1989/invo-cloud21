@@ -1,0 +1,293 @@
+<div class="re-gal-panel">
+  <header class="re-gal-panel__head" (mousedown)="headerPointerDown.emit($event)">
+    <h4>Gallery</h4>
+    <button type="button" class="re-gal-panel__close" (click)="close.emit()" (mousedown)="$event.stopPropagation()" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+
+  <nav class="re-gal-tabs">
+    <button type="button" class="re-gal-tab" [class.is-on]="tab() === 'media'" (click)="tab.set('media')">Media</button>
+    <button type="button" class="re-gal-tab" [class.is-on]="tab() === 'layout'" (click)="tab.set('layout')">Layout</button>
+    <button type="button" class="re-gal-tab" [class.is-on]="tab() === 'settings'" (click)="tab.set('settings')">Settings</button>
+  </nav>
+
+  <div class="re-gal-body">
+    @switch (tab()) {
+      @case ('media') {
+        <div class="re-gal-mediaHead">
+          <button type="button" class="re-gal-link" (click)="addImages.emit()">Add media</button>
+          <button type="button" class="re-gal-link" (click)="selectAll.emit()">Select All ({{ images.length }})</button>
+        </div>
+        <div class="re-gal-thumbs">
+          <button type="button" class="re-gal-add" (click)="addImages.emit()" aria-label="Add images">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          @for (img of images; track img.id; let i = $index) {
+            <div class="re-gal-thumb"
+                 [class.is-drag-over]="dragOverIndex() === i"
+                 draggable="true"
+                 (dragstart)="onDragStart(i)"
+                 (dragover)="onDragOver($event, i)"
+                 (drop)="onDrop(i)"
+                 (dragend)="onDragEnd()">
+              <img [src]="img.url" [alt]="img.alt"/>
+              <button type="button" class="re-gal-thumb__rm" (click)="removeImage.emit(img.id)" aria-label="Remove">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('layout') {
+        <div class="re-gal-grid">
+          @for (l of layouts; track l.id) {
+            <button type="button" class="re-gal-opt" [class.is-on]="cfg().layout === l.id" (click)="setLayout(l.id)" [title]="l.label">
+              <span class="re-gal-optBox">
+                <svg viewBox="0 0 50 50" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" [attr.d]="l.icon"></path></svg>
+                @if (cfg().layout === l.id) {
+                  <span class="re-gal-opt__check"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                }
+              </span>
+              <span class="re-gal-optLabel">{{ l.label }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="re-gal-section">Properties</div>
+        <!-- Per-layout properties — each layout exposes a different
+             control set (matches the design). Reusable controls are defined
+             as ng-templates below and composed per layout here. -->
+        @switch (cfg().layout) {
+          @case ('grid') {
+            <ng-container [ngTemplateOutlet]="tplThumbResize"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplImageRatio"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplImagesPerRow"></ng-container>
+          }
+          @case ('masonry') {
+            <ng-container [ngTemplateOutlet]="tplOrientation"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplRowHeight"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+          }
+          @case ('collage') {
+            <ng-container [ngTemplateOutlet]="tplScrollDir"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplOrientation"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplColumnWidth"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+          }
+          @case ('thumbnails') {
+            <ng-container [ngTemplateOutlet]="tplThumbPlacement"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+          }
+          @case ('slider') {
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplThumbResize"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplImageRatio"></ng-container>
+          }
+          @case ('slideshow') {
+            <ng-container [ngTemplateOutlet]="tplThumbResize"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplImageRatio"></ng-container>
+          }
+          @case ('columns') {
+            <ng-container [ngTemplateOutlet]="tplColumnWidth"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplRowHeight"></ng-container>
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+          }
+          @default {
+            <!-- panorama -->
+            <ng-container [ngTemplateOutlet]="tplSpacing"></ng-container>
+          }
+        }
+      }
+
+      @case ('settings') {
+        <div class="re-gal-toggleRow">
+          <span class="re-gal-labelGroup">Click to expand
+            <span class="re-gal-info" [appReTooltip]="'Open the image full-size when a reader clicks it.'">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+          </span>
+          <span class="re-gal-toggle" [class.is-on]="cfg().clickExpand" (mousedown)="$event.preventDefault(); setClickExpand(!cfg().clickExpand)"></span>
+        </div>
+        <div class="re-gal-toggleRow">
+          <span class="re-gal-labelGroup">Allow download
+            <span class="re-gal-info" [appReTooltip]="'Let readers download the original image.'">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+          </span>
+          <span class="re-gal-toggle" [class.is-on]="cfg().allowDownload" (mousedown)="$event.preventDefault(); setAllowDownload(!cfg().allowDownload)"></span>
+        </div>
+
+        @if (cfg().layout === 'thumbnails' || cfg().layout === 'slideshow') {
+          <div class="re-gal-autoHead">Autoplay</div>
+          <div class="re-gal-toggleRow">
+            <span class="re-gal-labelGroup">Autoplay
+              <span class="re-gal-info" [appReTooltip]="'Automatically advance the main image.'">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </span>
+            </span>
+            <span class="re-gal-toggle" [class.is-on]="cfg().autoplay" (mousedown)="$event.preventDefault(); setAutoplay(!cfg().autoplay)"></span>
+          </div>
+          @if (cfg().autoplay) {
+            <div class="re-gal-labelGroup">Slide duration (ms)</div>
+            <div class="re-gal-row">
+              <input type="number" min="1000" max="30000" step="500" class="re-gal-num" [ngModel]="cfg().slideDuration" (ngModelChange)="setDuration($event)"/>
+            </div>
+            <div class="re-gal-toggleRow">
+              <span class="re-gal-labelGroup">Pause on hover</span>
+              <span class="re-gal-toggle" [class.is-on]="cfg().stopOnMouse" (mousedown)="$event.preventDefault(); setAuto('stopOnMouse', !cfg().stopOnMouse)"></span>
+            </div>
+            <div class="re-gal-toggleRow">
+              <span class="re-gal-labelGroup">Resume after hover</span>
+              <span class="re-gal-toggle" [class.is-on]="cfg().resumeOnMouse" (mousedown)="$event.preventDefault(); setAuto('resumeOnMouse', !cfg().resumeOnMouse)"></span>
+            </div>
+            <div class="re-gal-toggleRow">
+              <span class="re-gal-labelGroup">Pause on interaction</span>
+              <span class="re-gal-toggle" [class.is-on]="cfg().stopOnClick" (mousedown)="$event.preventDefault(); setAuto('stopOnClick', !cfg().stopOnClick)"></span>
+            </div>
+            <div class="re-gal-toggleRow">
+              <span class="re-gal-labelGroup">Resume after interaction</span>
+              <span class="re-gal-toggle" [class.is-on]="cfg().resumeOnClick" (mousedown)="$event.preventDefault(); setAuto('resumeOnClick', !cfg().resumeOnClick)"></span>
+            </div>
+          }
+        }
+      }
+    }
+  </div>
+</div>
+
+<!-- ── Reusable property controls (composed per layout above) ── -->
+<ng-template #tplThumbResize>
+  <div class="re-gal-labelGroup">Thumbnail resize
+    <span class="re-gal-info" [appReTooltip]="'Crop fills each tile; Fit shows the whole image.'">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+  </div>
+  <div class="re-gal-seg">
+    <button type="button" class="re-gal-segBtn" [class.is-on]="cfg().crop" (click)="setCrop(true)">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+      Crop
+    </button>
+    <button type="button" class="re-gal-segBtn" [class.is-on]="!cfg().crop" (click)="setCrop(false)">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+      Fit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #tplImageRatio>
+  <div class="re-gal-labelGroup">Image ratio</div>
+  <div class="re-gal-ratios">
+    @for (r of ratios; track r.id) {
+      <button type="button" class="re-gal-ratio" [class.is-on]="cfg().ratio === r.id" (click)="setRatio(r.id)" [title]="r.id">
+        <span class="re-gal-ratioBox">
+          <span class="re-gal-ratio__box" [style.width.px]="r.w" [style.height.px]="r.h"></span>
+          @if (cfg().ratio === r.id) {
+            <span class="re-gal-ratio__check"><svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          }
+        </span>
+        <span class="re-gal-ratioLabel">{{ r.id }}</span>
+      </button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #tplImagesPerRow>
+  <div class="re-gal-labelGroup">Images per row</div>
+  <div class="re-gal-row">
+    <input type="range" min="1" max="6" class="re-gal-slider"
+           [style.--fill]="fill(cfg().cols, 1, 6)"
+           [ngModel]="cfg().cols" (ngModelChange)="setCols($event)"/>
+    <input type="number" min="1" max="6" class="re-gal-num" [ngModel]="cfg().cols" (ngModelChange)="setCols($event)"/>
+  </div>
+</ng-template>
+
+<ng-template #tplSpacing>
+  <div class="re-gal-labelGroup">Spacing (px)
+    <span class="re-gal-info" [appReTooltip]="'Gap between images.'">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+  </div>
+  <div class="re-gal-row">
+    <input type="range" min="0" max="40" class="re-gal-slider"
+           [style.--fill]="fill(cfg().spacing, 0, 40)"
+           [ngModel]="cfg().spacing" (ngModelChange)="setSpacing($event)"/>
+    <input type="number" min="0" max="40" class="re-gal-num" [ngModel]="cfg().spacing" (ngModelChange)="setSpacing($event)"/>
+  </div>
+</ng-template>
+
+<ng-template #tplRowHeight>
+  <div class="re-gal-labelGroup">{{ cfg().orientation === 'vertical' ? 'Column height' : 'Row height' }}</div>
+  <div class="re-gal-row">
+    <input type="range" min="100" max="600" class="re-gal-slider"
+           [style.--fill]="fill(cfg().rowHeight, 100, 600)"
+           [ngModel]="cfg().rowHeight" (ngModelChange)="setRowHeight($event)"/>
+    <input type="number" min="100" max="600" class="re-gal-num" [ngModel]="cfg().rowHeight" (ngModelChange)="setRowHeight($event)"/>
+  </div>
+</ng-template>
+
+<ng-template #tplColumnWidth>
+  <div class="re-gal-labelGroup">{{ cfg().orientation === 'vertical' ? 'Column width' : 'Row height' }}</div>
+  <div class="re-gal-row">
+    <input type="range" min="100" max="600" class="re-gal-slider"
+           [style.--fill]="fill(cfg().columnWidth, 100, 600)"
+           [ngModel]="cfg().columnWidth" (ngModelChange)="setColumnWidth($event)"/>
+    <input type="number" min="100" max="600" class="re-gal-num" [ngModel]="cfg().columnWidth" (ngModelChange)="setColumnWidth($event)"/>
+  </div>
+</ng-template>
+
+<ng-template #tplOrientation>
+  <div class="re-gal-labelGroup">Image orientation
+    <span class="re-gal-info" [appReTooltip]="'How each image is oriented within the layout.'">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+  </div>
+  <div class="re-gal-seg">
+    <button type="button" class="re-gal-segBtn" [class.is-on]="cfg().orientation === 'vertical'" (click)="setOrientation('vertical')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="4" width="8" height="16" rx="1"/></svg>
+      Vertical
+    </button>
+    <button type="button" class="re-gal-segBtn" [class.is-on]="cfg().orientation === 'horizontal'" (click)="setOrientation('horizontal')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="1"/></svg>
+      Horizontal
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #tplScrollDir>
+  <div class="re-gal-labelGroup">Scroll direction
+    <span class="re-gal-info" [appReTooltip]="'Which way the gallery scrolls.'">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+  </div>
+  <div class="re-gal-seg">
+    <button type="button" class="re-gal-segBtn" [class.is-on]="cfg().scrollDir === 'vertical'" (click)="setScrollDir('vertical')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="4" width="8" height="16" rx="1"/></svg>
+      Vertical
+    </button>
+    <button type="button" class="re-gal-segBtn" [class.is-on]="cfg().scrollDir === 'horizontal'" (click)="setScrollDir('horizontal')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="1"/></svg>
+      Horizontal
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #tplThumbPlacement>
+  <div class="re-gal-labelGroup">Thumbnail placement</div>
+  <div class="re-gal-placements">
+    @for (p of thumbPlacements; track p) {
+      <button type="button" class="re-gal-ratio" [class.is-on]="cfg().thumbPlacement === p" (click)="setThumbPlacement(p)" [title]="p">
+        <span class="re-gal-ratioBox">
+          <svg viewBox="0 0 50 50" width="62%" height="62%" fill="currentColor" aria-hidden="true"
+               [style.transform]="placementRotation(p)">
+            <path [attr.d]="THUMB_PLACEMENT_ICON"/>
+          </svg>
+          @if (cfg().thumbPlacement === p) {
+            <span class="re-gal-ratio__check"><svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          }
+        </span>
+      </button>
+    }
+  </div>
+</ng-template>

@@ -13,11 +13,11 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { BreadcrumbsComponent } from '@shared/components/breadcrumbs/breadcrumbs.component';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import { BranchSettingsService } from '../../../settings/services/branch-settings.service';
 
 import { BillsService } from '../../../account/bills/services/bills.service';
@@ -28,7 +28,7 @@ import {
   PickProductModalData,
   PickProductResult,
   PickedProduct,
-} from '../product-form/components/pick-product-modal/pick-product-modal.component';
+} from '../../../../shared/components/pick-product-modal/pick-product-modal.component';
 
 import { LabelBuilderService } from '../../../settings/label-builder/services/label-builder.service';
 import {

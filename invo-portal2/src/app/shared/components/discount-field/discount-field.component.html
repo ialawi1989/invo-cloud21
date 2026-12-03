@@ -1,0 +1,9 @@
+<div class="df" [class.df--disabled]="disabled()">
+  <input class="df__input" type="number" inputmode="decimal" min="0" [disabled]="disabled()"
+    [value]="amount()" [attr.id]="elmId() || null"
+    (input)="onAmount($any($event.target).value)" />
+  <button type="button" class="df__toggle" [disabled]="disabled()" (click)="togglePercentage()"
+    [attr.aria-label]="percentage() ? 'percentage' : 'fixed amount'">
+    {{ percentage() ? '%' : symbol() }}
+  </button>
+</div>

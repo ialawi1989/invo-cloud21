@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
 
-import { AuthService } from '@core/auth/auth.service';
-import { FeatureService } from '@core/auth/feature.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { FeatureService } from '@core/auth/services/feature.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 import {
   HR_ASSETS,

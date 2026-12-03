@@ -9,19 +9,19 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 
-import { parseCsv } from './csv-parser';
-import { importErrorsToCsv } from './import-result';
-import { readXlsx } from './xlsx-reader';
-import { buildXlsxBlob } from './xlsx-writer';
+import { parseCsv } from './utils/csv-parser';
+import { importErrorsToCsv } from './utils/import-result';
+import { readXlsx } from './utils/xlsx-reader';
+import { buildXlsxBlob } from './utils/xlsx-writer';
 import {
   AnnotatedRow,
   ImportRow,
@@ -30,7 +30,7 @@ import {
   ImportSubmitResult,
   ImportSummaryCounts,
   ImportWizardConfig,
-} from './import-wizard.types';
+} from './models/import-wizard.types';
 import {
   SegmentedToggleComponent,
   SegmentedToggleOption,

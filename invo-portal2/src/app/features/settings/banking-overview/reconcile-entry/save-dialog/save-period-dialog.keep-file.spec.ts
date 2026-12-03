@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { SaveOutcome, SavePeriodService } from '../save-period.service';
+import { SaveOutcome, SavePeriodService } from '../services/save-period.service';
 import { SavePeriodDialogComponent, SavePeriodDialogData } from './save-period-dialog.component';
 
 const tx = (id: string): ReconciliationTransaction => ({

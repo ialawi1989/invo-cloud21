@@ -1,9 +1,9 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import type { ModalRef } from '@shared/modal/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import type { ModalRef } from '@shared/modal/services/modal.service';
 import { FlatField, ReportColumn } from '../../shared/models/custom-report.model';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,6 +19,7 @@ export interface ColumnPickerData {
   standalone: true,
   imports: [TooltipDirective, TranslateModule, FormsModule, NgSelectModule],
   templateUrl: './column-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./column-picker.component.scss'],
 })
 export class ColumnPickerComponent implements OnInit {

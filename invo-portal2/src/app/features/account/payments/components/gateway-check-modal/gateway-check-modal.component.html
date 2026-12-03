@@ -1,0 +1,27 @@
+
+    <app-modal-header [title]="'PAYMENTS.GATEWAY.TITLE' | translate"/>
+    <div class="gc">
+      @if (loading()) {
+        <p class="gc__muted">{{ 'PAYMENTS.GATEWAY.CHECKING' | translate }}</p>
+      } @else if (error()) {
+        <div class="gc__error">{{ error() }}</div>
+      } @else if (result(); as r) {
+        <dl class="gc__facts">
+          <div><dt>{{ 'PAYMENTS.GATEWAY.STATUS' | translate }}</dt><dd>{{ r.gatewayStatus }}</dd></div>
+          @if (r.message) { <div><dt>{{ 'PAYMENTS.GATEWAY.MESSAGE' | translate }}</dt><dd>{{ r.message }}</dd></div> }
+          <div><dt>{{ 'PAYMENTS.LIST.PAYMENT_METHOD' | translate }}</dt><dd>{{ r.paymentName }}</dd></div>
+        </dl>
+        <h4 class="gc__h">{{ 'PAYMENTS.GATEWAY.GATEWAY_DATA' | translate }}</h4>
+        <pre class="gc__pre">{{ r.gatewayData | json }}</pre>
+        <h4 class="gc__h">{{ 'PAYMENTS.GATEWAY.SAVED_DATA' | translate }}</h4>
+        <pre class="gc__pre">{{ r.savedOnlineData | json }}</pre>
+      }
+      <div class="gc__end">
+        <button type="button" class="gc__btn gc__btn--primary" [disabled]="!result()?.invoiceId"
+          [title]="result()?.invoiceId ? '' : ('PAYMENTS.GATEWAY.NO_INVOICE' | translate)" (click)="openInvoice()">
+          {{ 'PAYMENTS.GATEWAY.VIEW_INVOICE' | translate }}
+        </button>
+        <button type="button" class="gc__btn" (click)="ref.dismiss()">{{ 'COMMON.CLOSE' | translate }}</button>
+      </div>
+    </div>
+  

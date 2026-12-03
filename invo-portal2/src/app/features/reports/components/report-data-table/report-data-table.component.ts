@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -18,6 +18,7 @@ import { ReportEmptyComponent } from '../report-empty/report-empty.component';
   standalone: true,
   imports: [ReportEmptyComponent, CommonModule, TranslateModule, MycurrencyPipe, MynumberPipe, RouterLink],
   templateUrl: './report-data-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-data-table.component.scss',
 })
 export class ReportDataTableComponent {

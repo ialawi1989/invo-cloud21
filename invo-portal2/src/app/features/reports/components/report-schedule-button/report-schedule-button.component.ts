@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ScheduledReport, scheduleCapsFor, scheduleTypeFor } from '../../models/report-schedule';
 import { ReportScheduleService } from '../../services/report-schedule.service';
 import {
@@ -19,6 +19,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, DatePipe],
   templateUrl: './report-schedule-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-schedule-button.component.scss',
 })
 export class ReportScheduleButtonComponent {

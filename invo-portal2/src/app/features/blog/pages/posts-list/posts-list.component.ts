@@ -14,9 +14,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   TableColumn,
   FilterConfig,
@@ -36,15 +36,15 @@ import {
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ImportWizardComponent } from '@shared/components/import-wizard/import-wizard.component';
-import type { ImportWizardConfig, ImportSummaryCounts } from '@shared/components/import-wizard/import-wizard.types';
-import { buildBlogImportConfig } from './blog-import.config';
+import type { ImportWizardConfig, ImportSummaryCounts } from '@shared/components/import-wizard/models/import-wizard.types';
+import { buildBlogImportConfig } from './utils/blog-import.config';
 
 import { BLOG_API } from '../../services/blog-api';
 import { BlogPost, BlogTaxonomy, BlogWriter, PostStatus } from '../../services/blog.types';
-import { StatusBadgeComponent } from '../../components/status-badge.component';
+import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 
 // 'pending' and 'trash' are Wix-style status tabs the backend doesn't
 // support yet — they filter + round-trip but return no rows until those

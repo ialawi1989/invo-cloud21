@@ -25,27 +25,8 @@ interface Pt { x: number; y: number }
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslateModule],
-  template: `
-    <div class="sp" [style.height.px]="height()">
-      <canvas #canvas class="sp__canvas"
-        [attr.aria-label]="ariaLabel() || null"
-        (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up($event)"
-        (pointerleave)="up($event)" (pointercancel)="up($event)"></canvas>
-      <div class="sp__tools">
-        <button type="button" class="sp__btn" [disabled]="isEmpty()" (click)="undo()">{{ 'COMMON.UNDO' | translate }}</button>
-        <button type="button" class="sp__btn" [disabled]="isEmpty()" (click)="clear()">{{ 'COMMON.CLEAR' | translate }}</button>
-      </div>
-    </div>
-  `,
-  styles: [`
-    :host { display: block; width: 100%; }
-    .sp { position: relative; width: 100%; }
-    .sp__canvas { width: 100%; height: 100%; background: var(--ui-surface); border: 1px dashed var(--ui-line-strong); border-radius: 12px; touch-action: none; cursor: crosshair; display: block; }
-    .sp__tools { position: absolute; top: 8px; inset-inline-end: 8px; display: flex; gap: 6px; }
-    .sp__btn { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-text-4); font-size: 12px; cursor: pointer; }
-    .sp__btn:hover:not(:disabled) { background: var(--ui-surface-1); }
-    .sp__btn:disabled { opacity: .5; cursor: default; }
-  `],
+  templateUrl: './signature-pad.component.html',
+  styleUrl: './signature-pad.component.scss',
 })
 export class SignaturePadComponent {
   /** Canvas height in CSS px. */

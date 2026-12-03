@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { FeatureService } from '../auth/feature.service';
+import { FeatureService } from '../auth/services/feature.service';
 
 export const featureGuard: CanActivateFn = (route) => {
   const featureService = inject(FeatureService);

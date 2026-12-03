@@ -1,0 +1,35 @@
+<div class="lang-wrap">
+  <button class="lang-trigger" (click)="toggleOpen($event)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </svg>
+    <span>{{ currentLabel() }}</span>
+    <svg class="chevron" [class.open]="isOpen" width="12" height="12"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+
+  @if (isOpen) {
+    <div class="lang-dropdown">
+      @for (lang of langService.available; track lang.code) {
+        <button class="lang-option"
+                [class.active]="langService.current() === lang.code"
+                (click)="select(lang.code)">
+          @if (langService.current() === lang.code) {
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" class="check">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          } @else {
+            <span class="check-placeholder"></span>
+          }
+          <span class="lang-native">{{ lang.nativeLabel }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>

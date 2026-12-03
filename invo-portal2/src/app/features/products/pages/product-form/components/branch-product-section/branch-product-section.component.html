@@ -190,8 +190,8 @@
                   </span>
                   @if (fieldsOptions()?.branchProduct?.onHand?.isVisible) {
                     <span class="pf-bp-pill"
-                          [class]="'pf-bp-pill pf-bp-pill--stock-' + getStockBadgeClass(ctl('onHand')?.value, ctl('reorderPoint')?.value)">
-                      {{ 'PRODUCTS.FORM.IN_STOCK' | translate: { count: (ctl('onHand')?.value | mynumber:0) } }}
+                          [class]="'pf-bp-pill pf-bp-pill--stock-' + getStockBadgeClass($safeNavigationMigration(ctl('onHand')?.value), $safeNavigationMigration(ctl('reorderPoint')?.value))">
+                      {{ 'PRODUCTS.FORM.IN_STOCK' | translate: { count: ($safeNavigationMigration(ctl('onHand')?.value) | mynumber:0) } }}
                     </span>
                   }
                   @if (isOverride(activeTab())) {
@@ -280,13 +280,13 @@
                   <div class="pf-bp-stats">
                     @if (fieldsOptions()?.branchProduct?.onHand?.isVisible) {
                       <div class="pf-bp-stat">
-                        <strong>{{ ctl('onHand')?.value | mynumber:0 }}</strong>
+                        <strong>{{ $safeNavigationMigration(ctl('onHand')?.value) | mynumber:0 }}</strong>
                         <span>{{ 'PRODUCTS.FORM.ON_HAND' | translate }}</span>
                       </div>
                     }
                     @if (fieldsOptions()?.branchProduct?.unitCost?.isVisible && canManageUnitCost) {
                       <div class="pf-bp-stat">
-                        <strong>{{ ctl('unitCost')?.value | mynumber }}</strong>
+                        <strong>{{ $safeNavigationMigration(ctl('unitCost')?.value) | mynumber }}</strong>
                         <span>{{ 'PRODUCTS.PRICING.UNIT_COST' | translate }}</span>
                       </div>
                     }
@@ -407,7 +407,7 @@
                     <small class="pf-bp-formula">
                       {{ 'PRODUCTS.FORM.PROFIT_EQUATION' | translate: {
                            sellingPrice: (sellingPriceForActive() | mynumber),
-                           unitCost:     (ctl('unitCost')?.value | mynumber),
+                           unitCost:     ($safeNavigationMigration(ctl('unitCost')?.value) | mynumber),
                            taxAmount:    (productInfo().taxAmount | mynumber)
                          } }}
                     </small>

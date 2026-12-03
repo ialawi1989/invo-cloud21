@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 export interface DiscountValue {
   amount: number;
@@ -14,26 +14,8 @@ export interface DiscountValue {
   selector: 'app-discount-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="df" [class.df--disabled]="disabled()">
-      <input class="df__input" type="number" inputmode="decimal" min="0" [disabled]="disabled()"
-        [value]="amount()" [attr.id]="elmId() || null"
-        (input)="onAmount($any($event.target).value)" />
-      <button type="button" class="df__toggle" [disabled]="disabled()" (click)="togglePercentage()"
-        [attr.aria-label]="percentage() ? 'percentage' : 'fixed amount'">
-        {{ percentage() ? '%' : symbol() }}
-      </button>
-    </div>
-  `,
-  styles: [`
-    :host { display: block; }
-    .df { display: flex; align-items: stretch; border: 1px solid var(--ui-line-strong); border-radius: 8px; background: var(--ui-surface); overflow: hidden; }
-    .df:focus-within { border-color: #2691a4; box-shadow: 0 0 0 3px rgba(38, 145, 164, .15); }
-    .df--disabled { background: var(--ui-surface-1); opacity: .7; }
-    .df__input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 8px 10px; font: inherit; background: transparent; }
-    .df__toggle { border: 0 !important; border-inline-start: 1px solid var(--ui-line) !important; border-radius: 0 !important; background: var(--ui-surface-1) !important; box-shadow: none !important; outline: none; padding: 0 12px; font-weight: 600; color: var(--ui-text-4); cursor: pointer; min-width: 52px; white-space: nowrap; }
-    .df__toggle:hover:not(:disabled) { background: var(--ui-surface-2); }
-  `],
+  templateUrl: './discount-field.component.html',
+  styleUrl: './discount-field.component.scss',
 })
 export class DiscountFieldComponent {
   amount = input<number>(0);

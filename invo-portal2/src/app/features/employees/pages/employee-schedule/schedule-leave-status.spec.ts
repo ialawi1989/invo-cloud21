@@ -3,15 +3,15 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 import { EmployeeService } from '../../services/employee.service';
 import { BranchSettingsService } from '../../../settings/services/branch-settings.service';
 import { EmployeeScheduleComponent } from './employee-schedule.component';
-import type { ScheduleEmployee } from './employee-schedule.types';
+import type { ScheduleEmployee } from './models/employee-schedule.types';
 
 /**
  * What the board says about a leave that has not been decided.

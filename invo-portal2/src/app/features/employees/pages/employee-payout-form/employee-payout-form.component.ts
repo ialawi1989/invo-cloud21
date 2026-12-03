@@ -1,6 +1,6 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { ChangeDetectorRef, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,18 +9,18 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SalesLookupsService } from '../../../account/services/sales-lookups.service';
 
 import { EmployeePayoutPayload, PayoutLine, SavedPayoutLine, buildPayoutLines, payoutTotal, toPayoutLinesPayload } from '../../models/employee-earnings.types';
 import { EmployeePayoutService } from '../../services/employee-payout.service';
 import { EmployeeService } from '../../services/employee.service';
 
-import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton.component';
+import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 interface Option { id: string; name: string }
 interface MethodOption extends Option {
@@ -49,6 +49,7 @@ const today = () => {
     SearchDropdownComponent, DateFieldComponent, LoadingOverlayComponent,
   ],
   templateUrl: './employee-payout-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../earnings-pages.scss',
 })
 export class EmployeePayoutFormComponent implements OnInit, CanLeaveComponent {

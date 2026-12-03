@@ -1,22 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { AuthService } from '@core/auth/auth.service';
-import { CompanyService } from '@core/auth/company.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { CompanyService } from '@core/auth/services/company.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { FileReconcileModalComponent } from '../components/file-reconcile-modal/file-reconcile-modal.component';
-import { CreateEntryService } from '../create-entry/create-entry.service';
-import { parseGenericCsv } from '../pages/file-reconciliation/file-reconciliation-csv';
+import { CreateEntryService } from '../create-entry/services/create-entry.service';
+import { parseGenericCsv } from '../pages/file-reconciliation/utils/file-reconciliation-csv';
 import { FileReconciliationComponent } from '../pages/file-reconciliation/file-reconciliation.component';
-import { ReconciliationFilesService } from '../reconciliation-files/reconciliation-files.service';
+import { ReconciliationFilesService } from '../reconciliation-files/services/reconciliation-files.service';
 import { BankingOverviewService } from '../services/banking-overview.service';
 import { ReconciliationTransaction } from '../services/banking-overview.types';
-import { rawRule } from './bank-rules.test-utils';
+import { rawRule } from './utils/bank-rules.test-utils';
 
 const book = (id: string, over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({
   id, reference: 'Invoice Payment', referenceId: null, referenceNumber: `X-${id}`, transactionDetails: '', date: '2026-11-05',
@@ -52,6 +53,7 @@ describe('saved rules on the file page: the rule cell and "Create all from rule"
   const make = async (identity = true, rules: Record<string, unknown>[] = [FEE_RULE, SALARY_RULE]) => {
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(withXhr()),
         provideTranslateService({ fallbackLang: 'en' }),
         ...(identity ? IDENTITY : []),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'bank-1' } } } },
@@ -249,6 +251,7 @@ describe('saved rules in the reconcile modal', () => {
   const make = async (accountId = 'bank-1', rules: Record<string, unknown>[] = [FEE_RULE, SALARY_RULE]) => {
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(withXhr()),
         provideTranslateService({ fallbackLang: 'en' }),
         ...IDENTITY,
         { provide: MODAL_DATA, useValue: { transactions: BOOKS, accountId, from: '2026-11-01', to: '2026-11-30', onEntryCreated: vi.fn() } },

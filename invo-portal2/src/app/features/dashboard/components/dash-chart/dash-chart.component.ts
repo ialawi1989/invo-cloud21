@@ -31,35 +31,8 @@ export interface DashSeries {
   standalone: true,
   imports: [CommonModule, NgApexchartsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (type() === 'pie' || type() === 'donut') {
-      <apx-chart
-        [series]="flatSeries()"
-        [chart]="meta()"
-        [labels]="categories()"
-        [colors]="PALETTE"
-        [legend]="pieLegend"
-        [dataLabels]="pieLabels"
-        [plotOptions]="piePlot()"
-        [stroke]="pieStroke"
-        [tooltip]="tooltip()"/>
-    } @else {
-      <apx-chart
-        [series]="series()"
-        [chart]="meta()"
-        [xaxis]="xaxis()"
-        [yaxis]="yaxis()"
-        [colors]="PALETTE"
-        [legend]="legend()"
-        [dataLabels]="noLabels"
-        [stroke]="stroke()"
-        [fill]="fill()"
-        [grid]="grid"
-        [plotOptions]="barPlot()"
-        [tooltip]="tooltip()"/>
-    }
-  `,
-  styles: [`:host { display: block; }`],
+  templateUrl: './dash-chart.component.html',
+  styleUrl: './dash-chart.component.scss',
 })
 export class DashChartComponent {
   readonly type = input<DashChartType>('bar');

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { LIMITS } from './bank-rules.types';
-import { conditionKey, duplicateWarnings, sanitiseRule } from './bank-rules.validate';
-import { NOW, mkRule, rawRule, testId } from './bank-rules.test-utils';
+import { LIMITS } from './models/bank-rules.types';
+import { conditionKey, duplicateWarnings, sanitiseRule } from './utils/bank-rules.validate';
+import { NOW, mkRule, rawRule, testId } from './utils/bank-rules.test-utils';
 
 const ctx = (mode: 'new' | 'import' | 'storage' = 'new') => ({ mode, now: NOW, newId: testId });
 const codes = (res: ReturnType<typeof sanitiseRule>) => res.issues.filter(i => i.severity === 'error').map(i => `${i.code}@${i.field}`);

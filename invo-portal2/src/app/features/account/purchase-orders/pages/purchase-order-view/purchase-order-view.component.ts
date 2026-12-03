@@ -1,16 +1,16 @@
 import { railKind } from '@shared/utils/status-tone';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ParamDef, QueryParamsService } from '@shared/services/query-params.service';
 import type { DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 
 import { PurchaseOrder, PurchaseOrderLine } from '../../../models/purchase-order.model';
 import { DocRailItem, DocViewConfig, DocViewService, DocumentViewBase } from '../../../services/document-view-base';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import type { DocRailFilterOption } from '../../../components/doc-rail-filter/doc-rail-filter.component';
 import { SuppliersService } from '../../../suppliers/services/suppliers.service';
 import { PurchaseOrdersService } from '../../services/purchase-orders.service';
@@ -38,7 +38,8 @@ const RAIL_STATUS_PARAM: ParamDef<string | null> = {
   templateUrl: './purchase-order-view.component.html',
   // See invoice-view.component.ts - `display: contents` keeps the fixed-height chain from
   // `.main-content.no-padding` down to `app-doc-view-shell` intact.
-  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './purchase-order-view.component.scss',
 })
 export class PurchaseOrderViewComponent extends DocumentViewBase {
   private orders = inject(PurchaseOrdersService);

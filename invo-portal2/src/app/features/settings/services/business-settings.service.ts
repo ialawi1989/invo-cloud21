@@ -1,9 +1,9 @@
-import { companySavePayload } from '@core/auth/employee-earnings';
+import { companySavePayload } from '@core/auth/utils/employee-earnings';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { ApiService } from '@core/http/api.service';
-import { CompanyService } from '@core/auth/company.service';
+import { ApiService } from '@core/http/services/api.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 /**
  * BusinessSettingsService

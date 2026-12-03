@@ -1,0 +1,103 @@
+<app-modal-header [title]="'PRODUCTS.FORM.BULK_EDIT_TITLE' | translate"/>
+
+<div class="be">
+  <!-- ── What to apply ── -->
+  <app-segmented-toggle
+    [options]="modeOptions()"
+    [value]="mode()"
+    size="sm"
+    (valueChange)="setMode($any($event))"/>
+
+  <!-- Two columns: who it lands on (left) and what lands (right). Both
+       halves scroll independently so a long branch list never pushes the
+       fields out of reach. Stacks below 720px. -->
+  <div class="be__cols">
+    <!-- ── Which branches ── -->
+    <section class="be__col be__col--pick">
+      <div class="be__col-head">
+        <span class="be__section">{{ 'PRODUCTS.FORM.BULK_EDIT_TARGETS' | translate }}</span>
+        <button type="button" class="be__link" (click)="toggleAll()">
+          {{ (allPicked() ? 'PRODUCTS.FORM.CLEAR_SELECTION' : 'PRODUCTS.FORM.BULK_EDIT_SELECT_ALL') | translate }}
+        </button>
+      </div>
+
+      <input type="search"
+             class="be__search"
+             [value]="search()"
+             [attr.aria-label]="'PRODUCTS.FORM.SEARCH_BRANCHES' | translate"
+             [placeholder]="'PRODUCTS.FORM.SEARCH_BRANCHES' | translate"
+             (input)="search.set($any($event.target).value)"/>
+
+      <div class="be__list">
+        @for (b of visibleBranches(); track b.index) {
+          <label class="be__branch" [class.be__branch--on]="isPicked(b.index)">
+            <input type="checkbox"
+                   class="be__check"
+                   [checked]="isPicked(b.index)"
+                   (change)="togglePick(b.index)"/>
+            <span class="be__branch-name">{{ b.name }}</span>
+            @if (b.index === data.sourceIndex) {
+              <span class="be__tag">{{ 'PRODUCTS.FORM.BULK_EDIT_SOURCE_TAG' | translate }}</span>
+            }
+          </label>
+        } @empty {
+          <p class="be__empty">{{ 'PRODUCTS.FORM.NO_BRANCHES_MATCH' | translate }}</p>
+        }
+      </div>
+    </section>
+
+    <!-- ── Fields ── -->
+    <section class="be__col be__col--fields">
+      @if (mode() === 'fields') {
+        <div class="be__col-head">
+          <span class="be__section">{{ 'PRODUCTS.FORM.BULK_EDIT_FIELDS_LABEL' | translate }}</span>
+        </div>
+        <p class="be__hint">{{ 'PRODUCTS.FORM.BULK_EDIT_HINT' | translate: { count: targetCount() } }}</p>
+
+        <div class="be__rows">
+          @for (f of data.fields; track f.key) {
+            <label class="be__row" [class.be__row--on]="isOn(f.key)">
+              <input type="checkbox"
+                     class="be__check"
+                     [checked]="isOn(f.key)"
+                     (change)="toggleField(f.key)"/>
+              <span class="be__label">{{ f.label | translate }}</span>
+
+              <span class="be__control">
+                @if (f.type === 'toggle') {
+                  <app-toggle
+                    [checked]="$any(valueOf(f.key))"
+                    [disabled]="!isOn(f.key)"
+                    (checkedChange)="setValue(f.key, $event)"/>
+                } @else {
+                  <input type="number"
+                         class="be__num"
+                         min="0"
+                         [disabled]="!isOn(f.key)"
+                         [value]="valueOf(f.key)"
+                         (input)="setValue(f.key, $any($event.target).value)"/>
+                }
+              </span>
+            </label>
+          }
+        </div>
+      } @else {
+        <div class="be__col-head">
+          <span class="be__section">{{ 'PRODUCTS.FORM.BULK_EDIT_WHAT_COPIES' | translate }}</span>
+        </div>
+        <p class="be__note">
+          {{ 'PRODUCTS.FORM.BULK_COPY_HINT' | translate: { name: data.sourceName } }}
+        </p>
+      }
+    </section>
+  </div>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn btn-ghost" (click)="ref.close()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="btn btn-primary" [disabled]="!canApply()" (click)="apply()">
+    {{ applyLabelKey() | translate: { count: targetCount() } }}
+  </button>
+</app-modal-footer>

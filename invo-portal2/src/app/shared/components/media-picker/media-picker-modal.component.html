@@ -1,0 +1,229 @@
+<!-- Header -->
+<app-modal-header [title]="config.title ?? 'Media Library'" />
+
+<!-- Upload toast — rendered inside the modal so it's always above -->
+<div class="picker-toast">
+  <app-upload-toast-panel />
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button
+    [class]="'tab ' + (activeTab() === 'library' ? 'tab--active' : '')"
+    (click)="activeTab.set('library')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="9" cy="9" r="2"/>
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+    </svg>
+    Media Library
+  </button>
+  <button
+    [class]="'tab ' + (activeTab() === 'upload' ? 'tab--active' : '')"
+    (click)="activeTab.set('upload')">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    Upload files
+  </button>
+</div>
+
+<!-- Library tab -->
+@if (activeTab() === 'library') {
+  <div class="library-row">
+    <!-- Main content (search + grid) -->
+    <div class="body" (scroll)="onGridScroll($event)">
+      <!-- Search -->
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search"
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearch()"
+          class="search-input" />
+      </div>
+
+      <!-- Grid -->
+      <div class="grid-wrap">
+        @if (loading()) {
+          <div class="media-sk"><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /><app-skeleton variant="block" height="110px" /></div>
+        }
+
+        @if (!loading() && mediaItems().length === 0) {
+          <div class="empty">
+            <span [innerHTML]="emptyIcon()"></span>
+            <p>No media found</p>
+          </div>
+        }
+
+        @if (!loading() && mediaItems().length > 0) {
+          <div class="grid">
+            @for (item of mediaItems(); track item.id) {
+              <div
+                [class]="'card ' + (isSelected(item) ? 'card--selected' : '')"
+                (click)="toggleSelect(item)"
+                (dblclick)="confirmItem(item)">
+
+                <div class="card-thumb">
+                  @if (item.thumbUrl || item.imageUrl) {
+                    <img [src]="item.thumbUrl || item.imageUrl" [alt]="item.name" (error)="onImgError($event)" />
+                  } @else {
+                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:#94a3b8">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                  }
+                </div>
+
+                @if (isSelected(item)) {
+                  <div class="card-check">
+                    <svg width="14" height="14" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24">
+                      <path d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </div>
+                }
+
+                <div class="card-name">{{ item.name }}</div>
+                <div class="card-size">{{ formatSize(item.size) }}</div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (loadingMore()) {
+          <div class="loading-more">
+            <app-spinner size="sm" class="text-brand" /> Loading more…
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right sidebar -->
+    @if (selected().length > 1) {
+      <!-- Multi-select summary -->
+      <div class="sidebar">
+        <div class="multi-summary">
+          <div class="multi-summary-header">
+            <svg width="20" height="20" fill="none" stroke="#10b981" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            <strong>{{ selected().length }} files selected</strong>
+          </div>
+          <span class="multi-summary-size">Total size: {{ totalSelectedSize() }}</span>
+          <button class="multi-summary-delete" (click)="clearSelection()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Clear selection
+          </button>
+        </div>
+      </div>
+    } @else if (activeItem()) {
+      <!-- Single item detail -->
+      <div class="sidebar">
+        <div class="sidebar-preview">
+          @if (activeItem()!.isImage && activeItem()!.thumbUrl) {
+            <img [src]="activeItem()!.imageUrl" [alt]="activeItem()!.name" />
+          } @else {
+            <div class="sidebar-file-icon">
+              <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color:#94a3b8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+          }
+        </div>
+        <div class="sidebar-name">{{ activeItem()!.name }}</div>
+        <div class="sidebar-info">
+          <div class="info-row">
+            <span class="info-label">Type</span>
+            <span class="info-value">{{ getContentType(activeItem()!) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Size</span>
+            <span class="info-value">{{ formatSize(activeItem()!.size) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Dimensions</span>
+            <span class="info-value">{{ getDimensions(activeItem()!) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Uploaded</span>
+            <span class="info-value">{{ formatDate(activeItem()!.createdDate) }}</span>
+          </div>
+        </div>
+        @if (activeItem()!.isImage) {
+          <button class="sidebar-edit-btn" (click)="editActive()" [disabled]="editing()">
+            @if (editing()) {
+              <app-spinner size="sm" />
+              Saving…
+            } @else {
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+              </svg>
+              Edit image
+            }
+          </button>
+        }
+        <button class="sidebar-delete-btn" (click)="deleteActive()" [disabled]="editing()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          Remove
+        </button>
+      </div>
+    } @else {
+      <div class="sidebar-empty">
+        <span [innerHTML]="emptyIcon()"></span>
+        <span>Select a file to see its details</span>
+      </div>
+    }
+  </div>
+}
+
+<!-- Upload tab -->
+@if (activeTab() === 'upload') {
+  <div class="body upload-body">
+    <app-media-upload
+      [config]="uploadConfig"
+      [allowMultiple]="config.multiple ?? false"
+      [showPreview]="true"
+      [autoUpload]="config.autoUpload ?? true"
+      [showProgress]="false"
+      [editBeforeUpload]="config.editBeforeUpload ?? null"
+      (uploadComplete)="onUploadComplete($event)"
+      (uploadError)="onUploadError($event)" />
+  </div>
+}
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-info">
+    @if (selected().length > 0) {
+      <span>{{ selected().length }} selected</span>
+    } @else {
+      <span class="hint">
+        {{ config.multiple ? 'Select files to continue' : 'Click to preview, double-click to choose' }}
+      </span>
+    }
+  </div>
+  <div class="footer-actions">
+    <button class="btn-cancel" (click)="ref.dismiss()">Cancel</button>
+    <button
+      class="btn-choose"
+      [disabled]="selected().length === 0"
+      (click)="confirm()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M5 13l4 4L19 7"/>
+      </svg>
+      {{ config.multiple ? 'Choose files' : 'Choose' }}
+    </button>
+  </div>
+</div>

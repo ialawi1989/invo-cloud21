@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,15 +7,15 @@ import { BoTableShellComponent, periodSlot } from '../business-overview/componen
 import { BoAmountPipe } from '../business-overview/shared/pipes/bo-amount.pipe';
 import { BoColumnPipe } from '../business-overview/shared/pipes/bo-column.pipe';
 import { ReportChartComponent } from '../components/report-chart/report-chart.component';
-import { ReportColumnsButtonComponent } from '../columns/report-columns-button.component';
-import { columnLabel, getDefaultColumnKeys } from '../columns/report-columns';
+import { ReportColumnsButtonComponent } from '../columns/report-columns-button/report-columns-button.component';
+import { columnLabel, getDefaultColumnKeys } from '../columns/utils/report-columns';
 import { ReportApiFilter, ReportChartConfig } from '../models/report.model';
 import { resolvePreset } from '../utils/report-period.util';
-import { COMPARISON_REPORTS } from './comparison-reports';
-import { ComparisonRecord, ComparisonReportData, ComparisonReportService } from './comparison-report.service';
+import { COMPARISON_REPORTS } from './utils/comparison-reports';
+import { ComparisonRecord, ComparisonReportData, ComparisonReportService } from './services/comparison-report.service';
 import { ReportErrorComponent } from '../components/report-error/report-error.component';
 import { ReportEmptyComponent } from '../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../shared/components/report-skeleton/report-skeleton.component';
 
 /**
  * Comparison report — one row per department / category / menu …, one column per period (a single column without a
@@ -28,6 +28,7 @@ import { ReportSkeletonComponent } from '../components/report-skeleton/report-sk
   standalone: true,
   imports: [ReportSkeletonComponent, MynumberPipe, ReportEmptyComponent,ReportErrorComponent, TranslateModule, RouterLink, BoTableShellComponent, BoAmountPipe, BoColumnPipe, ReportChartComponent, ReportColumnsButtonComponent],
   templateUrl: './comparison-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './comparison-report.component.scss',
 })
 export class ComparisonReportComponent {

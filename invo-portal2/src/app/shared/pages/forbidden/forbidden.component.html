@@ -1,0 +1,40 @@
+<div class="forbidden">
+  <div class="forbidden__card">
+    <div class="forbidden__icon" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+
+    <h1 class="forbidden__title">{{ 'ERRORS.FORBIDDEN_TITLE' | translate }}</h1>
+    <p class="forbidden__desc">{{ 'ERRORS.FORBIDDEN_DESC' | translate:{ page: pageLabel() } }}</p>
+
+    <dl class="forbidden__facts">
+      <div>
+        <dt>{{ 'ERRORS.FORBIDDEN_YOUR_ROLE' | translate }}</dt>
+        <dd><span class="forbidden__role">{{ roleLabel() }}</span></dd>
+      </div>
+      <div>
+        <dt>{{ 'ERRORS.FORBIDDEN_MODULE' | translate }}</dt>
+        <dd>{{ moduleLabel() }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'ERRORS.FORBIDDEN_PAGE' | translate }}</dt>
+        <dd>{{ pageLabel() }}</dd>
+      </div>
+    </dl>
+
+    <div class="forbidden__actions">
+      <a class="btn btn--ghost" routerLink="/dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        {{ 'ERRORS.FORBIDDEN_BACK' | translate }}
+      </a>
+      <button type="button" class="btn btn--primary" (click)="requestAccess()" [disabled]="sending() || requested()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        {{ (requested() ? 'ERRORS.FORBIDDEN_REQUEST_DONE' : 'ERRORS.FORBIDDEN_REQUEST') | translate }}
+      </button>
+    </div>
+
+    <p class="forbidden__hint">{{ 'ERRORS.FORBIDDEN_ONLY_HINT' | translate:{ module: moduleLabel() } }}</p>
+  </div>
+</div>

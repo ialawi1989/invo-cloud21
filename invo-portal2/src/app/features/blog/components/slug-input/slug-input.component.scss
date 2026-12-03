@@ -1,0 +1,39 @@
+.si { display: flex; flex-direction: column; gap: 6px; }
+.si__input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--ui-text);
+  background: var(--ui-field);
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  transition: border-color 120ms ease;
+}
+.si__input:focus {
+  outline: none;
+  border-color: #32acc1;
+  box-shadow: 0 0 0 3px rgba(50,172,193,.12);
+}
+.si__input--invalid {
+  border-color: #ef4444;
+}
+.si__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ui-faint);
+}
+.si__previewLabel { white-space: nowrap; }
+.si__preview code {
+  font-size: 11px;
+  color: var(--ui-text-4);
+  background: var(--ui-surface-1);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.si__preview strong { color: var(--ui-text); }
+.si__msg { margin: 0; font-size: 12px; }
+.si__msg--hint { color: var(--ui-faint); }
+.si__msg--err  { color: var(--ui-red-text); }

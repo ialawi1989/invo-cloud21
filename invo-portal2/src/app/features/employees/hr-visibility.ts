@@ -1,7 +1,7 @@
 import { Signal, computed, inject } from '@angular/core';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 
 import {
   HR_ASSETS,

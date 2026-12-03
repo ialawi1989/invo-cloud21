@@ -1,9 +1,9 @@
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { ReportChartComponent } from '../../../components/report-chart/report-chart.component';
-import { ReportKpiRowComponent } from '../../../components/report-kpi-row/report-kpi-row.component';
+import { ReportKpiRowComponent } from '../../../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { ReportChartConfig, ReportKpi } from '../../../models/report.model';
 import { toIso } from '../../../utils/report-period.util';
 import { percentChange, shiftMonths } from '../../shared/period-compare';
@@ -49,6 +49,7 @@ const SECTIONS: SectionDef[] = [
     BoTableShellComponent, ReportKpiRowComponent, ReportChartComponent,
   ],
   templateUrl: './profit-and-loss.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profit-and-loss.component.scss',
 })
 export class ProfitAndLossComponent extends BoReportBase<StatementData> {

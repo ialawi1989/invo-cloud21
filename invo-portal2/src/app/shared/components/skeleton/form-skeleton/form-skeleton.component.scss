@@ -1,0 +1,15 @@
+.fs-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.fs-title { width: 160px; height: 16px; margin-bottom: 18px; }
+.fs-grid { display: grid; gap: 16px 20px; }
+.fs-field { display: flex; flex-direction: column; gap: 8px; }
+.fs-label { height: 10px; }
+.fs-input { height: 38px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .fs-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

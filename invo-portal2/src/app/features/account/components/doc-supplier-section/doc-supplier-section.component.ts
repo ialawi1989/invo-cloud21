@@ -2,7 +2,7 @@ import '../../account-i18n';
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown';
 
 /** Row returned by `accounts/getSupplierMiniList`. */
@@ -28,34 +28,8 @@ export interface SupplierMini {
   standalone: true,
   imports: [TranslateModule, SearchDropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="df-card">
-      <h2 class="df-card__title"><span class="df-ico df-ico--blue" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span><span class="df-card__text">{{ 'DOC_FORM.SUPPLIER_INFORMATION' | translate }}</span></h2>
-      <div class="df-field df-field--wide">
-        <label>{{ 'DOC_FORM.SUPPLIER_NAME' | translate }} @if (required()) { <span class="req">*</span> }</label>
-        <app-search-dropdown [loadFn]="load" [pageSize]="20" [displayWith]="display" [compareWith]="same"
-          [value]="supplier()" (valueChange)="supplierChange.emit($any($event) ?? undefined)"
-          [clearable]="true" [searchable]="true" [disabled]="locked()"
-          [placeholder]="'DOC_FORM.SELECT_SUPPLIER' | translate">
-          @if (allowCreate()) {
-            <ng-template #footer>
-              <button type="button" class="sp-new" (mousedown)="$event.preventDefault()" (click)="createNew.emit()">
-                <span class="sp-new__plus">+</span> {{ 'DOC_FORM.NEW_SUPPLIER' | translate }}
-              </button>
-            </ng-template>
-          }
-        </app-search-dropdown>
-        @if (error()) { <p class="df-error">{{ error() }}</p> }
-        @if (international()) { <div class="df-warn">{{ 'DOC_FORM.INTERNATIONAL_SUPPLIER' | translate }}</div> }
-      </div>
-      <ng-content/>
-    </section>
-  `,
-  styles: [`
-    .sp-new { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; border: 0; background: none; color: var(--ui-brand-text); font-weight: 500; cursor: pointer; text-align: start; }
-    .sp-new:hover { background: var(--ui-surface-2); }
-    .sp-new__plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #227d8d; color: #fff; font-size: 14px; line-height: 1; }
-  `],
+  templateUrl: './doc-supplier-section.component.html',
+  styleUrl: './doc-supplier-section.component.scss',
 })
 export class DocSupplierSectionComponent {
   private api = inject(ApiService);

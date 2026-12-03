@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { AuthService } from '@core/auth/auth.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { EmployeeLeaveSummaryComponent } from '../../components/employee-leave-summary/employee-leave-summary.component';
 import { EmployeeLoansSummaryComponent } from '../../components/employee-loans-summary/employee-loans-summary.component';

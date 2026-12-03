@@ -1,0 +1,13 @@
+<app-modal-header [title]="'DOC_LINES.FILTER_ITEMS' | translate"/>
+<div class="fi">
+  <label class="fi__label">{{ 'DOC_LINES.TAGS' | translate }}</label>
+  <app-search-dropdown
+    [loadFn]="data.tags" [pageSize]="20" [multiple]="true" [displayWith]="label" [compareWith]="same"
+    [value]="picked()" (valueChange)="picked.set($any($event) ?? [])" [clearable]="true"
+    [placeholder]="'DOC_LINES.SELECT_TAGS' | translate"/>
+</div>
+<app-modal-footer>
+  <button type="button" class="fi__btn fi__btn--primary" (click)="apply()">{{ 'DOC_LINES.APPLY' | translate }}</button>
+  <button type="button" class="fi__btn" (click)="ref.close([])">{{ 'DOC_LINES.CLEAR' | translate }}</button>
+  <button type="button" class="fi__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+</app-modal-footer>

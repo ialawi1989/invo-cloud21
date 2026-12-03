@@ -23,11 +23,11 @@ import {
 } from '../../utils/fonts.utils';
 import { BindingPickerService } from '../../services/binding-picker.service';
 import { BindingDialogComponent } from '../binding-dialog/binding-dialog.component';
-import { DesignerColorPickerComponent } from '../style-controls/designer-color-picker.component';
-import { AlignmentButtonsComponent } from '../style-controls/alignment-buttons.component';
-import { FontStyleButtonsComponent } from '../style-controls/font-style-buttons.component';
+import { DesignerColorPickerComponent } from '../style-controls/designer-color-picker/designer-color-picker.component';
+import { AlignmentButtonsComponent } from '../style-controls/alignment-buttons/alignment-buttons.component';
+import { FontStyleButtonsComponent } from '../style-controls/font-style-buttons/font-style-buttons.component';
 import { SearchDropdownComponent } from '../../../../../../shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadParams } from '../../../../../../shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadParams } from '../../../../../../shared/components/dropdown/models/search-dropdown.types';
 import { InvoicesService } from '@features/account/invoices/services/invoices.service';
 
 type VisibleEval = { kind: 'ok'; truthy: boolean; display: string } | { kind: 'error'; message: string };

@@ -1,0 +1,60 @@
+<app-modal-header [title]="'OPENING_BALANCES.IE.TITLE' | translate" />
+
+<app-loading-overlay [show]="busy()" />
+
+<div class="body">
+  <app-segmented-toggle
+    [options]="tabOptions" [value]="tab()" (valueChange)="onTab($any($event))" />
+
+  @if (notice(); as n) {
+    <div class="ie-notice" [class.ie-notice--ok]="n.kind === 'ok'" [class.ie-notice--err]="n.kind === 'err'">
+      {{ n.text | translate }}
+    </div>
+  }
+
+  <!-- Import -->
+  <section class="ie-block">
+    <h4 class="ie-h">{{ 'OPENING_BALANCES.IE.IMPORT' | translate }}</h4>
+    <p class="ie-hint">{{ 'OPENING_BALANCES.IE.IMPORT_HINT' | translate }}</p>
+
+    <label class="ie-drop" [class.ie-drop--has]="fileName()">
+      <input type="file" accept=".csv,.xlsx" hidden (change)="onFile($any($event))" />
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      <span>{{ fileName() || ('OPENING_BALANCES.IE.CHOOSE_FILE' | translate) }}</span>
+      @if (rows().length) { <span class="ie-count">{{ 'OPENING_BALANCES.IE.ROWS_READY' | translate: { count: rows().length } }}</span> }
+    </label>
+
+    <div class="ie-tpl">
+      {{ 'OPENING_BALANCES.IE.TEMPLATE' | translate }}:
+      <button type="button" (click)="downloadTemplate('csv')">CSV</button>
+      <button type="button" (click)="downloadTemplate('xlsx')">XLSX</button>
+    </div>
+
+    @if (errors().length) {
+      <div class="ie-errors">
+        <b>{{ 'OPENING_BALANCES.IE.ERRORS' | translate: { count: errors().length } }}</b>
+        <ul>
+          @for (e of errors().slice(0, 8); track $index) { <li>{{ e.name }} — {{ e.error }}</li> }
+        </ul>
+      </div>
+    }
+
+    <button type="button" class="ie-import" [disabled]="!rows().length || busy()" (click)="doImport()">
+      @if (busy()) { {{ 'COMMON.SAVING' | translate }} } @else { {{ 'OPENING_BALANCES.IE.IMPORT_BTN' | translate: { count: rows().length } }} }
+    </button>
+  </section>
+
+  <!-- Export -->
+  <section class="ie-block ie-block--export">
+    <h4 class="ie-h">{{ 'OPENING_BALANCES.IE.EXPORT' | translate }}</h4>
+    <p class="ie-hint">{{ 'OPENING_BALANCES.IE.EXPORT_HINT' | translate }}</p>
+    <div class="ie-tpl">
+      <button type="button" [disabled]="busy()" (click)="doExport('csv')">CSV</button>
+      <button type="button" [disabled]="busy()" (click)="doExport('xlsx')">XLSX</button>
+    </div>
+  </section>
+</div>
+
+<app-modal-footer>
+  <button type="button" class="btn-cancel" (click)="close()">{{ 'COMMON.CLOSE' | translate }}</button>
+</app-modal-footer>

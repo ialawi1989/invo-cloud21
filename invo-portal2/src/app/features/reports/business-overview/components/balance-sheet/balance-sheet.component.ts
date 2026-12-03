@@ -1,8 +1,8 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { withTranslations } from '@core/i18n/with-translations';
 import { ReportChartComponent } from '../../../components/report-chart/report-chart.component';
-import { ReportKpiRowComponent } from '../../../components/report-kpi-row/report-kpi-row.component';
+import { ReportKpiRowComponent } from '../../../../../shared/components/report-kpi-row/report-kpi-row.component';
 import { ReportChartConfig, ReportKpi } from '../../../models/report.model';
 import { toIso } from '../../../utils/report-period.util';
 import { percentChange, shiftMonths } from '../../shared/period-compare';
@@ -36,6 +36,7 @@ interface Section { parentType: string; records: ReportRecord[]; total: ColumnTo
     BoTableShellComponent, ReportKpiRowComponent, ReportChartComponent,
   ],
   templateUrl: './balance-sheet.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './balance-sheet.component.scss',
 })
 export class BalanceSheetComponent extends BoReportBase<StatementData> {

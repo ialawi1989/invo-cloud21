@@ -4,8 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 
-import { SavedHash, capList, dayOf } from './duplicate-warning.rules';
-import { DuplicateWatch } from './duplicate-watch';
+import { SavedHash, capList, dayOf } from './utils/duplicate-warning.rules';
+import { DuplicateWatch } from './utils/duplicate-watch';
 
 /**
  * The duplicate statement banner. A warning only: no button, nothing it can block. It shows
@@ -20,35 +20,8 @@ import { DuplicateWatch } from './duplicate-watch';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (visible()) {
-      <div class="dw" role="status">
-        @if (overlapView(); as o) {
-          <p class="dw-warn">
-            {{ 'BANKING_OVERVIEW.DUPLICATE.OVERLAP' | translate: { count: o.total } }}
-            @for (p of o.shown; track p.id; let last = $last) {
-              <span class="dw-period">{{ 'BANKING_OVERVIEW.DUPLICATE.PERIOD' | translate: { from: day(p.from), to: day(p.to), status: ('BANKING_OVERVIEW.DUPLICATE.STATUS.' + statusKey(p.status)) | translate } }}</span>@if (!last) {, }
-            }
-            @if (o.more) { {{ 'BANKING_OVERVIEW.DUPLICATE.AND_MORE' | translate: { count: o.more } }} }
-          </p>
-        }
-        @if (same(); as s) {
-          <p class="dw-warn">{{ 'BANKING_OVERVIEW.DUPLICATE.SAME_FILE' | translate: { date: day(s.savedAt), name: s.name } }}</p>
-        }
-        @if (watch()?.listFailed()) { <p class="dw-note">{{ 'BANKING_OVERVIEW.DUPLICATE.LIST_FAILED' | translate }}</p> }
-        <p class="dw-note">{{ 'BANKING_OVERVIEW.DUPLICATE.BROWSER_NOTE' | translate }}</p>
-      </div>
-    }
-  `,
-  styles: [`
-    :host { display: block; }
-    .dw { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 8px; background: var(--ui-surface-1); font-size: 13px; }
-    .dw p { margin: 0; }
-    .dw p + p { margin-top: 4px; }
-    .dw-warn { color: var(--ui-text); }
-    .dw-period { white-space: nowrap; }
-    .dw-note { font-size: 12px; color: var(--ui-muted); }
-  `],
+  templateUrl: './duplicate-warning.component.html',
+  styleUrl: './duplicate-warning.component.scss',
 })
 export class DuplicateWarningComponent {
   readonly watch = input<DuplicateWatch | null>(null);

@@ -1,10 +1,10 @@
-import { Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import {
   ListCellTemplateDirective,
   ListRowActionsDirective,
@@ -13,11 +13,11 @@ import {
   TableColumn, ListQueryParams, BulkActionConfig,
 } from '@shared/components/list-page/interfaces/list-page.types';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import {
   ApproveAccessModalComponent, ApproveAccessData, ApproveAccessResult,
-} from './approve-access-modal.component';
+} from './approve-access-modal/approve-access-modal.component';
 import { AccessRequest, AccessRequestService } from '../../services/access-request.service';
 
 /**
@@ -31,6 +31,7 @@ import { AccessRequest, AccessRequestService } from '../../services/access-reque
   standalone: true,
   imports: [CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective, ListRowActionsDirective, SegmentedToggleComponent],
   templateUrl: './access-requests.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './access-requests.component.scss',
 })
 export class AccessRequestsComponent implements OnInit {

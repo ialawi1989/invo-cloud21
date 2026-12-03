@@ -8,23 +8,23 @@ import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
 
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import type { AccountOption, TaxOption } from '../../create-entry/create-entry.types';
-import { downloadBlob } from '../../match-overlay/match-export.component';
-import { fromMinor } from '../../match-overlay/match-overlay.money';
-import { ImportMode, ImportReport, applyImport, exportRules, parseImport } from '../bank-rules.io';
-import { BankRulesStore, StoreResult } from '../bank-rules.store';
-import { BankRule, LIMITS, RuleIssue } from '../bank-rules.types';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import type { AccountOption, TaxOption } from '../../create-entry/models/create-entry.types';
+import { downloadBlob } from '../../match-overlay/match-export/match-export.component';
+import { fromMinor } from '../../match-overlay/utils/match-overlay.money';
+import { ImportMode, ImportReport, applyImport, exportRules, parseImport } from '../utils/bank-rules.io';
+import { BankRulesStore, StoreResult } from '../utils/bank-rules.store';
+import { BankRule, LIMITS, RuleIssue } from '../models/bank-rules.types';
 import { RuleEditorComponent } from '../rule-editor/rule-editor.component';
-import { inputFromRule, issueKey, listFor, newRuleId, rulesFileName, suggestAccount } from '../rule-form';
-import { ShownCondition, conditionsOf } from '../rule-conditions';
-import { RuleLinesSnapshot, sameSnapshot } from '../rule-lines';
-import { PreviewState, runPreview } from '../rule-preview';
+import { inputFromRule, issueKey, listFor, newRuleId, rulesFileName, suggestAccount } from '../utils/rule-form';
+import { ShownCondition, conditionsOf } from '../utils/rule-conditions';
+import { RuleLinesSnapshot, sameSnapshot } from '../utils/rule-lines';
+import { PreviewState, runPreview } from '../utils/rule-preview';
 
 const KEY = 'BANKING_OVERVIEW.BANK_RULES.';
 

@@ -25,14 +25,14 @@ import {
   normaliseHex,
   rgbToHex,
   rgbToHsv,
-} from '../color-picker/color-conversions';
+} from '../color-picker/utils/color-conversions';
 import {
   DEFAULT_GRADIENT,
   GradientStop,
   GradientValue,
   gradientToCss,
   parseGradient,
-} from '../gradient-picker/gradient-picker.types';
+} from '../gradient-picker/models/gradient-picker.types';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 type PanelMode = 'color' | 'gradient';

@@ -1,0 +1,10 @@
+@for (r of rowArr(); track $index) {
+  <div class="ls-row" [class.ls-row--bordered]="bordered()">
+    @if (avatar()) { <div class="sk sk--circle ls-avatar"></div> }
+    <div class="ls-body">
+      <div class="sk ls-line" [style.width.%]="60 + (($index * 17) % 30)"></div>
+      @if (lines() > 1) { <div class="sk ls-line ls-line--sub" [style.width.%]="35 + (($index * 11) % 25)"></div> }
+    </div>
+    @if (trailing()) { <div class="sk ls-trail"></div> }
+  </div>
+}

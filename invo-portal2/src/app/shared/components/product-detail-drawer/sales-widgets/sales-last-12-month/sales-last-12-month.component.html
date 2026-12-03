@@ -1,0 +1,44 @@
+@if (loading() || !hasLoaded) {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.LAST_12_MONTHS' | translate }}</div>
+    <div class="card-body">
+      <div class="chart-skeleton">
+        @for (i of [1,2,3,4,5,6,7,8]; track i) {
+          <div class="skeleton-bar" [style.--h]="(30 + i * 7) + '%'"></div>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (points().length) {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.LAST_12_MONTHS' | translate }}</div>
+    <div class="card-body">
+      <apx-chart
+        [series]="chartSeries"
+        [chart]="chartOptions"
+        [xaxis]="chartXaxis"
+        [yaxis]="chartYaxis"
+        [tooltip]="chartTooltip"
+        [legend]="chartLegend"
+        [dataLabels]="chartDataLabels"
+        [grid]="chartGrid"
+        [stroke]="chartStroke"
+        [markers]="chartMarkers"
+        [colors]="chartColors"
+        [plotOptions]="chartPlotOptions">
+      </apx-chart>
+    </div>
+  </div>
+} @else {
+  <div class="card">
+    <div class="card-head">{{ 'PRODUCTS.SALES.LAST_12_MONTHS' | translate }}</div>
+    <div class="card-body">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.SALES.NO_LAST_12_MONTHS' | translate }}</p>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,35 @@
+    <div class="tab-builder-page">
+      <app-page-header [title]="'SETTINGS.ITEMS.PRODUCTS_TAB_BUILDER' | translate" [description]="'SETTINGS.ITEMS.PRODUCTS_TAB_BUILDER_DESC' | translate" [trail]="breadcrumbs()">
+<app-form-actions pageActions>
+        <button formActionPrimary type="button" (click)="save()" [disabled]="saving() || loading()">
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+</app-form-actions>
+</app-page-header>
+
+      @if (loading()) {
+        <div class="loading"><span class="spinner spinner--lg"></span></div>
+      } @else {
+        <div class="hint-banner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8"/>
+          </svg>
+          <div>
+            <p class="hint-banner__title">{{ 'TAB_BUILDER.SETTINGS_BANNER_TITLE' | translate }}</p>
+            <p class="hint-banner__sub">{{ 'TAB_BUILDER.SETTINGS_BANNER_SUB' | translate }}</p>
+          </div>
+        </div>
+
+        <app-tab-template-builder
+          [templates]="templates()"
+          (templatesChange)="templates.set($event)"
+        />
+      }
+
+      <app-loading-overlay
+        [show]="saving()"
+        [message]="saveLabel()"
+      />
+
+      
+    </div>

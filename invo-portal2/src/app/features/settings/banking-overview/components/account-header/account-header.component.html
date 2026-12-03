@@ -1,0 +1,10 @@
+<div class="bah">
+  <div class="bah__name">{{ name() || '—' }}</div>
+  @if (type()) { <span class="bah__type">{{ type() }}</span> }
+  @if (balance() != null) {
+    <span class="bah__balance">
+      {{ 'BANKING_OVERVIEW.ACCOUNT_BALANCE' | translate }}:
+      <strong>{{ balance() | mycurrency }}</strong>
+    </span>
+  }
+</div>

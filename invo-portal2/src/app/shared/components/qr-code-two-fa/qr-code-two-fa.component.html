@@ -1,0 +1,71 @@
+@if (!isRecoveryCode) {
+  <form (ngSubmit)="done()">
+    <div class="body">
+      <h2 class="title">Two-Factor Authentication</h2>
+
+      <!-- QR / Manual setup -->
+      @if (data.action === 'setup') {
+        <div class="setup-block">
+          @if (codeMode === 'scan') {
+            <p class="hint">Open your authenticator app and scan the QR code</p>
+            <img [src]="data.qrCode" class="qr-img" width="120" height="120" alt="QR code"/>
+            <a href="javascript:void(0)" (click)="toggleMode()">Trouble scanning?</a>
+          } @else {
+            <div class="code-box">{{ data.codeStr }}</div>
+            <button type="button" class="btn-copy" (click)="copyCode()">Copy Code</button>
+            <a href="javascript:void(0)" (click)="toggleMode()">Scan QR code instead</a>
+          }
+        </div>
+      }
+
+      <p class="hint">Enter the 6-digit code from your authenticator app</p>
+
+      <div class="pincode-row"
+           [class.pincode-error]="error === true"
+           [class.pincode-success]="error === false">
+        <input
+          *ngFor="let ctrl of pincodeControls.controls; let i = index"
+          type="tel" class="pin-input" maxlength="1" pattern="\d*"
+          [formControl]="getControl(i)"
+          (input)="onInput($event, i)"
+          (keydown)="onBackspace($event, i)"
+          #pincodeInputs autocomplete="off"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="checkDisable()">
+        Continue
+      </button>
+      @if (data.action !== 'setup') {
+        <a href="javascript:void(0)" (click)="toggleRecoveryMode()" class="alt-link">
+          Try another method
+        </a>
+      }
+    </div>
+  </form>
+} @else {
+  <form (ngSubmit)="done2()">
+    <div class="body">
+      <h2 class="title">Verify Your Identity</h2>
+      <p class="hint">We've sent a code to <strong>{{ maskedEmail }}</strong></p>
+      <p class="hint">Enter the 6-digit code from your email</p>
+
+      <div class="pincode-row"
+           [class.pincode-error]="error2 === true"
+           [class.pincode-success]="error2 === false">
+        <input
+          *ngFor="let ctrl of OTPControls.controls; let i = index"
+          type="text" class="pin-input" maxlength="1"
+          [formControl]="getOTPControl(i)"
+          (input)="onInput2($event, i)"
+          (keydown)="onBackspace2($event, i)"
+          #OTPInputs autocomplete="off"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="checkDisable2()">
+        Continue
+      </button>
+    </div>
+  </form>
+}

@@ -28,9 +28,9 @@ import { PaginationEngine } from '../core/layout/pagination';
 import { registerDefaultBlocks } from '../core/registry/default-blocks';
 import { MASTER_PAGE_ID, ReportTemplate } from '../core/types/template.types';
 import { FilterMap } from '../core/types/binding.types';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 /** True for elements where the browser's own undo stack is the right one. */
 function isTextEntry(target: EventTarget | null): boolean {

@@ -5,15 +5,15 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective, ListRowActionsDirective } from '@shared/components/list-page/directives/list-template.directives';
 import type { ListQueryParams, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { DropdownMenuBtnComponent, DropdownMenuBtnItem } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
 import { ImportWizardComponent } from '@shared/components/import-wizard/import-wizard.component';
-import { ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { ImportSummaryCounts, ImportWizardConfig } from '@shared/components/import-wizard/models/import-wizard.types';
 
 import { PriceLabelService } from '../../services/price-label.service';
 import { PriceLabelSummary } from '../../services/price-label.types';

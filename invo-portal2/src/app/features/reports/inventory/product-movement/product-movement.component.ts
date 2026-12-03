@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -11,9 +11,9 @@ import { BoTableShellComponent } from '../../business-overview/components/bo-tab
 import { PAGING_PARAMS, pickPageSize } from '../../business-overview/shared/paging-params';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
 import { ReportApiFilter } from '../../models/report.model';
-import { ProductMovementData, ProductMovementRecord, ProductMovementService } from './product-movement.service';
+import { ProductMovementData, ProductMovementRecord, ProductMovementService } from './services/product-movement.service';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
@@ -24,6 +24,7 @@ const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : pa
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, RouterLink, MynumberPipe, PaginationComponent, BoTableShellComponent],
   templateUrl: './product-movement.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './product-movement.component.scss',
 })
 export class ProductMovementComponent {

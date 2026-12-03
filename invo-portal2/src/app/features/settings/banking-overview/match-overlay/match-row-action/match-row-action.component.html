@@ -1,0 +1,42 @@
+@if (info(); as i) {
+  @if (!i.idle) {
+    <span class="mra">
+      @if (mode() === 'matched') {
+        @if (group(); as g) {
+          @if (g.origin === 'manual') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.BADGE_MANUAL' | translate }}</span> }
+          @if (g.origin === 'suggestion') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.BADGE' | translate }}</span> }
+          @if (g.origin === 'fee') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.BADGE_FEE' | translate }}</span> }
+          @if (g.shape === '1:n') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_ONE_TO_MANY' | translate }} {{ g.ledger.length | mynumber:0 }}</span> }
+          @if (g.shape === 'n:1') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_MANY_TO_ONE' | translate }} {{ g.statement.length | mynumber:0 }}</span> }
+          @if (g.sideMismatch) { <span class="mra-badge mra-badge--bad">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SIDES_DIFFER' | translate }}</span> }
+          @if (g.taggedElsewhere) { <span class="mra-badge mra-badge--bad">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TAGGED' | translate }}</span> }
+          @if (g.difference !== 0) {
+            <span class="mra-diff">
+              @if (multi()) { {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.DIFF_GROUP' | translate }} }
+              {{ sideKey('statement', g.statementSide) | translate }} {{ money(g.statementTotal) | mycurrency }} /
+              {{ sideKey('ledger', g.ledgerSide) | translate }} {{ money(g.ledgerTotal) | mycurrency }},
+              {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.DIFF_WORD' | translate }} {{ money(absDifference()) | mycurrency }}
+            </span>
+          }
+          @if (g.origin === 'fee') {
+            @if (feeView(); as v) {
+              @if (v.state?.kind === 'created') {
+                <span class="mra-badge mra-badge--ok">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.FEE_BOOKED' | translate }}</span>
+              } @else if (v.state?.kind === 'not-found') {
+                <span class="mra-badge mra-badge--ok">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.FEE_CREATED_NOT_FOUND' | translate }}</span>
+              } @else if (v.state?.kind === 'unknown') {
+                <span class="mra-badge mra-badge--bad">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.FEE_UNKNOWN' | translate }}</span>
+                <button type="button" class="mra-btn" [disabled]="feeBusy()" (click)="checkFee(v)">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CHECK_FEE' | translate }}</button>
+              } @else if (v.canCreate) {
+                <button type="button" class="mra-btn" [disabled]="feeBusy()" (click)="createFee(v)">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CREATE_FEE' | translate }}</button>
+              }
+            }
+          }
+          <button type="button" class="mra-btn" (click)="unmatch(g.id)">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.UNMATCH' | translate }}</button>
+        }
+      } @else if (canMatch()) {
+        <button type="button" class="mra-btn" (click)="match()">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MATCH' | translate }}</button>
+      }
+    </span>
+  }
+}

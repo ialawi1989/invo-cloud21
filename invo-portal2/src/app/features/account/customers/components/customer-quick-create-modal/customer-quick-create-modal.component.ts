@@ -1,15 +1,15 @@
 import '../../../account-i18n';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { Customer } from '../../models/customer.model';
 import { CustomersService } from '../../services/customers.service';
@@ -26,30 +26,9 @@ import { CustomerFormDetailsComponent } from '../customer-form-details/customer-
   selector: 'app-customer-quick-create-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, TranslateModule, ModalHeaderComponent, ModalFooterComponent, CustomerFormDetailsComponent],
-  template: `
-    <app-modal-header [title]="'CUSTOMERS.FORM.NEW_CUSTOMER' | translate"/>
-    @if (customerForm) {
-      <form [formGroup]="customerForm" class="cqc__body" (keydown.enter)="$event.preventDefault()">
-        <app-customer-form-details [customerData]="customerData" [customerForm]="customerForm"
-          formStatus="new" [allowCreateParent]="false"/>
-      </form>
-    }
-    <app-modal-footer>
-      <button type="button" class="cqc-btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="button" class="cqc-btn cqc-btn--primary" [disabled]="!canSave || saving" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
-    </app-modal-footer>
-  `,
-  styles: [`
-    .cqc__body { padding: 16px 20px; max-height: 68vh; overflow-y: auto; min-width: 640px; max-width: 100%; }
-    .cqc-btn {
-      padding: 9px 18px; border-radius: 8px; border: 1px solid var(--ui-line-strong); background: var(--ui-surface);
-      color: var(--ui-text-3); font-size: 13.5px; font-weight: 600; cursor: pointer;
-    }
-    .cqc-btn:hover { background: var(--ui-surface-1); }
-    .cqc-btn:disabled { opacity: .5; cursor: not-allowed; }
-    .cqc-btn--primary { border-color: #2691a4; background: var(--ui-b-2691a4); color: #fff; }
-    .cqc-btn--primary:hover:not(:disabled) { background: #227d8d; }
-  `],
+  templateUrl: './customer-quick-create-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './customer-quick-create-modal.component.scss',
 })
 export class CustomerQuickCreateModalComponent implements OnInit {
   ref = inject<ModalRef<{ customerId: string; customerName: string } | null>>(MODAL_REF);

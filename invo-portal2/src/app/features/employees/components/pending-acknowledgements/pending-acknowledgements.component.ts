@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { AuthService } from '@core/auth/auth.service';
+import { AuthService } from '@core/auth/services/auth.service';
 
 import { HR_ASSETS, hrModuleEnabled } from '../../employee-feature-flags';
 import { AssetAssignment, EmployeeAssetService } from '../../services/employee-asset.service';
@@ -25,31 +25,8 @@ export function pendingSignatures(rows: AssetAssignment[]): AssetAssignment[] {
   standalone: true,
   imports: [RouterLink, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (items().length) {
-      <section class="pending" aria-labelledby="pending-ack-title">
-        <h2 id="pending-ack-title" class="pending__title">{{ 'EMPLOYEES.ASSETS.ACK.PENDING_TITLE' | translate }}</h2>
-        <ul class="pending__list">
-          @for (a of items(); track a.id) {
-            <li class="pending__item">
-              <span class="pending__name">{{ a.assetTag }} - {{ a.description }}</span>
-              <a class="btn btn-primary btn-sm" [routerLink]="['/employees', 'acknowledgements', a.id]">
-                {{ 'EMPLOYEES.ASSETS.ACK.SIGN_NOW' | translate }}
-              </a>
-            </li>
-          }
-        </ul>
-      </section>
-    }
-  `,
-  styles: [`
-    :host { display: block; }
-    .pending { background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px; padding: var(--space-4, 16px); margin-block-end: var(--space-4, 16px); }
-    .pending__title { margin: 0 0 var(--space-2, 8px); font-size: 14px; font-weight: 600; }
-    .pending__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2, 8px); }
-    .pending__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); }
-    .pending__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  `],
+  templateUrl: './pending-acknowledgements.component.html',
+  styleUrl: './pending-acknowledgements.component.scss',
 })
 export class PendingAcknowledgementsComponent {
   private readonly assets = inject(EmployeeAssetService);

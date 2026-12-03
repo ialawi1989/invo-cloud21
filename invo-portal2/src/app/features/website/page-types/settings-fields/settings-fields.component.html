@@ -1,0 +1,58 @@
+@for (group of groups(); track group.key) {
+  <section class="sf-group">
+    @if (group.title) { <h3 class="sf-group__title">{{ group.title }}</h3> }
+
+    @for (field of group.fields; track field.key) {
+      @if (visible(field)) {
+        <div class="sf-field" [class.sf-field--inline]="field.type === 'boolean'">
+          <label class="sf-field__label" [attr.for]="'sf-' + field.key">
+            {{ field.title }}
+            @if (field.hint) { <small class="sf-field__hint">{{ field.hint }}</small> }
+          </label>
+
+          @switch (field.type) {
+            @case ('boolean') {
+              <app-toggle
+                [checked]="!!value(field.key)"
+                (checkedChange)="set(field.key, $event)"/>
+            }
+            @case ('select') {
+              <app-search-dropdown
+                [items]="optionsFor(field)"
+                [displayWith]="optionLabel"
+                [toValue]="optionValue"
+                [compareWith]="optionCompare"
+                [searchable]="optionsFor(field).length > 8"
+                [value]="value(field.key)"
+                (valueChange)="set(field.key, $any($event))"/>
+            }
+            @case ('multi-select') {
+              <div class="sf-checks">
+                @for (opt of optionsFor(field); track opt.value) {
+                  <label class="sf-check">
+                    <input type="checkbox"
+                           [checked]="hasValue(field.key, opt.value)"
+                           (change)="toggleMulti(field.key, opt.value)"/>
+                    <span>{{ opt.title }}</span>
+                  </label>
+                }
+              </div>
+            }
+            @case ('number') {
+              <input type="number" class="sf-input" [id]="'sf-' + field.key"
+                     [value]="value(field.key) ?? ''"
+                     (input)="set(field.key, +$any($event.target).value)"/>
+            }
+            @default {
+              <input type="text" class="sf-input" [id]="'sf-' + field.key"
+                     [value]="value(field.key) ?? ''"
+                     (input)="set(field.key, $any($event.target).value)"/>
+            }
+          }
+        </div>
+      }
+    }
+  </section>
+} @empty {
+  <p class="sf-empty">{{ 'WEBSITE.PAGE_TYPES.NO_SETTINGS' | translate }}</p>
+}

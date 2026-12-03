@@ -114,7 +114,7 @@
       (@if (isExtend(row.actionName)) {
         {{ 'PROMOTIONS.PROMOTIONS_POINTS.ACTIONS.EXTEND' | translate }}
         {{ extendSuffix(row.actionName) }}
-        {{ row.changes?.new?.expiryDate | date: 'dd/MM/yyyy' }}
+        {{ $safeNavigationMigration(row.changes?.new?.expiryDate) | date: 'dd/MM/yyyy' }}
       } @else {
         {{ 'PROMOTIONS.PROMOTIONS_POINTS.ACTIONS.' + row.actionName | translate }}
       })

@@ -15,6 +15,6 @@ export const COVERED_ADDRESS_ROUTES: Routes = [
     canActivate:   [translationsLoaded],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
-      import('./pages/covered-address.component').then(m => m.CoveredAddressComponent),
+      import('./pages/covered-address/covered-address.component').then(m => m.CoveredAddressComponent),
   },
 ];

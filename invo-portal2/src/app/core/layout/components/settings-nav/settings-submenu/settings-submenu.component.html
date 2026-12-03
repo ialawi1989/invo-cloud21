@@ -1,0 +1,30 @@
+@if (mode.activeGroup(); as group) {
+  <nav class="ssub" [class.is-collapsed]="mode.railCollapsed()" [attr.aria-label]="'SETTINGS.SUBMENU_LABEL' | translate">
+    <div class="ssub-head">
+      @if (!mode.railCollapsed()) { <h2 class="ssub-title">{{ group.title | translate }}</h2> }
+      <button type="button" class="ssub-toggle"
+              [attr.aria-expanded]="!mode.railCollapsed()" aria-controls="settings-rail-list"
+              [attr.aria-label]="(mode.railCollapsed() ? 'SETTINGS.EXPAND_MENU' : 'SETTINGS.COLLAPSE_MENU') | translate"
+              (click)="mode.railCollapsed.set(!mode.railCollapsed())">
+        <svg class="flip" [class.is-collapsed]="mode.railCollapsed()" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+    </div>
+    <ul class="ssub-list" id="settings-rail-list" [hidden]="mode.railCollapsed()">
+      @for (item of items(); track item.label + (item.link ?? '') + (item.queryParams?.['type'] ?? '')) {
+        <li>
+          @if (item.link) {
+            <a class="ssub-row" [routerLink]="item.link" [queryParams]="item.queryParams ?? null"
+               [class.active]="item === mode.activeItem()"
+               [attr.aria-current]="item === mode.activeItem() ? 'page' : null"
+               (click)="mode.choose(group.id)">{{ item.label | translate }}</a>
+          } @else if (item.popup) {
+            <button type="button" class="ssub-row" (click)="access.openPopup(item.popup)">{{ item.label | translate }}</button>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+}

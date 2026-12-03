@@ -1,0 +1,21 @@
+<label class="bs-field">
+  <span class="bs-label">{{ 'SERVICE_MANAGEMENT.FIELDS.PRICE' | translate }}</span>
+  <app-search-dropdown
+    [items]="priceLabels"
+    [displayWith]="optionDisplay" [compareWith]="optionCompare" [toValue]="optionToValue"
+    [value]="selectedPrice()" [clearable]="true"
+    [placeholder]="'SERVICE_MANAGEMENT.FIELDS.PRICE_PLACEHOLDER' | translate"
+    (valueChange)="setPrice($any($event))"/>
+</label>
+
+<div class="bs-toggles">
+  <label class="bs-toggle">
+    <input type="checkbox"
+      [checked]="!!branch.setting.enabled"
+      (change)="patchSetting('enabled', $any($event.target).checked)"/>
+    <span class="bs-toggle__text">
+      <strong>{{ 'SERVICE_MANAGEMENT.FIELDS.ENABLED' | translate }}</strong>
+      <small>{{ 'SERVICE_MANAGEMENT.FIELDS.ENABLED_HINT' | translate }}</small>
+    </span>
+  </label>
+</div>

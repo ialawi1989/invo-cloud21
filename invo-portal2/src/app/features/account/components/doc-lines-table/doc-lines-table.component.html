@@ -157,7 +157,7 @@
                     }
                     @case ('account') {
                       <app-search-dropdown [items]="accountOptions()" [displayWith]="accountLabel" [compareWith]="byId"
-                        [value]="accountOf(line)" (valueChange)="onAccount(line, $any($event)?.id)"
+                        [value]="accountOf(line)" (valueChange)="onAccount(line, $safeNavigationMigration($any($event)?.id))"
                         [clearable]="false" [disabled]="cellDisabled(line, c)" [placeholder]="'DOC_LINES.SELECT_ACCOUNT' | translate"/>
                     }
                     @case ('discount') {
@@ -166,7 +166,7 @@
                     }
                     @case ('tax') {
                       <app-search-dropdown [items]="taxOptions()" [displayWith]="taxLabel" [compareWith]="byId" [searchable]="false"
-                        [value]="taxOf(line)" (valueChange)="onTax(line, $any($event)?.id)"
+                        [value]="taxOf(line)" (valueChange)="onTax(line, $safeNavigationMigration($any($event)?.id))"
                         [clearable]="true" [disabled]="cellDisabled(line, c)" [placeholder]="'DOC_LINES.NO_TAX' | translate"/>
                     }
                     @case ('amount') {
@@ -200,7 +200,7 @@
                     <span class="dl__info-label">{{ 'DOC_LINES.ACCOUNT' | translate }} <span class="dl__req">*</span></span>
                     <div class="dl__info-field">
                       <app-search-dropdown [items]="accountOptions()" [displayWith]="accountLabel" [compareWith]="byId"
-                        [value]="accountOf(line)" (valueChange)="onAccount(line, $any($event)?.id)"
+                        [value]="accountOf(line)" (valueChange)="onAccount(line, $safeNavigationMigration($any($event)?.id))"
                         [clearable]="false" [disabled]="!line.isNew || isLocked(line)"
                         [placeholder]="'DOC_LINES.SELECT_ACCOUNT' | translate"/>
                     </div>

@@ -1,0 +1,63 @@
+<div class="cs-summary">
+  <div class="cs-summary__head">
+    <h4>{{ 'SUPPLIERS.STATEMENT.STATEMENT_OF_ACCOUNTS' | translate }}</h4>
+    @if (filterType() === 'outstanding') {
+      <span class="cs-tag">{{ 'SUPPLIERS.STATEMENT.OUTSTANDING_BILLS' | translate }}</span>
+    }
+    <div class="cs-meta">{{ 'SUPPLIERS.STATEMENT.PERIOD' | translate }}: {{ from() }} <span class="ui-icon ui-icon-arrow-right"></span> {{ to() }}</div>
+    <div class="cs-meta">{{ 'SUPPLIERS.STATEMENT.TO' | translate }}: {{ supplierName() }}</div>
+  </div>
+  <div class="cs-summary__box">
+    <div class="cs-row"><span>{{ 'SUPPLIERS.STATEMENT.OPENING_BALANCE' | translate }}</span><span>{{ summary().openingBalance | mycurrency }}</span></div>
+    <div class="cs-row"><span>{{ 'SUPPLIERS.STATEMENT.BILLED_AMOUNT' | translate }}</span><span>{{ summary().billedAmount | mycurrency }}</span></div>
+    <div class="cs-row"><span>{{ 'SUPPLIERS.STATEMENT.AMOUNT_PAID' | translate }}</span><span class="cs-pos">{{ summary().amountPaid | mycurrency }}</span></div>
+    <div class="cs-row cs-row--total"><span>{{ 'SUPPLIERS.STATEMENT.BALANCE_DUE' | translate }}</span><span class="cs-neg">{{ summary().balanceDue | mycurrency }}</span></div>
+  </div>
+</div>
+
+<div class="cs-table-wrap">
+  <table class="cs-table">
+    <thead>
+      <tr>
+        <th>{{ 'SUPPLIERS.STATEMENT.DATE' | translate }}</th>
+        <th>{{ 'SUPPLIERS.STATEMENT.TRANSACTIONS' | translate }}</th>
+        <th>{{ 'SUPPLIERS.STATEMENT.DETAILS' | translate }}</th>
+        <th class="end">{{ 'SUPPLIERS.STATEMENT.AMOUNT' | translate }}</th>
+        <th class="end">{{ 'SUPPLIERS.STATEMENT.PAYMENTS' | translate }}</th>
+        <th class="end">{{ 'SUPPLIERS.STATEMENT.BALANCE' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr [class.cs-opening]="isOpening(row)">
+          <td>{{ row.date | date: 'yyyy-MM-dd' }}</td>
+          <td>
+            @if (linkFor(row); as link) {
+              <a [routerLink]="link" [queryParams]="{ pageNum: 1 }">{{ row.dbTable }}</a>
+            } @else {
+              {{ row.accountName }}
+            }
+          </td>
+          <td>
+            @for (inv of billsOf(row); track $index) {
+              <a [routerLink]="['/account/bills/view', inv.id]" [queryParams]="{ pageNum: 1 }">{{ inv.number }}</a>@if (!$last) {<span>, </span>}
+            }
+          </td>
+          <td class="end" [class.cs-neg]="num(row.amount) < 0" [class.cs-pos]="num(row.amount) >= 0">{{ row.amount | mycurrency }}</td>
+          <td class="end" [class.cs-neg]="num(row.payment) > 0" [class.cs-pos]="num(row.payment) <= 0">@if (num(row.payment) > 0) {({{ num(row.payment) | mycurrency }})} @else {{{ -num(row.payment) | mycurrency }}}</td>
+          <td class="end" [class.cs-neg]="num(row.Balance) < 0" [class.cs-pos]="num(row.Balance) >= 0">{{ row.Balance | mycurrency }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="cs-empty">{{ 'SUPPLIERS.STATEMENT.NO_TRANSACTIONS' | translate }}</td></tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3"><b>{{ 'SUPPLIERS.STATEMENT.TOTAL' | translate }}</b></td>
+        <td class="end"><b>{{ totals().amount | mycurrency }}</b></td>
+        <td class="end"><b>@if (totals().payment > 0) {({{ totals().payment | mycurrency }})} @else {{{ -totals().payment | mycurrency }}}</b></td>
+        <td class="end"><b>{{ totals().amount + totals().payment | mycurrency }}</b></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

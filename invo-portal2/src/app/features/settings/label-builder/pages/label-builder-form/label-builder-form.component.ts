@@ -22,7 +22,7 @@ import {
 
 import { withTranslations } from '@core/i18n/with-translations';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay.component';
+import { LoadingOverlayComponent } from '@shared/components/spinner/loading-overlay/loading-overlay.component';
 import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
@@ -35,11 +35,11 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
 // coordinator service is `providedIn: 'root'` so no NgModule wiring
 // is needed. Long-term we'd promote this to `shared/`.
 import { RbfWidgetComponent } from '@features/settings/receipt-builder/pages/receipt-builder-form/components/rbf-widget/rbf-widget.component';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 import { CustomFieldsService } from '@features/settings/services/custom-fields.service';
 import { ProductListService } from '@features/products/services/product-list.service';
 import { ProductCrudService } from '@features/products/services/product-crud.service';

@@ -10,7 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { resolveLocalizedName } from '@shared/utils/localized-name';
-import { CompanyService } from '@core/auth/company.service';
+import { CompanyService } from '@core/auth/services/company.service';
 
 import {
   DesignerElement,
@@ -24,8 +24,8 @@ import {
   paperHeightCm,
   paperWidthCm,
 } from '@features/settings/document-builder/services/document-template.types';
-import { resolveTokens, readArray, type DocumentRenderData } from './token-resolve';
-import { PAPER_LAYOUT, FIELD_TOKEN, type PaperFieldConfig, type TableColumnConfig } from './paper-config';
+import { resolveTokens, readArray, type DocumentRenderData } from './utils/token-resolve';
+import { PAPER_LAYOUT, FIELD_TOKEN, type PaperFieldConfig, type TableColumnConfig } from './utils/paper-config';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { CustomFieldsService } from '@features/settings/services/custom-fields.service';

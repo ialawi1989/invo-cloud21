@@ -1,0 +1,9 @@
+<!-- The fields themselves are drawn by the shared renderer, which also
+     draws website settings. One form builder, two schemas — the split that
+     let the old dashboard and storefront drift is exactly what this
+     registry exists to prevent. -->
+<app-settings-fields
+  [groups]="groups()"
+  [values]="values()"
+  [source]="source()"
+  (valuesChange)="onChange($event)"/>

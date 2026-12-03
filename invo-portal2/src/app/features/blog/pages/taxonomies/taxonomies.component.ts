@@ -15,23 +15,23 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { SegmentedToggleComponent } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { BLOG_API } from '../../services/blog-api';
 import { BlogPost, BlogTaxonomy, TaxonomyType } from '../../services/blog.types';
-import { TaxonomyFormModalComponent } from './taxonomy-form-modal.component';
-import { TaxonomyLanguageModalComponent, TaxonomyLanguageModalData } from './taxonomy-language-modal.component';
-import { EmptyStateComponent } from '../../components/empty-state.component';
+import { TaxonomyFormModalComponent } from './taxonomy-form-modal/taxonomy-form-modal.component';
+import { TaxonomyLanguageModalComponent, TaxonomyLanguageModalData } from './taxonomy-language-modal/taxonomy-language-modal.component';
+import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { generateSlug } from '../../utils/blog-utils';
 import { BlogAiService } from '../../services/blog-ai.service';
-import { RICH_EDITOR_AI_PROVIDER } from '@shared/components/rich-editor/rich-editor-ai';
+import { RICH_EDITOR_AI_PROVIDER } from '@shared/components/rich-editor/utils/rich-editor-ai';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 type Tab = 'category' | 'tag' | 'hashtag';
 
 @Component({

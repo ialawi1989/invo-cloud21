@@ -1,0 +1,223 @@
+<div class="filter-bar">
+  <app-date-picker
+    mode="range"
+    [value]="dateRange()"
+    (valueChange)="onDateRangeChange($any($event))"
+    [presets]="datePresets"
+    [monthsShown]="2"
+    placeholder="{{ 'PRODUCTS.MOVEMENT.DATE_RANGE' | translate }}"
+    displayFormat="yyyy-MM-dd"
+    triggerClass="dp-trigger">
+  </app-date-picker>
+
+  <div class="branch-picker" (click)="$event.stopPropagation()">
+    <button type="button" class="btn dp-trigger" (click)="toggleBranchMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M6 12h12M10 17h4"/>
+      </svg>
+      <span>{{ branchLabel() }}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+    @if (branchMenuOpen()) {
+      <div class="branch-menu">
+        @if (!branches().length) {
+          <div class="menu-empty">{{ 'PRODUCTS.MOVEMENT.NO_BRANCHES' | translate }}</div>
+        } @else {
+          <label class="menu-item">
+            <input type="checkbox"
+              [checked]="allBranchesMode()"
+              (change)="toggleAllBranches()">
+            <span>{{ 'PRODUCTS.MOVEMENT.ALL_BRANCHES' | translate }}</span>
+          </label>
+          <div class="menu-divider"></div>
+          @for (b of branches(); track b.id) {
+            <label class="menu-item">
+              <input type="checkbox"
+                [checked]="isBranchSelected(b.id)"
+                (change)="toggleBranch(b.id)">
+              <span>{{ b.name }}</span>
+            </label>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <button type="button" class="btn btn--primary" (click)="applyFilters()">
+    {{ 'PRODUCTS.MOVEMENT.APPLY' | translate }}
+  </button>
+  @if (hasActiveFilters()) {
+    <button type="button" class="btn btn--ghost" (click)="clearFilters()">
+      {{ 'PRODUCTS.MOVEMENT.CLEAR' | translate }}
+    </button>
+  }
+</div>
+
+@if (hasLoaded && page() && page()!.records.length) {
+  <!-- ─── Metrics summary ─────────────────────────────────────── -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">{{ 'PRODUCTS.MOVEMENT.STARTING_BALANCE' | translate }}</div>
+      <div class="metric-value">{{ metrics().startBalance | mynumber }}</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">{{ 'PRODUCTS.MOVEMENT.FINAL_BALANCE' | translate }}</div>
+      <div class="metric-value">{{ metrics().endBalance | mynumber }}</div>
+    </div>
+    <div class="metric" [attr.data-trend]="trendOf(metrics().netMovement)">
+      <div class="metric-label">{{ 'PRODUCTS.MOVEMENT.NET_MOVEMENT' | translate }}</div>
+      <div class="metric-value">{{ metrics().netMovement | mynumber }}</div>
+    </div>
+    <div class="metric" [attr.data-trend]="trendOf(metrics().costImpact)">
+      <div class="metric-label">{{ 'PRODUCTS.MOVEMENT.COST_IMPACT' | translate }}</div>
+      <div class="metric-value">{{ metrics().costImpact | mycurrency }}</div>
+    </div>
+  </div>
+}
+
+<div class="card">
+  <div class="card-head">
+    <span>{{ 'PRODUCTS.MOVEMENT.TITLE' | translate }}</span>
+
+    @if (!loading() && page() && page()!.records.length) {
+      <div class="pager">
+        <button type="button" class="btn" [disabled]="pageNum() <= 1" (click)="prev()">
+          {{ 'PRODUCTS.SALES.PREV' | translate }}
+        </button>
+        <span class="pager-num">{{ pageNum() }} / {{ page()!.pageCount || 1 }}</span>
+        <button type="button" class="btn" [disabled]="pageNum() >= (page()!.pageCount || 1)" (click)="next()">
+          {{ 'PRODUCTS.SALES.NEXT' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="card-body">
+    @if (loading() || !hasLoaded) {
+      @for (i of [1,2,3,4,5]; track i) {
+        <div class="row-skel">
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-20"></div>
+          <div class="skeleton w-10"></div>
+          <div class="skeleton w-10"></div>
+          <div class="skeleton w-15"></div>
+          <div class="skeleton w-15"></div>
+        </div>
+      }
+    } @else if (!page() || !page()!.records.length) {
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"/>
+        </svg>
+        <p>{{ 'PRODUCTS.MOVEMENT.NO_DATA' | translate }}</p>
+      </div>
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="start">{{ 'PRODUCTS.SALES.TYPE'             | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.BRANCH'           | translate }}</th>
+              <th class="start">{{ 'PRODUCTS.SALES.DATE'             | translate }}</th>
+              <th class="end">{{   'PRODUCTS.MOVEMENT.QTY_USAGE'     | translate }}</th>
+              <th class="end">{{   'PRODUCTS.MOVEMENT.QTY_BALANCE'   | translate }}</th>
+              <th class="end">{{   'PRODUCTS.MOVEMENT.COST'          | translate }}</th>
+              <th class="end">{{   'PRODUCTS.MOVEMENT.COST_BALANCE'  | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of page()!.records; track $index) {
+              <tr>
+                <td>
+                  @if (linkFor(row)) {
+                    <a [href]="linkFor(row)" target="_blank" rel="noopener" class="link">
+                      {{ row.type }}
+                    </a>
+                  } @else {
+                    <span>{{ row.type || '—' }}</span>
+                  }
+                </td>
+                <td>{{ row.branchName || '—' }}</td>
+                <td class="mono nowrap">{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="end mono">{{ row.qtyUsage    | mynumber }}</td>
+                <td class="end mono">{{ row.qtyBalance  | mynumber }}</td>
+                <td class="end mono">{{ row.cost        | mycurrency }}</td>
+                <td class="end mono">{{ row.costBalance | mycurrency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+@if (hasLoaded && page() && page()!.records.length) {
+  <!-- ─── Chart (after the table for easier reading) ───────────── -->
+  <div class="card chart-card">
+    <div class="card-head chart-head">
+      <span class="chart-title">
+        {{ 'PRODUCTS.MOVEMENT.CHART_TITLE' | translate }}
+        @if (chartBranchFilter() !== 'all') {
+          <span class="chart-title-branch">— {{ chartBranchFilter() }}</span>
+        }
+      </span>
+
+      @if (availableBranches().length > 1) {
+        <select class="chart-branch-select"
+          [value]="chartBranchFilter()"
+          (change)="onChartBranchChange($any($event.target).value)">
+          <option value="all">{{ 'PRODUCTS.MOVEMENT.ALL_BRANCHES' | translate }}</option>
+          @for (b of availableBranches(); track b) {
+            <option [value]="b">{{ b }}</option>
+          }
+        </select>
+      }
+    </div>
+
+    <div class="card-body chart-body">
+      <div class="chart-legend">
+        <span class="legend-item">
+          <span class="legend-swatch" style="background:#97C459"></span>
+          {{ 'PRODUCTS.MOVEMENT.LEGEND_KIT_BUILD' | translate }}
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background:#E24B4A"></span>
+          {{ 'PRODUCTS.MOVEMENT.LEGEND_KIT_BREAK' | translate }}
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch" style="background:#888780"></span>
+          {{ 'PRODUCTS.MOVEMENT.LEGEND_INITIAL' | translate }}
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch legend-swatch--line" style="background:#0e7490"></span>
+          {{ 'PRODUCTS.MOVEMENT.LEGEND_BALANCE' | translate }}
+        </span>
+      </div>
+
+      @if (chartSeries.length) {
+        <apx-chart
+          [series]="chartSeries"
+          [chart]="chartOptions"
+          [xaxis]="chartXaxis"
+          [yaxis]="chartYaxis"
+          [tooltip]="chartTooltip"
+          [legend]="chartLegend"
+          [dataLabels]="chartDataLabels"
+          [grid]="chartGrid"
+          [stroke]="chartStroke"
+          [markers]="chartMarkers"
+          [colors]="chartColors"
+          [plotOptions]="chartPlotOptions">
+        </apx-chart>
+      } @else {
+        <div class="empty">
+          <p>{{ 'PRODUCTS.MOVEMENT.NO_DATA' | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+}

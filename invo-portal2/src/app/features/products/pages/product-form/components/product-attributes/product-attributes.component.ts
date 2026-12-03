@@ -21,7 +21,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { Product, ProductAttributes } from '../../../../models/product-form.model';
 import { Fields } from '../../../../models/product-fields.model';
-import { AttributeIconComponent } from './attribute-icon.component';
+import { AttributeIconComponent } from './attribute-icon/attribute-icon.component';
 
 /**
  * Canonical roster of dietary / lifestyle labels seeded into the form. If

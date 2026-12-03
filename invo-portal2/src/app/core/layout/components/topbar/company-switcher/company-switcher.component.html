@@ -1,0 +1,147 @@
+<div class="sw">
+
+  <!-- Employee identity -->
+  <div class="identity">
+    <div class="id-avatar">
+      @if (avatarUrl(); as url) { <img [src]="url" class="id-avatar__img" [alt]="displayName()" (error)="avatarBroken.set(true)"/> } @else { {{ initials() }} }
+    </div>
+    <div class="id-text">
+      <p class="id-name">{{ displayName() }}</p>
+      @if (email()) { <p class="id-email" dir="ltr">{{ email() }}</p> }
+      <p class="id-company">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+        {{ companyService.currentCompanyName() || '—' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="actions">
+    <a routerLink="/employees/my-account" class="btn-act" (click)="ref.dismiss()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      {{ 'COMPANY_SWITCHER.MY_ACCOUNT' | translate }}
+    </a>
+
+    @if (canSeeOverview) {
+    <a routerLink="/companies-overview" class="btn-act" (click)="ref.dismiss()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/>
+        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+      </svg>
+      {{ 'COMPANY_SWITCHER.COMPANIES_OVERVIEW' | translate }}
+    </a>
+    }
+
+    <button type="button" class="btn-act" (click)="openAiOverride()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+      </svg>
+      {{ 'COMPANY_SWITCHER.AI_OVERRIDE' | translate }}
+    </button>
+
+    <button class="btn-act btn-act--danger"
+            (click)="onLogout()" [disabled]="loggingOut()">
+      @if (loggingOut()) {
+        <span class="spinner"></span> {{ 'COMPANY_SWITCHER.SIGNING_OUT' | translate }}
+      } @else {
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        {{ 'COMPANY_SWITCHER.LOGOUT' | translate }}
+      }
+    </button>
+  </div>
+
+  <!-- Company list -->
+  <div class="list-label">
+    {{ 'COMPANY_SWITCHER.SWITCH_COMPANY' | translate }}
+    @if (hasProtected()) {
+      <button type="button" class="list-link" (click)="revealed.set(!revealed())">
+        {{ (revealed() ? 'COMPANY_SWITCHER.HIDE' : 'COMPANY_SWITCHER.SHOW') | translate }}
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading-row">
+      <span class="loading-spin"></span>
+      {{ 'COMPANY_SWITCHER.LOADING' | translate }}
+    </div>
+  } @else if (companyService.companies().length === 0) {
+    <p class="empty">{{ 'COMPANY_SWITCHER.NO_OTHER_COMPANIES' | translate }}</p>
+  }
+
+  <div class="company-list">
+    @for (company of companyService.companies(); track company.id) {
+      <div class="company-item"
+           [class.company-item--blur]="isProtected(company)">
+      <button
+        class="company-row"
+        [class.rtl]="langService.isRtl()"
+        [class.company-row--active]="company.id === companyService.currentCompany()?.id"
+        [class.company-row--pending]="pending()?.id === company.id"
+        (click)="onSwitch(company)"
+        [disabled]="switching() !== null">
+
+        <!-- Logo -->
+        <div class="co-logo">
+          @if (company.logo || company.logoUrl) {
+            <img [src]="company.logo || company.logoUrl"
+                 [alt]="company.name" class="co-img"/>
+          } @else {
+            <span class="co-placeholder">{{ company.name[0]?.toUpperCase() }}</span>
+          }
+        </div>
+
+        <!-- Name -->
+        <span class="co-name">
+          <span class="co-title">{{ company.name }}</span>
+          @if (company.slug) { <small class="co-slug" dir="ltr">{{ company.slug }}</small> }
+        </span>
+
+        <!-- Right indicator -->
+        <span class="co-right">
+          @if (switching() === company.id) {
+            <span class="row-spin"></span>
+          } @else if (company.id === companyService.currentCompany()?.id) {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="#32acc1" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          }
+        </span>
+      </button>
+
+      @if (pending()?.id === company.id) {
+        <!-- The password step: switching company needs the employee's password again. -->
+        <form class="pw" (ngSubmit)="confirmSwitch()">
+          <p class="pw-msg">{{ 'COMPANY_SWITCHER.PASSWORD_PROMPT' | translate }}</p>
+          <input class="pw-input" type="password" name="password" autocomplete="current-password"
+                 [(ngModel)]="password" [class.pw-input--err]="!!pwError()"
+                 [placeholder]="'COMPANY_SWITCHER.PASSWORD_PLACEHOLDER' | translate"
+                 [disabled]="switching() !== null" autofocus />
+          @if (pwError()) { <p class="pw-err">{{ pwError() | translate }}</p> }
+          <div class="pw-actions">
+            <button type="button" class="pw-btn pw-btn--cancel" (click)="cancelSwitch()" [disabled]="switching() !== null">
+              {{ 'COMPANY_SWITCHER.CANCEL' | translate }}
+            </button>
+            <button type="submit" class="pw-btn pw-btn--confirm" [disabled]="switching() !== null">
+              @if (switching() === company.id) { <span class="pw-spin"></span> } @else { {{ 'COMPANY_SWITCHER.CONFIRM' | translate }} }
+            </button>
+          </div>
+        </form>
+      }
+      </div>
+    }
+  </div>
+
+</div>

@@ -1,0 +1,54 @@
+
+    <app-modal-header [title]="(data.isStampCard ? 'PROMOTIONS.COUPONS.ISSUE_STAMP_CARD' : 'PROMOTIONS.COUPONS.ISSUE_COUPON') | translate" />
+
+    <div class="icm">
+      <div class="icm-field">
+        <label>
+          {{ 'PROMOTIONS.COUPONS.COUPON_COUNT' | translate }}
+          @if (data.max > 0) { <small>({{ 'PROMOTIONS.COUPONS.MAX_COUPONS' | translate: { max: data.max } }})</small> }
+        </label>
+        <div class="icm-inline">
+          <input type="number" class="icm-input" [ngModel]="count()" (ngModelChange)="count.set($event)"/>
+          @if (data.max > 0) {
+            <button type="button" class="icm-btn" (click)="count.set(data.max)">{{ 'PROMOTIONS.COUPONS.ISSUE_ALL' | translate }}</button>
+          }
+        </div>
+        @switch (countError()) {
+          @case ('less') { <p class="icm-error">{{ 'PROMOTIONS.COUPONS.LESS_THAN_1' | translate }}</p> }
+          @case ('required') { <p class="icm-error">{{ 'PROMOTIONS.COUPONS.REQUIRED' | translate }}</p> }
+          @case ('more') { <p class="icm-error">{{ 'PROMOTIONS.COUPONS.MAX_COUPONS' | translate: { max: data.max } }}</p> }
+        }
+      </div>
+
+      <div class="icm-field">
+        <label>{{ 'PROMOTIONS.PROMOTIONS_VOUCHERS.CUSTOMER' | translate }}</label>
+        <app-customer-picker (valueChange)="onCustomer($event)"/>
+      </div>
+
+      <div class="icm-field">
+        <label>{{ 'PROMOTIONS.COUPONS.PHONE_NUMBER' | translate }}</label>
+        <app-phone-input [disabled]="customerSelected()" [ngModel]="phone()" (ngModelChange)="phone.set($event)"/>
+        @if (phoneError()) { <p class="icm-error">{{ 'PROMOTIONS.COUPONS.INVALID_PHONE' | translate }}</p> }
+      </div>
+
+      <div class="icm-field">
+        <label>{{ 'PROMOTIONS.COUPONS.EMAIL' | translate }}</label>
+        <input type="text" class="icm-input" [disabled]="customerSelected()" [ngModel]="email()" (ngModelChange)="email.set($event)"/>
+        @if (!emailValid()) { <p class="icm-error">{{ 'PROMOTIONS.COUPONS.INVALID_EMAIL' | translate }}</p> }
+      </div>
+
+      <app-translated-string-input label="PROMOTIONS.COUPONS.REASON" [required]="true"
+        [value]="reason()" (valueChange)="reason.set($event)"/>
+      @if (!reasonValid()) { <p class="icm-error">{{ 'PROMOTIONS.PROMOTIONS_POINTS.REASON_REQUIRED' | translate }}</p> }
+
+      <div class="icm-field">
+        <label>{{ 'PROMOTIONS.PROMOTIONS_POINTS.NOTE' | translate }}</label>
+        <textarea class="icm-input" rows="2" [ngModel]="note()" (ngModelChange)="note.set($event)"></textarea>
+      </div>
+    </div>
+
+    <app-modal-footer>
+      <button type="button" class="icm-btn" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button type="button" class="icm-btn icm-btn--primary" [disabled]="!valid()" (click)="save()">{{ 'COMMON.SAVE' | translate }}</button>
+    </app-modal-footer>
+  

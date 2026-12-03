@@ -20,45 +20,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="table"
-      [title]="title()"
-      subtitle="DASHBOARD.BC_SUB"
-      [loading]="res.loading()"
-      [error]="res.failed()"
-      [empty]="isEmpty()"
-      emptyText="DASHBOARD.BC_EMPTY"
-      skeletonHeight="240px"
-      (retry)="res.retry()">
-
-      <div class="bc__wrap">
-        <table class="bc__table">
-          <thead>
-            <tr>
-              <th>{{ 'DASHBOARD.BC_BRANCH' | translate }}</th>
-              <th class="bc__num">{{ 'DASHBOARD.BC_INVOICES' | translate }}</th>
-              <th class="bc__num">{{ 'DASHBOARD.BC_NET_SALES' | translate }}</th>
-              <th class="bc__share">{{ 'DASHBOARD.BC_SHARE' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of rows(); track r.branchId) {
-              <tr>
-                <td class="bc__name">{{ r.branchName }}</td>
-                <td class="bc__num">{{ r.numberOfInvoices }}</td>
-                <td class="bc__num bc__strong">{{ r.netSales | mycurrency }}</td>
-                <td class="bc__share">
-                  <span class="bc__bar"><span class="bc__barFill" [style.width.%]="r.share"></span></span>
-                  <span class="bc__pct">{{ r.share | number:'1.0-0' }}%</span>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './branch-comparison.component.html',
   styleUrl: './branch-comparison.component.scss',
 })
 export class BranchComparisonWidgetComponent {

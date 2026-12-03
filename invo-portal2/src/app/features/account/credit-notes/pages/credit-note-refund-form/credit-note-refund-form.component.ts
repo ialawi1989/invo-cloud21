@@ -1,21 +1,21 @@
 import { FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective } from '@shared/components/form-actions/form-actions.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
-import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '@shared/components/breadcrumbs/models/breadcrumbs.types';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { DocAdditionalDetailsComponent } from '../../../components/doc-additional-details/doc-additional-details.component';
-import type { DocAdditionalDetailsConfig } from '../../../components/doc-additional-details/doc-additional-details.types';
-import type { DocJournalRow } from '../../../components/doc-journal-tab/doc-journal-tab.component';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { DocAdditionalDetailsComponent } from '../../../../../shared/components/doc-additional-details/doc-additional-details.component';
+import type { DocAdditionalDetailsConfig } from '../../../../../shared/components/doc-additional-details/models/doc-additional-details.types';
+import type { DocJournalRow } from '../../../../../shared/components/doc-journal-tab/doc-journal-tab.component';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 
 import { CreditNote } from '../../../models/credit-note.model';
 import { SalesLookupsService } from '../../../services/sales-lookups.service';
@@ -34,6 +34,7 @@ import { Refund, RefundsService, newRefund } from '../../services/refunds.servic
   imports: [FormActionsComponent, FormActionPrimaryDirective, FormActionSecondaryDirective, PageHeaderComponent, CommonModule, FormsModule, TranslateModule, MycurrencyPipe, DatePickerComponent, DocAdditionalDetailsComponent],
   templateUrl: './credit-note-refund-form.component.html',
   // Same card / field identity as the other account forms.
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../../../payments/pages/payment-form/payment-form.component.scss', './credit-note-refund-form.component.scss'],
 })
 export class CreditNoteRefundFormComponent implements OnInit, CanLeaveComponent {

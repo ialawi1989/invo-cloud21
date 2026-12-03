@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
+import { ImportWizardConfig } from '@shared/components/import-wizard/models/import-wizard.types';
 import { EntityImportExportData, openEntityImport } from './entity-import';
 
 function open(data: Partial<EntityImportExportData>) {

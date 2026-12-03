@@ -1,0 +1,15 @@
+@if (loading()) {
+  <div class="pe-loading"><span class="spinner spinner--lg"></span></div>
+} @else {
+  <app-customizer
+    [pageSlug]="page()?.slug ?? ''"
+    [pageType]="page()?.pageType ?? ''"
+    [pageSettings]="page()?.settings ?? {}"
+    [pageSource]="page()?.source ?? null"
+    [allowedWidgets]="allowedWidgets()"
+    [coreBlockTitle]="coreBlockTitle()"
+    [saving]="saving()"
+    (settingsChange)="onSettingsChange($event)"
+    (save)="save()"
+    (back)="back()"/>
+}

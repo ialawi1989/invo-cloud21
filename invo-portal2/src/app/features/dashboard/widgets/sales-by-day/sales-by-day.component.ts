@@ -37,32 +37,8 @@ type Window = '7' | '14' | '30';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [MycurrencyPipe],
-  template: `
-    <app-widget-frame
-      skeleton="area"
-      [title]="title()"
-      subtitle="DASHBOARD.OWN_WINDOW"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      skeletonHeight="260px"
-      (retry)="retry()">
-
-      <app-segmented-toggle
-        widgetActions
-        [options]="windows"
-        [value]="window()"
-        (valueChange)="window.set($any($event))"/>
-
-      <app-dash-chart
-        type="bar"
-        [series]="series()"
-        [categories]="categories()"
-        [valueFormat]="fmt"
-        [height]="250"/>
-    </app-widget-frame>
-  `,
-  styles: [`:host { display: block; height: 100%; }`],
+  templateUrl: './sales-by-day.component.html',
+  styleUrl: './sales-by-day.component.scss',
 })
 export class SalesByDayWidgetComponent {
   private service = inject(DashboardService);

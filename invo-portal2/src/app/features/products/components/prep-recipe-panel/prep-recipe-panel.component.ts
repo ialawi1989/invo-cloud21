@@ -15,8 +15,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ExactToggleComponent } from '@shared/components/exact-toggle/exact-toggle.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import {
   ConfirmModalComponent,
   ConfirmModalData,
@@ -32,7 +32,7 @@ import {
   PickProductModalData,
   PickProductResult,
   PickedProduct,
-} from '../../pages/product-form/components/pick-product-modal/pick-product-modal.component';
+} from '../../../../shared/components/pick-product-modal/pick-product-modal.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**

@@ -1,17 +1,17 @@
 import '../../account-i18n';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 import { MathUtils } from '@core/math/math-helpers';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { ModalRef } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { ModalRef } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 
 import { applySubItemsPricing, isMenuSelectionDefinition, SubItemsDefinition } from '../../services/sub-items-pricing';
 
@@ -88,6 +88,7 @@ export interface PickSubItemsResult {
   standalone: true,
   imports: [TooltipDirective, CommonModule, FormsModule, TranslateModule, MycurrencyPipe, ModalHeaderComponent, ModalFooterComponent, EmptyStateComponent],
   templateUrl: './pick-sub-items.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pick-sub-items.component.scss',
 })
 export class PickSubItemsComponent implements OnInit {

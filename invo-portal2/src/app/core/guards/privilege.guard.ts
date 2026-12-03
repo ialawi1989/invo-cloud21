@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { PrivilegeService } from '../auth/privileges/privilege.service';
-import { AuthService } from '../auth/auth.service';
+import { PrivilegeService } from '../auth/privileges/services/privilege.service';
+import { AuthService } from '../auth/services/auth.service';
 
 /**
  * Route guard that mirrors the v16 PermissionGuard.

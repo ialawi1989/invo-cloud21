@@ -1,0 +1,39 @@
+<app-modal-header [title]="'EMPLOYEES.ACCESS_REQUESTS.APPROVE_TITLE' | translate" />
+
+<div class="body">
+  <p class="msg">{{ 'EMPLOYEES.ACCESS_REQUESTS.APPROVE_MSG' | translate: { name: data.employeeName, page: data.page } }}</p>
+
+  <label class="lbl">{{ 'EMPLOYEES.ACCESS_REQUESTS.PERIOD' | translate }}</label>
+  <app-segmented-toggle
+    [options]="options"
+    [value]="period()"
+    size="sm"
+    (valueChange)="period.set($any($event))" />
+
+  @if (period() === 'custom') {
+    <label class="lbl">{{ 'EMPLOYEES.ACCESS_REQUESTS.UNTIL' | translate }}</label>
+    <app-date-picker
+      [value]="customDate()"
+      (valueChange)="customDate.set($any($event))"
+      [min]="today"
+      [showTime]="true" />
+  }
+
+  <p class="hint" [class.hint--error]="pastCustom()">
+    @if (pastCustom()) {
+      {{ 'EMPLOYEES.ACCESS_REQUESTS.PAST_ERROR' | translate }}
+    } @else if (until(); as u) {
+      {{ 'EMPLOYEES.ACCESS_REQUESTS.ENDS_ON' | translate }} <b>{{ u | date: 'medium' }}</b>
+    } @else if (period() === 'none') {
+      {{ 'EMPLOYEES.ACCESS_REQUESTS.NO_END_HINT' | translate }}
+    }
+  </p>
+  <p class="note">{{ 'EMPLOYEES.ACCESS_REQUESTS.APPLY_NOTE' | translate }}</p>
+</div>
+
+<app-modal-footer>
+  <button class="btn-cancel" (click)="ref.dismiss()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button class="btn-confirm" [disabled]="!valid()" (click)="submit()">
+    {{ 'EMPLOYEES.ACCESS_REQUESTS.APPROVE' | translate }}
+  </button>
+</app-modal-footer>

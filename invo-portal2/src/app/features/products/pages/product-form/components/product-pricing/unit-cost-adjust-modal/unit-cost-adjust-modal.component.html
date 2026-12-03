@@ -1,0 +1,35 @@
+<app-modal-header [title]="'PRODUCTS.PRICING.ADJUST_MODAL_TITLE' | translate"/>
+
+<div class="ua-body">
+  <label class="ua-field">
+    <span class="ua-label">{{ 'PRODUCTS.PRICING.CURRENT_UNIT_COST' | translate }}</span>
+    <input class="ua-input ua-input--readonly"
+           type="number"
+           readonly
+           [value]="data.currentUnitCost"/>
+  </label>
+
+  <label class="ua-field">
+    <span class="ua-label">{{ 'PRODUCTS.PRICING.CHANGED_UNIT_COST' | translate }}</span>
+    <input class="ua-input"
+           type="number"
+           min="0"
+           step="0.001"
+           [ngModel]="newValue()"
+           (ngModelChange)="newValue.set($event)"
+           autofocus/>
+    @if (error()) {
+      <span class="ua-error">{{ error() | translate }}</span>
+    }
+  </label>
+</div>
+
+<div class="ua-footer">
+  <button type="button" class="ua-btn ua-btn--ghost" (click)="cancel()" [disabled]="saving()">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button type="button" class="ua-btn ua-btn--primary" (click)="save()" [disabled]="saving()">
+    @if (saving()) { <span class="ua-spinner" aria-hidden="true"></span> }
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</div>

@@ -1,0 +1,26 @@
+<app-modal-header [title]="'INVENTORY_TRANSFER.PICK_PRODUCTS' | translate"/>
+<div class="tpp">
+  <input class="tpp__search" type="text" [value]="term()" (input)="onSearch($any($event.target).value)"
+    [placeholder]="'INVENTORY_TRANSFER.SEARCH_PRODUCTS' | translate" autocomplete="off"/>
+  <ul class="tpp__list" (scroll)="onScroll($event)">
+    @for (p of rows(); track p.id) {
+      <li class="tpp__item" [class.tpp__item--off]="isDisabled(p)" (click)="toggle(p)">
+        <input type="checkbox" [checked]="picked().has(p.id)" [disabled]="isDisabled(p)" (click)="$event.stopPropagation()" (change)="toggle(p)"/>
+        <div class="tpp__name">
+          <strong>{{ p.name }}</strong>
+          <small>{{ p.barcode }}@if (p.UOM) { · {{ p.UOM }} }</small>
+        </div>
+        <span class="tpp__hand" [class.tpp__hand--none]="p.onHand <= 0">{{ p.onHand }}</span>
+      </li>
+    } @empty {
+      @if (!loading()) { <li class="tpp__empty">{{ 'INVENTORY_TRANSFER.NO_PRODUCTS' | translate }}</li> }
+    }
+    @if (loading()) { <li class="tpp__empty">…</li> }
+  </ul>
+</div>
+<app-modal-footer>
+  <button type="button" class="tpp__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="tpp__btn tpp__btn--primary" (click)="apply()">
+    {{ 'INVENTORY_TRANSFER.ADD_SELECTED' | translate }} ({{ picked().size }})
+  </button>
+</app-modal-footer>

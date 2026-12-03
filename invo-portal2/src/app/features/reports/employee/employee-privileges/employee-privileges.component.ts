@@ -1,18 +1,18 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { Privilege } from '@core/auth/privileges/models/privilege.model';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ParamDef, QueryParamsService, StringCodec, enumCodec } from '@shared/services/query-params.service';
 import { ReportEmptyComponent } from '../../components/report-empty/report-empty.component';
 import { ReportErrorComponent } from '../../components/report-error/report-error.component';
-import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../../shared/components/report-skeleton/report-skeleton.component';
 import { ReportApiFilter } from '../../models/report.model';
 import { EmployeePrivilegesDrawerComponent, EmployeePrivilegesDrawerData } from './employee-privileges-drawer/employee-privileges-drawer.component';
-import { EmployeePrivilegesService, EmployeeRoleRow, PrivilegeRow } from './employee-privileges.service';
+import { EmployeePrivilegesService, EmployeeRoleRow, PrivilegeRow } from './services/employee-privileges.service';
 
 type View = 'emp' | 'perm';
 
@@ -42,6 +42,7 @@ interface PermOption { key: string; securityKey: string; actionKey: string; grou
   standalone: true,
   imports: [TranslateModule, PaginationComponent, SearchDropdownComponent, SegmentedToggleComponent, ReportEmptyComponent, ReportErrorComponent, ReportSkeletonComponent],
   templateUrl: './employee-privileges.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './employee-privileges.component.scss',
 })
 export class EmployeePrivilegesComponent {

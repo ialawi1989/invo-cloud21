@@ -3,14 +3,14 @@ import { ActivatedRoute } from '@angular/router';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { CreateEntryService } from '../../create-entry/create-entry.service';
-import { CheckContext, CreateOutcome } from '../../create-entry/create-entry.types';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { CreateEntryService } from '../../create-entry/services/create-entry.service';
+import { CheckContext, CreateOutcome } from '../../create-entry/models/create-entry.types';
 import { BankingOverviewService } from '../../services/banking-overview.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { parseGenericCsv } from './file-reconciliation-csv';
+import { parseGenericCsv } from './utils/file-reconciliation-csv';
 import { FileReconciliationComponent } from './file-reconciliation.component';
 
 const ledger = (over: Partial<ReconciliationTransaction>): ReconciliationTransaction => ({

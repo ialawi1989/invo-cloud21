@@ -2,10 +2,10 @@ import { Injectable, Signal, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
-import { AiService } from '@core/ai/ai.service';
-import { AiError, AiTask, aiErrorI18nKey } from '@core/ai/ai.types';
+import { AiService } from '@core/ai/services/ai.service';
+import { AiError, AiTask, aiErrorI18nKey } from '@core/ai/models/ai.types';
 import { LanguageService } from '@core/i18n/language.service';
-import { AiRequest, RichEditorAiProvider } from '@shared/components/rich-editor/rich-editor-ai';
+import { AiRequest, RichEditorAiProvider } from '@shared/components/rich-editor/utils/rich-editor-ai';
 
 /**
  * Blog implementation of the rich editor's Content-AI provider. Delegates

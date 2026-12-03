@@ -21,40 +21,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.CK_SUB"
-      [loading]="res.loading()"
-      [error]="res.failed()"
-      skeletonHeight="120px"
-      (retry)="res.retry()">
-
-      <div class="ck">
-        <div class="ck__tile">
-          <div class="ck__label">{{ 'DASHBOARD.CK_ORDERS' | translate }}</div>
-          <div class="ck__value">{{ totals().orders }}</div>
-        </div>
-        <div class="ck__tile ck__tile--accent">
-          <div class="ck__label">{{ 'DASHBOARD.CK_NET_SALES' | translate }}</div>
-          <div class="ck__value">{{ totals().netSales | mycurrency }}</div>
-        </div>
-        <div class="ck__tile">
-          <div class="ck__label">{{ 'DASHBOARD.CK_DISCOUNTS' | translate }}</div>
-          <div class="ck__value">{{ totals().discount | mycurrency }}</div>
-        </div>
-        <div class="ck__tile">
-          <div class="ck__label">{{ 'DASHBOARD.CK_RETURNS' | translate }}</div>
-          <div class="ck__value">{{ totals().returns | mycurrency }}</div>
-        </div>
-        <div class="ck__tile">
-          <div class="ck__label">{{ 'DASHBOARD.CK_BRANCHES' | translate }}</div>
-          <div class="ck__value">{{ totals().branches }}</div>
-        </div>
-      </div>
-    </app-widget-frame>
-  `,
+  templateUrl: './company-kpis.component.html',
   styleUrl: './company-kpis.component.scss',
 })
 export class CompanyKpisWidgetComponent {

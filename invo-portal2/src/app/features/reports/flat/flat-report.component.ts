@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '@core/i18n/language.service';
@@ -12,11 +12,11 @@ import { BoTableShellComponent } from '../business-overview/components/bo-table-
 import { PAGING_PARAMS, pickPageSize } from '../business-overview/shared/paging-params';
 import { ReportErrorComponent } from '../components/report-error/report-error.component';
 import { ReportApiFilter, ReportKpi } from '../models/report.model';
-import { ReportKpiRowComponent } from '../components/report-kpi-row/report-kpi-row.component';
-import { FLAT_REPORTS, FlatColumn } from './flat-reports';
-import { FlatData, FlatRecord, FlatReportService } from './flat-report.service';
+import { ReportKpiRowComponent } from '../../../shared/components/report-kpi-row/report-kpi-row.component';
+import { FLAT_REPORTS, FlatColumn } from './utils/flat-reports';
+import { FlatData, FlatRecord, FlatReportService } from './services/flat-report.service';
 import { ReportEmptyComponent } from '../components/report-empty/report-empty.component';
-import { ReportSkeletonComponent } from '../components/report-skeleton/report-skeleton.component';
+import { ReportSkeletonComponent } from '../../../shared/components/report-skeleton/report-skeleton.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 const toNum = (v: unknown): number => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
@@ -32,6 +32,7 @@ interface Row { kind: 'data' | 'subtotal'; rec: FlatRecord; first: boolean; grou
   standalone: true,
   imports: [TooltipDirective, ReportSkeletonComponent, RouterLink, ReportEmptyComponent, ReportErrorComponent, TranslateModule, DatePipe, MynumberPipe, MycurrencyPipe, PaginationComponent, BoTableShellComponent, ReportKpiRowComponent],
   templateUrl: './flat-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './flat-report.component.scss',
 })
 export class FlatReportComponent {

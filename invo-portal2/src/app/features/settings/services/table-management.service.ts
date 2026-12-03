@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /** Shape options a table can take on the floor plan. */
 export type TableShape = 'circle' | 'square' | 'rectangle';

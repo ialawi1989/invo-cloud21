@@ -1,11 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MediaUploadComponent } from '../media-upload';
 import { Media, IMediaUploadConfig } from '../../models/media.model';
 import { MediaService } from '../../services/media.service';
-import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/modal.tokens';
-import { ModalRef } from '../../../../../shared/modal/modal.service';
-import { ModalHeaderComponent } from '../../../../../shared/modal/modal-header.component';
+import { MODAL_REF, MODAL_DATA } from '../../../../../shared/modal/utils/modal.tokens';
+import { ModalRef } from '../../../../../shared/modal/services/modal.service';
+import { ModalHeaderComponent } from '../../../../../shared/modal/modal-header/modal-header.component';
 import { UploadToastService } from '../../../../../shared/components/upload-toast';
 
 interface UploadModalData {
@@ -20,19 +20,8 @@ interface UploadModalData {
   selector: 'app-upload-modal',
   standalone: true,
   imports: [CommonModule, MediaUploadComponent, ModalHeaderComponent],
-  template: `
-    <app-modal-header title="Upload Media" />
-
-    <div class="p-6">
-      <app-media-upload
-        [config]="config"
-        [allowMultiple]="true"
-        [showPreview]="true"
-        [autoUpload]="false"
-        (uploadComplete)="onUploadComplete($event)"
-        (uploadError)="onUploadError($event)" />
-    </div>
-  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './upload-modal.component.html',
 })
 export class UploadModalComponent {
   private ref          = inject<ModalRef<Media[]>>(MODAL_REF);

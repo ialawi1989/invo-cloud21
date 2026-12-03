@@ -1,0 +1,64 @@
+<app-modal-header [title]="title() | translate"/>
+<div class="tum">
+  <div class="tum__sub"><strong>{{ data.line.productName }}</strong></div>
+
+  @if (isIn) {
+    <div class="tum__add">
+      <input class="tum__input" type="text" [value]="newName()" (input)="newName.set($any($event.target).value)" (keydown.enter)="add()"
+        [placeholder]="(isSerial ? 'INVENTORY_TRANSFER.NEW_SERIAL' : 'INVENTORY_TRANSFER.NEW_BATCH') | translate" autocomplete="off"/>
+      <button type="button" class="tum__btn tum__btn--primary" [disabled]="!canAdd()" (click)="add()">{{ 'INVENTORY_TRANSFER.ADD' | translate }}</button>
+    </div>
+    @if (duplicate()) { <p class="tum__err">{{ 'INVENTORY_TRANSFER.DUPLICATE' | translate }}</p> }
+  } @else {
+    <input class="tum__input" type="text" [value]="term()" (input)="term.set($any($event.target).value)"
+      [placeholder]="'DOC_LINES.SEARCH' | translate" autocomplete="off"/>
+  }
+
+  @if (loading()) {
+    <p class="tum__empty">…</p>
+  } @else {
+    <ul class="tum__list">
+      @for (u of shown(); track $index) {
+        @if (!u.isDeleted) {
+          <li class="tum__row" [class.tum__row--expired]="u.expired">
+            @if (!isIn) { <input type="checkbox" [checked]="u.isSelected" (change)="toggle(u)"/> }
+            <strong class="tum__name">{{ isSerial ? u.serial : u.batch }}</strong>
+            @if (!isSerial) {
+              @if (!isIn) {
+                <small>{{ 'INVENTORY_TRANSFER.ON_HAND' | translate }}: {{ u.onHand }}</small>
+                @if (u.expireDate) { <small [class.tum__bad]="u.expired">{{ 'INVENTORY_TRANSFER.EXPIRY' | translate }}: {{ d10(u.expireDate) }}</small> }
+                <input class="tum__qty" type="number" min="0" [max]="u.onHand" [disabled]="!u.isSelected"
+                  [ngModel]="u.qty" (ngModelChange)="setQty(u, $event)"/>
+              } @else {
+                <label class="tum__fld">{{ 'INVENTORY_TRANSFER.QTY' | translate }}
+                  <input class="tum__qty" type="number" min="0" [ngModel]="u.qty" (ngModelChange)="setQty(u, $event)"/>
+                </label>
+                <label class="tum__fld">{{ 'INVENTORY_TRANSFER.PRODUCTION' | translate }}
+                  <app-date-picker [value]="date(u.prodDate)" (valueChange)="setDate(u, 'prodDate', $event)"/>
+                </label>
+                <label class="tum__fld">{{ 'INVENTORY_TRANSFER.EXPIRY' | translate }}
+                  <app-date-picker [value]="date(u.expireDate)" [min]="date(u.prodDate)" (valueChange)="setDate(u, 'expireDate', $event)"/>
+                </label>
+              }
+            }
+            @if (isIn && data.showCost) {
+              <label class="tum__fld">{{ 'INVENTORY_TRANSFER.UNIT_COST' | translate }}
+                <input class="tum__qty" type="number" min="0" [ngModel]="u.unitCost" (ngModelChange)="setCost(u, $event)"/>
+              </label>
+            }
+            @if (isIn) {
+              <button type="button" class="tum__x" (click)="remove(u)" [attr.aria-label]="'COMMON.DELETE' | translate">×</button>
+            }
+          </li>
+        }
+      } @empty {
+        <li class="tum__empty">{{ 'INVENTORY_TRANSFER.NO_UNITS' | translate }}</li>
+      }
+    </ul>
+  }
+</div>
+<app-modal-footer>
+  <span class="tum__count">{{ 'INVENTORY_TRANSFER.SELECTED' | translate }}: {{ selectedCount() }}</span>
+  <button type="button" class="tum__btn" (click)="ref.close(null)">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="tum__btn tum__btn--primary" [disabled]="!valid()" (click)="done()">{{ 'INVENTORY_TRANSFER.DONE' | translate }}</button>
+</app-modal-footer>

@@ -19,7 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
-import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/search-dropdown.types';
+import { DropdownLoadFn, DropdownLoadResult } from '@shared/components/dropdown/models/search-dropdown.types';
 
 import { ProductsService } from '../../../../services/products.service';
 import { Product } from '../../../../models/product-form.model';

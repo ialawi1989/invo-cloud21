@@ -1,20 +1,18 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, NavigationEnd } from '@angular/router';
 import { Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
-import { AuthTabSyncService } from './core/auth/auth-tab-sync.service';
-import { AuthService } from './core/auth/auth.service';
+import { AuthTabSyncService } from './core/auth/services/auth-tab-sync.service';
+import { AuthService } from './core/auth/services/auth.service';
 import { SettingsModeService } from './core/layout/services/settings-mode.service';
 import { ToastComponent } from './shared/components/toast/toast.component';
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [RouterOutlet, ToastComponent],
-  template: `
-    <router-outlet />
-    <app-toast />
-  `,
-  styles: [`:host { display: block; height: 100vh; }`],
+  templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './app.scss',
 })
 export class App implements OnInit, OnDestroy {
   private tabSync = inject(AuthTabSyncService);

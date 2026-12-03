@@ -1,0 +1,36 @@
+<app-widget-frame
+  skeleton="table"
+  [title]="title()"
+  subtitle="DASHBOARD.CURRENT_STOCK"
+  [loading]="loading()"
+  [error]="failed()"
+  [empty]="isEmpty()"
+  emptyText="DASHBOARD.NO_LOW_STOCK"
+  skeletonHeight="200px"
+  (retry)="retry()">
+
+  <div class="iw__wrap">
+    <table class="iw__table">
+      <thead>
+        <tr>
+          <th>{{ 'DASHBOARD.PRODUCT' | translate }}</th>
+          <th>{{ 'DASHBOARD.BRANCH' | translate }}</th>
+          <th class="iw__num">{{ 'DASHBOARD.ON_HAND' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.name + row.branchName) {
+          <tr>
+            <td class="iw__name">{{ row.name }}</td>
+            <td class="iw__muted">{{ row.branchName }}</td>
+            <td class="iw__num">
+              <span class="iw__pill" [class.is-out]="row.onHand <= 0" [class.is-low]="row.onHand > 0 && row.onHand <= 5">
+                {{ row.onHand }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-widget-frame>

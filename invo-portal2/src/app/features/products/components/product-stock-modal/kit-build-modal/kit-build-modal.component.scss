@@ -1,0 +1,88 @@
+.body { padding: 16px 20px 8px; }
+.row--split { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.label { font-size: 13px; font-weight: 600; color: var(--ui-text); }
+.max   { font-size: 12px; color: var(--ui-muted); }
+.max-val { color: var(--ui-text); font-weight: 600; }
+.input {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--ui-line); border-radius: 8px;
+  font-size: 15px; font-weight: 600; color: var(--ui-text); background: var(--ui-field);
+  font-variant-numeric: tabular-nums;
+}
+.input:focus { outline: none; border-color: #32acc1; box-shadow: 0 0 0 3px rgba(50,172,193,.18); }
+
+/* Component table — same chrome as stock modal */
+.tbl-wrap {
+  margin-top: 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ui-surface);
+}
+.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.tbl thead th {
+  background: var(--ui-surface-1); color: var(--ui-muted);
+  font-weight: 600; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .04em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.tbl tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ui-surface-2);
+  color: var(--ui-text);
+  vertical-align: middle;
+}
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover { background: var(--ui-surface-1); }
+.tbl tfoot th {
+  padding: 10px 14px;
+  background: var(--ui-surface-1);
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-text); font-weight: 700; font-size: 13px;
+  text-transform: none; letter-spacing: 0;
+}
+.start { text-align: start; }
+.end   { text-align: end; }
+.mono  { font-variant-numeric: tabular-nums; }
+.usage-col { width: 90px; }
+
+/* Row when a build would drive this component below zero */
+.row--warn td { background: var(--ui-red-soft); }
+.row--warn:hover td { background: var(--ui-red-soft); }
+
+.comp-name { display: flex; align-items: center; gap: 8px; }
+.name      { font-weight: 500; color: var(--ui-text); }
+.uom {
+  padding: 1px 8px; border-radius: 999px;
+  background: var(--ui-x-e0f2f7); color: var(--ui-brand-text);
+  font-size: 11px; font-weight: 500;
+}
+
+/* Usage factor chip */
+.usage-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--ui-surface-2); color: var(--ui-text-4);
+  font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+
+/* Delta projection underneath the current value */
+.delta { margin-top: 2px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.delta--down { color: var(--ui-red-text); }
+
+.state--error {
+  margin-top: 12px; padding: 10px 12px;
+  background: var(--ui-red-soft); border: 1px solid var(--ui-red-soft-2);
+  color: var(--ui-red-text); border-radius: 8px; font-size: 12px;
+}
+
+.btn {
+  padding: 8px 16px; border-radius: 8px;
+  border: 1px solid var(--ui-line); background: var(--ui-surface);
+  font-size: 13px; font-weight: 600; color: var(--ui-text-4);
+  cursor: pointer; transition: background .12s;
+}
+.btn:hover:not(:disabled) { background: var(--ui-surface-1); }
+.btn--primary { background: var(--ui-b-32acc1); border-color: #32acc1; color: #fff; }
+.btn--primary:hover:not(:disabled) { background: #2b95a8; border-color: #2b95a8; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }

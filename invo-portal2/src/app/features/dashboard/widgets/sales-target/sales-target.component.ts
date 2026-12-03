@@ -20,49 +20,7 @@ import { WidgetFrameComponent } from '../../components/widget-frame/widget-frame
   standalone: true,
   imports: [CommonModule, TranslateModule, MycurrencyPipe, WidgetFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-widget-frame
-      skeleton="kpi"
-      [title]="title()"
-      subtitle="DASHBOARD.ST_SUB"
-      [loading]="loading()"
-      [error]="failed()"
-      [empty]="isEmpty()"
-      emptyText="DASHBOARD.ST_EMPTY"
-      skeletonHeight="160px"
-      (retry)="load()">
-
-      @if (data(); as d) {
-        <div class="st">
-          <div class="st__row">
-            <div class="st__col">
-              <div class="st__label">{{ 'DASHBOARD.ST_ACTUAL' | translate }}</div>
-              <div class="st__actual">{{ d.actual | mycurrency }}</div>
-            </div>
-            <div class="st__col st__col--end">
-              <div class="st__label">{{ 'DASHBOARD.ST_TARGET' | translate }}</div>
-              <div class="st__target">{{ d.target | mycurrency }}</div>
-            </div>
-          </div>
-
-          <div class="st__bar">
-            <span class="st__barFill" [class.st__barFill--over]="d.pct >= 100" [style.width.%]="clamp(d.pct)"></span>
-          </div>
-          <div class="st__pct">{{ d.pct | number:'1.0-0' }}% {{ 'DASHBOARD.ST_ACHIEVED' | translate }}</div>
-
-          <div class="st__meta">
-            <span>{{ 'DASHBOARD.ST_FORECAST' | translate }}: <b>{{ d.forecast | mycurrency }}</b></span>
-            @if (d.daysRemaining) {
-              <span>{{ 'DASHBOARD.ST_DAYS_LEFT' | translate:{ days: d.daysRemaining } }}</span>
-            }
-            @if (d.status) {
-              <span class="st__status" [class]="'st__status--' + statusTone(d.status)">{{ d.status }}</span>
-            }
-          </div>
-        </div>
-      }
-    </app-widget-frame>
-  `,
+  templateUrl: './sales-target.component.html',
   styleUrl: './sales-target.component.scss',
 })
 export class SalesTargetWidgetComponent {

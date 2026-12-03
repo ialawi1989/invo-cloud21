@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalRef, ModalService } from '@shared/modal/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalRef, ModalService } from '@shared/modal/services/modal.service';
 
 import { SuppliersService } from '../../suppliers/services/suppliers.service';
 import { CustomersService } from '../../customers/services/customers.service';

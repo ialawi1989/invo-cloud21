@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { MediaService } from '../../../settings/media/services/media.service';
 import { DocAttachment, DocAttachmentsComponent } from '../doc-attachments/doc-attachments.component';
 
@@ -17,22 +17,7 @@ import { DocAttachment, DocAttachmentsComponent } from '../doc-attachments/doc-a
   standalone: true,
   imports: [TranslateModule, DocAttachmentsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="dv-card">
-      <button type="button" class="dv-card__head" (click)="collapsed.set(!collapsed())">
-        <h2 class="dv-card__title">
-          {{ 'DOC_FORM.ATTACHMENTS' | translate }}
-          @if (list().length) { <span class="dv-card__count">{{ list().length }}</span> }
-        </h2>
-        <svg class="dv-card__chev" [class.dv-card__chev--open]="!collapsed()" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      @if (!collapsed()) {
-        <div class="dv-card__body">
-          <app-doc-attachments [attachments]="list()" (added)="onAdded($event)" (removed)="onRemoved($event)"/>
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './doc-view-attachments.component.html',
 })
 export class DocViewAttachmentsComponent {
   private media = inject(MediaService);

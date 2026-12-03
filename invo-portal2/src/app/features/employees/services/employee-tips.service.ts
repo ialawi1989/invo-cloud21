@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { ApiService } from '@core/http/api.service';
+import { ApiService } from '@core/http/services/api.service';
 
 /**
  * Pool tip distribution. Tips themselves are only entered on the POS; the web app splits General Pool tips

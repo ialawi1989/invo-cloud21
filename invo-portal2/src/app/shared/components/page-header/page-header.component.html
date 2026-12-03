@@ -1,0 +1,22 @@
+<header class="ph" #root>
+  @if (showCrumbs() && !bare()) {
+    <app-breadcrumbs class="ph__crumbs" [items]="parents()" [trailIsParents]="true" separator="chevron"/>
+  }
+  <div class="ph__row">
+    @if (!bare()) {
+    <div class="ph__titles">
+      <div class="ph__title-line">
+        <ng-content select="[pageLead]"/>
+        <h1 class="ph__title">{{ title() }}</h1>
+        @if (count() !== null && count() !== undefined) { <span class="ph__count">{{ count() }}</span> }
+        <ng-content select="[pageCount]"/>
+      </div>
+      @if (description()) { <p class="ph__desc">{{ description() }}<ng-content select="[pageDescriptionExtra]"/></p> }
+    </div>
+    }
+    <div class="ph__actions"><ng-content select="[pageActions]"/></div>
+  </div>
+</header>
+@if (stuck() && hasFormActions) {
+  <div class="ph__bar" aria-hidden="true"><span class="ph__bar-title">{{ title() }}</span></div>
+}

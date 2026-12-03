@@ -3,10 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { LayoutService } from '@core/layout/services/layout.service';
 import { withTranslations } from '@core/i18n/with-translations';
-import { DocViewShellComponent } from '@features/account/components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '@features/../shared/components/doc-view-shell/doc-view-shell.component';
 import type { DocRailItem } from '@features/account/services/document-view-base';
 
 import { EmployeeService } from '../../services/employee.service';

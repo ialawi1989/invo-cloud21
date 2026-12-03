@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   AccountGroupRow, ReportRecord, canDrillDown, groupByAnchor, groupKey, rowTotal, sumColumns, summaryValue,
@@ -18,6 +18,7 @@ import { periodSlot } from '../bo-table-shell/bo-table-shell.component';
   selector: 'tbody[boAccountRows]',
   standalone: true,
   imports: [RouterLink, BoAmountPipe, BoAccountNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bo-account-rows.component.html',
 })
 export class BoAccountRowsComponent {

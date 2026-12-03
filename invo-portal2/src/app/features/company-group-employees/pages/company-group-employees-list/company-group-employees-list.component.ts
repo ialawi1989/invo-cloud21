@@ -1,9 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { ListCellTemplateDirective } from '@shared/components/list-page/directives/list-template.directives';
 import { ListQueryParams, MobileCardConfig, TableColumn } from '@shared/components/list-page/interfaces/list-page.types';
 
@@ -19,6 +19,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   selector: 'app-company-group-employees-list',
   standalone: true,
   imports: [TooltipDirective, CommonModule, TranslateModule, ListPageComponent, ListCellTemplateDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './company-group-employees-list.component.html',
 })
 export class CompanyGroupEmployeesListComponent implements OnInit {

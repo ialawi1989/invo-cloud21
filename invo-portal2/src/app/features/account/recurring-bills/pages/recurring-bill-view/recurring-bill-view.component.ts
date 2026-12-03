@@ -7,8 +7,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LanguageService } from '@core/i18n/language.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
-import { CompanyService } from '@core/auth/company.service';
-import { DocumentRenderData } from '@shared/components/document-paper/token-resolve';
+import { CompanyService } from '@core/auth/services/company.service';
+import { DocumentRenderData } from '@shared/components/document-paper/utils/token-resolve';
 import { LayoutService } from '@core/layout/services/layout.service';
 
 import { RecurringBill } from '../../models/recurring-bill.model';
@@ -19,7 +19,7 @@ import type { DocumentTemplate } from '../../../../settings/document-builder/ser
 import type { ReportTemplate } from '../../../../settings/document-builder/report-engine/core/types/template.types';
 import { toReportData, CompanyLike } from '../../../../settings/document-builder/report-engine/utils/report-data';
 import { billToRenderData } from '../../../bills/services/bill-render-data';
-import { DocViewShellComponent } from '../../../components/doc-view-shell/doc-view-shell.component';
+import { DocViewShellComponent } from '../../../../../shared/components/doc-view-shell/doc-view-shell.component';
 import { LogEntry, LogsService } from '@shared/services/logs.service';
 import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/components/segmented-toggle/segmented-toggle.component';
 import type { DocRailItem } from '../../../services/document-view-base';

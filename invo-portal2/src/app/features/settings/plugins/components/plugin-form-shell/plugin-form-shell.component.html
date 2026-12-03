@@ -1,0 +1,18 @@
+<div class="pf-page">
+  <app-page-header [title]="title" [description]="intro || null" [trail]="breadcrumbs ?? []">
+    @if (showFooter) {
+      <app-form-actions pageActions>
+        <button type="button" formActionSecondary (click)="back.emit()">{{ 'PLUGINS.COMMON.BACK' | translate }}</button>
+        <button type="button" formActionPrimary [disabled]="saving || !canSave" (click)="save.emit()">{{ 'PLUGINS.COMMON.SAVE' | translate }}</button>
+      </app-form-actions>
+    }
+    @if (logo) {
+      <img pageLead class="pf-header__logo" [src]="logo" [alt]="title"/>
+    }
+  </app-page-header>
+
+  <ng-content/>
+
+</div>
+
+<app-loading-overlay [show]="loading"/>

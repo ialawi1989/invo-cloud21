@@ -17,7 +17,7 @@ import { interval } from 'rxjs';
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { DateRange, DatePreset, isCompleteRange } from '@shared/components/datepicker/date-picker.types';
+import { DateRange, DatePreset, isCompleteRange } from '@shared/components/datepicker/models/date-picker.types';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 
 import { SiteAnalyticsService } from '../../services/site-analytics.service';

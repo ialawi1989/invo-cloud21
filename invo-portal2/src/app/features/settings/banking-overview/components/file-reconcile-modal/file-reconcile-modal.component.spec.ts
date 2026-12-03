@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
-import { parseGenericCsv } from '../../pages/file-reconciliation/file-reconciliation-csv';
+import { parseGenericCsv } from '../../pages/file-reconciliation/utils/file-reconciliation-csv';
 import { FileReconcileModalComponent } from './file-reconcile-modal.component';
 
 const tx = (id: string, ref: string, debit: number, credit: number, date: string): ReconciliationTransaction => ({

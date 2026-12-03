@@ -25,7 +25,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 
 import { Product, SelectionItem } from '../../../../models/product-form.model';
 
@@ -50,7 +50,7 @@ import {
   PickProductModalData,
   PickedProduct,
   PickProductResult,
-} from '../pick-product-modal/pick-product-modal.component';
+} from '../../../../../../shared/components/pick-product-modal/pick-product-modal.component';
 
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
 /**

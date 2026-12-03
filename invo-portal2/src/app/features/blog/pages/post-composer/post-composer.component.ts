@@ -26,39 +26,39 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { LanguageService } from '@core/i18n/language.service';
-import { ToastService } from '@shared/components/toast/toast.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { ToggleComponent } from '@shared/components/toggle/toggle.component';
 import { RichEditorComponent } from '@shared/components/rich-editor/rich-editor.component';
-import { RICH_EDITOR_AI_PROVIDER } from '@shared/components/rich-editor/rich-editor-ai';
+import { RICH_EDITOR_AI_PROVIDER } from '@shared/components/rich-editor/utils/rich-editor-ai';
 import { BlogAiService } from '../../services/blog-ai.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import {
   MediaPickerModalComponent,
   MediaPickerConfig,
-} from '../../../settings/media/components/media-picker';
+} from '../../../../shared/components/media-picker';
 import { Media } from '../../../settings/media/models/media.model';
-import { VideoEmbedModalComponent, VideoEmbedResult } from './video-embed-modal.component';
-import { AudioEmbedModalComponent, AudioEmbedResult } from './audio-embed-modal.component';
-import { AddTableModalComponent, AddTableResult } from './add-table-modal.component';
-import { LayoutSectionModalComponent } from './layout-section-modal.component';
-import { PollTypeModalComponent, PollType } from './poll-type-modal.component';
+import { VideoEmbedModalComponent, VideoEmbedResult } from './video-embed-modal/video-embed-modal.component';
+import { AudioEmbedModalComponent, AudioEmbedResult } from './audio-embed-modal/audio-embed-modal.component';
+import { AddTableModalComponent, AddTableResult } from './add-table-modal/add-table-modal.component';
+import { LayoutSectionModalComponent } from './layout-section-modal/layout-section-modal.component';
+import { PollTypeModalComponent, PollType } from './poll-type-modal/poll-type-modal.component';
 import {
   PickProductModalComponent,
   PickProductModalData,
   PickProductResult,
-} from '../../../products/pages/product-form/components/pick-product-modal/pick-product-modal.component';
+} from '../../../../shared/components/pick-product-modal/pick-product-modal.component';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { ProductsService } from '../../../products/services/products.service';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { AuthService } from '@core/auth/auth.service';
-import { StorefrontUrlService } from '@core/auth/storefront-url.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { StorefrontUrlService } from '@core/auth/services/storefront-url.service';
 import {
   ChangeLanguageModalComponent,
   ChangeLanguageModalData,
-} from './change-language-modal.component';
+} from './change-language-modal/change-language-modal.component';
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
 import { BLOG_API } from '../../services/blog-api';
@@ -69,10 +69,10 @@ import {
   PostLocale,
   PostStatus,
 } from '../../services/blog.types';
-import { SlugInputComponent } from '../../components/slug-input.component';
-import { TaxonomySelectorComponent } from '../../components/taxonomy-selector.component';
-import { NotesPanelComponent } from '../../components/notes-panel.component';
-import { PostHistoryModalComponent, PostHistoryModalData } from '../../components/post-history-modal.component';
+import { SlugInputComponent } from '../../components/slug-input/slug-input.component';
+import { TaxonomySelectorComponent } from '../../components/taxonomy-selector/taxonomy-selector.component';
+import { NotesPanelComponent } from '../../components/notes-panel/notes-panel.component';
+import { PostHistoryModalComponent, PostHistoryModalData } from '../../components/post-history-modal/post-history-modal.component';
 import {
   estimateReadingTime,
   generateSlug,

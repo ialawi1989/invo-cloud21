@@ -1,0 +1,14 @@
+@if (cards() > 0) {
+  <div class="ss-cards">
+    @for (c of cardArr(); track $index) {
+      <div class="ss-card">
+        <div class="sk ss-label"></div>
+        <div class="sk ss-value"></div>
+        <div class="sk ss-sub"></div>
+      </div>
+    }
+  </div>
+}
+@if (chart()) {
+  <div class="sk ss-chart" [style.height]="chartHeight()"></div>
+}

@@ -38,7 +38,7 @@
                 <td class="text-end neg">{{ num(r.credit_total) | mycurrency }}</td>
                 <td class="text-end"><strong>{{ num(r.total) | mycurrency }}</strong></td>
                 @for (m of methods(); track m) {
-                  <td class="text-end">{{ num(r.payments?.[m]) | mycurrency }}</td>
+                  <td class="text-end">{{ num($safeNavigationMigration(r.payments?.[m])) | mycurrency }}</td>
                 }
               </tr>
             }

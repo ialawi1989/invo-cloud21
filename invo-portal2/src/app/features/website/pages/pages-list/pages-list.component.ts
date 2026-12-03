@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -18,12 +18,12 @@ import {
   DropdownMenuBtnComponent,
   DropdownMenuBtnItem,
 } from '@shared/components/dropdown-menu-btn/dropdown-menu-btn.component';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ModalService } from '@shared/modal/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ModalService } from '@shared/modal/services/modal.service';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { LanguageService } from '@core/i18n/language.service';
 
-import { PageTypeService } from '../../page-types/page-type.service';
+import { PageTypeService } from '../../page-types/services/page-type.service';
 import { WebsitePage, WebsitePagesService } from '../services/website-pages.service';
 
 /**
@@ -49,6 +49,7 @@ import { WebsitePage, WebsitePagesService } from '../services/website-pages.serv
     ListRowActionsDirective,
     DropdownMenuBtnComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './pages-list.component.html',
 })
 export class WebsitePagesListComponent implements OnInit {

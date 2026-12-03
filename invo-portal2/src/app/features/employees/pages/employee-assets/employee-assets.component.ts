@@ -6,9 +6,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 
-import { AuthService } from '@core/auth/auth.service';
-import { saveBlob } from '../asset-acknowledgement/save-blob';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { AuthService } from '@core/auth/services/auth.service';
+import { saveBlob } from '../asset-acknowledgement/utils/save-blob';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { SearchDropdownComponent } from '@shared/components/dropdown/search-dropdown.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -25,9 +25,9 @@ import {
   AssetStatusDescriptor,
   EmployeeAssetService,
 } from '../../services/employee-asset.service';
-import { ReturnFieldsMode, isOpenStatus, returnFieldsMode } from './asset-return-rules';
+import { ReturnFieldsMode, isOpenStatus, returnFieldsMode } from './utils/asset-return-rules';
 
-import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton.component';
+import { ListSkeletonComponent } from '@shared/components/skeleton/list-skeleton/list-skeleton.component';
 /**
  * The assets tab — company property issued to this employee.
  *

@@ -18,7 +18,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { SEO_VARIABLE_GROUPS, SeoVariable } from './seo-variables';
+import { SEO_VARIABLE_GROUPS, SeoVariable } from './utils/seo-variables';
 
 /**
  * SEO template input with a "+ Add Variable" dropdown.

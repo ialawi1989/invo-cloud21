@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { SheetConfig } from '../../shared/models/custom-report.model';
@@ -10,6 +10,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
   standalone: true,
   imports: [TooltipDirective, TranslateModule, FormsModule],
   templateUrl: './sheet-tabs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./sheet-tabs.component.scss'],
 })
 export class SheetTabsComponent {

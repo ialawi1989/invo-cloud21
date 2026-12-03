@@ -1,19 +1,19 @@
-import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import * as XLSX from 'xlsx';
 
 import { LanguageService } from '@core/i18n/language.service';
-import { ApiService } from '@core/http/api.service';
-import { PrivilegeService } from '@core/auth/privileges/privilege.service';
+import { ApiService } from '@core/http/services/api.service';
+import { PrivilegeService } from '@core/auth/privileges/services/privilege.service';
 import { statusClass } from '@shared/utils/status-tone';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { downloadPdf } from '@core/utils/pdf-download';
 import { TooltipDirective } from '@shared/directives/tooltip.directive';
-import { ModalService } from '@shared/modal/modal.service';
-import { ToastService } from '@shared/components/toast/toast.service';
-import { ListPageComponent } from '@shared/components/list-page/components/list-page.component';
+import { ModalService } from '@shared/modal/services/modal.service';
+import { ToastService } from '@shared/components/toast/services/toast.service';
+import { ListPageComponent } from '@shared/components/list-page/components/list-page/list-page.component';
 import { listPageConfig } from '@shared/components/list-page/list-page.config';
 import {
   ListCellTemplateDirective,
@@ -52,6 +52,7 @@ import { buildInvoiceCountBody, buildInvoiceListBody, invoiceQueryBody } from '.
     ListRowActionsDirective, DropdownMenuBtnComponent, MycurrencyPipe, TooltipDirective,
     DocBoardViewComponent, DocCalendarViewComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './invoices-list.component.html',
 })
 export class InvoicesListComponent implements OnInit {

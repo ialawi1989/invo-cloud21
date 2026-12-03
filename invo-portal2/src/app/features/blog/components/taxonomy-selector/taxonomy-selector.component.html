@@ -1,0 +1,95 @@
+<div class="ts">
+  <div class="ts__searchRow">
+    <input
+      class="ts__search"
+      [placeholder]="placeholder()"
+      [(ngModel)]="draft"
+      (ngModelChange)="onDraftChange($event)"
+      (focus)="onFocus()"
+      (keydown)="onKey($event)"/>
+    @if (mode() === 'tag') {
+      <button type="button" class="ts__addBtn" (click)="addFromDraft()" [disabled]="!draft().trim()">
+        {{ 'COMMON.ADD' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (open()) {
+    <div class="ts__menu" #menu>
+      @for (t of menuItems(); track t.id) {
+        <button type="button" class="ts__menuItem" (click)="pick(t)">
+          {{ nameOf(t) }}
+          <span class="ts__menuCount">
+            {{ mode() === 'category' ? t.postsCount : t.usageCount }}
+          </span>
+        </button>
+      }
+      @if (menuItems().length === 0 && !loading()) {
+        <div class="ts__menuEmpty">{{ 'COMMON.NO_DATA' | translate }}</div>
+      }
+      <!-- Infinite-scroll sentinel -->
+      <div #scrollSentinel class="ts__sentinel">
+        @if (loading()) { <span class="ts__aiSpin"></span> }
+      </div>
+    </div>
+  }
+
+  <div class="ts__chips">
+    @for (id of selectedIds(); track id) {
+      @let tax = byId().get(id);
+      @if (tax) {
+        <span class="ts__chip" [class.ts__chip--main]="id === mainId()">
+          @if (mode() === 'category') {
+            <button type="button"
+                    class="ts__star"
+                    [class.is-on]="id === mainId()"
+                    [appTooltip]="'BLOG.COMPOSER.SET_MAIN' | translate"
+                    (click)="setMain.emit(id)"><span class="ui-icon ui-icon-star-fill"></span></button>
+          }
+          {{ nameOf(tax) }}
+          <button type="button" class="ts__chipX" (click)="remove.emit(id)">×</button>
+        </span>
+      }
+    }
+    @if (modeSelectedCount() === 0) {
+      <span class="ts__empty">{{ emptyLabel() | translate }}</span>
+    }
+  </div>
+
+  @if (aiAvailable()) {
+    <button type="button" class="ts__aiBtn" (click)="toggleAi()">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+      {{ 'BLOG.COMPOSER.CREATE_WITH_AI' | translate }}
+    </button>
+  }
+
+  @if (aiOpen()) {
+    <div class="ts__ai">
+      @if (aiLoading()) {
+        <div class="ts__aiLoading"><span class="ts__aiSpin"></span>{{ 'BLOG.COMPOSER.AI_THINKING' | translate }}</div>
+      } @else if (aiError()) {
+        <p class="ts__aiError">{{ aiError() }}</p>
+        <button type="button" class="ts__aiRetry" (click)="runAi()">{{ 'COMMON.RETRY' | translate }}</button>
+      } @else if (aiSuggestions().length) {
+        <p class="ts__aiHint">{{ (mode() === 'category' ? 'BLOG.COMPOSER.AI_PICK_CATEGORIES' : 'BLOG.COMPOSER.AI_PICK_TAGS') | translate }}</p>
+        @for (s of aiSuggestions(); track s.name; let i = $index) {
+          <label class="ts__aiItem">
+            <input type="checkbox" [checked]="s.checked" (change)="toggleSuggestion(i)"/>
+            <span>{{ s.name }}</span>
+          </label>
+        }
+        <div class="ts__aiActions">
+          <button type="button" class="ts__aiAdd" [disabled]="!anyChecked()" (click)="addAiSelected()">{{ 'COMMON.ADD' | translate }}</button>
+          <button type="button" class="ts__aiRegen" (click)="runAi()">{{ 'BLOG.COMPOSER.AI_REGENERATE' | translate }}</button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (mode() === 'category' && maxCount()) {
+    <p class="ts__count" [class.is-warn]="modeSelectedCount() >= (maxCount() ?? 99)">
+      {{ modeSelectedCount() }} / {{ maxCount() }}
+      {{ 'BLOG.COMPOSER.CATEGORIES_SELECTED' | translate }}
+    </p>
+  }
+</div>

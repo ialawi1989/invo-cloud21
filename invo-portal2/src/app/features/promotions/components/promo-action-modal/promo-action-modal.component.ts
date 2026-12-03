@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { CompanyService } from '@core/auth/company.service';
-import { ModalRef, ModalService } from '@shared/modal/modal.service';
-import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
-import { ModalHeaderComponent } from '@shared/modal/modal-header.component';
-import { ModalFooterComponent } from '@shared/modal/modal-footer.component';
+import { CompanyService } from '@core/auth/services/company.service';
+import { ModalRef, ModalService } from '@shared/modal/services/modal.service';
+import { MODAL_DATA, MODAL_REF } from '@shared/modal/utils/modal.tokens';
+import { ModalHeaderComponent } from '@shared/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '@shared/modal/modal-footer/modal-footer.component';
 import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/confirm-modal.component';
 import { LanguageService } from '@core/i18n/language.service';
 
@@ -14,7 +14,7 @@ import { TranslatedString } from '../../models/common.model';
 import { InvoiceInfo } from '../../services/promotions-accounting.service';
 import { InvoicePickerComponent } from '../invoice-picker/invoice-picker.component';
 import { DatePickerComponent } from '@shared/components/datepicker/date-picker.component';
-import { TranslatedStringInputComponent } from '../translated-string-input/translated-string-input.component';
+import { TranslatedStringInputComponent } from '../../../../shared/components/translated-string-input/translated-string-input.component';
 
 export type PromoActionKind = 'reason' | 'extend' | 'spend' | 'refund' | 'email' | 'stamp';
 

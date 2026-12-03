@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { SettingsModeService } from '../../../core/layout/services/settings-mode.service';
 import { BreadcrumbsComponent } from '../breadcrumbs/breadcrumbs.component';
-import type { BreadcrumbItem } from '../breadcrumbs/breadcrumbs.types';
+import type { BreadcrumbItem } from '../breadcrumbs/models/breadcrumbs.types';
 import { FormActionsComponent } from '../form-actions/form-actions.component';
 
 /** Height of the fixed top bar the slim sticky bar sits under. */
@@ -30,88 +30,16 @@ const TOPBAR_PX = 56;
  * The header does not set any outer padding, margin or width: the shell's page frame owns those.
  */
 @Component({
+  host: { '[style.--ph-topbar.px]': 'topbarPx' },
   selector: 'app-page-header',
   standalone: true,
   imports: [BreadcrumbsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <header class="ph" #root>
-      @if (showCrumbs() && !bare()) {
-        <app-breadcrumbs class="ph__crumbs" [items]="parents()" [trailIsParents]="true" separator="chevron"/>
-      }
-      <div class="ph__row">
-        @if (!bare()) {
-        <div class="ph__titles">
-          <div class="ph__title-line">
-            <ng-content select="[pageLead]"/>
-            <h1 class="ph__title">{{ title() }}</h1>
-            @if (count() !== null && count() !== undefined) { <span class="ph__count">{{ count() }}</span> }
-            <ng-content select="[pageCount]"/>
-          </div>
-          @if (description()) { <p class="ph__desc">{{ description() }}<ng-content select="[pageDescriptionExtra]"/></p> }
-        </div>
-        }
-        <div class="ph__actions"><ng-content select="[pageActions]"/></div>
-      </div>
-    </header>
-    @if (stuck() && hasFormActions) {
-      <div class="ph__bar" aria-hidden="true"><span class="ph__bar-title">{{ title() }}</span></div>
-    }
-  `,
-  styles: [`
-    :host { display: block; margin-bottom: 20px; }
-    .ph { display: flex; flex-direction: column; }
-    .ph__crumbs { display: block; margin-bottom: 8px; }
-    .ph__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-    :host(.ph--has-form-actions) .ph__row { min-height: 36px; } /* the actions leave the flow when stuck: keep the height */
-    .ph__titles { min-width: 0; flex: 1 1 auto; }
-    .ph__title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .ph__title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; color: var(--ui-text); letter-spacing: -0.01em; }
-    .ph__count {
-      display: inline-flex; align-items: center; padding: 0 10px; height: 22px; border-radius: 999px;
-      background: var(--ui-surface-2); color: var(--ui-text-4); font-size: 12px; font-weight: 600;
-    }
-    .ph__desc { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ui-muted); }
-    .ph__actions { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: 0 0 auto; }
-    .ph__actions:empty { display: none; }
-    :host(.ph--bare) { margin-bottom: 12px; }
-    :host(.ph--bare) .ph__row { justify-content: flex-end; }
-
-    /* ── Stuck: the header has scrolled under the top bar ─────────────────────────────────────────────────────────
-       A slim bar (frame width, positioned from measured values) with the title; the actions element itself is lifted
-       into it with fixed positioning. Below the top bar (60) and every dropdown / modal. */
-    .ph__bar {
-      position: fixed; z-index: 45; top: ${TOPBAR_PX}px; height: 48px; box-sizing: border-box;
-      left: var(--ph-bar-left, 0); width: var(--ph-bar-width, 100%);
-      padding-left: var(--ph-pad-left, 24px); padding-right: var(--ph-pad-right, 24px);
-      display: flex; align-items: center;
-      background: var(--ui-surface); border-bottom: 1px solid var(--ui-line); box-shadow: 0 2px 8px rgba(15, 23, 42, .06); /* theme-ok: shadow */
-    }
-    .ph__bar-title { font-size: 15px; font-weight: 600; color: var(--ui-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (min-width: 640px) {
-    :host(.ph--stuck) .ph__actions {
-      position: fixed; z-index: 46; top: ${TOPBAR_PX + 6}px; height: 36px; align-items: center; flex-wrap: nowrap;
-      left: var(--ph-act-left, auto); right: var(--ph-act-right, auto);
-    }
-    }
-
-    @media (max-width: 767px) {
-      .ph__row { flex-direction: column; align-items: stretch; gap: 12px; }
-      .ph__actions { justify-content: flex-start; }
-      .ph__bar { height: 44px; }
-      :host(.ph--stuck) .ph__actions { top: ${TOPBAR_PX + 6}px; height: 32px; }
-      :host(.ph--stuck) .ph__bar-title { max-width: 40%; }
-    }
-    /* Phones: the form actions live in a fixed bottom bar (see app-form-actions) — no actions in the header, no slim bar. */
-    @media (max-width: 639px) {
-      :host(.ph--has-form-actions) .ph__row { gap: 0; }
-      :host(.ph--has-form-actions) .ph__actions { height: 0; overflow: visible; }
-      :host(.ph--has-form-actions) .ph__bar { display: none; }
-    }
-    @media print { .ph__actions, .ph__bar { display: none !important; } }
-  `]
+  templateUrl: './page-header.component.html',
+  styleUrl: './page-header.component.scss'
 })
 export class PageHeaderComponent implements AfterViewInit {
+  readonly topbarPx = TOPBAR_PX;
   /** The page title (required). Rendered as the page's only <h1>. */
   readonly title = input.required<string>();
   readonly description = input<string | null>(null);

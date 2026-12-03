@@ -1,5 +1,5 @@
 import { DragIconComponent } from '@shared/components/drag-icon/drag-icon.component';
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import {
@@ -40,6 +40,7 @@ const DEFAULT_COLSPAN_OPTIONS: ColSpanOption[] = [
   standalone: true,
   imports: [DragIconComponent, TooltipDirective, TranslateModule, DragDropModule],
   templateUrl: './layout-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./layout-editor.component.scss'],
 })
 export class LayoutEditorComponent implements OnInit, OnDestroy {

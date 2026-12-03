@@ -1,0 +1,100 @@
+<app-list-shell
+  [title]="'NAV.LIST.TITLE' | translate"
+  [subtitle]="'NAV.LIST.SUBTITLE' | translate"
+  [breadcrumbs]="breadcrumbs"
+  [search]="search()"
+  [searchPlaceholder]="'NAV.LIST.SEARCH' | translate"
+  [loading]="loading()"
+  [hasRows]="!loading()"
+  [hideCard]="true"
+  (searchChange)="onSearch($event)"
+  (searchClear)="onSearch('')">
+
+  <button shellActions type="button" class="btn btn-primary" (click)="addMenu()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    {{ 'NAV.LIST.ADD' | translate }}
+  </button>
+
+  <!-- ── Mobile Icon Bar — its own summary card (singleton config) ── -->
+  @if (mobileBar(); as mb) {
+    <section class="mib-card" (click)="openMobileBar()">
+      <div class="mib-main">
+        <span class="mib-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        </span>
+        <div class="mib-text">
+          <h2 class="mib-title">{{ 'NAV.LIST.MOBILE_BAR' | translate }}</h2>
+          <p class="mib-desc">{{ 'NAV.LIST.MOBILE_BAR_DESC' | translate }}</p>
+        </div>
+        <span class="mib-count" [class.full]="mb.enabled >= MOBILE_MAX">{{ mb.enabled }}/{{ MOBILE_MAX }}</span>
+      </div>
+      <div class="mib-foot">
+        <div class="mib-preview">
+          @for (ic of mb.icons; track $index) {
+            <span class="mib-ico" [innerHTML]="ic"></span>
+          } @empty {
+            <span class="mib-empty">{{ 'NAV.LIST.MOBILE_BAR_EMPTY' | translate }}</span>
+          }
+        </div>
+        <button type="button" class="btn btn-outline" (click)="openMobileBar(); $event.stopPropagation()">
+          {{ 'NAV.LIST.CONFIGURE' | translate }}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- ── Menus — the list of header / footer navigations ── -->
+  <section class="menus-card">
+    <div class="menus-head">
+      <h2 class="menus-title">{{ 'NAV.LIST.MENUS' | translate }}</h2>
+    </div>
+
+    @if (filtered().length) {
+      <table class="nav-table">
+        <thead>
+          <tr>
+            <th>{{ 'NAV.LIST.COL_NAME' | translate }}</th>
+            <th>{{ 'NAV.LIST.COL_LOCATION' | translate }}</th>
+            <th>{{ 'NAV.LIST.COL_ITEMS' | translate }}</th>
+            <th class="actions-col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filtered(); track row.id + row.kind) {
+            <tr (click)="open(row)">
+              <td class="name-cell">{{ row.name }}</td>
+              <td>
+                <span class="chip" [class.chip-footer]="row.kind === 'footer'">
+                  {{ ('NAV.LOCATION.' + row.kind) | translate }}
+                </span>
+              </td>
+              <td>{{ row.itemCount }}</td>
+              <td class="actions-col" (click)="$event.stopPropagation()">
+                <app-dropdown-menu-btn
+                  [items]="rowMenu(row)"
+                  [appendToBody]="true"
+                  [chevron]="false"
+                  align="end"
+                  triggerClass="icon-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/>
+                  </svg>
+                </app-dropdown-menu-btn>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="menus-empty">
+        <p>{{ (search() ? 'NAV.LIST.NO_MATCH' : 'NAV.LIST.EMPTY_SUB') | translate }}</p>
+        @if (!search()) {
+          <button type="button" class="btn btn-primary" (click)="addMenu()">{{ 'NAV.LIST.ADD' | translate }}</button>
+        }
+      </div>
+    }
+  </section>
+</app-list-shell>

@@ -1,7 +1,7 @@
 import { TranslateService } from '@ngx-translate/core';
 
-import { ImportRow, ImportSubmitOptions, ImportWizardConfig } from '@shared/components/import-wizard/import-wizard.types';
-import { toImportResult } from '@shared/components/import-wizard/import-result';
+import { ImportRow, ImportSubmitOptions, ImportWizardConfig } from '@shared/components/import-wizard/models/import-wizard.types';
+import { toImportResult } from '@shared/components/import-wizard/utils/import-result';
 
 import { PriceLabelService } from '../../services/price-label.service';
 
