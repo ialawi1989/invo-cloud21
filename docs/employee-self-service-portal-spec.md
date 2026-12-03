@@ -200,6 +200,31 @@ For the ESS backend this means:
 | D9 | Stack for the ESS backend | Same as InvoCloudBack (Node/Express/TS/pg) for familiarity and code reuse unless you prefer otherwise. |
 | D10 | Arabic copy | 88 HR i18n keys in the back-office are `TODO_AR` placeholders; HR staff must supply legal/HR Arabic — do not invent it. |
 
+### 0.8 Decisions recorded by the owner (2026-12-01) — these override the recommendations above where they differ
+
+| # | Decision |
+|---|---|
+| D1 | Copy the pbkdf2 hash function (`crypto.pbkdf2Sync(password, HASHING_SALT, 1000, 64, 'sha512')`, hex) with test vectors taken from the old repo first. |
+| D2 | Copy the **pure** rule modules + their tests from InvoCloudBack (read-only access granted). Put source path and InvoCloudBack commit hash in a header comment of each copied file. No wholesale copying of controllers/repos. |
+| D3 | **Domains are not decided and not important now.** Use the same wiring method as the current system: API base URL from environment config, dev proxy like invo-portal2's `proxy.conf`, access token in a header, refresh token in an httpOnly cookie. Keep a **distinct cookie name `ess_refresh`** (cookies are shared across ports on `localhost`, so even in dev the old `refreshToken` name would collide). Access token kept in memory only, refreshed on load. |
+| D4 | Real login-attempt limiter now. Accounts with `Employees.apply2fa = true` are **refused** with a clear message ("Two-factor sign-in is not supported in this portal yet"); never bypass 2FA. 2FA support is phase 2. |
+| D5 | Approver = direct manager (`reportsTo`, effective-dated) **or** holder of `employeeLeaveSecurity.approve` **or** a company admin / superAdmin (as the old `employeeLeaveAccess.ts` does; added 2026-12-03). Single step. Never self-approve (deny even if the approver holds the grant). |
+| D6 | Employee may cancel their own **Approved** leave until its start date; after that, HR only. |
+| D7 | Payslips: Finalized runs only, own line only, PDF on demand; strip employer-side figures (`gosiEmployer`, `inputs`) and anything not on the employee's own payslip. |
+| D8 | Existing tables are owned by InvoCloudBack: any new column on them = ask the owner first. ESS creates only `Ess*` tables via its own migration table `pgmigrations_ess`. |
+| D9 | Same stack as InvoCloudBack (Node/Express/TS/pg). |
+| D10 | Arabic HR wording comes from HR staff; mark placeholders, never invent. |
+| Access model | **Anyone who has an email, a password and at least one branch grant can sign in to the ESS** (same rule as the existing login). There is **no** per-employee or per-company opt-in table. Because of this, the checks below are mandatory and must be tested: reject when `terminationDate` is set and `<= today` for that company; refuse 2FA accounts (D4); real attempt limiter. Design login so an `Ess*` opt-in can be added later without a rewrite. |
+| "Today" for eligibility | Termination and leave-start checks use the **company's** date (country UTC offset), not the UTC date; unknown country = UTC+14 so the check is never late. |
+| Revoked staff | Do **not** reject on `"user" = false` or `hasSystemAccess`. `revokeSystemAccess` (`employee.repo.ts:1051`) sets `admin`/`user`/`superAdmin` false and `privilegeId` NULL and does not touch `hasSystemAccess`; `"user" = false` is normal for POS-only staff. Check how `CompanyEmployees` represents termination for invited companies before copying. |
+| Sessions | ESS uses only its own `EssSessions` (+ own device table if needed); it does not write `EmployeeSessions`/`EmployeeDevices`. |
+| Password change | Requires the current password, uses the token's `employeeId`, writes the same hash to `Employees.password`. New passwords must be 8–256 characters (applied on change only, never at sign-in). Which other apps use `password` vs `passCode`/`MSR` is **UNVERIFIED** — check before claiming effects on the POS. |
+| Locations | Two new sibling projects (backend, frontend); the backend is **not** inside InvoCloudBack. Exact folders are chosen by the owner when creating them. |
+| Order | Backend first. Frontend may scaffold shell/tokens/i18n in parallel and starts feature modules once the backend publishes its OpenAPI contract (after auth + `me`). |
+| Access-request grants (limitation) | ESS reads the role privileges and admin/superAdmin flags only; temporary "request access" approvals are **not** overlaid. Revisit if an ESS feature starts depending on them. |
+| Expired subscription | Reported by the ESS backend agent from `AuthRepo.login` / `getEmployeeLoginData`: the old login does not refuse on `Branches.endSubscriptionDate`. ESS matches the old login. |
+| Attendance & Schedule gating (recommended 2026-12-03, owner may overrule) | **No company feature flag.** `hr.attendance` / `hr.schedule` do not exist: the catalog in `invoAdminProtal` `core/models/company-features.ts` has no attendance or schedule key, so a company could never be switched on. `me.modules.attendance` and `.schedule` stay in the contract and are always true. Rows remain own-only. |
+
 ---
 
 
