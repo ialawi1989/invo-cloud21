@@ -112,7 +112,7 @@ describe('the Rules button on the file page', () => {
 
   it('the rules belong to company + employee + bank account (the key carries all three)', async () => {
     const { c } = await make();
-    expect(c.rulesStore.key()).toBe('invo:bank-rules:v1:co-1:emp-1:bank-1');
+    expect(c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:emp-1:bank-1');
   });
 
   it('without a known company or employee the store is inert: the button is disabled with a short hint', async () => {
@@ -192,7 +192,7 @@ describe('the Rules button in the reconcile modal', () => {
   });
 
   it('the key carries company, employee and the bank account of the modal', () => {
-    expect(make('bank-9').c.rulesStore.key()).toBe('invo:bank-rules:v1:co-1:emp-1:bank-9');
+    expect(make('bank-9').c.rulesStore.key()).toBe('invo:bank-rules:v2:co-1:emp-1:bank-9');
   });
 
   it('without a bank account (no Create entry flow) there is no Rules button, and the store is inert', () => {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { withTranslations } from '@core/i18n/with-translations';
 import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
@@ -14,6 +14,7 @@ import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
 import { parseIsoDate, toIsoDate } from '../../create-entry/create-entry-rules';
 import { serverDateToIso } from '../../create-entry/statement-date';
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
+import { presentServerMessage } from '../../services/server-message';
 import { LatestPeriod } from '../reconcile-by-file-entry';
 import { SavePeriodService } from '../save-period.service';
 import { keepFileState } from '../../reconciliation-files/reconciliation-files.rules';
@@ -62,6 +63,7 @@ export class SavePeriodDialogComponent {
   data = inject<SavePeriodDialogData>(MODAL_DATA);
   ref = inject<ModalRef<SavePeriodResult | null>>(MODAL_REF);
   private service = inject(SavePeriodService);
+  private translate = inject(TranslateService);
 
   // ─── Form ─────────────────────────────────────────────────────────────
   from = signal<string>('');
@@ -150,7 +152,7 @@ export class SavePeriodDialogComponent {
       }));
       if (outcome.kind === 'failed') {
         // The server answered with an error: nothing was written, the user may correct and save again. Its message wins.
-        this.serverError.set(outcome.message);
+        this.serverError.set(presentServerMessage(this.translate, outcome.message));
         return;
       }
       if (outcome.kind === 'unknown') {

@@ -37,10 +37,10 @@ export interface RuleMenuFlow {
         </app-dropdown-menu-btn>
       }
       @if (paused().length) {
-        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.PAUSED' | translate: { count: (paused().length | mynumber) } }}</span>
+        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.PAUSED' | translate: { count: (paused().length | mynumber:0) } }}</span>
       }
       @if (offers().state().incomplete) {
-        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CHECKING' | translate: { done: (offers().state().processed | mynumber), total: (offers().state().total | mynumber) } }}</span>
+        <span class="rbm-note">{{ 'BANKING_OVERVIEW.BANK_RULES.OFFER.CHECKING' | translate: { done: (offers().state().processed | mynumber:0), total: (offers().state().total | mynumber:0) } }}</span>
       }
     </span>
   `,
@@ -61,7 +61,7 @@ export class RuleBulkMenuComponent {
   readonly paused = computed(() => this.offers().pausedRules());
 
   readonly items = computed<DropdownMenuBtnItem[]>(() =>
-    this.groups().map(g => ({ label: `${g.rule.name} (${this.number.transform(g.rowIds.length)})`, click: () => { void this.run(g); } })));
+    this.groups().map(g => ({ label: `${g.rule.name} (${this.number.transform(g.rowIds.length, 0)})`, click: () => { void this.run(g); } })));
 
   /** Selects exactly this rule's lines and opens the Bulk dialog; nothing is created until the user runs it there. */
   async run(g: OfferGroup): Promise<void> {

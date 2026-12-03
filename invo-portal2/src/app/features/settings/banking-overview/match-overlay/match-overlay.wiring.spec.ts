@@ -166,6 +166,15 @@ describe('FileReconcileModalComponent with the match overlay', () => {
     expect(el.querySelector('app-match-overlay-bar')).not.toBeNull();
   });
 
+  it('the Groups tile shows its counts without decimals', () => {
+    const { c, fixture, el } = make(CSV, BOOKS);
+    c.overlay.match({ statement: [sKeys(c)[0]], ledger: lKeys(c) });
+    fixture.detectChanges();
+    const tile = el.querySelector('div.frm-tile--info')!;
+    expect(tile.querySelector('strong')!.textContent!.trim()).toBe('1');
+    expect(tile.querySelector('.frm-tile__sum')!.textContent!.trim()).toMatch(/^1 BANKING/);
+  });
+
   it('the existing tiles still count what they counted (pairs)', () => {
     const { c } = make(CSV, BOOKS);
     c.overlay.match({ statement: [sKeys(c)[0]], ledger: lKeys(c) });
@@ -322,6 +331,15 @@ describe('FileReconciliationComponent with the match overlay', () => {
     const { el } = await make(CSV, 'hidden');
     expect(el.querySelector('app-match-row-action')).toBeNull();
     expect(el.querySelector('app-match-overlay-bar')).toBeNull();
+  });
+
+  it('the Groups tile of the page shows its counts without decimals', async () => {
+    const { c, fixture, el } = await make(CSV);
+    c.overlay.match({ statement: [sKeys(c)[0]], ledger: lKeys(c) });
+    fixture.detectChanges();
+    const tile = Array.from(el.querySelectorAll('.fr-summary__item')).find(x => x.textContent!.includes('MATCH_OVERLAY.GROUPS'))!;
+    expect(tile.querySelector('strong')!.textContent!.trim()).toBe('1');
+    expect(tile.querySelector('span')!.textContent!.replace(/s+/g, ' ')).toContain('(1 BANKING');
   });
 
   it('with the entry open, the Groups tile, the bar and the row actions are drawn', async () => {

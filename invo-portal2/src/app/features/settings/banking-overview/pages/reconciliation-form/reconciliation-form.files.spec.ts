@@ -31,7 +31,7 @@ describe('ReconciliationFormComponent: files (statement + attachments)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService({ fallbackLang: 'en' }),
-        { provide: BankingOverviewService, useValue: { save } },
+        { provide: BankingOverviewService, useValue: { save, saveResult: async (p: unknown) => ({ ok: await (save as unknown as (x: unknown) => Promise<boolean>)(p), message: '' }) } },
         { provide: PrivilegeService, useValue: { check: () => true } },
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: (k: string) => (k === 'id' ? id : 'bank-1') } } } },

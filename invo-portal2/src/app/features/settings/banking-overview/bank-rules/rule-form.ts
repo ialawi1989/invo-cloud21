@@ -11,6 +11,9 @@ export interface RuleFormModel {
   name: string;
   mode: RuleMode;
   text: string;
+  /** Phase 4B: the reference condition as typed (blank = none) and its mode. */
+  refMode: RuleMode;
+  refText: string;
   side: RuleSide;
   /** Amount range as typed, in MAJOR units (blank = open). */
   minText: string;
@@ -23,7 +26,7 @@ export interface RuleFormModel {
 }
 
 export const emptyForm = (): RuleFormModel => ({
-  name: '', mode: 'contains', text: '', side: 'any', minText: '', maxText: '', type: 'expense', offset: null, description: '', vat: null, enabled: true,
+  name: '', mode: 'contains', text: '', refMode: 'contains', refText: '', side: 'any', minText: '', maxText: '', type: 'expense', offset: null, description: '', vat: null, enabled: true,
 });
 
 /** Minor units as the text a person would type (major units, the company's decimals). */
@@ -52,6 +55,8 @@ export function formFromRule(rule: BankRule, dp: number, accounts: readonly Acco
     name: rule.name,
     mode: rule.match.mode,
     text: rule.match.text,
+    refMode: rule.match.reference?.mode ?? 'contains',
+    refText: rule.match.reference?.text ?? '',
     side: rule.match.side,
     minText: minorToText(rule.match.minMinor, dp),
     maxText: minorToText(rule.match.maxMinor, dp),
@@ -80,7 +85,7 @@ export function formToInput(f: RuleFormModel, dp: number): FormConversion {
   const input = {
     name: f.name,
     enabled: f.enabled,
-    match: { mode: f.mode, text: f.text, side: f.side, minMinor: min.ok ? min.minor : null, maxMinor: max.ok ? max.minor : null },
+    match: { mode: f.mode, text: f.text, ...(f.refText.trim() ? { reference: { mode: f.refMode, text: f.refText } } : {}), side: f.side, minMinor: min.ok ? min.minor : null, maxMinor: max.ok ? max.minor : null },
     action: {
       type: f.type,
       offsetAccount: f.offset ? { id: f.offset.id, name: f.offset.name, ...(f.offset.code ? { code: f.offset.code } : {}) } : undefined,
@@ -108,12 +113,13 @@ export function checkForm(f: RuleFormModel, dp: number, now = new Date(0).toISOS
 }
 
 /** Which form control an issue belongs to. */
-export type FormField = 'name' | 'text' | 'side' | 'min' | 'max' | 'type' | 'offset' | 'description' | 'vat' | 'form';
+export type FormField = 'name' | 'text' | 'reference' | 'side' | 'min' | 'max' | 'type' | 'offset' | 'description' | 'vat' | 'form';
 
 export function fieldOf(issue: RuleIssue): FormField {
   const f = issue.field;
   if (f === 'name') return 'name';
   if (f === 'match.text' || f === 'match.mode') return 'text';
+  if (f === 'match.reference' || f.startsWith('match.reference.')) return 'reference';
   if (f === 'match.side') return 'side';
   if (f === 'match.minMinor') return 'min';
   if (f === 'match.maxMinor' || f === 'match') return 'max';

@@ -28,6 +28,7 @@ import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/conf
 import type { CanLeaveComponent } from '@core/guards/unsaved-changes.guard';
 
 import { BankingOverviewService } from '../../services/banking-overview.service';
+import { serverMessageOfError, toastDetail } from '../../services/server-message';
 import {
   ReconciliationAttachment,
   ReconciliationHeader,
@@ -120,6 +121,8 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
 
   openingBalanceRow = signal<ReconciliationTransaction | null>(null);
   transactions      = signal<ReconciliationTransaction[]>([]);
+  /** The ids of the rows that were ticked when the sheet was last loaded: the ones this period holds on the server. Empty for a new period. */
+  private loadedTicked: ReadonlySet<string> = new Set<string>();
   attachments       = signal<ReconciliationAttachment[]>([]);
 
   filter     = signal<GridFilter>('all');
@@ -275,11 +278,13 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
           const reconcileOnly = header.status === 'reconciled';
           const rows = await this.service.getReconciliationRecords(this.reconciliationId(), reconcileOnly);
           this.transactions.set(rows);
+          this.loadedTicked = new Set(rows.filter(r => r.reconcile).map(r => r.id));
         }
       }
       this.dirty.set(false);
     } catch (e) {
       console.error('[banking-overview] reconciliation-form load failed', e);
+      this.toast.error('COMMON.LOAD_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     } finally {
       this.loading.set(false);
     }
@@ -415,7 +420,7 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
       this.dirty.set(true);
     } catch (e) {
       console.error('[banking-overview] startReconciliation failed', e);
-      this.toast.error('COMMON.SAVE_FAILED');
+      this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     } finally {
       this.loading.set(false);
     }
@@ -473,15 +478,15 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
 
     this.saving.set(true);
     try {
-      const ok = await this.service.undo(this.reconciliationId());
+      const { ok, message } = await this.service.undoResult(this.reconciliationId());
       if (ok) {
         this.toast.success('BANKING_OVERVIEW.FORM.UNDO_SUCCESS');
         await this.load();
       } else {
-        this.toast.error('COMMON.SAVE_FAILED');
+        this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, message));
       }
     } catch (e: any) {
-      this.toast.error('COMMON.SAVE_FAILED', e?.message);
+      this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     } finally {
       this.saving.set(false);
     }
@@ -503,9 +508,10 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
         closingBalance: this.closingBalance(),
         status,
         attachment:     this.attachments(),
-        transactions:   this.transactions().filter(t => t.reconcile),
+        // Ticked rows, plus saved rows the user unticked: the server releases a row only when it is told so.
+        transactions:   this.transactions().filter(t => t.reconcile || this.loadedTicked.has(t.id)),
       };
-      const ok = await this.service.save(payload);
+      const { ok, message } = await this.service.saveResult(payload);
       if (ok) {
         this.toast.success('COMMON.SAVED_OK');
         this.dirty.set(false);
@@ -515,11 +521,11 @@ export class ReconciliationFormComponent implements OnInit, CanLeaveComponent {
         if (this.heldForFiles) { this.toast.warning(this.translate.instant('BANKING_OVERVIEW.FILES.FORM_UPLOAD_FAILED')); return; }
         void this.router.navigate(['/account/banking-overview/reconciliations', this.accountId()]);
       } else {
-        this.toast.error('COMMON.SAVE_FAILED');
+        this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, message));
       }
     } catch (e: any) {
       console.error('[banking-overview] save failed', e);
-      this.toast.error('COMMON.SAVE_FAILED', e?.message);
+      this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     } finally {
       this.saving.set(this.heldForFiles);
     }

@@ -40,8 +40,8 @@ import { MatchPickerData } from './match-picker-dialog.component';
               @if (g.origin === 'manual') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.BADGE_MANUAL' | translate }}</span> }
               @if (g.origin === 'suggestion') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.BADGE' | translate }}</span> }
               @if (g.origin === 'fee') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.BADGE_FEE' | translate }}</span> }
-              @if (g.shape === '1:n') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_ONE_TO_MANY' | translate }} {{ g.ledger.length | mynumber }}</span> }
-              @if (g.shape === 'n:1') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_MANY_TO_ONE' | translate }} {{ g.statement.length | mynumber }}</span> }
+              @if (g.shape === '1:n') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_ONE_TO_MANY' | translate }} {{ g.ledger.length | mynumber:0 }}</span> }
+              @if (g.shape === 'n:1') { <span class="mra-badge">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHAPE_MANY_TO_ONE' | translate }} {{ g.statement.length | mynumber:0 }}</span> }
               @if (g.sideMismatch) { <span class="mra-badge mra-badge--bad">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SIDES_DIFFER' | translate }}</span> }
               @if (g.taggedElsewhere) { <span class="mra-badge mra-badge--bad">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.TAGGED' | translate }}</span> }
               @if (g.difference !== 0) {

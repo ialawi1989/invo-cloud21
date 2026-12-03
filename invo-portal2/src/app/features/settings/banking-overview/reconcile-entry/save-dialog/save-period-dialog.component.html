@@ -81,7 +81,7 @@
 
   <!-- The result of a save that did not succeed -->
   @if (serverError()) {
-    <p class="sp-alert sp-alert--bad" role="alert">{{ serverError() }}</p>
+    <p class="sp-alert sp-alert--bad" role="alert"><bdi dir="auto">{{ serverError() }}</bdi></p>
   }
   @if (phase() === 'unknown') {
     <div class="sp-alert sp-alert--warn" role="alert">

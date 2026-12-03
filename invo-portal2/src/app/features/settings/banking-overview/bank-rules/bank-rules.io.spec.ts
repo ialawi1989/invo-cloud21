@@ -13,7 +13,7 @@ describe('export', () => {
   it('writes the format, version, decimals, time and the rules with their ids and names', () => {
     const rules = [mkRule({ id: 'a', name: 'Alpha' }), mkRule({ id: 'b', name: 'Beta', match: { text: 'beta' } })];
     const parsed = JSON.parse(exportRules({ dp: 3, rules }, NOW));
-    expect(parsed).toMatchObject({ format: EXPORT_FORMAT, v: 1, dp: 3, exportedAt: NOW });
+    expect(parsed).toMatchObject({ format: EXPORT_FORMAT, v: 2, dp: 3, exportedAt: NOW });
     expect(parsed.rules.map((r: { id: string; name: string }) => [r.id, r.name])).toEqual([['a', 'Alpha'], ['b', 'Beta']]);
     expect(parsed.rules[0].action.offsetAccount).toEqual({ id: 'acc-1', name: 'Bank charges', code: '5100' });
   });
@@ -56,7 +56,7 @@ describe('the file as a whole', () => {
   });
 
   it('refuses a version it does not know', () => {
-    expect(parseImport(file([], { v: 2 }), ctx()).fileError).toBe('UNSUPPORTED_VERSION');
+    expect(parseImport(file([], { v: 3 }), ctx()).fileError).toBe('UNSUPPORTED_VERSION');
   });
 
   it('100 rules are accepted, 101 refuse the whole file', () => {

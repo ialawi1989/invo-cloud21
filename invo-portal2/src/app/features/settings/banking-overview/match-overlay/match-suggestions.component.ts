@@ -28,7 +28,7 @@ interface MemberView { key: string; dateIso: string | null; text: string; amount
       @if (!i.idle && found().suggestions.length) {
         <section class="msg" aria-label="{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TITLE' | translate }}">
           <button type="button" class="msg-head" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-            <span class="msg-title">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TITLE' | translate }} ({{ found().suggestions.length | mynumber }})</span>
+            <span class="msg-title">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.TITLE' | translate }} ({{ found().suggestions.length | mynumber:0 }})</span>
             <span class="msg-toggle">{{ (open() ? 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.HIDE' : 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.SHOW') | translate }}</span>
           </button>
           @if (open()) {

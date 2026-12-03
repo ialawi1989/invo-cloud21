@@ -36,6 +36,7 @@ import { ConfirmModalComponent, ConfirmModalData } from '@shared/modal/demo/conf
 import type { BreadcrumbItem } from '@shared/components/breadcrumbs/breadcrumbs.types';
 
 import { BankingOverviewService } from '../../services/banking-overview.service';
+import { serverMessageOfError, toastDetail } from '../../services/server-message';
 import { ReconciliationListRow } from '../../services/banking-overview.types';
 import { AccountHeaderComponent } from '../../components/account-header/account-header.component';
 import { entryRoute, reconcileByFileEntry } from '../../reconcile-entry/reconcile-by-file-entry';
@@ -255,16 +256,16 @@ export class ReconciliationsComponent implements OnInit {
     );
     if (!(await ref.afterClosed())) return;
     try {
-      const ok = await this.service.undo(row.id);
+      const { ok, message } = await this.service.undoResult(row.id);
       if (ok) {
         this.toast.success('BANKING_OVERVIEW.FORM.UNDO_SUCCESS');
         this.latestPeriod.set(null);
         this.listPage?.refresh();
       } else {
-        this.toast.error('COMMON.SAVE_FAILED');
+        this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, message));
       }
     } catch (e: any) {
-      this.toast.error('COMMON.SAVE_FAILED', e?.message);
+      this.toast.error('COMMON.SAVE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     }
   }
 
@@ -284,16 +285,16 @@ export class ReconciliationsComponent implements OnInit {
     );
     if (!(await ref.afterClosed())) return;
     try {
-      const ok = await this.service.delete(row.id);
+      const { ok, message } = await this.service.deleteResult(row.id);
       if (ok) {
         this.toast.success('COMMON.DELETED_OK');
         this.latestPeriod.set(null);
         this.listPage?.refresh();
       } else {
-        this.toast.error('COMMON.DELETE_FAILED');
+        this.toast.error('COMMON.DELETE_FAILED', toastDetail(this.translate, message));
       }
     } catch (e: any) {
-      this.toast.error('COMMON.DELETE_FAILED', e?.message);
+      this.toast.error('COMMON.DELETE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     }
   }
 }

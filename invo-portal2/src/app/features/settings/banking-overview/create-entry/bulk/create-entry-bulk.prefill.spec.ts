@@ -77,21 +77,17 @@ describe('CreateEntryBulkComponent: a saved rule\'s prefill', () => {
     expect(c.offset()).toEqual(JOURNAL[2]);
   });
 
-  it('the rule\'s description and VAT do not apply in bulk and the dialog says so (visibly)', async () => {
+  it('Phase 4B: the rule\'s description applies per line, so the old "do not apply in bulk" note is gone (details: create-entry-bulk.rule-text.spec.ts)', async () => {
     const withText = await make([line('A')], rule({ description: 'Card fee' }));
-    expect(keys(withText.c)).toEqual(['BULK_NOT_APPLIED']);
-    expect(withText.el.textContent).toContain('PREFILL.BULK_NOT_APPLIED');
-    TestBed.resetTestingModule();
-    const withVat = await make([line('A')], rule({ vatTaxId: 't1' }));
-    expect(keys(withVat.c)).toEqual(['BULK_NOT_APPLIED']);
+    expect(withText.c.prefillNotes()).toEqual([]);
+    expect(withText.el.textContent).not.toContain('BULK_NOT_APPLIED');
     TestBed.resetTestingModule();
     const neither = await make([line('A')], rule());
     expect(neither.c.prefillNotes()).toEqual([]);
-    expect(neither.el.textContent).not.toContain('BULK_NOT_APPLIED');
   });
 
-  it('each line keeps its own description in the entries (the rule\'s text is not used)', async () => {
-    const { c } = await make([line('A'), line('B')], rule({ description: 'Card fee' }));
+  it('a rule without a description keeps each line\'s own description in the entries, and no VAT', async () => {
+    const { c } = await make([line('A'), line('B')], rule());
     await c.start();
     const drafts = service['create'].mock.calls.map(call => call[0] as EntryDraft);
     expect(drafts.map(d => d.note)).toEqual(['fee A', 'fee B']);

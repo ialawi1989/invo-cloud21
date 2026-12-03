@@ -7,6 +7,7 @@ import { TooltipDirective } from '@shared/directives/tooltip.directive';
 
 import type { CreateEntryPrefill } from '../../create-entry/create-entry.types';
 import { RuleOffer, RuleOffers } from '../rule-offers';
+import { conditionsOf, isolated } from '../rule-conditions';
 import { prefillOf } from '../rule-prefill';
 
 /** What the cell needs of an entry row and of the Create entry flow (structural, so the page and the modal both fit). */
@@ -54,9 +55,10 @@ export class RuleCellComponent {
 
   /** The rule's condition, for the tooltip. */
   tip(o: RuleOffer): string {
-    const m = o.rule.match;
-    const kind = this.translate.instant(`BANKING_OVERVIEW.BANK_RULES.LIST.${m.mode === 'pattern' ? 'PATTERN' : 'CONTAINS'}`);
-    return `${kind}: ${m.text}`;
+    const t = (k: string) => this.translate.instant('BANKING_OVERVIEW.BANK_RULES.LIST.' + k);
+    return conditionsOf(o.rule)
+      .map(c => `${t(c.field)} ${t(c.mode === 'pattern' ? 'PATTERN' : 'CONTAINS')}: ${c.items.map(isolated).join(' + ')}`)
+      .join(' · ');
   }
 
   /** Only from the user's click, and it only opens the dialog. */

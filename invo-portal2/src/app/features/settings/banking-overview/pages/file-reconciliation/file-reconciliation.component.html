@@ -202,8 +202,8 @@
         @let ov = overlay.info(r);
         @if (ov && !ov.idle) {
           <div class="fr-summary__item">
-            <strong>{{ ov.groups.length | mynumber }}</strong>
-            <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.GROUPS' | translate }}@if (ov.manualGroups) { ({{ ov.manualGroups | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_SHORT' | translate }}) }</span>
+            <strong>{{ ov.groups.length | mynumber:0 }}</strong>
+            <span>{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.GROUPS' | translate }}@if (ov.manualGroups) { ({{ ov.manualGroups | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_SHORT' | translate }}) }</span>
           </div>
         }
       </div>

@@ -223,6 +223,26 @@ describe('CreateEntryDialogComponent', () => {
       expect(ref.close).toHaveBeenCalledTimes(1);
     });
 
+    it('FAILED with an odd message: it is cut to 300 characters, shown bidi-safe; a stack trace or no text shows the generic line; an unknown outcome is not a refusal', async () => {
+      service['create'].mockResolvedValueOnce({ kind: 'failed', message: 'x'.repeat(900) });
+      const { c, fixture } = await make();
+      await fill(c);
+      await c.submit();
+      fixture.detectChanges();
+      expect(Array.from(c.serverError()).length).toBe(300);
+      expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"] bdi[dir="auto"]')?.textContent).toBe(c.serverError());
+      service['create'].mockResolvedValueOnce({ kind: 'failed', message: 'Boom\n    at Object.run (/srv/app/dist/repo.js:120:15)' });
+      await c.submit();
+      expect(c.serverError()).toBe('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC');
+      service['create'].mockResolvedValueOnce({ kind: 'failed', message: '<script>alert(1)</script>' });
+      await c.submit();
+      expect(c.serverError()).toBe('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC');
+      const unknown: CreateOutcome = { kind: 'unknown', ctx };
+      service['create'].mockResolvedValueOnce(unknown);
+      await c.submit();
+      expect(ref.close).toHaveBeenCalledWith(unknown);                    // still closes as unknown, with no error text
+    });
+
     it('CREATED BUT NOT FOUND: closes with the id so the line is locked (the dialog never offers a second create)', async () => {
       const outcome: CreateOutcome = { kind: 'not-found', id: 'exp-9', ctx };
       service['create'].mockResolvedValue(outcome);

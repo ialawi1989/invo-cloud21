@@ -10,10 +10,21 @@ export type RuleMode = 'contains' | 'pattern';
 export type RuleSide = 'any' | 'statement-debit' | 'statement-credit';
 export type RuleEntryType = 'expense' | 'journal';
 
+/** A condition on the line's REFERENCE (Phase 4B). Same two modes as the description condition; same words rule for 'contains'. */
+export interface RuleRefCondition {
+  mode: RuleMode;
+  text: string;
+}
+
 export interface RuleMatch {
   mode: RuleMode;
-  /** contains: the text; pattern: the regular expression source. Matched against the DESCRIPTION only. */
+  /**
+   * The DESCRIPTION condition. contains: up to 5 words or phrases separated by | that must ALL appear (a literal | is written \|);
+   * pattern: ONE regular expression source. Empty = no description condition (then a reference condition is required).
+   */
   text: string;
+  /** Phase 4B: the condition on the line's reference. Absent / null = none. Combines with the description condition by AND. */
+  reference?: RuleRefCondition | null;
   side: RuleSide;
   /** Inclusive amount range in integer minor units (company decimals), either end optional. */
   minMinor: number | null;
@@ -44,7 +55,7 @@ export interface BankRule {
 
 /** What is stored per company + employee + bank account. Order of `rules` = priority. */
 export interface RulesEnvelope {
-  v: 1;
+  v: 2;
   /** Bumped by every write: a different value than the one loaded means another tab wrote meanwhile. */
   rev: number;
   /** Decimals the minor units of the amount ranges were stored with. */
@@ -55,6 +66,8 @@ export interface RulesEnvelope {
 /** What the matcher reads of one statement line. */
 export interface RuleSubject {
   description: string;
+  /** The line's reference. Absent / null / empty: a rule with a reference condition does not match this line. */
+  reference?: string | null;
   /** Size in integer minor units (never negative). */
   minor: number;
   /** The line's side as the statement names it; null when the file gives none. */
@@ -63,6 +76,8 @@ export interface RuleSubject {
 
 export const LIMITS = {
   MAX_RULES: 100,
+  /** A 'contains' condition may hold at most this many words or phrases (all must appear). */
+  MAX_WORDS: 5,
   NAME: 80,
   TEXT: MAX_PATTERN_LENGTH,
   DESCRIPTION: 200,
@@ -90,7 +105,7 @@ export type RuleIssueCode =
   | 'NOT_OBJECT'
   | 'NAME_EMPTY' | 'NAME_TOO_LONG'
   | 'ENABLED_INVALID'
-  | 'MATCH_MISSING' | 'MODE_INVALID' | 'TEXT_EMPTY' | 'TEXT_TOO_LONG'
+  | 'MATCH_MISSING' | 'MODE_INVALID' | 'TEXT_EMPTY' | 'TEXT_TOO_LONG' | 'TOO_MANY_WORDS' | 'REFERENCE_INVALID'
   | 'PATTERN_EMPTY' | 'PATTERN_TOO_LONG' | 'PATTERN_INVALID' | 'PATTERN_UNSAFE' | 'PATTERN_MATCHES_EMPTY' | 'PATTERN_TOO_MANY_QUANTIFIERS'
   | 'SIDE_INVALID' | 'MIN_INVALID' | 'MAX_INVALID' | 'RANGE_REVERSED'
   | 'ACTION_MISSING' | 'TYPE_INVALID'

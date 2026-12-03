@@ -92,6 +92,20 @@ describe('CreateEntryBulkComponent', () => {
     expect(c.summary()).toMatchObject({ created: 2, failed: 1 });
   });
 
+  it('a failed line\'s message is cut to 300 characters and shown bidi-safe; a non-message shows the generic text; an unknown line is not a refusal', async () => {
+    service['create']
+      .mockResolvedValueOnce({ kind: 'failed', message: 'z'.repeat(900) })
+      .mockResolvedValueOnce({ kind: 'failed', message: '   ' })
+      .mockResolvedValueOnce({ kind: 'unknown', ctx });
+    const { c, fixture } = await make([line('A'), line('B'), line('C')]);
+    await c.start();
+    fixture.detectChanges();
+    expect(Array.from(c.rows()[0].message).length).toBe(300);
+    expect(c.rows()[1].message).toBe('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC');
+    expect(c.rows()[2].status).toBe('unknown');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ceb-msg bdi[dir="auto"]')?.textContent).toBe(c.rows()[0].message);
+  });
+
   it('created but not found is reported as such and keeps the id', async () => {
     service['create'].mockResolvedValueOnce({ kind: 'not-found', id: 'e1', ctx });
     const { c } = await make([line('A'), line('B')]);

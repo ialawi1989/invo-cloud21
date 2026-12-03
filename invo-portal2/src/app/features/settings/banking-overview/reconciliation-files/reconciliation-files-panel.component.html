@@ -50,7 +50,7 @@
           @if (p.state === 'queued' || p.state === 'failed' || p.state === 'unknown') {
             <button type="button" class="btn btn-ghost btn-sm" (click)="discard(p)">{{ 'BANKING_OVERVIEW.FILES.DISCARD' | translate }}</button>
           }
-          @if (p.state === 'failed' && p.message) { <p class="rfp-why">{{ p.message }}</p> }
+          @if (p.state === 'failed' && p.message) { <p class="rfp-why"><bdi dir="auto">{{ why(p.message) }}</bdi></p> }
           @if (p.state === 'unknown') { <p class="rfp-why">{{ 'BANKING_OVERVIEW.FILES.UNKNOWN_HINT' | translate }}</p> }
         </li>
       }

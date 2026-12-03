@@ -24,13 +24,13 @@ import { ReconciliationResult } from './match-overlay.types';
       } @else {
         @if (i.manualGroups || i.vetoed || i.dismissed) {
           <div class="mob-row">
-            <span>{{ i.manualGroups | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_COUNT' | translate }}@if (i.vetoed) { · {{ i.vetoed | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.VETOED_COUNT' | translate }} }@if (i.dismissed) { · {{ i.dismissed | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.DISMISSED_COUNT' | translate }} }</span>
+            <span>{{ i.manualGroups | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_COUNT' | translate }}@if (i.vetoed) { · {{ i.vetoed | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.VETOED_COUNT' | translate }} }@if (i.dismissed) { · {{ i.dismissed | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SUGGEST.DISMISSED_COUNT' | translate }} }</span>
             <button type="button" class="mob-btn" (click)="overlay().reset()">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.RESET' | translate }}</button>
           </div>
         }
-        @if (i.stale) { <p class="mob-note mob-note--warn" role="alert">{{ i.stale | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.STALE_NOTE' | translate }}</p> }
-        @if (i.feeGroups) { <p class="mob-note">{{ i.feeGroups | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.FEE_NOTE' | translate }}</p> }
-        @if (i.mismatched) { <p class="mob-note mob-note--warn">{{ i.mismatched | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MISMATCH_NOTE' | translate }}</p> }
+        @if (i.stale) { <p class="mob-note mob-note--warn" role="alert">{{ i.stale | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.STALE_NOTE' | translate }}</p> }
+        @if (i.feeGroups) { <p class="mob-note">{{ i.feeGroups | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.FEE_NOTE' | translate }}</p> }
+        @if (i.mismatched) { <p class="mob-note mob-note--warn">{{ i.mismatched | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MISMATCH_NOTE' | translate }}</p> }
         @if (i.unsigned) { <p class="mob-note">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.UNSIGNED_NOTE' | translate }}</p> }
       }
     }

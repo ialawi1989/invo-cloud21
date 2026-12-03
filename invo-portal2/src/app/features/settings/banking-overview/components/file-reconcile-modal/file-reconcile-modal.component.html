@@ -153,8 +153,8 @@
         @if (ov && !ov.idle) {
           <div class="frm-tile frm-tile--info" role="presentation">
             <span class="frm-tile__label">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.GROUPS' | translate }}</span>
-            <strong>{{ ov.groups.length | mynumber }}</strong>
-            @if (ov.manualGroups) { <span class="frm-tile__sum">{{ ov.manualGroups | mynumber }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_SHORT' | translate }}</span> }
+            <strong>{{ ov.groups.length | mynumber:0 }}</strong>
+            @if (ov.manualGroups) { <span class="frm-tile__sum">{{ ov.manualGroups | mynumber:0 }} {{ 'BANKING_OVERVIEW.MATCH_OVERLAY.MANUAL_SHORT' | translate }}</span> }
           </div>
         }
       </div>

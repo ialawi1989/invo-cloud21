@@ -10,6 +10,7 @@ import { SegmentedToggleComponent, SegmentedToggleOption } from '@shared/compone
 
 import type { AccountOption, TaxOption } from '../../create-entry/create-entry.types';
 import { BankRule, LIMITS, RuleEntryType, RuleIssue, RuleMode, RuleSide } from '../bank-rules.types';
+import { parseWords } from '../bank-rules.words';
 import { FormField, RuleFormModel, checkForm, emptyForm, fieldOf, formFromRule, issueKey } from '../rule-form';
 import { RuleLinesSnapshot } from '../rule-lines';
 import { PreviewState, runPreview } from '../rule-preview';
@@ -39,6 +40,8 @@ export class RuleEditorComponent {
   readonly journalAccounts = input<AccountOption[]>([]);
   readonly taxes = input<TaxOption[]>([]);
   readonly lines = input.required<RuleLinesSnapshot>();
+  /** The statement's lines changed and `lines` is not yet the new set: the preview must not show its old counts. */
+  readonly linesStale = input<boolean>(false);
   /** Problems the store reported for the last save (shown next to the fields). */
   readonly serverIssues = input<RuleIssue[]>([]);
   readonly busy = input<boolean>(false);
@@ -66,6 +69,9 @@ export class RuleEditorComponent {
   readonly name = signal('');
   readonly mode = signal<RuleMode>('contains');
   readonly text = signal('');
+  /** Phase 4B: the reference condition. */
+  readonly refMode = signal<RuleMode>('contains');
+  readonly refText = signal('');
   readonly side = signal<RuleSide>('any');
   readonly minText = signal('');
   readonly maxText = signal('');
@@ -97,11 +103,17 @@ export class RuleEditorComponent {
   nameMaxLength(): number { return LIMITS.NAME + 20; }
 
   readonly form = computed<RuleFormModel>(() => ({
-    name: this.name(), mode: this.mode(), text: this.text(), side: this.side(), minText: this.minText(), maxText: this.maxText(),
+    name: this.name(), mode: this.mode(), text: this.text(), refMode: this.refMode(), refText: this.refText(), side: this.side(), minText: this.minText(), maxText: this.maxText(),
     type: this.type(), offset: this.offset(), description: this.description(), vat: this.vat(), enabled: this.enabled,
   }));
 
   readonly check = computed(() => checkForm(this.form(), this.dp()));
+
+  /** The limit on words in one 'contains' condition (read inside the template through this method, never held in a field). */
+  maxWords(): number { return LIMITS.MAX_WORDS; }
+  /** How many distinct words each 'contains' text holds right now (what the 5-word limit counts). */
+  readonly descWords = computed(() => parseWords(this.text()).length);
+  readonly refWords = computed(() => parseWords(this.refText()).length);
 
   /** Errors to show: the validator's (once the user has touched the form) and the store's. */
   readonly shown = computed<RuleIssue[]>(() => [...(this.dirty() || this.submitted() ? this.check().errors : []), ...this.serverIssues()]);
@@ -118,7 +130,7 @@ export class RuleEditorComponent {
 
   private load(r: BankRule | null): void {
     const f = r ? formFromRule(r, this.dp(), [...this.expenseAccounts(), ...this.journalAccounts()], this.taxes()) : emptyForm();
-    this.name.set(f.name); this.mode.set(f.mode); this.text.set(f.text); this.side.set(f.side);
+    this.name.set(f.name); this.mode.set(f.mode); this.text.set(f.text); this.refMode.set(f.refMode); this.refText.set(f.refText); this.side.set(f.side);
     this.minText.set(f.minText); this.maxText.set(f.maxText); this.type.set(f.type); this.offset.set(f.offset);
     this.description.set(f.description); this.vat.set(f.vat); this.enabled = f.enabled;
     this.dirty.set(false); this.submitted.set(false);

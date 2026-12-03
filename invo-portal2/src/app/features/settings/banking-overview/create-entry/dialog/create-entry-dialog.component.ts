@@ -16,6 +16,7 @@ import { ModalRef, ModalService } from '@shared/modal/modal.service';
 import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
+import { presentServerMessage } from '../../services/server-message';
 import { CreateEntryService } from '../create-entry.service';
 import {
   AccountOption, BranchOption, CreateEntryDialogData, CreateOutcome, DraftError, EntryDirection, EntryDraft, EntryType,
@@ -318,7 +319,7 @@ export class CreateEntryDialogComponent {
       const outcome = await this.service.create(this.draft(), this.afterDecimal);
       if (outcome.kind === 'failed') {
         // The server answered with an error: nothing was written, so the user may fix the form and try again.
-        this.serverError.set(outcome.message || this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC'));
+        this.serverError.set(presentServerMessage(this.translate, outcome.message) || this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC'));
         return;
       }
       // Whatever happens next (even a dismiss), the outcome must not be lost.

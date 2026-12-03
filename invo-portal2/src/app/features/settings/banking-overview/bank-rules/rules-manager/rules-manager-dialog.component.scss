@@ -25,6 +25,7 @@
 .rm-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .rm-pos { font-size: 12px; color: var(--ui-muted); }
 .rm-line { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.rm-and { margin-inline: 4px; color: var(--ui-muted); font-size: 12px; }
 .rm-line--muted { font-size: 12px; color: var(--ui-muted); }
 .rm-facts { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .rm-samples { margin: 0; padding-inline-start: 18px; font-size: 12px; color: var(--ui-muted); }

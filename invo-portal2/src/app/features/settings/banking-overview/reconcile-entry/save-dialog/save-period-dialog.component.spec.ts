@@ -216,6 +216,20 @@ describe('SavePeriodDialogComponent', () => {
       expect(ref.close).toHaveBeenCalledTimes(1);
     });
 
+    it('FAILED with an odd message: cut to 300 characters inside a bidi-safe element; an HTML page or no text shows nothing (the refusal is still not "unknown")', async () => {
+      service['save'].mockResolvedValueOnce({ kind: 'failed', message: 'مرحبا '.repeat(200) });
+      const { c, el, fixture } = await make();
+      await c.save();
+      fixture.detectChanges();
+      expect(Array.from(c.serverError()).length).toBe(300);
+      expect(el.querySelector('[role="alert"] bdi[dir="auto"]')?.textContent).toBe(c.serverError());
+      expect(c.phase()).not.toBe('unknown');
+      service['save'].mockResolvedValueOnce({ kind: 'failed', message: '<html>Bad Gateway</html>' });
+      await c.save();
+      expect(c.serverError()).toBe('');
+      expect(c.phase()).not.toBe('unknown');
+    });
+
     it('in-flight lock: a second press while the first is running is ignored', async () => {
       let release!: (o: SaveOutcome) => void;
       service['save'].mockReturnValue(new Promise<SaveOutcome>(r => { release = r; }));

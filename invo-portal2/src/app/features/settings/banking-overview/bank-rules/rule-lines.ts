@@ -19,9 +19,21 @@ export const EMPTY_LINES: RuleLinesSnapshot = { subjects: [], notInBooks: [] };
 export function subjectOf(line: StatementLine, dp: number): RuleSubject {
   return {
     description: line.description ?? '',
+    ...(line.reference ? { reference: line.reference } : {}),   // only when the line has one: a line without keeps the shape it always had
     minor: toMinor(line.amount, dp),
     side: line.direction === 'in' ? 'credit' : line.direction === 'out' ? 'debit' : null,
   };
+}
+
+/** Whether two snapshots are the same for every field a rule or the preview reads (so a re-publication changes nothing). */
+export function sameSnapshot(a: RuleLinesSnapshot, b: RuleLinesSnapshot): boolean {
+  if (a === b) return true;
+  if (a.subjects.length !== b.subjects.length) return false;
+  return a.subjects.every((x, i) => {
+    const y = b.subjects[i];
+    return x.description === y.description && x.reference === y.reference && x.minor === y.minor && x.side === y.side
+      && a.notInBooks[i] === b.notInBooks[i];
+  });
 }
 
 export interface RuleLinesSource {

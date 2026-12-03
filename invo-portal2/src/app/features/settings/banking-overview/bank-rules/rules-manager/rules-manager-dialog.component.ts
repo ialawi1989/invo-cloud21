@@ -22,10 +22,14 @@ import { BankRulesStore, StoreResult } from '../bank-rules.store';
 import { BankRule, LIMITS, RuleIssue } from '../bank-rules.types';
 import { RuleEditorComponent } from '../rule-editor/rule-editor.component';
 import { inputFromRule, issueKey, listFor, newRuleId, rulesFileName, suggestAccount } from '../rule-form';
-import { RuleLinesSnapshot } from '../rule-lines';
+import { ShownCondition, conditionsOf } from '../rule-conditions';
+import { RuleLinesSnapshot, sameSnapshot } from '../rule-lines';
 import { PreviewState, runPreview } from '../rule-preview';
 
 const KEY = 'BANKING_OVERVIEW.BANK_RULES.';
+
+/** How long the statement's lines must stay unchanged before the preview runs again. */
+export const LINES_DEBOUNCE_MS = 300;
 
 /** What the host hands over: the rules store (the host owns it), the statement's lines (read when the dialog opens) and the company's decimals. */
 export interface RulesManagerData {
@@ -72,8 +76,13 @@ export class RulesManagerDialogComponent {
 
   readonly store = this.data.store;
   readonly dp = this.data.dp;
-  /** The statement's lines as they were when the dialog opened. */
+  /** The statement's lines the previews are computed from. */
   readonly snapshot = signal<RuleLinesSnapshot>(this.data.lines());
+  /** The host's lines as they are NOW (the host's function reads signals, so this follows them). */
+  private readonly liveLines = computed(() => this.data.lines(), { equal: sameSnapshot });
+  /** The lines changed and the previews have not been restarted yet: their counts are old and must not be shown. */
+  readonly stale = signal(false);
+  private linesTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly view = signal<'list' | 'edit' | 'import'>('list');
   /** The rule being edited (null with view 'edit' = a new rule). */
@@ -94,12 +103,35 @@ export class RulesManagerDialogComponent {
       const lines = this.snapshot();
       untracked(() => this.startListPreview(rules, lines));
     });
+    effect(() => {
+      const next = this.liveLines();
+      untracked(() => this.onLines(next));
+    });
     // Another tab changed the rules: the store reloads and says so.
     const onStorage = (e: StorageEvent) => {
       if (this.store.handleStorageEvent(e)) this.setNotice('warn', 'NOTICE.OTHER_TAB');
     };
     window.addEventListener('storage', onStorage);
-    this.destroyRef.onDestroy(() => { window.removeEventListener('storage', onStorage); this.previewToken++; });
+    this.destroyRef.onDestroy(() => { window.removeEventListener('storage', onStorage); this.previewToken++; this.clearLinesTimer(); });
+  }
+
+  /** Waits for the lines to settle, then hands the previews the new ones. Lines that went back to what was previewed need nothing. */
+  private onLines(next: RuleLinesSnapshot): void {
+    this.clearLinesTimer();
+    if (sameSnapshot(next, this.snapshot())) { this.stale.set(false); return; }
+    this.stale.set(true);
+    this.linesTimer = setTimeout(() => {
+      this.linesTimer = null;
+      this.previewToken++;                 // an older run must not write after this
+      this.listPreview.set(null);
+      this.snapshot.set(this.liveLines());
+      this.stale.set(false);
+    }, LINES_DEBOUNCE_MS);
+  }
+
+  private clearLinesTimer(): void {
+    if (this.linesTimer) clearTimeout(this.linesTimer);
+    this.linesTimer = null;
   }
 
   // ─── Accounts and taxes: the lists the Create entry dialog uses ───────
@@ -150,6 +182,7 @@ export class RulesManagerDialogComponent {
   /** The preview facts of the rule at `index` (null until the first slice is done). */
   facts(index: number) {
     const p = this.listPreview();
+    if (this.stale()) return null;
     if (!p || index >= p.matches.length) return null;
     return {
       matches: p.matches[index], wins: p.wins[index], notInBooks: p.winsNotInBooks[index], alsoLater: p.alsoLater[index],
@@ -162,6 +195,9 @@ export class RulesManagerDialogComponent {
   }
 
   major(minor: number): number { return fromMinor(minor, this.dp); }
+
+  /** The conditions of a rule as the list shows them (description, then reference). */
+  conditions(rule: BankRule): ShownCondition[] { return conditionsOf(rule); }
 
   // ─── Notices ─────────────────────────────────────────────────────────
   private setNotice(tone: Notice['tone'], key: string, params?: Record<string, unknown>): void {

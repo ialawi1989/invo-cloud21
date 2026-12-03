@@ -19,10 +19,10 @@ const rig = (over: Partial<RulesScope> = {}): Rig => {
   return { storage, scope, dp, make };
 };
 
-const KEY = 'invo:bank-rules:v1:co-1:emp-1:acc-1';
+const KEY = 'invo:bank-rules:v2:co-1:emp-1:acc-1';
 const stored = (s: MemoryStorage, key = KEY) => JSON.parse(s.getItem(key)!);
 const put = (s: MemoryStorage, env: unknown, key = KEY) => s.setItem(key, JSON.stringify(env));
-const envelope = (rules: unknown[], over: Record<string, unknown> = {}) => ({ v: 1, rev: 1, dp: 3, rules, ...over });
+const envelope = (rules: unknown[], over: Record<string, unknown> = {}) => ({ v: 2, rev: 1, dp: 3, rules, ...over });
 
 beforeEach(() => resetIds());
 
@@ -35,7 +35,7 @@ describe('the key', () => {
   it('each part is URL-encoded, so a part can never run into the next one', () => {
     const a = rig({ companyId: 'a:b', employeeId: 'c', accountId: 'd' }).make().key();
     const b = rig({ companyId: 'a', employeeId: 'b:c', accountId: 'd' }).make().key();
-    expect(a).toBe('invo:bank-rules:v1:a%3Ab:c:d');
+    expect(a).toBe('invo:bank-rules:v2:a%3Ab:c:d');
     expect(a).not.toBe(b);
   });
 
@@ -95,7 +95,7 @@ describe('scoping', () => {
     expect(res).toEqual({ ok: false, reason: 'SCOPE_CHANGED' });
     expect(store.rules()).toEqual([]);
     expect(stored(r.storage).rules.map((x: { name: string }) => x.name)).toEqual(['one']);
-    expect(r.storage.getItem('invo:bank-rules:v1:co-1:emp-1:acc-2')).toBeNull();
+    expect(r.storage.getItem('invo:bank-rules:v2:co-1:emp-1:acc-2')).toBeNull();
     expect(store.add(rawRule({ name: 'two' })).ok).toBe(true);
   });
 });
@@ -108,7 +108,7 @@ describe('writing and reading', () => {
     expect(res.ok && res.rule?.name).toBe('A');
     store.add(rawRule({ name: 'B' }));
     const env = stored(r.storage);
-    expect(env).toMatchObject({ v: 1, rev: 2, dp: 3 });
+    expect(env).toMatchObject({ v: 2, rev: 2, dp: 3 });
     expect(env.rules.map((x: { name: string }) => x.name)).toEqual(['A', 'B']);
     expect(store.rev()).toBe(2);
   });
@@ -152,7 +152,7 @@ describe('writing and reading', () => {
 describe('syncScope: the scope becomes known (or changes) after the store was created', () => {
   it('reloads the rules of the new scope, and says it did', () => {
     const r = rig({ accountId: null as unknown as string });
-    const saved = JSON.stringify({ v: 1, rev: 1, dp: 3, rules: [rawRule({ name: 'Saved earlier' })] });
+    const saved = JSON.stringify({ v: 2, rev: 1, dp: 3, rules: [rawRule({ name: 'Saved earlier' })] });
     r.storage.setItem(KEY, saved);
     const store = r.make();
     expect(store.inert()).toBe(true);
@@ -275,7 +275,7 @@ describe('corrupt and partly invalid data', () => {
 
   it('a version this code does not know is never overwritten', () => {
     const r = rig();
-    put(r.storage, { v: 2, rev: 7, dp: 3, rules: [{ future: true }] });
+    put(r.storage, { v: 3, rev: 7, dp: 3, rules: [{ future: true }] });
     const before = r.storage.getItem(KEY);
     const store = r.make();
     expect(store.rules()).toEqual([]);

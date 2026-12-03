@@ -74,6 +74,7 @@
   &--warn { background: var(--ui-amber-soft); color: var(--ui-amber-text); }
   &--bad { background: var(--ui-red-soft); color: var(--ui-red-text); }
 }
+.ceb-was { display: block; margin-top: 2px; font-size: 11px; opacity: .8; }
 .ceb-msg { display: block; margin-top: 3px; font-size: 11px; color: var(--ui-muted); overflow-wrap: anywhere; }
 
 .ceb-btn {

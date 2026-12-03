@@ -22,7 +22,7 @@
   <!-- The rows it can be paired with: nearest date first -->
   @if (candidates().length) {
     <ul class="mp-list" role="listbox" aria-multiselectable="true">
-      @for (c of candidates(); track c.key) {
+      @for (c of shown(); track c.key) {
         <li class="mp-item" [class.is-on]="selected().has(c.key)">
           <label class="mp-row">
             <input type="checkbox" [checked]="selected().has(c.key)" (change)="toggle(c.key)"/>
@@ -40,6 +40,17 @@
         </li>
       }
     </ul>
+    @if (candidates().length > pageSize) {
+      <div class="mp-more">
+        <span class="mp-meta" aria-live="polite">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.SHOWING' | translate: { shown: (shown().length | mynumber:0), total: (candidates().length | mynumber:0) } }}</span>
+        @if (shown().length < candidates().length) {
+          <button type="button" class="mp-btn" (click)="loadMore()">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.LOAD_MORE' | translate }}</button>
+        }
+      </div>
+    }
+    @if (chosenNotShown()) {
+      <p class="mp-meta">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.CHOSEN_NOT_SHOWN' | translate: { count: (chosenNotShown() | mynumber:0) } }}</p>
+    }
   } @else {
     <p class="mp-empty">{{ 'BANKING_OVERVIEW.MATCH_OVERLAY.NONE_FOUND' | translate }}</p>
   }

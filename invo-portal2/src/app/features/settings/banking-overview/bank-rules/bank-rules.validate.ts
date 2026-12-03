@@ -1,6 +1,7 @@
 import { checkPattern } from '../pages/file-reconciliation/reference-extraction-plan';
-import { cleanLabel, normaliseText, stripInvisible } from './bank-rules.normalise';
-import { BankRule, LIMITS, RuleEntryType, RuleIssue, RuleIssueCode, RuleMode, RuleSide } from './bank-rules.types';
+import { cleanLabel, stripInvisible } from './bank-rules.normalise';
+import { BankRule, LIMITS, RuleEntryType, RuleIssue, RuleIssueCode, RuleMode, RuleRefCondition, RuleSide } from './bank-rules.types';
+import { joinWords, needlesOf, parseWords } from './bank-rules.words';
 
 const MODES: readonly RuleMode[] = ['contains', 'pattern'];
 const SIDES: readonly RuleSide[] = ['any', 'statement-debit', 'statement-credit'];
@@ -39,6 +40,29 @@ export function checkRulePattern(pattern: string): RuleIssueCode | null {
   if (base) return `PATTERN_${base}` as RuleIssueCode;
   if (countUnbounded(pattern.trim()) > LIMITS.MAX_UNBOUNDED) return 'PATTERN_TOO_MANY_QUANTIFIERS';
   return null;
+}
+
+interface Condition { text: string; set: boolean }
+
+/**
+ * One text condition (the description's or the reference's), from untrusted input. An empty text is "not set". A 'contains' text is
+ * rebuilt from its words: invisible characters out, empty and repeated words dropped, at most {@link LIMITS.MAX_WORDS} words, each
+ * and all together within {@link LIMITS.TEXT}. A pattern gets the 3A pattern checks (Phase R checkPattern, the 2-unbounded-quantifier
+ * limit): a reference pattern is held to exactly the same rules as a description pattern.
+ */
+function condition(mode: RuleMode, rawText: unknown, field: string, err: (code: RuleIssueCode, field: string) => void): Condition {
+  const text = typeof rawText === 'string' ? (mode === 'pattern' ? stripInvisible(rawText).trim() : cleanLabel(rawText)) : '';
+  if (!text) return { text: '', set: false };
+  if (mode === 'pattern') {
+    const issue = checkRulePattern(text);
+    if (issue) err(issue, field);
+    return { text, set: true };
+  }
+  const words = parseWords(text);
+  if (!words.length) { err('TEXT_EMPTY', field); return { text, set: true }; }
+  if (words.length > LIMITS.MAX_WORDS) err('TOO_MANY_WORDS', field);
+  if (words.some(w => w.length > LIMITS.TEXT) || words.reduce((n, w) => n + w.length, 0) > LIMITS.TEXT) err('TEXT_TOO_LONG', field);
+  return { text: joinWords(words), set: true };
 }
 
 export interface SanitiseContext {
@@ -88,6 +112,7 @@ export function sanitiseRule(raw: unknown, ctx: SanitiseContext): SanitiseResult
   const m = own(raw, 'match');
   let mode: RuleMode = 'contains';
   let text = '';
+  let reference: RuleRefCondition | null = null;
   let side: RuleSide = 'any';
   let minMinor: number | null = null;
   let maxMinor: number | null = null;
@@ -96,13 +121,23 @@ export function sanitiseRule(raw: unknown, ctx: SanitiseContext): SanitiseResult
     const rawMode = own(m, 'mode');
     if (typeof rawMode === 'string' && (MODES as readonly string[]).includes(rawMode)) mode = rawMode as RuleMode;
     else err('MODE_INVALID', 'match.mode');
-    const rawText = own(m, 'text');
-    text = typeof rawText === 'string' ? (mode === 'pattern' ? stripInvisible(rawText).trim() : cleanLabel(rawText)) : '';
-    if (mode === 'pattern') {
-      const issue = checkRulePattern(text);
-      if (issue) err(issue, 'match.text');
-    } else if (!text || !normaliseText(text)) err('TEXT_EMPTY', 'match.text');
-    else if (text.length > LIMITS.TEXT) err('TEXT_TOO_LONG', 'match.text');
+    const desc = condition(mode, own(m, 'text'), 'match.text', err);
+    text = desc.text;
+    const rawRef = own(m, 'reference');
+    let refSet = false;
+    if (rawRef !== undefined && rawRef !== null) {
+      if (!isPlainObject(rawRef)) err('REFERENCE_INVALID', 'match.reference');
+      else {
+        const rm = own(rawRef, 'mode');
+        let refMode: RuleMode = 'contains';
+        if (typeof rm === 'string' && (MODES as readonly string[]).includes(rm)) refMode = rm as RuleMode;
+        else err('MODE_INVALID', 'match.reference.mode');
+        const ref = condition(refMode, own(rawRef, 'text'), 'match.reference.text', err);
+        if (ref.set) { reference = { mode: refMode, text: ref.text }; refSet = true; }
+      }
+    }
+    // At least one of the two conditions must be set; the code names the description's mode, as it always did.
+    if (!desc.set && !refSet) err(mode === 'pattern' ? 'PATTERN_EMPTY' : 'TEXT_EMPTY', 'match.text');
     const rawSide = own(m, 'side');
     if (rawSide === undefined) side = 'any';
     else if (typeof rawSide === 'string' && (SIDES as readonly string[]).includes(rawSide)) side = rawSide as RuleSide;
@@ -166,7 +201,8 @@ export function sanitiseRule(raw: unknown, ctx: SanitiseContext): SanitiseResult
   const rawUpdated = own(raw, 'updatedAt');
   const rule: BankRule = {
     id, name, enabled,
-    match: { mode, text, side, minMinor, maxMinor },
+    // `reference` is written only when set, so a rule without one has exactly the shape it always had.
+    match: { mode, text, ...(reference ? { reference } : {}), side, minMinor, maxMinor },
     action: { type, offsetAccount: offset, description, vatTaxId },
     createdAt: keep && isIso(rawCreated) ? rawCreated : ctx.now,
     updatedAt: keep && isIso(rawUpdated) ? rawUpdated : ctx.now,
@@ -177,7 +213,8 @@ export function sanitiseRule(raw: unknown, ctx: SanitiseContext): SanitiseResult
 /** The key two rules share when they are the same condition and scope (the action is not part of it). */
 export function conditionKey(rule: BankRule): string {
   const m = rule.match;
-  return JSON.stringify([m.mode, m.mode === 'contains' ? normaliseText(m.text) : m.text, m.side, m.minMinor, m.maxMinor]);
+  const part = (mode: RuleMode, text: string) => (mode === 'contains' ? [mode, needlesOf(text).sort()] : [mode, text]);
+  return JSON.stringify([part(m.mode, m.text), m.reference ? part(m.reference.mode, m.reference.text) : null, m.side, m.minMinor, m.maxMinor]);
 }
 
 /** Rules with the same condition and scope as an earlier rule: a WARNING (the later one can never win), never a block. */

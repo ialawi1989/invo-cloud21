@@ -78,6 +78,7 @@
         <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_DATE' | translate }}</th>
         <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_REFERENCE' | translate }}</th>
         <th>{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_DESCRIPTION' | translate }}</th>
+        @if (vatShown()) { <th>{{ 'BANKING_OVERVIEW.BANK_RULES.PREFILL.COL_VAT' | translate }}</th> }
         <th class="ceb-num">{{ 'BANKING_OVERVIEW.FILE_RECONCILIATION.COL_AMOUNT' | translate }}</th>
         <th>{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BULK.RESULT' | translate }}</th>
       </tr></thead>
@@ -92,7 +93,11 @@
               <input class="ceb-input" type="text" maxlength="100" [ngModel]="v.r.reference" [disabled]="v.r.status !== 'ready' || running()"
                      (ngModelChange)="setReference(v.i, $event)"/>
             </td>
-            <td class="ceb-desc">{{ v.r.line.description || '—' }}</td>
+            <td class="ceb-desc">
+              <span dir="auto"><bdi>{{ noteFor(v.r.line) || '—' }}</bdi></span>
+              @if (ruleNote() && v.r.line.description) { <small class="ceb-was" dir="auto"><bdi>{{ 'BANKING_OVERVIEW.BANK_RULES.PREFILL.STATEMENT_WAS' | translate: { text: v.r.line.description } }}</bdi></small> }
+            </td>
+            @if (vatShown()) { <td><bdi dir="auto">{{ ruleTax()?.name }}</bdi></td> }
             <td class="ceb-num">{{ v.r.line.amount | mycurrency }}</td>
             <td>
               @if (v.r.status === 'ready') {
@@ -103,7 +108,7 @@
                 <span class="ceb-flag" [class.ceb-flag--ok]="v.r.status === 'created'"
                       [class.ceb-flag--warn]="v.r.status === 'not-found' || v.r.status === 'unknown' || v.r.status === 'skipped'"
                       [class.ceb-flag--bad]="v.r.status === 'failed'">{{ statusText(v.r) }}</span>
-                @if (v.r.status === 'failed' || v.r.status === 'skipped') { <span class="ceb-msg">{{ v.r.message }}</span> }
+                @if (v.r.status === 'failed' || v.r.status === 'skipped') { <span class="ceb-msg"><bdi dir="auto">{{ v.r.message }}</bdi></span> }
                 @if (v.r.status === 'not-found') { <span class="ceb-msg">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.CELL.NOT_FOUND_ID' | translate: { id: v.r.message } }}</span> }
                 @if (v.r.status === 'unknown') { <span class="ceb-msg">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.BULK.UNKNOWN_MSG' | translate }}</span> }
               }

@@ -9,6 +9,7 @@ import { ModalService } from '@shared/modal/modal.service';
 
 import { ATTACHMENT_EXTENSIONS } from './reconciliation-files.rules';
 import { ReconciliationFilesService } from './reconciliation-files.service';
+import { presentServerMessage, serverMessageOfError, toastDetail } from '../services/server-message';
 import { PendingFile, StoredFile, UploadTarget } from './reconciliation-files.types';
 import { UploadQueue } from './upload-queue';
 
@@ -97,7 +98,7 @@ export class ReconciliationFilesPanelComponent {
       const { url } = await this.files.downloadUrl(file.id);
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (e) {
-      this.toast.error('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', (e as Error)?.message || undefined);
+      this.toast.error('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     } finally {
       this.downloading.set('');
     }
@@ -115,11 +116,16 @@ export class ReconciliationFilesPanelComponent {
     if ((await ref.afterClosed()) !== true) return;
     try {
       const res = await this.files.remove(file.id);
-      if (!res.ok) { this.toast.error('BANKING_OVERVIEW.FILES.REMOVE_FAILED', res.message || undefined); return; }
+      if (!res.ok) { this.toast.error('BANKING_OVERVIEW.FILES.REMOVE_FAILED', toastDetail(this.translate, res.message)); return; }
       await this.refresh();
-    } catch {
-      this.toast.error('BANKING_OVERVIEW.FILES.REMOVE_FAILED');
+    } catch (e) {
+      this.toast.error('BANKING_OVERVIEW.FILES.REMOVE_FAILED', toastDetail(this.translate, serverMessageOfError(e)));
     }
+  }
+
+  /** The "why" of a refused upload: the server's words, cleaned (the queue keeps them as received). */
+  why(message: string): string {
+    return presentServerMessage(this.translate, message);
   }
 
   sizeLabel(bytes: number): string {

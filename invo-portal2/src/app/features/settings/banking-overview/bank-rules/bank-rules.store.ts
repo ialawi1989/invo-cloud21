@@ -1,12 +1,15 @@
 import { signal } from '@angular/core';
 
+import { upgradeRuleV1 } from './bank-rules.migrate';
 import { rescaleRule } from './bank-rules.money';
 import { BankRule, LIMITS, RuleIssue, RulesEnvelope } from './bank-rules.types';
 import { duplicateWarnings, own, sanitiseRule } from './bank-rules.validate';
 
 // ────────────────────────────────────────────────────────────────────
 // The rules of ONE company + employee + bank account, kept in this browser's localStorage under
-//   invo:bank-rules:v1:<companyId>:<employeeId>:<bankAccountId>        (each part URL-encoded)
+//   invo:bank-rules:v2:<companyId>:<employeeId>:<bankAccountId>        (each part URL-encoded)
+// Schema v2 (Phase 4B) added the reference condition and the word list. Rules saved by v1 under the same key with v1 in it are READ
+// and upgraded in memory when no v2 entry exists yet; the v1 entry is never changed, and is removed only after a v2 write succeeded.
 // The store is INERT (no read, no write, no rules, no error) while any of the three is unknown.
 // Every storage access is guarded. A corrupt envelope reads as "no rules"; a valid envelope with some invalid rules keeps the valid
 // ones. Every change re-reads the stored envelope first and compares `rev` with the one this store loaded: another tab that wrote
@@ -42,7 +45,8 @@ export interface BankRulesStoreOptions {
   newId?: () => string;
 }
 
-const PREFIX = 'invo:bank-rules:v1:';
+const PREFIX = 'invo:bank-rules:v2:';
+const PREFIX_V1 = 'invo:bank-rules:v1:';
 
 const defaultStorage = (): Storage | null => {
   try { return globalThis.localStorage ?? null; } catch { return null; }
@@ -61,6 +65,8 @@ interface Loaded {
   unsupported: boolean;
   dropped: number;
   rescaled: boolean;
+  /** The rules were read from a v1 entry and upgraded (nothing was written). */
+  migrated?: boolean;
 }
 
 export class BankRulesStore {
@@ -71,6 +77,8 @@ export class BankRulesStore {
   readonly notSaved = signal(false);
   /** The stored amount ranges were rescaled to the company's current decimals when loaded (the UI may say so). */
   readonly rescaled = signal(false);
+  /** The rules shown came from a v1 entry and were upgraded in memory; the first change writes them as v2. */
+  readonly migrated = signal(false);
   /** What loading found: rules dropped as invalid or over the cap, a corrupt envelope, a version this code does not know. */
   readonly loadInfo = signal<{ dropped: number; corrupt: boolean; unsupported: boolean }>({ dropped: 0, corrupt: false, unsupported: false });
 
@@ -103,15 +111,21 @@ export class BankRulesStore {
     const empty: Loaded = { rules: [], rev: 0, corrupt: false, unsupported: false, dropped: 0, rescaled: false };
     let raw: string | null = null;
     try { raw = this.storage()?.getItem(key) ?? null; } catch { return empty; }
+    // No v2 entry yet: the v1 entry of the same scope (if any) is read instead, and upgraded below. It is never written to here.
+    let expected = 2;
+    if (raw === null) {
+      try { raw = this.storage()?.getItem(PREFIX_V1 + key.slice(PREFIX.length)) ?? null; } catch { return empty; }
+      expected = 1;
+    }
     if (raw === null) return empty;
     let parsed: unknown;
     try { parsed = JSON.parse(raw); } catch { return { ...empty, corrupt: true }; }
     const version = own(parsed, 'v');
-    if (typeof version === 'number' && version > 1) return { ...empty, unsupported: true };
+    if (typeof version === 'number' && version > expected) return { ...empty, unsupported: true };
     const rev = own(parsed, 'rev');
     const storedDp = own(parsed, 'dp');
     const list = own(parsed, 'rules');
-    if (version !== 1 || typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 0
+    if (version !== expected || typeof rev !== 'number' || !Number.isSafeInteger(rev) || rev < 0
       || typeof storedDp !== 'number' || !Number.isInteger(storedDp) || storedDp < 0 || storedDp > LIMITS.MAX_DP || !Array.isArray(list)) {
       return { ...empty, corrupt: true };
     }
@@ -119,7 +133,7 @@ export class BankRulesStore {
     let dropped = 0;
     let rules: BankRule[] = [];
     for (const item of list) {
-      const res = sanitiseRule(item, { mode: 'storage', now: this.now(), newId: () => this.newId(), usedIds: used });
+      const res = sanitiseRule(expected === 1 ? upgradeRuleV1(item) : item, { mode: 'storage', now: this.now(), newId: () => this.newId(), usedIds: used });
       if (!res.rule) { dropped++; continue; }
       used.add(res.rule.id);
       rules.push(res.rule);
@@ -127,7 +141,7 @@ export class BankRulesStore {
     if (rules.length > LIMITS.MAX_RULES) { dropped += rules.length - LIMITS.MAX_RULES; rules = rules.slice(0, LIMITS.MAX_RULES); }
     const rescaled = storedDp !== dp;
     if (rescaled) rules = rules.map(r => rescaleRule(r, storedDp, dp));
-    return { rules, rev, corrupt: false, unsupported: false, dropped, rescaled };
+    return { rules, rev, corrupt: false, unsupported: false, dropped, rescaled, migrated: expected === 1 };
   }
 
   private apply(l: Loaded): void {
@@ -136,6 +150,7 @@ export class BankRulesStore {
     this.baseRev = l.rev;
     this.notSaved.set(false);
     this.rescaled.set(l.rescaled);
+    this.migrated.set(!!l.migrated);
     this.loadInfo.set({ dropped: l.dropped, corrupt: l.corrupt, unsupported: l.unsupported });
   }
 
@@ -191,11 +206,17 @@ export class BankRulesStore {
     if ('fail' in built) return { ok: false, reason: built.fail, issues: built.issues };
     if (built.rules.length > LIMITS.MAX_RULES) return { ok: false, reason: 'CAP' };
 
-    const env: RulesEnvelope = { v: 1, rev: this.baseRev + 1, dp: this.opts.dp(), rules: built.rules };
+    const env: RulesEnvelope = { v: 2, rev: this.baseRev + 1, dp: this.opts.dp(), rules: built.rules };
     let saved = false;
     try {
       const s = this.storage();
-      if (s) { s.setItem(key, JSON.stringify(env)); saved = true; }
+      const text = JSON.stringify(env);
+      if (s) {
+        s.setItem(key, text);
+        saved = true;
+        // The v2 entry is written and reads back: only now is the v1 entry of this scope no longer needed.
+        try { if (s.getItem(key) === text) s.removeItem(PREFIX_V1 + key.slice(PREFIX.length)); } catch { /* the v1 entry stays: harmless, v2 wins */ }
+      }
     } catch { saved = false; }
     this.rules.set(built.rules);
     if (!saved) {
@@ -204,6 +225,7 @@ export class BankRulesStore {
     }
     this.baseRev = env.rev;
     this.rev.set(env.rev);
+    this.migrated.set(false);
     this.notSaved.set(false);
     return { ok: true, warnings: built.warnings ?? [], rule: built.rule };
   }

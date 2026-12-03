@@ -15,6 +15,9 @@ import { MatchOverlay } from './match-overlay';
 import { fromMinor, sumMinor } from './match-overlay.money';
 import { Candidate, MatchRefusal, MatchRequest, Side } from './match-overlay.types';
 
+/** How many rows the list draws at first, and how many "Load more" adds. */
+export const PICKER_PAGE = 200;
+
 export interface MatchPickerData {
   overlay: MatchOverlay;
   /** What the user picks: ledger rows for a statement line, or statement lines for a ledger row. */
@@ -55,6 +58,17 @@ export class MatchPickerDialogComponent {
   readonly anchorLine = computed(() => this.data.pick === 'ledger' ? this.overlay.statementLine(this.data.anchor) : this.overlay.ledgerLine(this.data.anchor));
   readonly candidates = computed<Candidate[]>(() => this.overlay.candidates(this.data.pick, [this.data.anchor], this.search()));
   readonly chosen = computed(() => this.candidates().filter(c => this.selected().has(c.key)));
+
+  // Only the DRAWING is capped: search, order, totals and confirm all work on the full list above.
+  readonly pageSize = PICKER_PAGE;
+  readonly limit = signal(PICKER_PAGE);
+  readonly shown = computed(() => this.candidates().slice(0, this.limit()));
+  /** Chosen rows that are further down than what is drawn (they still count). */
+  readonly chosenNotShown = computed(() => {
+    const drawn = new Set(this.shown().map(c => c.key));
+    return this.chosen().filter(c => !drawn.has(c.key)).length;
+  });
+  loadMore(): void { this.limit.update(n => n + PICKER_PAGE); }
 
   readonly anchorMinor = computed(() => this.anchorLine()?.minor ?? 0);
   readonly chosenMinor = computed(() => sumMinor(this.chosen().map(c => c.minor)));
@@ -104,7 +118,7 @@ export class MatchPickerDialogComponent {
     this.selected.update(s => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n; });
   }
 
-  onSearch(v: string): void { this.search.set(v); }
+  onSearch(v: string): void { this.search.set(v); this.limit.set(PICKER_PAGE); }
 
   confirm(): void {
     const outcome = this.overlay.match(this.request());

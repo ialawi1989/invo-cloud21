@@ -12,7 +12,26 @@
            [placeholder]="(mode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT') | translate"
            [ngModel]="text()" (ngModelChange)="touch(text, $event)"/>
     <span class="re-hint">{{ (mode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN_HINT' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT_HINT') | translate }}</span>
+    @if (mode() === 'contains') {
+      <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.WORDS_HINT' | translate }}</span>
+      <span class="re-hint re-count" [class.re-count--over]="descWords() > maxWords()">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.WORD_COUNT' | translate: { count: (descWords() | mynumber), max: (maxWords() | mynumber) } }}</span>
+    }
     @for (k of errorKeys('text'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
+  </div>
+
+  <div class="re-field">
+    <span class="re-label">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.REFERENCE' | translate }}</span>
+    <app-segmented-toggle [options]="modeOptions" [value]="refMode()" (valueChange)="touch(refMode, $event)"/>
+    <input class="re-input" name="reference" dir="auto" [attr.aria-label]="(refMode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT') | translate"
+           [placeholder]="(refMode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT') | translate"
+           [ngModel]="refText()" (ngModelChange)="touch(refText, $event)"/>
+    <span class="re-hint">{{ (refMode() === 'pattern' ? 'BANKING_OVERVIEW.BANK_RULES.FORM.PATTERN_HINT' : 'BANKING_OVERVIEW.BANK_RULES.FORM.TEXT_HINT') | translate }}</span>
+    @if (refMode() === 'contains') {
+      <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.WORDS_HINT' | translate }}</span>
+      <span class="re-hint re-count" [class.re-count--over]="refWords() > maxWords()">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.WORD_COUNT' | translate: { count: (refWords() | mynumber), max: (maxWords() | mynumber) } }}</span>
+    }
+    <span class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.FORM.REFERENCE_HINT' | translate }}</span>
+    @for (k of errorKeys('reference'); track k) { <span class="re-err" role="alert">{{ k | translate }}</span> }
   </div>
 
   <div class="re-field">
@@ -75,7 +94,9 @@
 
   <section class="re-preview" aria-live="polite">
     <h4 class="re-preview__title">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.TITLE' | translate }}</h4>
-    @if (!hasLines()) {
+    @if (linesStale()) {
+      <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.UPDATING' | translate }}</p>
+    } @else if (!hasLines()) {
       <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.NO_LINES' | translate }}</p>
     } @else if (!check().rule) {
       <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.FIX_ERRORS' | translate }}</p>
@@ -83,13 +104,13 @@
       @if (p.invalid.includes(0)) {
         <p class="re-err">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INVALID_RULE' | translate }}</p>
       } @else {
-        <p>{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RESULT' | translate: { matches: (p.matches[0] | mynumber), total: (p.total | mynumber), notInBooks: (p.winsNotInBooks[0] | mynumber) } }}</p>
+        <p>{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RESULT' | translate: { matches: (p.matches[0] | mynumber:0), total: (p.total | mynumber:0), notInBooks: (p.winsNotInBooks[0] | mynumber:0) } }}</p>
       }
       @if (!p.done && !p.incomplete) {
-        <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RUNNING' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+        <p class="re-hint">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.RUNNING' | translate: { done: (p.processed | mynumber:0), total: (p.total | mynumber:0) } }}</p>
       }
       @if (p.incomplete) {
-        <p class="re-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INCOMPLETE' | translate: { done: (p.processed | mynumber), total: (p.total | mynumber) } }}</p>
+        <p class="re-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.INCOMPLETE' | translate: { done: (p.processed | mynumber:0), total: (p.total | mynumber:0) } }}</p>
       }
       @if (p.skipped.includes(0)) {
         <p class="re-warn">{{ 'BANKING_OVERVIEW.BANK_RULES.PREVIEW.SKIPPED' | translate }}</p>

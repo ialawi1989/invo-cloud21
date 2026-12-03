@@ -13,6 +13,7 @@ import {
   SaveReconciliationPayload,
   TransactionListParams,
 } from './banking-overview.types';
+import { ServerResult, resultOf } from './server-message';
 
 /** pg numerics arrive as strings; `null` means "no amount on this branch". */
 function num(v: unknown): number {
@@ -249,6 +250,8 @@ export class BankingOverviewService {
     const res = await this.api.request<any>(
       this.api.post('accounts/getAccountOpeningBalance/', { accountId, date }),
     );
+    // A refusal must not read as "the opening balance is 0": the caller shows the server's message instead.
+    if (res?.success === false) throw new Error(String(res?.msg ?? res?.message ?? ''));
     const raw = res?.data;
     return {
       Debit:              num(raw?.Debit),
@@ -281,6 +284,21 @@ export class BankingOverviewService {
       this.api.put(`accounts/undoReconcilation/${id}`, {}),
     );
     return !!res?.success;
+  }
+
+  // The same three calls, answering with the server's own words when it refuses (the boolean methods above drop them).
+  // A request with no answer still throws, exactly as before: callers keep telling "refused" from "no answer" by that.
+
+  async saveResult(payload: SaveReconciliationPayload): Promise<ServerResult> {
+    return resultOf(await this.api.request<any>(this.api.post('accounts/saveReconciliation', payload)));
+  }
+
+  async deleteResult(id: string): Promise<ServerResult> {
+    return resultOf(await this.api.request<any>(this.api.delete(`accounts/deleteReconcilation/${id}`)));
+  }
+
+  async undoResult(id: string): Promise<ServerResult> {
+    return resultOf(await this.api.request<any>(this.api.put(`accounts/undoReconcilation/${id}`, {})));
   }
 
   // ─── Private ──────────────────────────────────────────────────────────────

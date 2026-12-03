@@ -32,7 +32,7 @@ const rules = () => [
   mkRule({ id: 'c', name: 'Pos fee', match: { text: 'pos fee' }, action: { offsetAccount: { id: 'e2', name: 'Rent', code: '5200' } } }),
 ];
 
-const KEY = 'invo:bank-rules:v1:co-1:emp-1:acc-1';
+const KEY = 'invo:bank-rules:v2:co-1:emp-1:acc-1';
 
 interface Rig { storage: MemoryStorage; scope: { companyId: string; employeeId: string; accountId: string } }
 
@@ -47,7 +47,7 @@ describe('RulesManagerDialogComponent', () => {
   const newStore = () => new BankRulesStore({ scope: () => rig.scope, dp: () => 3, storage: () => rig.storage, now: () => new Date(NOW), newId: testId });
 
   const make = async (opts: { initial?: unknown[]; lines?: RuleLinesSnapshot; store?: BankRulesStore } = {}) => {
-    if (opts.initial) rig.storage.setItem(KEY, JSON.stringify({ v: 1, rev: 1, dp: 3, rules: opts.initial }));
+    if (opts.initial) rig.storage.setItem(KEY, JSON.stringify({ v: 2, rev: 1, dp: 3, rules: opts.initial }));
     const store = opts.store ?? newStore();
     const data: RulesManagerData = { store, lines: () => opts.lines ?? LINES, accountName: 'Main bank', dp: 3 };
     TestBed.configureTestingModule({
@@ -121,6 +121,40 @@ describe('RulesManagerDialogComponent', () => {
     expect(el.querySelector('.rm-name')!.getAttribute('dir')).toBe('auto');
     expect(el.querySelector('.rm-name bdi')!.textContent).toContain('مدى POS');
     expect(el.querySelector('code')!.getAttribute('dir')).toBe('auto');
+  });
+
+  it('Phase 4B: the summary shows each condition (description, then reference) and each word, bidi-safe, joined by "and"', async () => {
+    const { el } = await make({ initial: [rawRule({ name: 'Two', match: { text: 'card | مدى | fee', reference: { mode: 'pattern', text: '^trx-\\d+' } } }), rawRule({ name: 'Ref only', match: { text: '', reference: { mode: 'contains', text: 'inv' } } })] });
+    const items = Array.from(el.querySelectorAll('.rm-item'));
+    const first = Array.from(items[0].querySelectorAll('.rm-line')).slice(0, 2);
+    expect(first[0].textContent).toContain('LIST.DESCRIPTION');
+    expect(first[0].textContent).toContain('LIST.CONTAINS');
+    expect(Array.from(first[0].querySelectorAll('code bdi')).map(b => b.textContent)).toEqual(['card', 'مدى', 'fee']);
+    expect(first[0].querySelectorAll('.rm-and')).toHaveLength(2);
+    expect(first[0].querySelector('code')!.getAttribute('dir')).toBe('auto');
+    expect(first[1].textContent).toContain('LIST.REFERENCE');
+    expect(first[1].textContent).toContain('LIST.PATTERN');
+    expect(first[1].querySelector('code bdi')!.textContent).toBe('^trx-\\d+');
+    expect(first[1].querySelectorAll('.rm-and')).toHaveLength(0);          // a pattern is ONE item
+    const second = Array.from(items[1].querySelectorAll('.rm-line')).slice(0, 1);
+    expect(second[0].textContent).toContain('LIST.REFERENCE');
+    expect(items[1].textContent).not.toContain('LIST.DESCRIPTION');         // no description condition: nothing is drawn for it
+  });
+
+  it('Phase 4B: the add form has the reference field and saves a rule with a reference through the real store', async () => {
+    const { c, fixture, store } = await make();
+    c.openEditor(null);
+    fixture.detectChanges();
+    const ed = editorOf(fixture);
+    ed.name.set('By reference');
+    ed.refText.set('TRX | 2026');
+    ed.offset.set(EXPENSE[0]);
+    fixture.detectChanges();
+    ed.submit();
+    await settle(fixture);
+    expect(store.rules()).toHaveLength(1);
+    expect(store.rules()[0].match).toMatchObject({ text: '', reference: { mode: 'contains', text: 'TRX | 2026' } });
+    expect(JSON.parse(rig.storage.getItem(KEY)!)).toMatchObject({ v: 2 });
   });
 
   it('add: the editor opens, a valid form is saved through the real store and the list shows it', async () => {
@@ -395,7 +429,7 @@ describe('RulesManagerDialogComponent', () => {
     expect(blobs).toHaveLength(1);
     expect(names[0]).toMatch(/^bank-rules-Main-bank-\d{4}-\d{2}-\d{2}\.json$/);
     const json = JSON.parse(await readBlob(blobs[0]));
-    expect(json).toMatchObject({ format: EXPORT_FORMAT, v: 1, dp: 3 });
+    expect(json).toMatchObject({ format: EXPORT_FORMAT, v: 2, dp: 3 });
     expect(json.rules.map((r: { id: string; name: string }) => [r.id, r.name])).toEqual([['a', 'POS'], ['b', 'Fees'], ['c', 'Pos fee']]);
   });
 
@@ -681,7 +715,7 @@ describe('RulesManagerDialogComponent', () => {
   });
 
   it('rules saved by a newer version are shown as read-only with a message', async () => {
-    rig.storage.setItem(KEY, JSON.stringify({ v: 2, rev: 3, dp: 3, rules: [] }));
+    rig.storage.setItem(KEY, JSON.stringify({ v: 3, rev: 3, dp: 3, rules: [] }));
     const { c, el } = await make();
     expect(text(el)).toContain('NOTICE.UNSUPPORTED');
     c.toggle(mkRule());

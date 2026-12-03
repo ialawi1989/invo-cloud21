@@ -139,7 +139,7 @@
     <p class="ce-alert ce-alert--bad">{{ errorText(e) }}</p>
   }
   @if (serverError()) {
-    <p class="ce-alert ce-alert--bad" role="alert">{{ serverError() }}</p>
+    <p class="ce-alert ce-alert--bad" role="alert"><bdi dir="auto">{{ serverError() }}</bdi></p>
   }
 
   <p class="ce-note">{{ 'BANKING_OVERVIEW.CREATE_ENTRY.LEDGER_NOTE' | translate }}</p>

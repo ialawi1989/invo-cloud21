@@ -62,6 +62,25 @@ describe('RuleCellComponent', () => {
     expect(prefill).toEqual({ type: 'expense', offsetAccountId: 'e1', offsetAccountName: 'Bank charges', description: 'Card fee', vatTaxId: 't1', ruleName: 'Card fees' });
   });
 
+  it('Phase 4B: a rule with a reference condition is offered only for a line whose reference matches, and the tooltip lists both conditions', () => {
+    const withRef = mkRule({ id: 'r', name: 'By ref', match: { text: 'pos | fee', reference: { mode: 'contains', text: 'TRX' } } });
+    const hit: OfferRow = { id: '1', canCreate: true, line: { ...line('POS fee Nov'), reference: 'trx-9' } };
+    const noRef: OfferRow = { id: '2', canCreate: true, line: { ...line('POS fee Nov'), reference: '' } };
+    const wrongRef: OfferRow = { id: '3', canCreate: true, line: { ...line('POS fee Nov'), reference: 'INV-1' } };
+    const made = make([withRef], [hit, noRef, wrongRef], { id: '1', canCreate: true });
+    expect(made.el.querySelector('.rc-badge')).not.toBeNull();
+    expect(made.offers.offerFor('2')).toBeNull();                              // no reference on the line
+    expect(made.offers.offerFor('3')).toBeNull();                              // another reference
+    const cell = made.fixture.componentInstance;
+    const tip = cell.tip(made.offers.offerFor('1')!);
+    const FSI = String.fromCharCode(0x2068);
+    const PDI = String.fromCharCode(0x2069);
+    expect(tip).toContain('LIST.DESCRIPTION');
+    expect(tip).toContain('LIST.REFERENCE');
+    expect(tip).toContain(`${FSI}pos${PDI} + ${FSI}fee${PDI}`);
+    expect(tip).toContain(`${FSI}TRX${PDI}`);
+  });
+
   it('the button is off while another dialog is open', () => {
     const { el } = make([RULE], [row('1', 'POS fee Nov')], { id: '1', canCreate: true }, true);
     expect((el.querySelector('.rc-btn') as HTMLButtonElement).disabled).toBe(true);

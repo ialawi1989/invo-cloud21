@@ -500,7 +500,8 @@
         "ACCOUNT_CHECK": "The rule's account was not found, but the list of accounts may be incomplete (it is limited to 999). Please check and pick one:",
         "VAT_NOT_FOUND": "The rule's VAT was not found among the simple taxes, so no VAT was set.",
         "TYPE_NOT_ALLOWED": "The rule's entry type is not allowed for this line or for you, so the usual type is kept and only the rule's description was used.",
-        "BULK_NOT_APPLIED": "The rule's description and VAT do not apply in bulk: only the type and the account were filled in."
+        "COL_VAT": "VAT",
+        "STATEMENT_WAS": "Statement: {{text}}"
       },
       "OFFER": {
         "BADGE": "Rule:",
@@ -550,6 +551,9 @@
         "CONTAINS": "Contains",
         "PATTERN": "Pattern",
         "FROM": "From",
+        "DESCRIPTION": "Description",
+        "REFERENCE": "Reference",
+        "AND": "and",
         "UP_TO": "Up to",
         "ANY_AMOUNT": "Any amount",
         "ACCOUNT_MISSING": "Account not found in this company's chart.",
@@ -583,6 +587,10 @@
         "PATTERN": "Pattern",
         "TEXT_HINT": "Capital letters, Arabic diacritics and tatweel do not matter.",
         "PATTERN_HINT": "The pattern is applied to normalised text (lowercase, without Arabic diacritics or tatweel) and sees only its first 200 characters. At most 2 repeating parts (*, + or {n,}).",
+        "REFERENCE": "And when the reference",
+        "REFERENCE_HINT": "Optional. This is the line's reference from the file. When both the description and the reference are filled in, a line must match both. A line without a reference never matches a rule that has a reference condition.",
+        "WORDS_HINT": "To look for several words, separate them with | (for example: card | fee). The line must contain all of them: up to 5 words or phrases. To look for the | character itself, type \\|.",
+        "WORD_COUNT": "{{count}} of {{max}} words",
         "SIDE": "Side",
         "SIDE_HINT": "A statement Debit or Credit only. A line whose side is unknown matches only \"Any side\".",
         "MIN": "Amount from (optional)",
@@ -607,7 +615,8 @@
         "INCOMPLETE": "Stopped early: {{done}} of {{total}} lines were checked, so the counts are not complete.",
         "SKIPPED": "This rule was paused because it was too slow, so its count is not complete.",
         "SAMPLES": "Examples",
-        "PREPARING": "Preparing the preview..."
+        "PREPARING": "Preparing the preview...",
+        "UPDATING": "The statement lines changed. Updating the preview..."
       },
       "NOTICE": {
         "NOT_SAVED": "The rules could not be saved in this browser. They are kept in memory until this page is closed.",
@@ -635,8 +644,10 @@
         "ENABLED_INVALID": "The on/off setting is not valid.",
         "MATCH_MISSING": "The condition is missing.",
         "MODE_INVALID": "Choose text or pattern.",
-        "TEXT_EMPTY": "Enter the text to look for.",
+        "TEXT_EMPTY": "Enter the text to look for in the description or in the reference.",
         "TEXT_TOO_LONG": "The text is too long (200 characters at most).",
+        "TOO_MANY_WORDS": "Use at most 5 words or phrases (they must all appear).",
+        "REFERENCE_INVALID": "The reference condition is not valid.",
         "PATTERN_EMPTY": "Enter a pattern.",
         "PATTERN_TOO_LONG": "The pattern is too long (200 characters at most).",
         "PATTERN_INVALID": "This is not a valid pattern.",
@@ -742,6 +753,9 @@
       "SEARCH": "Search",
       "SEARCH_HINT": "Reference, description, date or amount",
       "NONE_FOUND": "No unmatched row can be paired with this one.",
+      "SHOWING": "Showing {{shown}} of {{total}}",
+      "LOAD_MORE": "Load more",
+      "CHOSEN_NOT_SHOWN": "{{count}} chosen rows are further down the list. They are included in the totals.",
       "SAME_DAY": "Same day",
       "DAYS_APART": "Days apart:",
       "TAGGED": "Already in another period",
@@ -816,6 +830,18 @@
         "NEEDS_TAGGED_CONFIRM": "Confirm that you want to match a ledger row that already belongs to another period.",
         "NEEDS_UNSIGNED_CONFIRM": "Confirm that these rows belong together: the statement gives no Credit or Debit side."
       }
+    },
+    "SERVER_MESSAGES": {
+      "RECONCILIATION_NOT_FOUND": "This reconciliation was not found.",
+      "ACCOUNT_NOT_FOUND": "The account was not found.",
+      "TRANSACTION_NOT_FOUND": "The reconciliation transaction was not found.",
+      "DATE_ALREADY_USED": "This reconciliation date is already used by another reconciliation.",
+      "SELECT_TRANSACTIONS": "Select the transactions to reconcile.",
+      "ONLY_LATEST": "Only the latest reconciliation can be edited.",
+      "OTHER_IN_PROGRESS": "A new reconciliation cannot be started while another one is in progress.",
+      "SAVE_ERROR": "The reconciliation could not be saved.",
+      "FILES_NOT_PERMITTED": "You are not permitted to use reconciliation files.",
+      "FILES_UNAVAILABLE": "Bank document storage is not available right now. Please contact your administrator."
     }
   }
 }

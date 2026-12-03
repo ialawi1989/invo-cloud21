@@ -396,6 +396,19 @@ describe('PaymentEntryDialogComponent', () => {
       expect(c.serverError()).toBe('');
     });
 
+    it('a refusal message is cut to 300 characters, shown bidi-safe, and a non-message shows the generic one', async () => {
+      pay['create'].mockResolvedValueOnce({ kind: 'failed', message: 'y'.repeat(700) } as CreateOutcome);
+      const { c, fixture, el } = await make();
+      await fillCustomer(c, fixture);
+      await c.submit();
+      await settle(fixture);
+      expect(Array.from(c.serverError()).length).toBe(300);
+      expect(el.querySelector('[role=alert] bdi[dir=auto]')?.textContent).toBe(c.serverError());
+      pay['create'].mockResolvedValueOnce({ kind: 'failed', message: 'Http failure response for http://x: 500 Internal Server Error' } as CreateOutcome);
+      await c.submit();
+      expect(c.serverError()).toBe('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC');
+    });
+
     it('a failure without a message shows the generic one', async () => {
       pay['create'].mockResolvedValueOnce({ kind: 'failed', message: '' } as CreateOutcome);
       const { c, fixture } = await make();

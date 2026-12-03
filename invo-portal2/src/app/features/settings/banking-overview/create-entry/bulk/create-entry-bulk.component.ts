@@ -15,7 +15,9 @@ import { ModalRef, ModalService } from '@shared/modal/modal.service';
 import { MODAL_DATA, MODAL_REF } from '@shared/modal/modal.tokens';
 
 import { ReconciliationTransaction } from '../../services/banking-overview.types';
+import { presentServerMessage } from '../../services/server-message';
 import { CreateEntryService } from '../create-entry.service';
+import type { TaxOption } from '../create-entry.types';
 import {
   AccountOption, BranchOption, CreateEntryBulkData, DraftError, EntryDirection, EntryDraft, EntryType, LockInfo,
   PaymentMethodOption, StatementLine,
@@ -115,6 +117,20 @@ export class CreateEntryBulkComponent {
     return null;
   });
 
+  // ─── What a saved rule adds to EVERY line (Phase 4B) ──────────────────
+  /** The rule's fixed description once the prefill was applied (null: each line keeps its own). */
+  readonly ruleNote = signal<string | null>(null);
+  /** The rule's VAT once found among the simple taxes (applies to an Expense only). */
+  readonly ruleTax = signal<TaxOption | null>(null);
+  /** The tax list is being read: nothing can be started until the rule's VAT is known (otherwise lines would go without it). */
+  readonly taxPending = signal<boolean>(false);
+
+  /** The description a line will be created with: the rule's fixed text when it has one, else the statement's own. */
+  noteFor(line: StatementLine): string { return this.ruleNote() || line.description; }
+  /** The VAT every line will be created with: the rule's, for an Expense; never for a Journal. */
+  taxFor(): TaxOption | null { return this.type() === 'expense' ? this.ruleTax() : null; }
+  readonly vatShown = computed(() => this.type() === 'expense' && !!this.ruleTax());
+
   private directionOf(line: StatementLine): EntryDirection | null {
     return line.direction ?? this.fallbackDirection();
   }
@@ -123,8 +139,8 @@ export class CreateEntryBulkComponent {
     return {
       type: this.type(), direction: this.directionOf(r.line), date: r.line.date, amount: r.line.amount,
       branchId: this.branch()?.id ?? '', bankAccountId: this.data.accountId, offsetAccountId: this.offset()?.id ?? '',
-      paymentMethodId: this.method()?.id ?? '', reference: r.reference, note: r.line.description,
-      tax: null, supplierId: null, expenseNumber: '',
+      paymentMethodId: this.method()?.id ?? '', reference: r.reference, note: this.noteFor(r.line),
+      tax: this.taxFor(), supplierId: null, expenseNumber: '',
     };
   }
 
@@ -148,7 +164,7 @@ export class CreateEntryBulkComponent {
 
   readonly view = computed(() => this.rows().map((r, i) => ({ i, r, error: this.rowError(r), lookalike: this.isLookalike(r) })));
   readonly toCreate = computed(() => this.view().filter(v => v.r.include && v.r.status === 'ready' && !v.error));
-  readonly canStart = computed(() => !this.loading() && !this.running() && !this.finished() && !this.setupError() && this.toCreate().length > 0);
+  readonly canStart = computed(() => !this.loading() && !this.running() && !this.finished() && !this.setupError() && !this.taxPending() && this.toCreate().length > 0);
 
   readonly summary = computed(() => {
     const count = (s: RowStatus) => this.rows().filter(r => r.status === s).length;
@@ -212,9 +228,10 @@ export class CreateEntryBulkComponent {
   private prefillDone = false;
 
   /**
-   * Applies the saved rule ONCE after the lists are loaded: the type and the offset account (by id), for the lines of that ONE rule.
-   * Its description and VAT do not apply in bulk and the dialog says so. Each row's own checks (direction, privileges, lock) stay as
-   * they are, and the review screen with its run button is the confirmation.
+   * Applies the saved rule ONCE after the lists are loaded, for the lines of that ONE rule: the type and the offset account (by id),
+   * and, per line (Phase 4B), the rule's fixed description and, for an Expense, its VAT. The review screen shows each line's
+   * description and VAT; each row's own checks (direction, privileges, lock) stay as they are, and the review screen with its run
+   * button is the confirmation.
    */
   private applyPrefill(): void {
     const p = this.data.prefill;
@@ -222,6 +239,7 @@ export class CreateEntryBulkComponent {
     this.prefillDone = true;
     const K = 'BANKING_OVERVIEW.BANK_RULES.PREFILL.';
     const notes: { key: string; name?: string }[] = [];
+    this.ruleNote.set(p.description);
     if (!allowedTypes(null, this.data.privileges).includes(p.type)) {
       notes.push({ key: K + 'TYPE_NOT_ALLOWED' });
     } else {
@@ -233,8 +251,21 @@ export class CreateEntryBulkComponent {
       if (account) this.offset.set(account);
       else notes.push({ key: K + (p.type === 'journal' && list.length >= 999 ? 'ACCOUNT_CHECK' : 'ACCOUNT_NOT_FOUND'), name: p.offsetAccountName });
     }
-    if (p.description || p.vatTaxId) notes.push({ key: K + 'BULK_NOT_APPLIED' });
-    this.prefillNotes.set(notes);
+    this.prefillNotes.set(notes);                                      // before the VAT lookup, which may add its own note
+    if (p.vatTaxId && p.type === 'expense' && allowedTypes(null, this.data.privileges).includes(p.type)) this.prefillTax(p.vatTaxId);
+  }
+
+  /** Reads the tax list and keeps the rule's VAT (simple taxes only, by id); a VAT that is not there is dropped with a notice. */
+  private prefillTax(vatTaxId: string): void {
+    this.taxPending.set(true);
+    void this.service.getTaxes()
+      .catch(() => [] as TaxOption[])
+      .then(list => {
+        const tax = list.find(t => t.id === vatTaxId);
+        if (tax) this.ruleTax.set(tax);
+        else this.prefillNotes.update(n => [...n, { key: 'BANKING_OVERVIEW.BANK_RULES.PREFILL.VAT_NOT_FOUND' }]);
+      })
+      .finally(() => this.taxPending.set(false));
   }
 
   // ─── Handlers ─────────────────────────────────────────────────────────
@@ -309,7 +340,7 @@ export class CreateEntryBulkComponent {
         const outcome = await this.service.create(this.draftFor(row), this.afterDecimal);
         switch (outcome.kind) {
           case 'failed':
-            this.patch(item.i, { status: 'failed', message: outcome.message || this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC') });
+            this.patch(item.i, { status: 'failed', message: presentServerMessage(this.translate, outcome.message) || this.translate.instant('BANKING_OVERVIEW.CREATE_ENTRY.ERR_GENERIC') });
             break;
           case 'created':
             this.patch(item.i, { status: 'created', message: outcome.id });

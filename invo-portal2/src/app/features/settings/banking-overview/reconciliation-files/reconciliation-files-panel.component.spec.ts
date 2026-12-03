@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -118,7 +119,7 @@ describe('ReconciliationFilesPanelComponent', () => {
       const en = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8')).BANKING_OVERVIEW.FILES;
       const ar = JSON.parse(fs.readFileSync(path.join(dir, 'ar.json'), 'utf8')).BANKING_OVERVIEW.FILES;
       expect(en.PURGE_NOTE).toBe('The statement file is deleted one month after the reconciliation is closed. Download what you need before then.');
-      expect(ar.PURGE_NOTE).toMatch(/[؀-ۿ]/);
+      expect(ar.PURGE_NOTE).toMatch(/[\u0600-ۿ]/);
       expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort());
     });
   });
@@ -137,7 +138,7 @@ describe('ReconciliationFilesPanelComponent', () => {
     const { c } = await make();
     await c.download(c.stored()[0]);
     expect(spy).not.toHaveBeenCalled();
-    expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', 'gone');
+    expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', String.fromCharCode(0x2068) + 'gone' + String.fromCharCode(0x2069));
     expect(c.downloading()).toBe('');
   });
 
@@ -160,7 +161,7 @@ describe('ReconciliationFilesPanelComponent', () => {
     svc['remove'].mockResolvedValue({ ok: false, message: 'Period is reconciled' });
     const { c } = await make();
     await c.remove(c.stored()[1]);
-    expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.REMOVE_FAILED', 'Period is reconciled');
+    expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.REMOVE_FAILED', String.fromCharCode(0x2068) + 'Period is reconciled' + String.fromCharCode(0x2069));
     expect(svc['list']).toHaveBeenCalledTimes(1);
   });
 
@@ -179,6 +180,54 @@ describe('ReconciliationFilesPanelComponent', () => {
     expect(queue.items().map(i => i.file.name)).toEqual(['ok.pdf']);
     expect(toast['warning']).toHaveBeenCalledTimes(1);
     expect(toast['warning'].mock.calls[0][0]).toContain('ERR.TYPE');
+  });
+
+  describe('the server\'s message', () => {
+    const FSI = String.fromCharCode(0x2068);
+    const PDI = String.fromCharCode(0x2069);
+
+    it('a refused upload shows its reason cut to 300 characters inside a bidi-safe element; a non-message shows no reason', async () => {
+      const queue = new UploadQueue(vi.fn(async () => ({ kind: 'failed' as const, message: 'q'.repeat(900) })));
+      queue.add(new File(['x'], 'ok.pdf'), 'attachment');
+      const { c, fixture, el } = await make({ queue });
+      await queue.run({ reconciliationId: 'r1' });
+      fixture.detectChanges();
+      const why = el.querySelector('.rfp-why bdi[dir="auto"]')?.textContent ?? '';
+      expect(Array.from(why).length).toBe(300);
+      expect(c.why('<html>Bad Gateway</html>')).toBe('');
+      expect(c.why('')).toBe('');
+    });
+
+    it('a removal the server refused shows its message under the generic line', async () => {
+      svc['remove'].mockResolvedValue({ ok: false, message: 'Not permitted to use reconciliation files' });
+      const { c } = await make();
+      await c.remove(file('a1', 'attachment', 'receipt.pdf'));
+      expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.REMOVE_FAILED', FSI + 'Not permitted to use reconciliation files' + PDI);
+    });
+
+    it('a removal with NO ANSWER shows the generic line alone', async () => {
+      svc['remove'].mockRejectedValue(new HttpErrorResponse({ status: 0, error: null }));
+      const { c } = await make();
+      await c.remove(file('a1', 'attachment', 'receipt.pdf'));
+      expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.REMOVE_FAILED', undefined);
+    });
+
+    it('a removal answered with an HTTP error shows the body\'s message', async () => {
+      svc['remove'].mockRejectedValue(new HttpErrorResponse({ status: 403, error: { success: false, msg: 'Not permitted to use reconciliation files' } }));
+      const { c } = await make();
+      await c.remove(file('a1', 'attachment', 'receipt.pdf'));
+      expect(toast['error']).toHaveBeenCalledWith('BANKING_OVERVIEW.FILES.REMOVE_FAILED', FSI + 'Not permitted to use reconciliation files' + PDI);
+    });
+
+    it('a download the server refused shows its message; one that failed in our own code shows none', async () => {
+      svc['downloadUrl'].mockRejectedValueOnce(new Error('Reconciliation not found'));
+      const { c } = await make();
+      await c.download(file('a1', 'attachment', 'receipt.pdf'));
+      expect(toast['error']).toHaveBeenLastCalledWith('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', FSI + 'Reconciliation not found' + PDI);
+      svc['downloadUrl'].mockRejectedValueOnce(new TypeError("Cannot read properties of undefined (reading 'url')"));
+      await c.download(file('a1', 'attachment', 'receipt.pdf'));
+      expect(toast['error']).toHaveBeenLastCalledWith('BANKING_OVERVIEW.FILES.DOWNLOAD_FAILED', undefined);
+    });
   });
 
   it('pending files show their own state; a refusal shows the server words and the retry button', async () => {
