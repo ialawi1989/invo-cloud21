@@ -20,6 +20,8 @@ export interface InventoryRequestLine {
   name: string;
   barcode: string;
   uom: string;
+  /** Product image URL; '' when the product has none. */
+  image: string;
   translation?: any;
   qty: number;
   unitCost: number;
@@ -71,6 +73,7 @@ export interface RequestProduct {
   type: string;
   unitCost: number;
   taxId: string;
+  image: string;
 }
 
 const dedupe = (rows: any[], numberKey: string): LinkedDoc[] => {
@@ -161,6 +164,7 @@ export class InventoryRequestService {
         type: String(x.type ?? ''),
         unitCost: Number(x.unitCost) || 0,
         taxId: String(x.taxId ?? ''),
+        image: String(x.mediaUrl ?? ''),
       })),
       hasMore: p.page < (Number(res?.data?.pageCount) || 1),
     };
@@ -194,6 +198,7 @@ export class InventoryRequestService {
       name: String(sel.productName ?? sel.name ?? l?.productName ?? ''),
       barcode: String(sel.barcode ?? l?.barcode ?? ''),
       uom: String(sel.UOM ?? ''),
+      image: String(sel.mediaUrl ?? ''),
       translation: sel.translation ?? null,
       qty: Number(l?.qty) || 0,
       unitCost: Number(l?.unitCost) || 0,

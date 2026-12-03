@@ -34,6 +34,7 @@ import {
 import { DocItemSearchComponent } from '../../../../../shared/components/doc-item-search/doc-item-search.component';
 import { LanguageService } from '@core/i18n/language.service';
 import { InventoryRequestPaperComponent } from '../inventory-request-paper/inventory-request-paper.component';
+import { InventoryRequestPrintService } from '../../../services/inventory-request-print.service';
 
 import { FormSkeletonComponent } from '@shared/components/skeleton/form-skeleton/form-skeleton.component';
 interface Option { id: string; name: string; translation?: any }
@@ -49,6 +50,7 @@ interface FormLine {
   translation?: any;
   barcode: string;
   uom: string;
+  image: string;
   unitCost: number;
   qty: number;
   supplier: SupplierMini | null;
@@ -57,7 +59,7 @@ interface FormLine {
 
 let uid = 0;
 const blankLine = (supplier: SupplierMini | null): FormLine => ({
-  uid: ++uid, id: '', productId: '', name: '', barcode: '', uom: '', unitCost: 0, qty: 1, supplier, priority: 'Normal',
+  uid: ++uid, id: '', productId: '', name: '', barcode: '', uom: '', image: '', unitCost: 0, qty: 1, supplier, priority: 'Normal',
 });
 
 /**
@@ -90,6 +92,8 @@ export class InventoryRequestFormComponent implements OnInit, CanLeaveComponent 
   private modal = inject(ModalService);
   private privileges = inject(PrivilegeService);
   private langs = inject(LanguageService);
+  private printing = inject(InventoryRequestPrintService);
+  readonly printOptions = this.printing.options;
 
   readonly canConvertPo = this.privileges.check('purchaseOrderSecurity.actions.convert.access');
 
@@ -202,7 +206,7 @@ export class InventoryRequestFormComponent implements OnInit, CanLeaveComponent 
       this.lines.set([
         ...req.lines.map((l): FormLine => ({
           uid: ++uid, id: l.id, productId: l.productId, name: l.productName, translation: l.translation,
-          barcode: l.barcode, uom: l.uom, unitCost: l.unitCost, qty: l.qty || 1,
+          barcode: l.barcode, uom: l.uom, image: l.image, unitCost: l.unitCost, qty: l.qty || 1,
           supplier: l.supplierId ? { id: l.supplierId, name: l.supplierName } : null,
           priority: l.priority || 'Normal',
         })),
@@ -264,6 +268,7 @@ export class InventoryRequestFormComponent implements OnInit, CanLeaveComponent 
         translation: undefined,
         barcode: prod.barcode,
         uom: prod.uom,
+        image: prod.image,
         unitCost: prod.unitCost > 0 ? prod.unitCost : l.unitCost,
         qty: 1,
       });
@@ -403,7 +408,7 @@ export class InventoryRequestFormComponent implements OnInit, CanLeaveComponent 
   // ── persistence ───────────────────────────────────────────────────────────
   private toServiceLine(l: FormLine): InventoryRequestLine {
     return {
-      id: l.id, productId: l.productId, productName: l.name, name: l.name, barcode: l.barcode, uom: l.uom,
+      id: l.id, productId: l.productId, productName: l.name, name: l.name, barcode: l.barcode, uom: l.uom, image: l.image,
       translation: l.translation, qty: l.qty, unitCost: l.unitCost, supplierId: l.supplier?.id ?? '',
       supplierName: l.supplier?.name ?? '', priority: l.priority, taxId: '', taxPercentage: 0, taxType: '',
       taxes: [], isInclusiveTax: false,
@@ -460,7 +465,7 @@ export class InventoryRequestFormComponent implements OnInit, CanLeaveComponent 
     }
   }
 
-  print(): void { window.print(); }
+  print(): void { void this.printing.print(); }
 
   cancel(): void { void this.router.navigate(['/inventory/request']); }
 

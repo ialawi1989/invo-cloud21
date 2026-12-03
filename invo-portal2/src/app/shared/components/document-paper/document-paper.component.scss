@@ -681,5 +681,6 @@
 
 // Product image column of the items table.
 .dp__line-img { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
+.dp__line-barcode { display: block; height: 44px; max-width: 100%; align-self: flex-start; }
 
 @media print { .dp__ribbon { display: none !important; } }

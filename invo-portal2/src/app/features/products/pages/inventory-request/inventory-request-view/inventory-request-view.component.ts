@@ -17,6 +17,8 @@ import { InventoryRequest, InventoryRequestService } from '../../../services/inv
 import { DocumentBuilderService } from '../../../../settings/document-builder/services/document-builder.service';
 import type { DocumentTemplate } from '../../../../settings/document-builder/services/document-template.types';
 import { inventoryRequestToRenderData } from '../../../services/inventory-request-render-data';
+import { InventoryRequestPrintService } from '../../../services/inventory-request-print.service';
+import { withRequestPrintOptions } from '../../../utils/inventory-request-print.util';
 
 const ZOOM_KEY = 'inventoryRequestZoomLevel';
 
@@ -46,6 +48,7 @@ export class InventoryRequestViewComponent implements OnInit, OnDestroy {
   private actions = inject(InventoryRequestActions);
   private lookups = inject(SalesLookupsService);
   private builder = inject(DocumentBuilderService);
+  private printing = inject(InventoryRequestPrintService);
   private branchCount = signal(0);
 
   readonly canAdd = this.privileges.check('productSecurity.actions.requestInventoryAdd.access');
@@ -55,7 +58,8 @@ export class InventoryRequestViewComponent implements OnInit, OnDestroy {
   zoom = signal(this.savedZoom());
   /** The shared document paper, rendered from the purchase-order template (a request has no template type of its own). */
   template = signal<DocumentTemplate | null>(null);
-  renderData = computed(() => { const d = this.doc(); return d ? inventoryRequestToRenderData(d) : null; });
+  renderData = computed(() => { const d = this.doc(); return d ? inventoryRequestToRenderData(d, this.printing.options()) : null; });
+  paperTemplate = computed(() => { const t = this.template(); return t ? withRequestPrintOptions(t, this.printing.options()) : null; });
 
   // ── rail ──────────────────────────────────────────────────────────────────
   readonly railPageSize = 15;
@@ -71,7 +75,7 @@ export class InventoryRequestViewComponent implements OnInit, OnDestroy {
   title = computed(() => this.lang.instant('PRODUCTS.INVENTORY_REQUEST.TITLE'));
 
   printItems = computed<DropdownMenuBtnItem[]>(() => [
-    { label: this.lang.instant('COMMON.PRINT'), click: () => window.print(), disabled: false, danger: false },
+    { label: this.lang.instant('COMMON.PRINT'), click: () => void this.printing.print(), disabled: false, danger: false },
   ]);
 
   async ngOnInit(): Promise<void> {

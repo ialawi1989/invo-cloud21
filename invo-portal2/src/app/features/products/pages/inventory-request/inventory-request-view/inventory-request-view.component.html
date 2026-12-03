@@ -4,7 +4,7 @@
     [railItems]="railItems()" [railLoading]="railLoading()" [railTerm]="railTerm()" [railPage]="railPage()"
     [railPageCount]="railPageCount()" [selectedId]="id"
     [printItems]="printItems()" [shareItems]="shareItems()" [actionItems]="actionItems()" [showEdit]="canEdit()" [showPaper]="true" [loading]="loading()"
-    [template]="template()" [data]="renderData()" [zoom]="zoom()" (zoomChange)="setZoom($event)" [viewerTools]="true"
+    [template]="paperTemplate()" [data]="renderData()" [zoom]="zoom()" (zoomChange)="setZoom($event)" [viewerTools]="true"
     (railSearch)="onRailSearch($event)" (railPick)="railGoTo($event)" (railPrev)="railPrev()" (railNext)="railNext()"
     (add)="add()" (close)="goToList()" (edit)="edit()">
 

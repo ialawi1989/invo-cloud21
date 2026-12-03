@@ -226,7 +226,7 @@
     </section>
   }
 
-  <app-inventory-request-paper class="irp-print-only" [data]="paperData()" />
+  <app-inventory-request-paper class="irp-print-only" [data]="paperData()" [options]="printOptions()" />
 
   <app-loading-overlay [show]="saving()" [message]="'COMMON.SAVING' | translate"/>
 </app-doc-form-shell>

@@ -51,6 +51,11 @@
       "LINK_COPIED": "Link copied",
       "CONFIRM_DELETE": "Delete this inventory request?",
       "EXPORT": "Export",
+      "PRINT_MODAL": {
+        "TITLE": "Print options",
+        "BARCODE": "Barcode",
+        "IMAGE": "Product image"
+      },
       "EXPORT_MODAL": {
         "TITLE": "Export request",
         "HINT": "Download this request's lines (barcode, product, qty, supplier, priority).",

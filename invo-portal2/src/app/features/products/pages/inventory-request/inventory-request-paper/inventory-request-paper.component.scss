@@ -31,8 +31,9 @@ app-inventory-request-paper.irp-print-only { display: none; }
     width: 100%; border-collapse: collapse; margin-top: 24px;
     th { background: var(--ui-ink); color: #fff; text-align: start; padding: 8px 10px; font-weight: 600; }
     td { padding: 8px 10px; border-bottom: 1px solid var(--ui-line); vertical-align: top; }
-    small { color: var(--ui-muted); }
   }
+  &__img { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }
+  &__barcode { display: block; height: 44px; max-width: 100%; margin-top: 4px; }
   &__end { text-align: end !important; }
   &__total {
     display: flex; justify-content: space-between; gap: 24px; width: 260px; margin: 20px 0 0 auto;

@@ -492,7 +492,10 @@
                          Uses shared `.app-product-badge*` classes so the chip
                          style matches the products-list and POS surfaces. -->
                     <div class="dp__line-desc">
+                      <!-- Opt-in per print (inventory request): product image and scannable barcode under it. -->
+                      @if (ln['inlineImage']) { <img class="dp__line-img" [src]="ln['inlineImage']" alt=""/> }
                       <span class="dp__line-name">{{ lineName(ln) }}</span>
+                      @if (ln['barcodeImage']) { <img class="dp__line-barcode" [src]="ln['barcodeImage']" [alt]="ln.barcode"/> }
                       @if (ln.barcode && barcodeCfg()?.show) {
                         <span class="dp__badge dp__badge--success" [ngStyle]="badgeLook(barcodeCfg())">{{ ln.barcode || '' }}</span>
                       }

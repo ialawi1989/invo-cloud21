@@ -35,8 +35,9 @@
       @for (l of lines(); track $index) {
         <tr>
           <td>
+            @if (options().image && l.image) { <img class="irp__img" [src]="l.image" alt="" /> }
             {{ l | localizedName }}
-            @if (l.barcode) { <br /><small>[{{ l.barcode }}]</small> }
+            @if (barcodes().get(l.barcode); as src) { <img class="irp__barcode" [src]="src" [alt]="l.barcode" /> }
           </td>
           <td>{{ l.qty }}</td>
           <td>{{ l.unitCost | mynumber }}</td>

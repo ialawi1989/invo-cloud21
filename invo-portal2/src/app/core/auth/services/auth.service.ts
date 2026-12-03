@@ -216,7 +216,7 @@ export class AuthService {
     return firstValueFrom(
       this.http.post<any>(
         `${this.baseUrl}acceptTermAndConditions`,
-        {},
+        { device: getDeviceInfo() },
         { headers: new HttpHeaders({ 'pending-token': pendingLoginToken }) }
       ).pipe(catchError(error => { throw error; }))
     );

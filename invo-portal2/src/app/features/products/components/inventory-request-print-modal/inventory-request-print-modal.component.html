@@ -1,0 +1,13 @@
+<app-modal-header [title]="'PRODUCTS.INVENTORY_REQUEST.PRINT_MODAL.TITLE' | translate" />
+
+<div class="irpm__body">
+  <app-toggle [checked]="barcode()" (checkedChange)="barcode.set($event)"
+    [label]="'PRODUCTS.INVENTORY_REQUEST.PRINT_MODAL.BARCODE' | translate" />
+  <app-toggle [checked]="image()" (checkedChange)="image.set($event)"
+    [label]="'PRODUCTS.INVENTORY_REQUEST.PRINT_MODAL.IMAGE' | translate" />
+</div>
+
+<app-modal-footer>
+  <button type="button" class="irpm-btn" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+  <button type="button" class="irpm-btn irpm-btn--primary" (click)="print()">{{ 'COMMON.PRINT' | translate }}</button>
+</app-modal-footer>

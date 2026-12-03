@@ -9,6 +9,8 @@ import { MycurrencyPipe } from '@core/pipes/mycurrency.pipe';
 import { MynumberPipe } from '@core/pipes/mynumber.pipe';
 
 import { InventoryRequestLine } from '../../../services/inventory-request.service';
+import type { InventoryRequestPrintOptions } from '../../../models/inventory-request-print.model';
+import { barcodeDataUrl } from '../../../utils/inventory-request-print.util';
 
 export interface InventoryRequestPaperData {
   id: string;
@@ -37,6 +39,7 @@ export class InventoryRequestPaperComponent {
   private company = inject(CompanyService);
 
   data = input.required<InventoryRequestPaperData>();
+  options = input.required<InventoryRequestPrintOptions>();
   /** On-screen preview zoom (percent); has no effect when printing. */
   zoom = input<number>(100);
 
@@ -48,6 +51,10 @@ export class InventoryRequestPaperComponent {
 
   /** Saved, product-selected lines only. */
   lines = computed(() => (this.data().lines ?? []).filter((l) => !!l.productId));
+  /** Barcode graphic per line value, drawn only when the barcode option is on. */
+  barcodes = computed(() => new Map(
+    this.options().barcode ? this.lines().map((l) => [l.barcode, barcodeDataUrl(l.barcode)]) : [],
+  ));
   total = computed(() => this.lines().reduce((s, l) => s + (l.unitCost || 0) * (l.qty || 0), 0));
 
   lineTotal(l: InventoryRequestLine): number { return (l.unitCost || 0) * (l.qty || 0); }
